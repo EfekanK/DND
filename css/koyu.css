@@ -1,0 +1,1214 @@
+/* OTOMATİK ÜRETİLDİ — elle düzenlemeyin: node araclar/koyu_uret.js */
+@media screen {
+html.koyu { color-scheme: dark; }
+html.koyu body { background: #14110e; }
+html.koyu input, html.koyu select, html.koyu textarea { background: #221c17; color: #ece3d4; border-color: #4d4236; }
+html.koyu a { color: #e3b673; }
+html.koyu img.harita-resim, html.koyu canvas { color-scheme: normal; }
+
+/* ---- css/app.css */
+html.koyu body {
+  color: hsl(28, 25.5%, 87.1%);
+  background: hsl(40, 14.5%, 18%);
+}
+html.koyu .dugme {
+  border: 1px solid hsl(39, 9.7%, 40%);
+  background: hsl(43, 45%, 12.8%);
+  color: hsl(28, 25.5%, 87.1%);
+}
+html.koyu .dugme:hover {
+  background: hsl(39, 24.6%, 17.7%);
+}
+html.koyu .dugme.ana {
+  background: #f5c451;
+  border-color: #c9952a;
+  color: #2b2118;
+}
+html.koyu #ozet {
+  background: hsl(43, 45%, 12.8%);
+  border: 1px solid hsl(39, 12.9%, 32.4%);
+}
+html.koyu .kart {
+  background: hsl(43, 45%, 12.8%);
+  border: 1px solid hsl(39, 12.9%, 32.4%);
+}
+html.koyu .kart h2 {
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu .alan .etiket {
+  color: hsl(33, 19.4%, 77.5%);
+}
+html.koyu .alan small {
+  color: hsl(34, 15.6%, 74.2%);
+}
+html.koyu input[type=text],
+html.koyu input[type=number],
+html.koyu select,
+html.koyu textarea {
+  border: 1px solid hsl(39, 11.9%, 36.6%);
+  background: hsl(0, 0%, 12%);
+}
+html.koyu .bilgi {
+  color: hsl(33, 21.7%, 80.2%);
+}
+html.koyu .bilgi.hata,
+html.koyu .hata {
+  color: hsl(3, 64.2%, 74.6%) !important;
+}
+html.koyu .yetenek-tablo th,
+html.koyu .yetenek-tablo td {
+  border-bottom: 1px solid hsl(39, 19.1%, 27%);
+}
+html.koyu .yetenek-tablo th:first-child {
+  color: hsl(33, 19.4%, 77.5%);
+}
+html.koyu .yetenek-tablo .mod {
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu .silah-grup h4 {
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu .silah-grup small {
+  color: hsl(35, 14.8%, 72.1%);
+}
+html.koyu .silah-ozl {
+  color: hsl(35, 14.6%, 69.3%);
+}
+html.koyu .bilgi-d {
+  border: 1px solid hsl(39, 12.9%, 32.4%);
+  background: hsl(43, 45%, 12.8%);
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu details {
+  border: 1px solid hsl(39, 17.3%, 28%);
+}
+html.koyu summary {
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu .buyu small {
+  color: hsl(35, 14.8%, 72.1%);
+}
+html.koyu .buyu.sabit {
+  color: hsl(120, 35.1%, 79.4%);
+}
+html.koyu .ozet-ad {
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu .ozet-kutular div,
+html.koyu .ozet-yetenek div {
+  border: 1px solid hsl(39, 12.9%, 32.4%);
+  background: hsl(40, 20.5%, 15.6%);
+}
+html.koyu .ozet-kutular small,
+html.koyu .ozet-yetenek small {
+  color: hsl(33, 19.4%, 77.5%);
+}
+html.koyu .ozet-yetenek span {
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu .uyarilar {
+  background: hsl(37, 45%, 15.3%);
+  border: 1px solid hsl(33, 32.6%, 37.6%);
+}
+html.koyu .eksikler {
+  background: hsl(219, 45%, 13.8%);
+  border: 1px solid hsl(219, 23.7%, 33.3%);
+}
+html.koyu .tamam {
+  background: hsl(120, 16.9%, 15.5%);
+  border: 1px solid hsl(120, 12.8%, 36.2%);
+  color: hsl(120, 35.1%, 79.4%);
+}
+html.koyu .alt-bilgi {
+  color: hsl(33, 19.4%, 77.5%);
+}
+html.koyu .sayfa {
+  background: hsl(0, 0%, 12%);
+  color: hsl(27, 21.1%, 88.9%);
+}
+html.koyu .s-etiket {
+  color: hsl(33, 17.8%, 76.9%);
+}
+html.koyu .s-kutu {
+  border: .35mm solid #3a2f25;
+  background: hsl(0, 0%, 12%);
+}
+html.koyu .s-kutu-ad {
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu .s-adkutu {
+  border: .35mm solid #3a2f25;
+  background: linear-gradient(hsl(40, 29.3%, 14.5%), hsl(39, 22.9%, 18.1%));
+}
+html.koyu .s-ad {
+  color: hsl(27, 21.1%, 88.9%);
+  border-bottom: .25mm solid #8b7a62;
+}
+html.koyu .s-marka {
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu .s-kolA {
+  border: .35mm solid #3a2f25;
+  background: hsl(40, 23.5%, 17%);
+}
+html.koyu .s-yetenek {
+  border: .35mm solid #3a2f25;
+  background: hsl(0, 0%, 12%);
+}
+html.koyu .s-yetenek-ad {
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu .s-yetenek-puan {
+  border: .35mm solid #3a2f25;
+  background: hsl(0, 0%, 12%);
+}
+html.koyu .s-liste li i {
+  color: hsl(34, 15.6%, 74.2%);
+}
+html.koyu .s-aciklama {
+  color: hsl(34, 15.6%, 74.2%);
+}
+html.koyu .s-kalkan,
+html.koyu .s-kare {
+  border: .35mm solid #3a2f25;
+  background: hsl(40, 23.5%, 17%);
+}
+html.koyu .s-mini {
+  color: hsl(33, 17.8%, 76.9%);
+}
+html.koyu .s-hp-max {
+  color: hsl(30, 17.1%, 81.9%);
+  border-bottom: .25mm solid hsl(39, 11.9%, 36.6%);
+}
+html.koyu .s-tablo th {
+  color: hsl(33, 17.8%, 76.9%);
+  border-bottom: .3mm solid #3a2f25;
+}
+html.koyu .s-tablo td {
+  border-bottom: .2mm solid hsl(39, 12.9%, 32.4%);
+}
+html.koyu .s-tablo .s-not {
+  color: hsl(33, 21.7%, 80.2%);
+}
+html.koyu .s-para small {
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu .s-alt {
+  color: hsl(35, 15.6%, 72.1%);
+}
+html.koyu .s-ozgrup h3 {
+  color: hsl(0, 58%, 78.1%);
+  border-bottom: .25mm solid hsl(39, 11.9%, 36.6%);
+}
+html.koyu .s-ozgrup p i {
+  color: hsl(34, 15.6%, 74.2%);
+}
+html.koyu .s-bnot {
+  color: hsl(33, 21.7%, 80.2%);
+}
+html.koyu .s-bbaslik b {
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu .s-bbaslik span {
+  color: hsl(33, 17.8%, 76.9%);
+}
+html.koyu .s-bliste li {
+  border-bottom: .2mm solid hsl(39, 14.5%, 29.5%);
+}
+html.koyu .s-bliste li em {
+  color: #fff;
+  background: #8b7a62;
+}
+html.koyu .s-bokul {
+  color: hsl(34, 15.6%, 74.2%);
+}
+html.koyu .s-bkart {
+  border-bottom: .25mm solid hsl(39, 12.9%, 32.4%);
+}
+html.koyu .s-bkart-ust b {
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu .s-bkart-ust span {
+  color: hsl(33, 17.8%, 76.9%);
+}
+html.koyu .s-bkart-bilgi {
+  color: hsl(30, 17.1%, 81.9%);
+}
+html.koyu .s-bkart-bilgi i {
+  color: hsl(35, 15.6%, 72.1%);
+}
+html.koyu .modal-kutu {
+  background: hsl(43, 45%, 12.8%);
+  border: 2px solid #8b1e1e;
+}
+html.koyu .modal-kutu h3 {
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu .modal-kapat {
+  border: none;
+  background: none;
+  color: hsl(33, 19.4%, 77.5%);
+}
+html.koyu .modal-alt {
+  color: hsl(33, 19.4%, 77.5%);
+}
+html.koyu .modal-dl dt {
+  color: hsl(33, 19.4%, 77.5%);
+}
+html.koyu .modal-metin {
+  border-top: 1px solid hsl(39, 12.9%, 32.4%);
+}
+html.koyu .modal-not {
+  color: hsl(35, 14.8%, 72.1%);
+}
+html.koyu .buyu-ad {
+  border: none;
+  background: none;
+  color: hsl(213, 57.2%, 78%);
+}
+html.koyu .buyu-ad:hover {
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu .kisilik-baslik .etiket {
+  color: hsl(33, 19.4%, 77.5%);
+}
+html.koyu .secenek:hover {
+  background: hsl(39, 24.6%, 17.7%);
+}
+html.koyu .secenek.secili {
+  background: hsl(120, 16.9%, 15.5%);
+  border-color: hsl(120, 12.8%, 36.2%);
+}
+html.koyu .s-yuvarlak.tik {
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu .s-sil {
+  border: none;
+  background: none;
+  color: hsl(3, 64.2%, 74.6%);
+}
+html.koyu .s-yeni input {
+  border: .2mm solid hsl(39, 11.9%, 36.6%);
+}
+html.koyu .s-yeni button,
+html.koyu .s-hpkontrol button {
+  border: .2mm solid #8b7a62;
+  background: hsl(40, 23.5%, 17%);
+}
+html.koyu .s-hpkontrol input {
+  border: .2mm solid hsl(39, 11.9%, 36.6%);
+}
+html.koyu body.onizleme .s-girdi:not(textarea) {
+  background: hsl(49, 45%, 17.5%);
+  border-bottom: .2mm dashed #c9952a;
+}
+html.koyu body.onizleme textarea.s-girdi {
+  background: hsl(49, 45%, 14.3%);
+  border: .2mm dashed #c9952a;
+}
+html.koyu .esya-cip {
+  border: 1px solid hsl(39, 12.9%, 32.4%);
+  background: hsl(43, 45%, 12.8%);
+}
+html.koyu .esya-cip:hover {
+  background: hsl(39, 24.6%, 17.7%);
+}
+html.koyu .modal-kutu h3 small {
+  color: hsl(35, 14.8%, 72.1%);
+}
+html.koyu .s-kaynak {
+  border-bottom: .2mm dotted hsl(39, 11.9%, 36.6%);
+}
+html.koyu .s-kaynak small {
+  color: hsl(34, 16.1%, 74.7%);
+}
+html.koyu .seviye-uyari {
+  background: hsl(45, 45%, 18%);
+  border: 1px solid #d79b22;
+}
+html.koyu .sa h3 b {
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu .sa h4 {
+  color: hsl(0, 58%, 78.1%);
+  border-bottom: 1px solid hsl(39, 15.1%, 30%);
+}
+html.koyu .sa-ozet {
+  background: hsl(40, 23.5%, 17%);
+}
+html.koyu .sa-not {
+  background: hsl(212, 27.9%, 14.3%);
+}
+html.koyu .sa-uyari {
+  color: hsl(3, 64.2%, 74.6%);
+}
+html.koyu .sa-liste small {
+  color: hsl(35, 14.8%, 72.1%);
+}
+html.koyu body.onizleme .zarli:hover {
+  background: hsl(46, 45%, 18.4%);
+  outline: .3mm solid #c9952a;
+}
+html.koyu .s-olumat {
+  border: .2mm solid #8b7a62;
+  background: hsl(43, 45%, 14.7%);
+}
+html.koyu .s-byap {
+  border: none;
+  background: hsl(41, 27.7%, 19.9%);
+  color: hsl(37, 90%, 82.2%);
+}
+html.koyu .s-byap:hover {
+  background: #d79b22;
+  color: #fff;
+}
+html.koyu .s-kons {
+  background: hsl(277, 25.5%, 16%);
+  border: .2mm solid #7a3fa0;
+  color: hsl(277, 44%, 81.3%);
+}
+html.koyu body.onizleme #zar-panel {
+  background: hsl(43, 45%, 12.8%);
+  border: 1px solid hsl(38, 14%, 37.9%);
+}
+html.koyu .zp-mod button.aktif {
+  background: #d79b22;
+  color: #2b2116;
+}
+html.koyu .zp-ipucu {
+  color: hsl(35, 19.4%, 77.5%);
+}
+html.koyu .zp-satir {
+  border: 1px solid hsl(39, 14.5%, 29.5%);
+  background: hsl(0, 0%, 12%);
+}
+html.koyu .zp-satir.nat20 {
+  background: hsl(101, 24.4%, 15.8%);
+}
+html.koyu .zp-satir.nat1 {
+  background: hsl(8, 33.8%, 15.5%);
+}
+html.koyu .zp-satir.buyu {
+  background: hsl(270, 26.2%, 14.6%);
+}
+html.koyu .zp-toplam {
+  color: hsl(8, 66.9%, 80.6%);
+}
+html.koyu .zp-detay {
+  color: hsl(32, 22.9%, 82.6%);
+}
+html.koyu .zp-nat20 {
+  color: hsl(114, 58.4%, 79.9%);
+}
+html.koyu .zp-nat1 {
+  color: hsl(3, 64.2%, 74.6%);
+}
+html.koyu .zp-at {
+  border: 1px solid #7a3fa0;
+  background: hsl(277, 25.5%, 16%);
+}
+html.koyu .oz-uyari {
+  background: hsl(42, 45%, 16.4%);
+  border: 1px solid #d79b22;
+}
+html.koyu .kt-satir {
+  border: 1px solid hsl(39, 14.5%, 29.5%);
+  background: hsl(0, 0%, 12%);
+}
+html.koyu .kt-satir.aktif {
+  border-color: #d79b22;
+  background: hsl(43, 45%, 14.7%);
+}
+html.koyu .kt-satir small {
+  color: hsl(35, 19.4%, 77.5%);
+}
+html.koyu .kt-acik {
+  color: hsl(37, 90%, 82.2%);
+}
+html.koyu .dugme.tehlike {
+  color: hsl(6, 60%, 76.6%);
+}
+html.koyu .kt-yedek {
+  border: 1px dashed hsl(38, 14%, 37.9%);
+  background: hsl(41, 27.7%, 14.8%);
+}
+html.koyu .kt-yedek p {
+  color: hsl(32, 22.9%, 82.6%);
+}
+html.koyu details.mc,
+html.koyu details.be {
+  border: 1px solid hsl(39, 14.5%, 29.5%);
+  background: hsl(43, 45%, 12.8%);
+}
+html.koyu details.mc > summary,
+html.koyu details.be > summary {
+  color: hsl(33, 21.7%, 80.2%);
+}
+html.koyu .mc-satir {
+  border-bottom: 1px dashed hsl(39, 14.5%, 29.5%);
+}
+html.koyu .huner-liste li {
+  background: hsl(0, 0%, 12%);
+  border: 1px solid hsl(39, 14.5%, 29.5%);
+}
+html.koyu .huner-acik {
+  color: hsl(33, 19.9%, 79.9%);
+}
+html.koyu .be-satir {
+  border-bottom: 1px dashed hsl(39, 14.5%, 29.5%);
+}
+html.koyu .yuk {
+  border: 1px solid hsl(39, 14.5%, 29.5%);
+  background: hsl(43, 45%, 12.8%);
+}
+html.koyu .yuk-bar {
+  background: hsl(39, 21.5%, 19%);
+}
+html.koyu .yuk-bar span.yuklu {
+  background: #d79b22;
+  color: #2b2118;
+}
+html.koyu .s-yuk {
+  color: hsl(33, 19.9%, 79.9%);
+}
+html.koyu .s-hazirdegis {
+  border: .2mm solid #7a3fa0;
+  background: hsl(277, 25.5%, 16%);
+}
+html.koyu .oz-sayac.hata b {
+  color: hsl(3, 64.2%, 74.6%);
+}
+html.koyu .sa-huner {
+  color: hsl(33, 19.9%, 79.9%);
+}
+html.koyu .es-dugme.bagli {
+  background: hsl(120, 22.1%, 17.5%);
+  border-color: #6aa86a;
+}
+html.koyu .es-dugme.hatali {
+  background: hsl(0, 39.2%, 15.3%);
+  border-color: hsl(0, 18.7%, 41.9%);
+}
+html.koyu .es-kutu {
+  background: hsl(43, 45%, 12.8%);
+  border: 2px solid #8b1e1e;
+  color: hsl(28, 25.5%, 87.1%);
+}
+html.koyu .es-kutu h3 {
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu .es-kapat {
+  border: none;
+  background: none;
+  color: hsl(33, 19.4%, 77.5%);
+}
+html.koyu .es-kod {
+  background: hsl(40, 23.5%, 17%);
+  border: 1px dashed #b08d57;
+}
+html.koyu .es-hata {
+  color: hsl(0, 58%, 78.1%);
+  background: hsl(0, 39.2%, 15.3%);
+}
+html.koyu .es-not {
+  color: hsl(34, 16.1%, 74.7%);
+}
+html.koyu #es-serit {
+  background: hsl(43, 45%, 12.8%);
+  border: 1px solid hsl(38, 14%, 37.9%);
+}
+html.koyu .es-nokta.kirmizi {
+  background: #c03b3b;
+  color: #2b2118;
+}
+html.koyu .es-ini.sende .es-ini-ust {
+  background: hsl(44, 45%, 24.6%);
+}
+html.koyu .es-ini-liste li {
+  background: hsl(39, 20.3%, 17.5%);
+}
+html.koyu .es-ini-liste li.sirada {
+  background: hsl(44, 45%, 24.6%);
+}
+html.koyu .es-ini-liste i {
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu .es-etiket {
+  background: hsl(272, 23.2%, 15.6%);
+  color: hsl(270, 39.3%, 79.9%);
+}
+html.koyu .es-masa {
+  border-top: 1px solid hsl(39, 19.1%, 27%);
+}
+html.koyu .es-masa li {
+  border-bottom: 1px solid hsl(39, 18%, 25.5%);
+}
+html.koyu .es-masa li.nat20 {
+  background: hsl(120, 19.7%, 15.5%);
+}
+html.koyu .es-masa li.nat1 {
+  background: hsl(0, 31.2%, 14.8%);
+}
+html.koyu .zp-ek {
+  border-bottom: 1px solid hsl(39, 16.2%, 30.1%);
+}
+html.koyu .zp-ek summary {
+  color: hsl(33, 21.7%, 80.2%);
+}
+html.koyu .zp-chip {
+  border: 1px solid hsl(39, 11.9%, 36.6%);
+  background: hsl(43, 45%, 12.8%);
+}
+html.koyu .zp-chip.aktif {
+  background: hsl(272, 23.2%, 15.6%);
+  border-color: hsl(266, 13.6%, 40.6%);
+  color: hsl(270, 39.3%, 79.9%);
+}
+html.koyu .zp-etki {
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu .zp-neden {
+  color: hsl(270, 27.5%, 74.2%);
+}
+html.koyu .zp-kullanildi {
+  color: hsl(34, 16.1%, 74.7%);
+}
+html.koyu .s-sarf {
+  border: 1px solid hsl(39, 9.7%, 40%);
+  background: hsl(107, 23.8%, 13.8%);
+}
+html.koyu .s-sarf:hover {
+  background: hsl(120, 22.1%, 17.5%);
+}
+html.koyu .s-ybas b {
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu .s-ybas i {
+  color: hsl(33, 17.8%, 76.9%);
+}
+html.koyu .s-ypuan span {
+  border: .25mm solid hsl(39, 11.9%, 36.6%);
+}
+html.koyu .s-ypuan small {
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu .s-ypuan i {
+  color: hsl(33, 17.8%, 76.9%);
+}
+html.koyu .s-ynot {
+  color: hsl(30, 17.1%, 81.9%);
+}
+html.koyu .es-oy {
+  background: hsl(219, 45%, 13.8%);
+}
+html.koyu .df-durum {
+  background: hsl(40, 15.4%, 19.5%);
+}
+html.koyu .df-durum.aktif {
+  background: hsl(44, 45%, 24.6%);
+}
+html.koyu .df-durum.tamam {
+  background: hsl(120, 22.1%, 17.5%);
+}
+html.koyu .df-durum.basarisiz {
+  background: hsl(0, 36.4%, 16.5%);
+}
+html.koyu .es-df {
+  border-bottom: 1px solid hsl(39, 19.1%, 27%);
+}
+html.koyu .es-ini-liste li.hedefte {
+  background: hsl(9, 34.9%, 20.6%);
+  outline: 2px solid #a0322a;
+}
+html.koyu .zp-vurdu {
+  color: hsl(123, 41.6%, 77.9%);
+}
+html.koyu .zp-iska {
+  color: hsl(4, 52.6%, 75.2%);
+}
+html.koyu .zp-serbest {
+  border-bottom: 1px solid hsl(38, 14.5%, 29.5%);
+}
+html.koyu .zp-serbest button {
+  border: 1px solid hsl(37, 9.7%, 40%);
+  background: hsl(40, 29.3%, 14.5%);
+}
+html.koyu .zp-hedef {
+  color: hsl(4, 52.6%, 75.2%);
+}
+html.koyu .zp-hedef button {
+  border: none;
+  background: none;
+  color: hsl(4, 52.6%, 75.2%);
+}
+html.koyu #es-ini-yan {
+  background: hsl(43, 45%, 12.8%);
+  border: 1px solid hsl(38, 14%, 37.9%);
+}
+html.koyu .es-ini-yan-ust b {
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu .es-ini-dikey li {
+  background: hsl(40, 22.5%, 15.9%);
+  border-left: 4px solid #8b1e1e;
+}
+html.koyu .es-ini-dikey li.sirada {
+  background: hsl(44, 45%, 24.6%);
+}
+html.koyu .es-ini-dikey li.hedefte {
+  background: hsl(9, 34.9%, 20.6%);
+  outline: 2px solid #a0322a;
+}
+html.koyu .es-ini-dikey i {
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu .es-ini-no {
+  color: hsl(36, 22.6%, 77.9%);
+}
+html.koyu .es-ini-deger {
+  background: hsl(39, 18.3%, 21.8%);
+}
+html.koyu .es-can {
+  background: hsl(0, 0%, 19.3%);
+}
+html.koyu .hr-sahne {
+  background: hsl(43, 16.3%, 19.4%);
+}
+html.koyu .hr-jeton {
+  border: 3px solid hsl(0, 0%, 20%);
+  color: #fff;
+}
+html.koyu .hr-jeton.sirada {
+  border-color: hsl(46, 40%, 40.7%);
+}
+html.koyu .hr-jeton.ben {
+  border-color: hsl(204, 40%, 32.1%);
+}
+html.koyu .hr-jeton.hedef {
+  outline: 3px dashed hsl(9, 40%, 41%);
+}
+html.koyu .hr-can > span {
+  background: #4caf50;
+  color: #2b2118;
+}
+html.koyu .hr-zoom button {
+  border: 1px solid #888;
+  background: hsl(43, 45%, 12.8%);
+}
+html.koyu .tp-kart {
+  background: hsl(43, 45%, 12.8%);
+  border: 2px solid #8b1e1e;
+}
+html.koyu .tp-kart.tehdit {
+  border-color: #5a2a8b;
+  background: hsl(270, 45%, 12.9%);
+}
+html.koyu .tp-vurdu {
+  color: hsl(4, 52.6%, 75.2%);
+}
+html.koyu .tp-iska {
+  color: hsl(120, 24.6%, 78.2%);
+}
+html.koyu .tp-bekle {
+  color: hsl(36, 22.6%, 77.9%);
+}
+html.koyu .tp-sonuc {
+  background: hsl(39, 20.3%, 17.5%);
+}
+html.koyu .tp-ipucu {
+  color: hsl(36, 22.6%, 77.9%);
+}
+html.koyu .zp-etkiler {
+  border-bottom: 1px solid hsl(39, 16.3%, 29.8%);
+}
+html.koyu .zp-chip.eksi {
+  border-color: #b33;
+  color: hsl(0, 57%, 78.1%);
+}
+html.koyu .ini-etki {
+  background: hsl(109, 17%, 16.9%);
+  color: hsl(112, 45.8%, 82.9%);
+}
+html.koyu .ini-etki.eksi {
+  background: hsl(0, 25.7%, 16.5%);
+  color: hsl(0, 53.5%, 79.5%);
+}
+html.koyu .tp-kisi-kutu {
+  background: hsl(40, 45%, 13.6%);
+  color: inherit;
+  border: 2px solid #7a2e1f;
+}
+html.koyu .zp-eko {
+  border: 1px solid hsl(40, 14.7%, 38.4%);
+  background: hsla(0, 0%, 12%, 0.5);
+}
+html.koyu .eko-k {
+  border: 1px solid hsl(0, 0%, 42%);
+  background: hsl(0, 0%, 12%);
+}
+html.koyu .eko-k.var {
+  border-color: #2e7d32;
+  background: hsl(125, 17.7%, 15.6%);
+}
+html.koyu .eko-k.asim {
+  border-color: #b33;
+  background: hsl(0, 31.2%, 14.8%);
+}
+html.koyu .ka-link:hover {
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu .olcek-sec select {
+  border: 1px solid hsl(38, 14%, 37.9%);
+  background: hsl(43, 45%, 12.8%);
+  color: hsl(31, 24.2%, 84.8%);
+}
+
+/* ---- css/dm.css */
+html.koyu body.dm {
+  background: hsl(40, 20.6%, 18.4%);
+}
+html.koyu .sekme {
+  border: 1px solid hsla(0, 0%, 20%, 0.45);
+  background: hsla(0, 0%, 12%, 0.12);
+  color: #fff;
+}
+html.koyu .sekme.aktif {
+  background: hsl(43, 45%, 12.8%);
+  color: hsl(0, 58%, 78.1%);
+  border-color: hsl(43, 40%, 20.8%);
+}
+html.koyu #zar-kaydi {
+  background: hsl(43, 45%, 12.8%);
+  border: 1px solid hsl(39, 12.9%, 32.4%);
+}
+html.koyu #zar-kaydi h3 {
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu .dm-mod-d {
+  border: none;
+  background: hsl(40, 23.5%, 17%);
+}
+html.koyu .dm-kayit li {
+  border-bottom: 1px solid hsl(39, 19.1%, 27%);
+}
+html.koyu .dm-kayit-alt {
+  color: hsl(34, 16.1%, 74.7%);
+}
+html.koyu .dm-kayit-alt strong {
+  color: hsl(29, 19.9%, 84.6%);
+}
+html.koyu .dm-kayit li.nat20 {
+  background: hsl(105, 21.2%, 15.7%);
+}
+html.koyu .dm-kayit li.nat20 strong {
+  color: hsl(120, 43.9%, 78.5%);
+}
+html.koyu .dm-kayit li.nat1 {
+  background: hsl(6, 32.1%, 15%);
+}
+html.koyu .dm-kayit li.nat1 strong {
+  color: hsl(3, 64.2%, 74.6%);
+}
+html.koyu .dm-arac {
+  background: hsl(43, 45%, 12.8%);
+  border: 1px solid hsl(39, 12.9%, 32.4%);
+}
+html.koyu .dm-arac select {
+  border: 1px solid hsl(39, 11.9%, 36.6%);
+}
+html.koyu .dm-kart {
+  background: hsl(43, 45%, 12.8%);
+  border: 1px solid hsl(39, 12.9%, 32.4%);
+  border-top: 4px solid #8b1e1e;
+}
+html.koyu .dm-kart.dusmus {
+  border-top-color: #555;
+  background: hsl(38, 14.1%, 15.8%);
+}
+html.koyu .dm-kart-ust h3 {
+  color: hsl(29, 19.9%, 84.6%);
+}
+html.koyu .dm-alt {
+  color: hsl(34, 16.1%, 74.7%);
+}
+html.koyu .dm-kutu {
+  border: 1px solid hsl(39, 15.1%, 30%);
+  background: hsl(40, 27%, 14.2%);
+}
+html.koyu .dm-kutu small {
+  color: hsl(35, 14.8%, 72.1%);
+}
+html.koyu .dm-ilham.var {
+  background: hsl(48, 45%, 18.4%);
+  border-color: #d4a017;
+}
+html.koyu .dm-ilham.var b {
+  color: hsl(43, 79.8%, 75.8%);
+}
+html.koyu .dm-hp-bar {
+  background: hsl(38, 15.8%, 19.7%);
+}
+html.koyu .dm-hp-bar span {
+  color: hsl(27, 21.1%, 88.9%);
+}
+html.koyu .dm-hp-kontrol input[type] {
+  border: 1px solid hsl(39, 11.9%, 36.6%);
+}
+html.koyu .dm-olum {
+  background: hsl(6, 32.1%, 15%);
+}
+html.koyu .dm-daire {
+  border: 2px solid #3a2f25;
+  background: hsl(0, 0%, 12%);
+}
+html.koyu .dm-durum {
+  border: 1px solid hsl(39, 12.9%, 32.4%);
+  background: hsl(0, 0%, 12%);
+  color: hsl(35, 14.8%, 72.1%);
+}
+html.koyu .dm-durum-sec {
+  color: hsl(35, 14.8%, 72.1%);
+}
+html.koyu .dm-buyu {
+  background: hsl(264, 22.5%, 14.2%);
+  border: 1px solid hsl(262, 17.7%, 26.6%);
+}
+html.koyu .dm-yuva span:first-child {
+  color: hsl(256, 22.9%, 75%);
+}
+html.koyu .dm-zarlar summary {
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu .dm-grup > span {
+  color: hsl(35, 14.8%, 72.1%);
+}
+html.koyu .dm-zar {
+  border: 1px solid hsl(39, 12.9%, 32.4%);
+  background: hsl(40, 27%, 14.2%);
+}
+html.koyu .dm-zar:hover {
+  background: hsl(40, 30.6%, 20.1%);
+  border-color: #c9952a;
+}
+html.koyu .dm-not {
+  border: 1px dashed hsl(39, 11.9%, 36.6%);
+  background: hsl(49, 45%, 14.3%);
+}
+html.koyu .dm-bos {
+  background: hsl(43, 45%, 12.8%);
+  border: 2px dashed hsl(39, 11.9%, 36.6%);
+  color: hsl(32, 18%, 79.8%);
+}
+html.koyu .dm-bos h3 {
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu .ini-tablo {
+  background: hsl(43, 45%, 12.8%);
+  border: 1px solid hsl(39, 12.9%, 32.4%);
+}
+html.koyu .ini-tablo td {
+  border-bottom: 1px solid hsl(39, 19.1%, 27%);
+}
+html.koyu .ini-tablo tr.sirada td {
+  background: hsl(45, 45%, 18%);
+}
+html.koyu .ini-tablo tr.oyuncu .ini-ad {
+  color: hsl(213, 57.2%, 78%);
+}
+html.koyu .ini-tablo input[type] {
+  border: 1px solid hsl(39, 12.9%, 32.4%);
+}
+html.koyu .ini-ok {
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu .ini-ad small {
+  color: hsl(35, 14.8%, 72.1%);
+}
+html.koyu .dm-zar-panel {
+  background: hsl(43, 45%, 12.8%);
+  border: 1px solid hsl(39, 12.9%, 32.4%);
+}
+html.koyu .dm-zar-panel h2 {
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu input#zar-ifade {
+  border: 1px solid hsl(39, 11.9%, 36.6%);
+}
+html.koyu .y-sol {
+  background: hsl(43, 45%, 12.8%);
+  border: 1px solid hsl(39, 12.9%, 32.4%);
+}
+html.koyu .y-satir {
+  border: none;
+  border-bottom: 1px solid hsl(39, 19.1%, 27%);
+  background: none;
+}
+html.koyu .y-satir:hover {
+  background: hsl(41, 28.8%, 16.2%);
+}
+html.koyu .y-kd {
+  color: hsl(35, 14.8%, 72.1%);
+}
+html.koyu .stat-blok {
+  background: hsl(42, 36.4%, 14.3%);
+  border: 1px solid hsl(39, 12.9%, 32.4%);
+  border-top: 5px solid #8b1e1e;
+  border-bottom: 5px solid #8b1e1e;
+  color: hsl(27, 24.5%, 87.2%);
+}
+html.koyu .stat-blok h3 {
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu .stat-blok h3 small {
+  color: hsl(35, 14.8%, 72.1%);
+}
+html.koyu .stat-blok h4 {
+  color: hsl(0, 58%, 78.1%);
+  border-bottom: 1px solid #8b1e1e;
+}
+html.koyu .stat-blok b {
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu .sb-tur {
+  color: hsl(32, 18%, 79.8%);
+}
+html.koyu .sb-kaynak {
+  background: hsl(38, 15.8%, 19.7%);
+}
+html.koyu .sb-kaynak.PHB {
+  background: hsl(214, 27%, 15.8%);
+  color: hsl(213, 57.2%, 78%);
+}
+html.koyu .sb-kaynak.Özel {
+  background: hsl(270, 25.3%, 15.5%);
+  color: hsl(251, 36%, 75.4%);
+}
+html.koyu .sb-puanlar small {
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu .sb-puanlar b {
+  color: hsl(27, 24.5%, 87.2%);
+}
+html.koyu .sb-puanlar .dm-zar.kurt {
+  background: hsl(265, 20.8%, 14.8%);
+}
+html.koyu .sb-atak {
+  background: hsl(40, 30.6%, 20.1%);
+}
+html.koyu .sb-hasar {
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu .y-ozel {
+  background: hsl(43, 45%, 12.8%);
+  border: 1px solid hsl(39, 12.9%, 32.4%);
+}
+html.koyu .y-ozel summary {
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu .y-form label {
+  color: hsl(35, 14.8%, 72.1%);
+}
+html.koyu .y-link {
+  border: none;
+  background: none;
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu .dm-kaynaklar small {
+  color: hsl(34, 16.1%, 74.7%);
+}
+html.koyu .dm-kaynaklar {
+  background: hsl(39, 33.4%, 15.3%);
+  border-color: hsl(40, 21.7%, 29.9%);
+}
+html.koyu .dm-tp {
+  color: hsl(34, 16.1%, 74.7%);
+}
+html.koyu .dm-rozet {
+  background: #d79b22;
+  color: #fff;
+}
+html.koyu .k-ozet {
+  background: hsl(43, 45%, 12.8%);
+  border: 1px solid hsl(39, 12.9%, 32.4%);
+}
+html.koyu .k-bar {
+  background: hsl(38, 15.8%, 19.7%);
+}
+html.koyu .k-cizgi small {
+  color: hsl(32, 18%, 79.8%);
+}
+html.koyu .z-Çokkolay,
+html.koyu .z-— {
+  background: hsl(106, 14.3%, 20.8%);
+  color: hsl(120, 32.7%, 81.4%);
+}
+html.koyu .z-Kolay {
+  background: #8fc48a;
+  color: #173d17;
+}
+html.koyu .z-Orta {
+  background: #e9c75a;
+  color: #4a3800;
+}
+html.koyu .z-Zor {
+  background: #e08a3c;
+  color: #fff;
+}
+html.koyu .dm-arac.oto {
+  background: hsl(41, 24.8%, 16.3%);
+  border-color: #d79b22;
+}
+html.koyu .k-oto-not {
+  color: hsl(32, 22.9%, 82.6%);
+  background: hsl(43, 45%, 12.8%);
+  border: 1px dashed #d79b22;
+}
+html.koyu .sp-eylem {
+  border-bottom: 1px dashed hsl(39, 12.9%, 32.4%);
+}
+html.koyu .sp-baslik {
+  color: hsl(0, 53.5%, 79.5%);
+}
+html.koyu .sp-son {
+  background: hsl(45, 45%, 18%);
+}
+html.koyu .sp-durum select,
+html.koyu .sp-satir select {
+  border: 1px solid hsl(39, 11.9%, 36.6%);
+}
+html.koyu .sp-sure {
+  background: hsl(272, 23.2%, 15.6%);
+  border: 1px solid hsl(270, 16.3%, 31.6%);
+}
+html.koyu .sp-sil {
+  border: none;
+  background: none;
+  color: hsl(0, 53.5%, 79.5%);
+}
+html.koyu .ini-durum {
+  background: hsl(272, 23.2%, 15.6%);
+  color: hsl(270, 39.3%, 79.9%);
+}
+html.koyu .ar-kutu {
+  background: hsl(43, 45%, 12.8%);
+  border: 1px solid hsl(39, 12.9%, 32.4%);
+}
+html.koyu .ar-kutu h2 small {
+  color: hsl(34, 16.1%, 74.7%);
+}
+html.koyu .ar-satir select,
+html.koyu .ar-kime select,
+html.koyu .sp-durum select,
+html.koyu .sp-satir select {
+  border: 1px solid hsl(39, 11.9%, 36.6%);
+}
+html.koyu .ar-sonuc {
+  background: hsl(41, 31.7%, 14.9%);
+  border-left: 3px solid #b08d57;
+}
+html.koyu .ar-isimler span {
+  background: hsl(40, 20.6%, 18.4%);
+}
+html.koyu #gn-metin {
+  border: 1px solid hsl(39, 11.9%, 36.6%);
+}
+html.koyu .ar-gunluk-liste li {
+  border-bottom: 1px solid hsl(39, 19.1%, 27%);
+}
+html.koyu .ar-gunluk-liste li.gn-oturum {
+  color: hsl(0, 53.5%, 79.5%);
+}
+html.koyu .ar-gunluk-liste li.gn-ganimet {
+  background: hsl(46, 45%, 15.2%);
+}
+html.koyu .ar-gunluk-liste li.gn-npc {
+  background: hsl(219, 45%, 13.5%);
+}
+html.koyu .gn-ust {
+  color: hsl(34, 16.1%, 74.7%);
+}
+html.koyu .df-liste {
+  background: hsl(43, 45%, 12.8%);
+  border: 1px solid hsl(39, 12.9%, 32.4%);
+}
+html.koyu .df-liste li {
+  border-bottom: 1px solid hsl(39, 19.1%, 27%);
+}
+html.koyu .df-liste li:hover {
+  background: hsl(40, 28.4%, 16.1%);
+}
+html.koyu .df-liste li.secili {
+  background: hsl(45, 45%, 18%);
+}
+html.koyu .df-liste li.kapali b {
+  color: hsl(35, 14.8%, 72.1%);
+}
+html.koyu .df-duzen,
+html.koyu .df-bos {
+  background: hsl(43, 45%, 12.8%);
+  border: 1px solid hsl(39, 12.9%, 32.4%);
+}
+html.koyu .df-etiket {
+  color: hsl(33, 19.4%, 77.5%);
+}
+html.koyu .df-duzen textarea {
+  border: 1px solid hsl(39, 11.9%, 36.6%);
+}
+html.koyu .df-onizleme {
+  border-top: 1px dashed hsl(39, 12.9%, 32.4%);
+}
+html.koyu .df-onizleme h4 {
+  color: hsl(0, 53.5%, 79.5%);
+}
+html.koyu .df-link {
+  border: none;
+  background: hsl(40, 20.6%, 18.4%);
+  color: hsl(213, 57.2%, 78%);
+}
+html.koyu .df-link.yok {
+  color: hsl(35, 14.8%, 72.1%);
+}
+html.koyu .dm-kayit-hasar small {
+  color: hsl(123, 41.6%, 77.9%);
+}
+html.koyu .dm-katlanir {
+  background: hsl(43, 45%, 12.8%);
+  border: 1px solid hsl(39, 12.9%, 32.4%);
+}
+html.koyu .dm-katlanir > summary {
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu .dm-baslik {
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu .hr-arac {
+  background: hsl(43, 45%, 12.8%);
+  border: 1px solid hsl(39, 12.9%, 32.4%);
+}
+html.koyu .hr-yan {
+  background: hsl(43, 45%, 12.8%);
+  border: 1px solid hsl(39, 12.9%, 32.4%);
+}
+html.koyu .hr-yan li.sirada {
+  background: hsl(44, 45%, 24.6%);
+}
+html.koyu .sb-buyu .buyu-ad {
+  background: none;
+  color: hsl(10, 53.5%, 79.5%);
+}
+html.koyu .ini-etki {
+  background: hsl(109, 17%, 16.9%);
+  color: hsl(112, 45.8%, 82.9%);
+}
+html.koyu .ini-etki.eksi {
+  background: hsl(0, 25.7%, 16.5%);
+  color: hsl(0, 53.5%, 79.5%);
+}
+html.koyu .oz-bar {
+  background: hsl(39, 21.5%, 19%);
+}
+
+/* ---- css/koyu_ek.css (elle) */
+html.koyu body { background: #14110e; }
+html.koyu .tema-dugme { min-width: 34px; }
+}

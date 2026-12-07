@@ -1,0 +1,1049 @@
+/* DM Paneli: oyuncu karakterlerini (JSON) yükle, CP/yuva/durum takibi, zar ve inisiyatif. */
+'use strict';
+
+const DM_ANAHTAR = 'dnd5e-dm-v1';
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+let dm = { karsilasma: { liste: [], kisi: 4, seviye: 1 }, ozelYaratiklar: [], secYaratik: 'Kurt', yaratikAra: '', yaratikKaynak: '', karakterler: [], sekme: 'grup', ini: { liste: [], sira: 0, tur: 1 }, kayit: [], zarModu: 'normal', sonId: 0 };
+let acikSayfa = null;
+
+function dmKaydet() { try { localStorage.setItem(DM_ANAHTAR, JSON.stringify(dm)); } catch (e) { /* yoksay */ } }
+function dmYukle() { try { const v = localStorage.getItem(DM_ANAHTAR); if (v) dm = Object.assign(dm, JSON.parse(v)); } catch (e) { /* yoksay */ } dm.karsilasma = dm.karsilasma || { liste: [], kisi: 4, seviye: 1 }; dm.ozelYaratiklar = dm.ozelYaratiklar || []; }
+/* durumlar ve yorgunluk karakterin oyun verisinde (ch.oyun) tutulur; böylece JSON ve çevrimiçi oturumla birlikte gider */
+function kDurum(k) {
+  const o = k.ch.oyun = k.ch.oyun || {};
+  if (!Array.isArray(o.durumlar)) o.durumlar = Array.isArray(k.durumlar) ? k.durumlar.slice() : [];
+  if (o.yorgunluk === undefined && k.yorgunluk) o.yorgunluk = k.yorgunluk;
+  delete k.durumlar; delete k.yorgunluk;
+  return o;
+}
+const yeniId = () => 'k' + (++dm.sonId) + '_' + Date.now().toString(36);
+const kBul = id => dm.karakterler.find(k => k.id === id);
+function yolAyarla(obj, yol, deger) { const p = yol.split('.'); let o = obj; for (let i = 0; i < p.length - 1; i++) { if (o[p[i]] == null || typeof o[p[i]] !== 'object') o[p[i]] = {}; o = o[p[i]]; } o[p[p.length - 1]] = deger; }
+function yolOku(obj, yol) { return yol.split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj); }
+function hesaplaK(k) { return hesapla(Object.assign(yeniKarakter(), k.ch)); }
+function mevcutHP(k, s) { const o = k.ch.oyun || {}; return o.hp === undefined || o.hp === '' ? s.hp : +o.hp; }
+
+/* ------------------------------------------------------------ ZAR */
+function zarAt(n) { return 1 + Math.floor(Math.random() * n); }
+function ifadeAt(ifade) {
+  const temiz = String(ifade).replace(/\s+/g, '').toLowerCase().replace(/^d/, '1d');
+  if (!/^[+-]?(\d*d\d+|\d+)([+-](\d*d\d+|\d+))*$/.test(temiz)) return null;
+  let toplam = 0; const parca = [];
+  temiz.replace(/([+-]?)(\d*)d(\d+)|([+-]?)(\d+)/g, (m, i1, adet, yuz, i2, sabit) => {
+    if (yuz) {
+      const a = parseInt(adet || '1'), y = parseInt(yuz), isr = i1 === '-' ? -1 : 1;
+      const zarlar = Array.from({ length: Math.min(a, 100) }, () => zarAt(y));
+      toplam += isr * zarlar.reduce((x, z) => x + z, 0);
+      parca.push(`${i1 || ''}${a}d${y}[${zarlar.join(',')}]`);
+    } else if (sabit) { const v = parseInt(sabit) * (i2 === '-' ? -1 : 1); toplam += v; parca.push((v >= 0 && parca.length ? '+' : '') + v); }
+    return m;
+  });
+  return { toplam, detay: parca.join(' ') };
+}
+function d20At(bonus, kim, ne, mod = dm.zarModu) {
+  const a = zarAt(20), b = zarAt(20);
+  const secilen = mod === 'avantaj' ? Math.max(a, b) : mod === 'dezavantaj' ? Math.min(a, b) : a;
+  const toplam = secilen + bonus;
+  kayitEkle({ kim, ne: ne + (mod !== 'normal' ? ` (${mod})` : ''), detay: `d20[${mod === 'normal' ? a : a + ',' + b}] ${isaret(bonus)}`, toplam, nat: secilen });
+  return toplam;
+}
+function kayitEkle(x) { dm.kayit.unshift(Object.assign({ zaman: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) }, x)); dm.kayit = dm.kayit.slice(0, 80); }
+
+/* ------------------------------------------------------------ GRUP */
+function kartHTML(k) {
+  const ch = Object.assign(yeniKarakter(), k.ch); k.ch = ch;
+  const s = hesapla(ch); const o = ch.oyun || {};
+  const hp = mevcutHP(k, s), gec = parseInt(o.gecici) || 0;
+  const oran = Math.max(0, Math.min(100, Math.round(hp / s.hp * 100)));
+  const renk = hp === 0 ? '#555' : oran > 50 ? '#3c8d3c' : oran > 25 ? '#d79b22' : '#c0392b';
+  const durumlar = kDurum(k).durumlar;
+  const b = (() => { const tb = (s.tumBuyu || []).filter(x => !x.sadeceIrk); return tb.length ? Object.assign({}, tb[0], { yuvalar: (tb.find(x => x.yuvalar && x.yuvalar.length) || { yuvalar: [] }).yuvalar, pakt: (tb.find(x => x.pakt) || {}).pakt || null, arkanum: (tb.find(x => x.pakt) || {}).arkanum || [] }) : s.buyu; })();
+  let yuvalar = '';
+  if (b && !b.sadeceIrk) {
+    const yk = o.yuva || {};
+    const daire = (anahtar, n, kullanilan) => Array.from({ length: n }, (_, i) => `<span class="dm-daire${i < (kullanilan || 0) ? ' dolu' : ''}" data-eylem="yuva" data-id="${k.id}" data-anahtar="${anahtar}" data-i="${i}" title="Kullanıldı / geri al"></span>`).join('');
+    if (b.pakt) yuvalar += `<div class="dm-yuva"><span>Pakt (${b.pakt.seviye}. sv)</span>${daire('pakt', b.pakt.adet, o.pakt)}</div>`;
+    (b.arkanum || []).forEach(l => (yuvalar += `<div class="dm-yuva"><span>Arkanum ${l}</span>${daire('yuva.ark' + l, 1, yk['ark' + l])}</div>`));
+    (b.yuvalar || []).forEach((n, i) => (yuvalar += `<div class="dm-yuva"><span>${i + 1}. sv</span>${daire('yuva.' + (i + 1), n, yk[i + 1])}</div>`));
+  }
+  const kul = o.kaynak || {}, kal = o.kalan || {};
+  const kaynakH = (s.kaynaklar || []).map(r => r.sayi
+    ? `<div class="dm-yuva"><span title="${esc(r.not)}">${esc(r.ad)}</span><input type="number" class="dm-kalan" data-kalan="${k.id}" data-r="${r.id}" value="${kal[r.id] ?? r.max}" min="0" max="${r.max}"> / ${r.max}<small>${r.yenilenme === 'kisa' ? '☕' : '🌙'}</small></div>`
+    : `<div class="dm-yuva"><span title="${esc(r.not)}">${esc(r.ad)}</span>${Array.from({ length: r.max }, (_, i) => `<span class="dm-daire${i < (kul[r.id] || 0) ? ' dolu' : ''}" data-eylem="yuva" data-id="${k.id}" data-anahtar="kaynak.${r.id}" data-i="${i}"></span>`).join('')}<small>${r.yenilenme === 'kisa' ? '☕' : '🌙'}${r.not ? ' ' + esc(r.not) : ''}</small></div>`).join('');
+  const xp = parseInt(ch.xp) || 0;
+  const kurtarma = YETENEKLER.map(y => `<button class="dm-zar" data-eylem="zarKurtarma" data-id="${k.id}" data-y="${y}" title="${YETENEK_AD[y]} kurtarması">${YETENEK_KISA[y]} <b>${isaret(s.kurtarma[y])}</b>${s.kurtarmaP.has(y) ? '•' : ''}</button>`).join('');
+  const yetenek = YETENEKLER.map(y => `<button class="dm-zar" data-eylem="zarYetenek" data-id="${k.id}" data-y="${y}" title="${YETENEK_AD[y]} kontrolü">${YETENEK_KISA[y]} ${s.puan[y]} <b>${isaret(s.mod[y])}</b></button>`).join('');
+  const beceri = TUM_BECERILER.slice().sort((a, c) => BECERILER[a].ad.localeCompare(BECERILER[c].ad, 'tr')).map(bk => `<button class="dm-zar${s.beceri[bk].uzman ? ' uzman' : ''}" data-eylem="zarBeceri" data-id="${k.id}" data-b="${bk}">${BECERILER[bk].ad} <b>${isaret(s.beceri[bk].bonus)}</b></button>`).join('');
+  const saldiri = s.saldirilar.map((a, i) => `<button class="dm-zar" data-eylem="zarSaldiri" data-id="${k.id}" data-i="${i}" title="${esc(a.not)}">${esc(a.ad)} <b>${a.atak !== null && a.atak !== undefined ? isaret(a.atak) : esc(a.kz)}</b> · ${esc(a.hasar)}</button>`).join('');
+  return `<article class="dm-kart${hp === 0 ? ' dusmus' : ''}">
+    <header class="dm-kart-ust">
+      <div><h3>${esc(ch.ad || 'İsimsiz')}</h3><div class="dm-alt">${esc(s.alt.ad || s.irk.ad)} ${esc(sinifYazi(s))}${ch.oyuncu ? ' · <i>' + esc(ch.oyuncu) + '</i>' : ''}</div></div>
+      <div class="dm-kart-dugmeler">
+        <button class="dugme kucuk" data-eylem="sayfa" data-id="${k.id}" title="Karakter sayfasını aç">📄</button>
+        <button class="dugme kucuk" data-eylem="indir" data-id="${k.id}" title="Güncel JSON'u indir">💾</button>
+        <button class="dugme kucuk" data-eylem="kisaK" data-id="${k.id}" title="Kısa dinlenme">☕</button>
+        <button class="dugme kucuk" data-eylem="uzunK" data-id="${k.id}" title="Uzun dinlenme">🌙</button>
+        <button class="dugme kucuk" data-eylem="kaldir" data-id="${k.id}" title="Panelden kaldır">✕</button>
+      </div>
+    </header>
+    <div class="dm-tp">TP <b>${xp}</b>${s.sonrakiTP ? ` / ${s.sonrakiTP}` : ''}${s.seviyeAtlayabilir ? ' <span class="dm-rozet" title="Oyuncu Karakter Oluşturucu\'da \'Seviye atla\' ile yükseltir, sonra yeni JSON\'u size verir.">⬆ Seviye atlayabilir</span>' : ''}</div>
+    <div class="dm-istat">
+      <div class="dm-kutu zs"><small>ZS</small><b>${s.zs}</b></div>
+      <div class="dm-kutu"><small>İnisiyatif</small><b>${isaret(s.inisiyatif)}</b></div>
+      <div class="dm-kutu"><small>Hız</small><b>${s.hiz}</b></div>
+      <button class="dm-kutu dm-ilham${o.ilham ? ' var' : ''}" data-eylem="ilham" data-id="${k.id}" title="${o.ilham ? 'İlhamı var: oyuncu bir d20 atışını yeniden atabilir. Tıkla: ilhamı geri al' : 'Tıkla: bu oyuncuya ilham ver (iyi rol yapma, akıllıca hamle...)'}"><small>İlham</small><b>${o.ilham ? '★' : '☆'}</b></button>
+      <div class="dm-kutu"><small>Pasif Algı</small><b>${s.pasifAlgi}</b></div>
+      <div class="dm-kutu"><small>P. Sezgi</small><b>${s.pasifSezgi}</b></div>
+      <div class="dm-kutu"><small>P. Araştırma</small><b>${s.pasifAras}</b></div>
+    </div>
+    <div class="dm-hp">
+      <div class="dm-hp-bar"><div style="width:${oran}%;background:${renk}"></div><span>CP ${hp} / ${s.hp}${gec ? ` · +${gec} geçici` : ''}</span></div>
+      <div class="dm-hp-kontrol"><input type="number" min="0" data-miktar="${k.id}" placeholder="miktar">
+        <button class="dugme kucuk kirmizi" data-eylem="hasar" data-id="${k.id}">− Hasar</button>
+        <button class="dugme kucuk yesil" data-eylem="iyiles" data-id="${k.id}">+ İyileş</button>
+        <button class="dugme kucuk" data-eylem="gecici" data-id="${k.id}">Geçici CP</button></div>
+      ${hp === 0 ? `<div class="dm-olum">Ölüm kurtarmaları — Başarı: ${[0, 1, 2].map(i => `<span class="dm-daire yesil${i < (o.olumB || 0) ? ' dolu' : ''}" data-eylem="olum" data-id="${k.id}" data-t="olumB" data-i="${i}"></span>`).join('')}
+        Başarısızlık: ${[0, 1, 2].map(i => `<span class="dm-daire kirmizi${i < (o.olumF || 0) ? ' dolu' : ''}" data-eylem="olum" data-id="${k.id}" data-t="olumF" data-i="${i}"></span>`).join('')}
+        <button class="dugme kucuk" data-eylem="zarOlum" data-id="${k.id}">🎲 Ölüm kurtarması</button></div>` : ''}
+    </div>
+    <div class="dm-durumlar">${DURUMLAR.map(d => `<button class="dm-durum${durumlar.includes(d) ? ' aktif' : ''}" data-eylem="durum" data-id="${k.id}" data-d="${d}" title="${esc(DURUM_ACIKLAMA[d])}">${d}</button>`).join('')}
+      <label class="dm-durum-sec">Yorgunluk <select data-yorgunluk="${k.id}">${[0, 1, 2, 3, 4, 5, 6].map(n => `<option${(kDurum(k).yorgunluk || 0) === n ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+      ${b ? `<button class="dm-durum kons${k.kons ? ' aktif' : ''}" data-eylem="kons" data-id="${k.id}" title="Konsantrasyon gerektiren bir büyü sürdürüyor">◎ Konsantrasyon</button>` : ''}</div>
+    ${b ? `<div class="dm-buyu"><div>Büyü KZ <b>${b.dc}</b> · Saldırı <b>${isaret(b.atak)}</b>${k.kons ? ` · <button class="dm-zar" data-eylem="zarKons" data-id="${k.id}">🎲 Konsantrasyon (DAY ${isaret(s.kurtarma.CON)})</button>` : ''}</div>${yuvalar}</div>` : ''}
+    ${kaynakH ? `<div class="dm-buyu dm-kaynaklar"><div><b>Sınıf kaynakları</b> <small>(☕ kısa, 🌙 uzun dinlenmede yenilenir)</small></div>${kaynakH}</div>` : ''}
+    <details class="dm-zarlar" open><summary>Zarlar</summary>
+      <div class="dm-grup"><span>Kurtarma</span>${kurtarma}</div>
+      <div class="dm-grup"><span>Yetenek</span>${yetenek}</div>
+      <div class="dm-grup"><span>Saldırı</span>${saldiri}</div>
+    </details>
+    <details class="dm-zarlar"><summary>Beceriler</summary><div class="dm-grup">${beceri}</div></details>
+    <textarea class="dm-not" data-not="${k.id}" rows="2" placeholder="DM notu (yalnızca bu panelde)">${esc(k.dmNot || '')}</textarea>
+  </article>`;
+}
+
+function grupHTML() {
+  const kartlar = dm.karakterler.map(kartHTML).join('');
+  return `<section class="dm-arac">
+      <button class="dugme ana" data-eylem="ice">📂 Oyuncu JSON'larını yükle</button>
+      <button class="dugme" data-eylem="ktListe" title="Bu tarayıcıda Karakter Oluşturucu'da kayıtlı karakterler">📚 Kayıtlı karakterlerden ekle</button>
+      <button class="dugme" data-eylem="grupIni">⚔ Grup inisiyatifi at</button>
+      <span class="dm-arac-grup">Herkese: <select id="grup-beceri">${TUM_BECERILER.map(b => `<option value="${b}"${b === 'perception' ? ' selected' : ''}>${BECERILER[b].ad}</option>`).join('')}${YETENEKLER.map(y => `<option value="kurtarma:${y}">${YETENEK_AD[y]} kurtarması</option>`).join('')}</select>
+        <button class="dugme" data-eylem="grupZar">🎲 At</button></span>
+      <button class="dugme" data-eylem="grupKisa">☕ Herkese kısa dinlenme</button>
+      <button class="dugme" data-eylem="grupUzun">🌙 Herkese uzun dinlenme</button>
+      <button class="dugme" data-eylem="hepsiniIndir">💾 Tümünü indir</button>
+    </section>
+    ${dm.karakterler.length ? `<div class="dm-kartlar">${kartlar}</div>` : `<div class="dm-bos"><h3>Henüz oyuncu yok</h3><p>Oyuncularınızdan Karakter Oluşturucu'daki <b>"Dışa aktar (.json)"</b> dosyalarını isteyin ve <b>"Oyuncu JSON'larını yükle"</b> ile ekleyin (birden çok dosya seçebilir ya da bu sayfaya sürükleyip bırakabilirsiniz).</p>
+      <p>Oyun sonunda her kartın 💾 düğmesiyle güncel hâli (CP, harcanan yuvalar, eşyalar) indirilip oyuncuya geri verilebilir.</p></div>`}`;
+}
+
+/* ------------------------------------------------------------ İNİSİYATİF */
+/* --- hedef / süreli durum yardımcıları */
+function iniHedefler() {
+  const h = dm.karakterler.map(k => ({ v: 'k:' + k.id, ad: k.ch.ad || 'Karakter' }));
+  dm.ini.liste.forEach(x => { if (!x.kid) h.push({ v: 'm:' + x.ad, ad: x.ad }); });
+  return h;
+}
+function hedefCoz(v) {
+  if (!v) return null;
+  if (v.startsWith('k:')) { const k = kBul(v.slice(2)); return k ? { k, ad: k.ch.ad, zs: hesaplaK(k).zs } : null; }
+  const x = dm.ini.liste.find(z => !z.kid && z.ad === v.slice(2));
+  return x ? { x, ad: x.ad, zs: x.zs } : null;
+}
+/* inisiyatifteki adla hedef (canavar ya da oyuncu karakteri) */
+function hedefAdla(ad) {
+  const ie = dm.ini.liste.find(z => z.ad === ad);
+  const kk = ie && ie.kid ? kBul(ie.kid) : dm.karakterler.find(z => z.ch.ad === ad);
+  return kk ? { k: kk, ad: kk.ch.ad } : ie ? { x: ie, ad: ie.ad } : null;
+}
+/* ---- büyüyle verilen durumlar (oyuncunun Hold Person'ı vb.) */
+/* canavar kurtarması: yaratığın kurtarma bonusu, durumları, Büyü Direnci */
+function canavarKurtarma(ie, yet, kz, buyuya) {
+  const y = ie.yad ? yaratikBul(ie.yad) : null;
+  const bonus = y ? yKurtarma(y, yet) : 0;
+  const e = durumEtkisi({ durumlar: ie.durumlar || [], yorgunluk: 0 }, 'kurtarma', yet);
+  const av = [...e.av], dez = [...e.dez];
+  if (buyuya && y && (y.ozellikler || []).some(o => /Büyü Direnci/.test(o[0]))) av.push('büyü direnci');
+  const mod = av.length && !dez.length ? 'avantaj' : dez.length && !av.length ? 'dezavantaj' : 'normal';
+  const a = 1 + Math.floor(Math.random() * 20), c = 1 + Math.floor(Math.random() * 20);
+  const nat = mod === 'avantaj' ? Math.max(a, c) : mod === 'dezavantaj' ? Math.min(a, c) : a;
+  const ekK = typeof tpCanavarEk === 'function' ? tpCanavarEk(ie, 'kurtarma') : null; // Bane / Bless
+  const toplam = nat + bonus + (ekK ? ekK.toplam : 0);
+  const basari = !e.oto && toplam >= kz;
+  const detay = e.oto ? `(${e.oto}: otomatik başarısız)` : `d20[${mod === 'normal' ? a : a + ',' + c}]${bonus >= 0 ? '+' : ''}${bonus}${mod !== 'normal' ? ' (' + mod + ')' : ''}`;
+  return { toplam, basari, detay: detay + (ekK ? ekK.detay : ''), oto: !!e.oto, nat };
+}
+function buyuDurumVer(ie, durumlar, bilgi) {
+  ie.durumlar = ie.durumlar || []; ie.buyuDurum = ie.buyuDurum || [];
+  const verilen = [];
+  durumlar.forEach(d => {
+    if (!ie.durumlar.includes(d)) { ie.durumlar.push(d); verilen.push(d); }
+    else if (ie.buyuDurum.some(z => z.d === d)) verilen.push(d);
+    else return; // DM'in elle verdiği durum: dokunma
+    ie.buyuDurum = ie.buyuDurum.filter(z => !(z.d === d && z.buyu === bilgi.buyu && z.esId === bilgi.esId));
+    ie.buyuDurum.push(Object.assign({ d, t: Date.now() }, bilgi));
+  });
+  return verilen;
+}
+function buyuDurumKaldir(ie, kayitlar, neden) {
+  ie.buyuDurum = (ie.buyuDurum || []).filter(z => !kayitlar.includes(z));
+  const giden = [...new Set(kayitlar.map(z => z.d))].filter(d => !ie.buyuDurum.some(z => z.d === d));
+  ie.durumlar = (ie.durumlar || []).filter(d => !giden.includes(d));
+  if (giden.length) kayitEkle({ kim: ie.ad, ne: `Artık ${giden.join(', ')} değil`, detay: neden, toplam: '✓', oyuncu: true });
+}
+/* canavarın sırası bitince: "her turunun sonunda" kurtarmayı tekrarla */
+function buyuDurumTurSonu(ie) {
+  if (!ie || !(ie.buyuDurum || []).length) return;
+  ie.buyuDurum = ie.buyuDurum.filter(z => (ie.durumlar || []).includes(z.d)); // DM elle kaldırdıysa
+  const gruplar = {};
+  ie.buyuDurum.filter(z => z.tekrar).forEach(z => { const k = z.buyu + '|' + z.esId; (gruplar[k] = gruplar[k] || []).push(z); });
+  Object.values(gruplar).forEach(L => {
+    const z = L[0]; const r = canavarKurtarma(ie, z.yet, z.kz, true);
+    kayitEkle({ kim: ie.ad, ne: `${z.buyu}: tur sonu ${YETENEK_KISA[z.yet]} kurtarması`, detay: `${r.detay}${r.oto ? '' : ' = ' + r.toplam} (KZ ${z.kz}) → ${r.basari ? 'başarılı' : 'başarısız'}`, toplam: r.oto ? '✗' : r.toplam, oyuncu: true });
+    if (r.basari) buyuDurumKaldir(ie, L, `${z.buyu} etkisinden kurtuldu`);
+  });
+}
+/* büyücünün konsantrasyonu bitince o büyünün durumlarını kaldır; değişiklik olduysa true */
+function buyuDurumKonsKontrol() {
+  let degisti = false;
+  (dm.ini.liste || []).forEach(ie => {
+    if (ie.buyuDurum) ie.buyuDurum = ie.buyuDurum.filter(z => (ie.durumlar || []).includes(z.d));
+    const L = (ie.buyuDurum || []).filter(z => z.kons);
+    const bitti = L.filter(z => {
+      const k = dm.karakterler.find(x => x.ch && x.ch.esId === z.esId);
+      const kons = k ? ((k.ch.oyun || {}).kons || '') : '';
+      if (kons === z.buyu) { z.goruldu = true; return false; }
+      return z.goruldu || Date.now() - (z.t || 0) > 8000;
+    });
+    if (bitti.length) { buyuDurumKaldir(ie, bitti, `${bitti[0].kim || 'Büyücü'}: ${bitti[0].buyu} konsantrasyonu bitti`); degisti = true; }
+  });
+  return degisti;
+}
+function hedefIyiles(h, miktar) {
+  if (miktar <= 0) return;
+  if (h.k) { const o = h.k.ch.oyun = h.k.ch.oyun || {}; const s = hesaplaK(h.k); o.hp = Math.min(s.hp, mevcutHP(h.k, s) + miktar); return; }
+  if (h.x.hp != null) h.x.hp = Math.min(h.x.maxhp ?? Infinity, h.x.hp + miktar);
+}
+function hedefHasar(h, miktar) {
+  if (h.k) { hpDegistir(h.k, miktar, 'hasar'); return mevcutHP(h.k, hesaplaK(h.k)); }
+  if (h.x.hp != null) h.x.hp = Math.max(0, h.x.hp - miktar);
+  return h.x.hp;
+}
+function hedefDurum(h, d, ekle) {
+  const hedef = h.k ? kDurum(h.k) : h.x; hedef.durumlar = hedef.durumlar || [];
+  if (ekle) { if (!hedef.durumlar.includes(d)) hedef.durumlar.push(d); }
+  else hedef.durumlar = hedef.durumlar.filter(z => z !== d);
+}
+function hasarAt(ifade, kritik) {
+  const m = /^(\d*)d(\d+)(.*)$/.exec(ifade);
+  if (kritik && m) { const r = ifadeAt(`${(parseInt(m[1]) || 1) * 2}d${m[2]}${m[3]}`); if (r) return r; }
+  return ifadeAt(ifade);
+}
+function sureKontrol() {
+  const sirada = dm.ini.liste[dm.ini.sira];
+  dm.ini.sureler = (dm.ini.sureler || []).filter(su => {
+    const bitti = dm.ini.tur > su.bitisTur || (dm.ini.tur === su.bitisTur && sirada && sirada.ad === su.sahip);
+    if (!bitti) return true;
+    const h = hedefCoz(su.hedef); if (h) hedefDurum(h, su.durum, false);
+    kayitEkle({ kim: su.hedefAd, ne: su.durum + ' sona erdi', detay: `${su.sure} tur doldu`, toplam: '⏱' });
+    return false;
+  });
+}
+function iniIlerle() {
+  if (!dm.ini.liste.length) return;
+  buyuDurumTurSonu(dm.ini.liste[dm.ini.sira]);
+  dm.ini.sira++; if (dm.ini.sira >= dm.ini.liste.length) { dm.ini.sira = 0; dm.ini.tur++; }
+  dm.ini.sonHasar = null; sureKontrol();
+}
+function siradakiPanel() {
+  const x = dm.ini.liste[dm.ini.sira];
+  const hedefler = iniHedefler();
+  const hSecim = (id, sec) => `<select id="${id}"><option value="">— hedef —</option>${hedefler.map(h => `<option value="${esc(h.v)}"${h.v === sec ? ' selected' : ''}>${esc(h.ad)}</option>`).join('')}</select>`;
+  let eylem = '';
+  const y = x && x.yad ? yaratikBul(x.yad) : null;
+  if (y && (y.eylemler || []).length) {
+    const sh = dm.ini.sonHasar;
+    eylem = `<div class="sp-eylem"><div class="sp-baslik"><b>Sıradaki: ${esc(x.ad)}</b> — eylem seç, hedefe saldır</div>
+      <div class="sp-satir">Hedef: ${hSecim('sp-hedef', dm.ini.sonHedef)}</div>
+      <div class="sp-satir">${y.eylemler.map((a, i) => `<button class="dugme kucuk" data-eylem="sirEylem" data-e="${i}" title="${esc(a[1] || '')}">🎲 ${esc(a[0])}${a[2] !== null && a[2] !== undefined ? ' ' + isaret(a[2]) : ''}${a[3] ? ' · ' + esc(a[3]) : ''}</button>`).join('')}</div>
+      ${sh ? `<div class="sp-satir sp-son">Son hasar: <b>${sh.miktar}</b> <small>(${esc(sh.ne)})</small>
+        <button class="dugme kucuk" data-eylem="sonHasarUygula" data-k="1">Hedefe uygula</button>
+        <button class="dugme kucuk" data-eylem="sonHasarUygula" data-k="0.5" title="Kurtarmayı başardıysa">Yarısını uygula</button></div>` : ''}
+      ${typeof tpDmBuyuHTML === 'function' ? tpDmBuyuHTML(x, y) : ''}
+      <p class="bilgi">İsabet bonusu olan eylemlerde hedefin ZS'si ile karşılaştırılır; isabet ederse hasar otomatik düşülür (doğal 20 = kritik, zarlar iki kat). Kurtarma isteyen eylemlerde hasar atılır, sonra "Hedefe uygula" / "Yarısını uygula" kullanılır.</p></div>`;
+  }
+  const sureler = (dm.ini.sureler || []).map((su, i) => {
+    const kalan = su.bitisTur - dm.ini.tur;
+    return `<span class="sp-sure">${esc(su.hedefAd)}: <b>${esc(su.durum)}</b> <small>(${kalan > 0 ? kalan + ' tur' : 'bu tur'}, ${esc(su.sahip)} sırasında biter)</small> <button class="sp-sil" data-eylem="sureSil" data-i="${i}" title="Kaldır">✕</button></span>`;
+  }).join('');
+  return `${eylem}<div class="sp-durum"><b>Süreli durum:</b> ${hSecim('sd-hedef', '')}
+      <select id="sd-durum">${DURUMLAR.map(d => `<option>${d}</option>`).join('')}</select>
+      <input id="sd-tur" type="number" min="1" max="100" value="1" title="Kaç tur"> tur
+      <button class="dugme kucuk" data-eylem="sureEkle">Ekle</button>
+      <small>Sıradaki yaratığın (${x ? esc(x.ad) : '—'}) turunda başlar, o kadar tur sonra aynı sırada otomatik kalkar.</small>
+      ${sureler ? `<div class="sp-sureler">${sureler}</div>` : ''}</div>`;
+}
+function iniSirala() { dm.ini.liste.sort((a, b) => b.deger - a.deger || (b.bonus || 0) - (a.bonus || 0)); }
+function iniHTML() {
+  const L = dm.ini.liste;
+  const satirlar = L.map((x, i) => {
+    let hpH = '', zs = x.zs ?? '';
+    if (x.kid) {
+      const k = kBul(x.kid);
+      if (k) { const s = hesaplaK(k); hpH = `${mevcutHP(k, s)} / ${s.hp}`; zs = s.zs; }
+    } else hpH = `<input type="number" class="ini-hp" data-ini-hp="${i}" value="${x.hp ?? ''}"> / ${x.maxhp ?? '—'}`;
+    return `<tr class="${i === dm.ini.sira ? 'sirada' : ''}${x.kid ? ' oyuncu' : ''}${x.hp === 0 && !x.kid ? ' olu' : ''}">
+      <td class="ini-ok">${i === dm.ini.sira ? '▶' : ''}</td>
+      <td><input type="number" class="ini-deger" data-ini-deger="${i}" value="${x.deger}"></td>
+      <td class="ini-ad">${x.yad && yaratikBul(x.yad) ? `<button class="y-link" data-eylem="yGoster" data-yad="${esc(x.yad)}" data-kim="${esc(x.ad)}" title="İstatistik bloğunu aç">${esc(x.ad)}</button>` : esc(x.ad)}${x.kid ? ' <small>oyuncu</small>' : ''}${(() => { const kk = x.kid && kBul(x.kid); const dz = kk ? kDurum(kk).durumlar : (x.durumlar || []); return dz.length ? ' ' + dz.map(d => `<span class="ini-durum" title="${esc(DURUM_ACIKLAMA[d] || '')}">${esc(d)}</span>`).join('') : ''; })()}${typeof tpEtkiEtiket === 'function' ? tpEtkiEtiket(x) : ''}</td>
+      <td>${zs}</td><td>${hpH}</td>
+      <td>${x.kid ? '' : `<input type="number" class="ini-miktar" data-ini-miktar="${i}" placeholder="hasar"><button class="dugme kucuk" data-eylem="iniHasar" data-i="${i}">−</button>`}</td>
+      <td><input type="text" class="ini-not" data-ini-not="${i}" value="${esc(x.not || '')}" placeholder="not / durum"></td>
+      <td><button class="dugme kucuk" data-eylem="iniSil" data-i="${i}">✕</button></td></tr>`;
+  }).join('');
+  return `<section class="dm-arac">
+      <button class="dugme ana" data-eylem="iniSonraki">Sıradaki ▶</button>
+      <button class="dugme" data-eylem="iniOnceki">◀ Önceki</button>
+      <span class="dm-tur">Tur: <b>${dm.ini.tur}</b> · Sıra: <b>${L[dm.ini.sira] ? esc(L[dm.ini.sira].ad) : '—'}</b></span>
+      <button class="dugme" data-eylem="grupIni">⚔ Oyuncuların inisiyatifini at</button>
+      <button class="dugme" data-eylem="iniTemizle">Temizle</button>
+      <label class="es-sec" title="Çevrimiçi oyuncular: sırası gelmeden, eylemi/bonusu/hareketi bitince saldırı, büyü ve yürüme engellenir"><input type="checkbox" data-es-ayar="turKurali"${dm.turKurali !== false ? ' checked' : ''}> Tur kuralları</label>
+    </section>
+    <section class="dm-arac ekle">
+      <b>Canavar / NPC ekle:</b> <small>(hazır yaratıklar için 🐉 Yaratıklar sekmesi)</small>
+      <input id="m-ad" placeholder="Ad (ör. Goblin)"> <input id="m-bonus" type="number" placeholder="İnis. bonusu" value="0">
+      <input id="m-hp" placeholder="CP (ör. 7 veya 2d6)"> <input id="m-zs" type="number" placeholder="ZS"> <input id="m-adet" type="number" value="1" min="1" max="20" title="Adet">
+      <button class="dugme" data-eylem="canavarEkle">Ekle ve inisiyatif at</button>
+    </section>
+    ${dm.ini.liste.length ? `<section class="dm-arac sp">${siradakiPanel()}</section>` : ''}
+    <table class="ini-tablo"><thead><tr><th></th><th>İnis.</th><th>Ad</th><th>ZS</th><th>CP</th><th>Hasar</th><th>Not</th><th></th></tr></thead><tbody>${satirlar || '<tr><td colspan="8" class="dm-bos-hucre">Liste boş. Oyuncuları ekleyip inisiyatif atın veya canavar ekleyin.</td></tr>'}</tbody></table>`;
+}
+
+/* ------------------------------------------------------------ ZAR SEKMESİ */
+function zarHTML() {
+  return `<section class="dm-zar-panel">
+    <h2>Zar At</h2>
+    <div class="dm-zar-satir"><input id="zar-ifade" placeholder="ör. 2d6+3, d20+5, 4d6" value="1d20"><button class="dugme ana" data-eylem="ifadeAt">🎲 At</button></div>
+    <div class="dm-zar-satir">${[4, 6, 8, 10, 12, 20, 100].map(n => `<button class="dugme zar-dugme" data-eylem="hizliZar" data-n="${n}">d${n}</button>`).join('')}</div>
+    <p class="bilgi">d20 atışlarında (kurtarma, beceri, saldırı) sağ üstteki mod kullanılır: Normal / Avantaj / Dezavantaj.</p>
+  </section>`;
+}
+
+/* ------------------------------------------------------------ YARATIKLAR */
+const yMod = p => Math.floor((p - 10) / 2);
+const tumYaratiklar = () => [...YARATIKLAR, ...(dm.ozelYaratiklar || [])];
+const yaratikBul = ad => (dm.ozelYaratiklar || []).find(y => y.ad === ad) || YARATIK_BUL[ad];
+const KD_SAYI = kd => (kd.includes('/') ? 1 / +kd.split('/')[1] : +kd);
+function yKurtarma(y, k) {
+  const i = YETENEKLER.indexOf(k);
+  const m = new RegExp(YETENEK_KISA[k] + '\\s*([+−-]\\d+)').exec(y.kurtarma || '');
+  return m ? parseInt(m[1].replace('−', '-')) : yMod(y.puan[i]);
+}
+function yaratikZar(y, tip, k, kim) {
+  if (!y) return;
+  if (tip === 'yetenek') d20At(yMod(y.puan[YETENEKLER.indexOf(k)]), kim, YETENEK_AD[k] + ' kontrolü');
+  else if (tip === 'kurtarma') d20At(yKurtarma(y, k), kim, YETENEK_AD[k] + ' kurtarması');
+  else if (tip === 'saldiri') {
+    const a = y.eylemler[+k];
+    if (a[2] !== null && a[2] !== undefined) d20At(a[2], kim, a[0]);
+    const hm = a[3] && /^(\d*d\d+(?:[+-]\d+)?|\d+)/.exec(a[3]);
+    if (hm) { const r = ifadeAt(hm[1]); if (r) kayitEkle({ kim, ne: a[0] + ' hasarı', detay: r.detay + ' ' + a[3].replace(/^\S+\s*/, ''), toplam: Math.max(0, r.toplam) }); }
+  }
+}
+function statBlokHTML(y, kim) {
+  const ad = kim || y.ad;
+  const ozn = (et, v) => (v ? `<div><b>${et}</b> ${esc(v)}</div>` : '');
+  const buyuLink = t => esc(t).replace(new RegExp('\\b(' + (y.buyuler || ['@@']).map(b => b.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\\b', 'g'), m => `<button class="buyu-ad" data-detay="${m}">${m}</button>`);
+  return `<div class="stat-blok">
+    <h3>${esc(ad)}${kim && kim !== y.ad ? ` <small>(${esc(y.ad)})</small>` : ''} <small>${esc(y.en || '')}</small></h3>
+    <div class="sb-tur">${esc(y.tur)} · <span class="sb-kaynak ${y.kaynak}">${y.kaynak === 'PHB' ? 'PHB Ek D' : y.kaynak}</span></div>
+    <div class="sb-cizgi"></div>
+    <div><b>Zırh Sınıfı</b> ${y.zs}${y.zsNot ? ' (' + esc(y.zsNot) + ')' : ''}</div>
+    <div><b>Can Puanı</b> ${y.hp}${y.hpZar ? ' (' + esc(y.hpZar) + ')' : ''}</div>
+    <div><b>Hız</b> ${esc(y.hiz)}</div>
+    <div class="sb-cizgi"></div>
+    <div class="sb-puanlar">${YETENEKLER.map((k, i) => `<div><small>${YETENEK_KISA[k]}</small><b>${y.puan[i]}</b>
+      <button class="dm-zar" data-eylem="yZar" data-yad="${esc(y.ad)}" data-kim="${esc(ad)}" data-tip="yetenek" data-k="${k}" title="${YETENEK_AD[k]} kontrolü">${isaret(yMod(y.puan[i]))}</button>
+      <button class="dm-zar kurt" data-eylem="yZar" data-yad="${esc(y.ad)}" data-kim="${esc(ad)}" data-tip="kurtarma" data-k="${k}" title="${YETENEK_AD[k]} kurtarması">K ${isaret(yKurtarma(y, k))}</button></div>`).join('')}</div>
+    <div class="sb-cizgi"></div>
+    ${ozn('Kurtarma', y.kurtarma)}${ozn('Beceriler', y.beceri)}${ozn('Zayıflık', y.zayif)}${ozn('Direnç', y.direnc)}${ozn('Hasar bağışıklığı', y.bagisik)}${ozn('Durum bağışıklığı', y.durumBagisik)}${ozn('Duyular', y.duyu)}${ozn('Diller', y.dil || '—')}
+    <div><b>Zorluk</b> ${esc(y.kd)} (${y.xp} TP)</div>
+    ${(y.ozellikler || []).length ? '<div class="sb-cizgi"></div>' + y.ozellikler.map(o => `<p><b><i>${esc(o[0])}.</i></b> ${buyuLink(o[1])}</p>`).join('') : ''}
+    ${typeof tpYaratikBuyuHTML === 'function' ? tpYaratikBuyuHTML(y, kim) : ''}
+    ${(y.eylemler || []).length ? '<h4>Eylemler</h4>' + y.eylemler.map((a, i) => `<p><b><i>${esc(a[0])}.</i></b> ${a[2] !== null && a[2] !== undefined ? `<span class="sb-atak">${isaret(a[2])} isabet</span> ` : ''}${esc(a[1])}${a[3] ? ` <span class="sb-hasar">Hasar: ${esc(a[3])}</span>` : ''}
+      ${a[2] !== null && a[2] !== undefined || a[3] ? `<button class="dm-zar" data-eylem="yZar" data-yad="${esc(y.ad)}" data-kim="${esc(ad)}" data-tip="saldiri" data-k="${i}">🎲 At</button>` : ''}</p>`).join('') : ''}
+  </div>`;
+}
+function yaratikListeHTML() {
+  const ara = (dm.yaratikAra || '').toLocaleLowerCase('tr');
+  const L = tumYaratiklar().filter(y => (!dm.yaratikKaynak || y.kaynak === dm.yaratikKaynak) && (!ara || (y.ad + ' ' + (y.en || '') + ' ' + y.tur).toLocaleLowerCase('tr').includes(ara)))
+    .sort((a, b) => KD_SAYI(a.kd) - KD_SAYI(b.kd) || a.ad.localeCompare(b.ad, 'tr'));
+  return L.map(y => `<button class="y-satir${y.ad === dm.secYaratik ? ' aktif' : ''}" data-eylem="ySec" data-yad="${esc(y.ad)}"><span>${esc(y.ad)} <small>${esc(y.en || '')}</small></span><span class="y-kd">Zorluk ${esc(y.kd)}</span></button>`).join('') || '<p class="dm-bos-hucre">Sonuç yok.</p>';
+}
+function ozelYaratikOku() {
+  const v = id => (document.getElementById(id) || {}).value?.trim() || '';
+  const ad = v('o-ad'); if (!ad) { alert('Ad gerekli.'); return null; }
+  if (YARATIK_BUL[ad]) { alert('Bu ad hazır bir yaratıkta kullanılıyor; farklı bir ad verin.'); return null; }
+  const puan = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'].map(k => parseInt(v('o-' + k)) || 10);
+  const satirlar = id => v(id).split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+  const eylemler = satirlar('o-eylem').map(l => { const p = l.split('|').map(x => x.trim()); const at = p[1] ? parseInt(p[1].replace('−', '-')) : NaN; return [p[0] || 'Saldırı', p[3] || '', isNaN(at) ? null : at, p[2] || null]; });
+  const ozellikler = satirlar('o-ozellik').map(l => { const i = l.indexOf(':'); return i > 0 ? [l.slice(0, i).trim(), l.slice(i + 1).trim()] : [l, '']; });
+  const hpZar = v('o-hpzar');
+  const hp = parseInt(v('o-hp')) || (hpZar ? Math.round(ifadeOrtalama(hpZar)) : 1);
+  const kd = v('o-kd') || '0';
+  return { ad, en: '', kaynak: 'Özel', tur: v('o-tur') || 'Yaratık', zs: parseInt(v('o-zs')) || 10, zsNot: '', hp, hpZar, hiz: v('o-hiz') || '30 ft', puan, kd, xp: KD_XP[kd] ?? 0,
+    beceri: v('o-beceri'), duyu: v('o-duyu'), dil: v('o-dil'), ozellikler, eylemler };
+}
+function ifadeOrtalama(ifade) {
+  let t = 0; String(ifade).replace(/\s+/g, '').replace(/([+-]?)(\d*)d(\d+)|([+-]?)(\d+)/g, (m, i1, a, y, i2, s) => { if (y) t += (i1 === '-' ? -1 : 1) * (+(a || 1)) * (+y + 1) / 2; else if (s) t += (i2 === '-' ? -1 : 1) * +s; return m; });
+  return t;
+}
+function yaratikHTML() {
+  const y = yaratikBul(dm.secYaratik) || YARATIKLAR[0];
+  dm.secYaratik = y.ad;
+  const oz = y.kaynak === 'Özel';
+  return `<div class="y-duzen">
+    <section class="y-sol">
+      <input id="y-ara" type="search" placeholder="Ara (ör. kurt, goblin, wolf)" value="${esc(dm.yaratikAra || '')}">
+      <select id="y-kaynak"><option value="">Tümü (${tumYaratiklar().length})</option><option value="PHB"${dm.yaratikKaynak === 'PHB' ? ' selected' : ''}>PHB Ek D (familiar, binek, Wild Shape)</option><option value="SRD"${dm.yaratikKaynak === 'SRD' ? ' selected' : ''}>Temel canavarlar</option><option value="Özel"${dm.yaratikKaynak === 'Özel' ? ' selected' : ''}>Kendi yaratıklarım</option></select>
+      <div id="y-liste" class="y-liste">${yaratikListeHTML()}</div>
+    </section>
+    <section class="y-sag">
+      <div class="dm-arac">
+        <b>İnisiyatife ekle:</b> <input id="y-adet" type="number" min="1" max="20" value="1" title="Adet"> adet
+        <select id="y-hpmod"><option value="ort">CP: ortalama (${y.hp})</option><option value="zar"${y.hpZar ? '' : ' disabled'}>CP: zarla (${esc(y.hpZar || '—')})</option></select>
+        <button class="dugme ana" data-eylem="yIniEkle">⚔ Ekle ve inisiyatif at</button>
+        ${oz ? '<button class="dugme" data-eylem="yOzelSil">Bu yaratığı sil</button>' : ''}
+      </div>
+      ${statBlokHTML(y)}
+      <details class="y-ozel"${oz ? ' open' : ''}><summary>➕ Kendi yaratığını ekle${oz ? ' / düzenle' : ''}</summary>
+        <div class="y-form">
+          <label>Ad<input id="o-ad" value="${oz ? esc(y.ad) : ''}"></label>
+          <label>Tür<input id="o-tur" placeholder="Orta insansı" value="${oz ? esc(y.tur) : ''}"></label>
+          <label>ZS<input id="o-zs" type="number" value="${oz ? y.zs : ''}"></label>
+          <label>CP<input id="o-hp" type="number" value="${oz ? y.hp : ''}"></label>
+          <label>CP zarı<input id="o-hpzar" placeholder="3d8+3" value="${oz ? esc(y.hpZar) : ''}"></label>
+          <label>Hız<input id="o-hiz" placeholder="30 ft" value="${oz ? esc(y.hiz) : ''}"></label>
+          <label>Zorluk (KZ)<input id="o-kd" placeholder="1/2" value="${oz ? esc(y.kd) : ''}"></label>
+          ${YETENEKLER.map((k, i) => `<label>${YETENEK_KISA[k]}<input id="o-${k}" type="number" value="${oz ? y.puan[i] : 10}"></label>`).join('')}
+          <label class="genis">Beceriler<input id="o-beceri" placeholder="Algı +3, Gizlilik +4" value="${oz ? esc(y.beceri) : ''}"></label>
+          <label class="genis">Duyular<input id="o-duyu" placeholder="karanlık görüş 60 ft, pasif Algı 12" value="${oz ? esc(y.duyu) : ''}"></label>
+          <label class="genis">Diller<input id="o-dil" value="${oz ? esc(y.dil) : ''}"></label>
+          <label class="tam">Özellikler (her satır: Ad: açıklama)<textarea id="o-ozellik" rows="3">${oz ? esc(y.ozellikler.map(o => o[0] + ': ' + o[1]).join('\n')) : ''}</textarea></label>
+          <label class="tam">Eylemler (her satır: Ad | isabet | hasar | açıklama) — ör. <code>Pala | +4 | 1d6+2 kesici | Yakın dövüş, 5 ft.</code><textarea id="o-eylem" rows="3">${oz ? esc(y.eylemler.map(a => [a[0], a[2] === null ? '' : isaret(a[2]), a[3] || '', a[1]].join(' | ')).join('\n')) : ''}</textarea></label>
+        </div>
+        <button class="dugme ana" data-eylem="yOzelKaydet">Kaydet</button>
+      </details>
+      <p class="bilgi">Ek D yaratıkları familiar (Find Familiar), binek (Find Steed), Druid Wild Shape, Beast Master yoldaşı ve Animate Dead için kullanılır. Değerler SRD 5.1 (CC BY 4.0) ile uyumludur; metinler kısa özettir.</p>
+    </section></div>`;
+}
+
+/* ------------------------------------------------------------ KARŞILAŞMA */
+// DMG: karakter seviyesine göre TP eşikleri [kolay, orta, zor, ölümcül]
+const ESIK = [[25, 50, 75, 100], [50, 100, 150, 200], [75, 150, 225, 400], [125, 250, 375, 500], [250, 500, 750, 1100], [300, 600, 900, 1400], [350, 750, 1100, 1700], [450, 900, 1400, 2100], [550, 1100, 1600, 2400], [600, 1200, 1900, 2800],
+  [800, 1600, 2400, 3600], [1000, 2000, 3000, 4500], [1100, 2200, 3400, 5100], [1250, 2500, 3800, 5700], [1400, 2800, 4300, 6400], [1600, 3200, 4800, 7200], [2000, 3900, 5900, 8800], [2100, 4200, 6300, 9500], [2400, 4900, 7300, 10900], [2800, 5700, 8500, 12700]];
+const CARPANLAR = [0.5, 1, 1.5, 2, 2.5, 3, 4];
+function karsilasmaHesapla() {
+  const K = dm.karsilasma;
+  const seviyeler = dm.karakterler.length ? dm.karakterler.map(k => hesaplaK(k).toplamSeviye) : Array(Math.max(1, +K.kisi || 1)).fill(Math.min(20, Math.max(1, +K.seviye || 1)));
+  const esik = [0, 1, 2, 3].map(i => seviyeler.reduce((t, l) => t + ESIK[l - 1][i], 0));
+  let ham = 0, adet = 0;
+  K.liste.forEach(x => { const y = yaratikBul(x.yad); if (y) { ham += y.xp * x.adet; adet += x.adet; } });
+  let idx = adet <= 1 ? 1 : adet === 2 ? 2 : adet <= 6 ? 3 : adet <= 10 ? 4 : adet <= 14 ? 5 : 6;
+  if (seviyeler.length < 3) idx++; else if (seviyeler.length >= 6) idx--;
+  const carpan = CARPANLAR[Math.max(0, Math.min(6, idx))];
+  const duz = Math.round(ham * carpan);
+  const zorluk = duz >= esik[3] ? 'Ölümcül' : duz >= esik[2] ? 'Zor' : duz >= esik[1] ? 'Orta' : duz >= esik[0] ? 'Kolay' : duz ? 'Çok kolay' : '—';
+  return { seviyeler, esik, ham, adet, carpan, duz, zorluk };
+}
+function tpVer(miktar, tur, neden) {
+  const L = dm.karakterler; if (!L.length) { alert('Panelde oyuncu yok.'); return; }
+  const kisi = tur === 'bolustur' ? Math.floor(miktar / L.length) : miktar;
+  if (!confirm(`${neden}\nHer oyuncuya ${kisi} TP eklensin mi? (${L.length} oyuncu)`)) return;
+  const atlayan = [];
+  L.forEach(k => {
+    const once = hesaplaK(k).seviyeAtlayabilir;
+    k.ch.xp = String((parseInt(k.ch.xp) || 0) + kisi);
+    if (!once && hesaplaK(k).seviyeAtlayabilir) atlayan.push(k.ch.ad);
+  });
+  kayitEkle({ kim: 'Grup', ne: `+${kisi} TP her oyuncuya`, detay: neden, toplam: '🏆' });
+  if (atlayan.length) kayitEkle({ kim: atlayan.join(', '), ne: 'Seviye atlayabilir!', detay: 'Güncel JSON\'u oyuncuya verin; Karakter Oluşturucu\'da "Seviye atla".', toplam: '⬆' });
+}
+/* ---- otomatik karşılaşma */
+const OTO_TURLER = {
+  karisik: ['Karışık', null],
+  goblinoid: ['Goblinoidler', ['Goblin', 'Hobgoblin', 'Bugbear', 'Kurt', 'Kobold', 'Worg']],
+  haydut: ['Haydutlar / insanlar', ['Haydut', 'Haydut Reisi', 'Kabadayı', 'Tarikatçı', 'Rahip Yamağı', 'Gazi Asker', 'Mastif', 'Şövalye', 'Gladyatör', 'Büyücü (Mage)', 'Suikastçı (Assassin)', 'Başbüyücü (Archmage)']],
+  olumsuz: ['Ölümsüzler', ['İskelet', 'Zombi', 'Gulyabani', 'Gölge', 'Hortlak (Specter)', 'Gulyabani Kralı (Ghast)', 'Wight', 'Mumya', 'Hayalet', 'Hayalet Ruh (Wraith)', 'Vampir', 'Mumya Lordu']],
+  hayvan: ['Vahşi hayvanlar', ['Kurt', 'Dev Kurt', 'Kara Ayı', 'Boz Ayı', 'Yaban Domuzu', 'Aslan', 'Kaplan', 'Panter', 'Dev Örümcek', 'Timsah', 'Boğucu Yılan', 'Dev Zehirli Yılan', 'Dev Kırkayak', 'Dev Sıçan', 'Dev Porsuk', 'Baykuşayı']],
+  ork: ['Ork ve gnoll', ['Ork', 'Gnoll', 'Ogre', 'Kurt', 'Dev Kurt', 'Worg']],
+  canavar: ['Canavarlar', ['Harpi', 'Worg', 'Baykuşayı', 'Minotor', 'Mantikor', 'Bulette', 'Medusa', 'Kimera', 'Hidra', 'Behir', 'Gargoyl']],
+  dev: ['Devler ve troller', ['Ogre', 'Çok Başlı Dev (Ettin)', 'Trol', 'Tepe Devi', 'Oni', 'Taş Devi', 'Buz Devi', 'Ateş Devi', 'Fırtına Devi']],
+  ejder: ['Ejderhalar', ['Yalancı Ejder', 'Wyvern', 'Genç Kara Ejderha', 'Genç Yeşil Ejderha', 'Genç Mavi Ejderha', 'Genç Kızıl Ejderha', 'Yetişkin Beyaz Ejderha', 'Yetişkin Kara Ejderha', 'Yetişkin Yeşil Ejderha', 'Kobold']],
+  buyulu: ['İblis, element ve yapılar', ['İmp', 'Kuazit', 'Cehennem Tazısı', 'Gargoyl', 'Toprak Elementali', 'Ateş Elementali', 'Taş Golem', 'Ağaç Adam (Treant)']],
+  ozel: ['Kendi yaratıklarım', 'ozel'],
+};
+const ZORLUK_AD = ['Kolay', 'Orta', 'Zor', 'Ölümcül'];
+function otoAdaylar(tur) {
+  const t = OTO_TURLER[tur] || OTO_TURLER.karisik;
+  if (t[1] === 'ozel') return (dm.ozelYaratiklar || []).filter(y => y.xp > 0);
+  const adlar = t[1] || [...new Set(Object.values(OTO_TURLER).flatMap(x => Array.isArray(x[1]) ? x[1] : []))];
+  return adlar.map(yaratikBul).filter(y => y && y.xp > 0);
+}
+function grupDurumu() {
+  const L = dm.karakterler;
+  if (!L.length) return null;
+  let hpT = 0, dusen = 0, yT = 0, yK = 0, kT = 0, kK = 0;
+  L.forEach(k => {
+    const s = hesaplaK(k), o = k.ch.oyun || {};
+    const hp = mevcutHP(k, s); hpT += Math.max(0, Math.min(1, hp / s.hp)); if (hp <= 0) dusen++;
+    const b = (() => { const tb = (s.tumBuyu || []).filter(x => !x.sadeceIrk); return tb.length ? Object.assign({}, tb[0], { yuvalar: (tb.find(x => x.yuvalar && x.yuvalar.length) || { yuvalar: [] }).yuvalar, pakt: (tb.find(x => x.pakt) || {}).pakt || null, arkanum: (tb.find(x => x.pakt) || {}).arkanum || [] }) : s.buyu; })();
+    if (b && !b.sadeceIrk) {
+      (b.yuvalar || []).forEach((n, i) => { yT += n * (i + 1); yK += Math.max(0, n - ((o.yuva || {})[i + 1] || 0)) * (i + 1); });
+      if (b.pakt) { yT += b.pakt.adet * b.pakt.seviye; yK += Math.max(0, b.pakt.adet - (o.pakt || 0)) * b.pakt.seviye; }
+    }
+    (s.kaynaklar || []).forEach(r => { kT += r.max; kK += r.sayi ? Math.max(0, Math.min(r.max, (o.kalan || {})[r.id] ?? r.max)) : Math.max(0, r.max - ((o.kaynak || {})[r.id] || 0)); });
+  });
+  const hpOran = hpT / L.length, yOran = yT ? yK / yT : null, kOran = kT ? kK / kT : null;
+  const parcalar = [[hpOran, 0.6], [yOran, 0.25], [kOran, 0.15]].filter(p => p[0] !== null);
+  const agirlik = parcalar.reduce((t, p) => t + p[1], 0);
+  const zinde = parcalar.reduce((t, p) => t + p[0] * p[1], 0) / agirlik;
+  return { hpOran, yOran, kOran, dusen, zinde, kisi: L.length };
+}
+function otoKarsilasma() {
+  const K = dm.karsilasma;
+  let hedef = +K.otoZorluk; if (isNaN(hedef)) hedef = 1;
+  const notlar = [];
+  if (K.otoDurum !== false) {
+    const g = grupDurumu();
+    if (g) {
+      const yuz = x => Math.round(x * 100) + '%';
+      const durum = `CP ort. ${yuz(g.hpOran)}${g.yOran !== null ? ', büyü yuvaları ' + yuz(g.yOran) : ''}${g.kOran !== null ? ', kaynaklar ' + yuz(g.kOran) : ''}${g.dusen ? `, ${g.dusen} oyuncu yerde` : ''}`;
+      let dus = g.zinde < 0.35 ? 2 : g.zinde < 0.6 ? 1 : 0;
+      if (g.dusen && g.dusen >= g.kisi / 2) dus = Math.max(dus, 2);
+      const yeni = Math.max(0, hedef - dus);
+      if (yeni !== hedef) notlar.push(`Grubun durumu: ${durum} → ${ZORLUK_AD[hedef]} yerine <b>${ZORLUK_AD[yeni]}</b>.`);
+      else notlar.push(`Grubun durumu: ${durum} → zinde, zorluk değişmedi.`);
+      hedef = yeni;
+    }
+  }
+  const adaylar = otoAdaylar(K.otoTur || 'karisik');
+  if (!adaylar.length) { alert('Bu türde TP\'si olan yaratık yok.' + (K.otoTur === 'ozel' ? ' Önce Yaratıklar sekmesinden kendi yaratığınızı ekleyin.' : '')); return; }
+  const onceki = K.liste; K.liste = [];
+  const r0 = karsilasmaHesapla(); K.liste = onceki;
+  const esik = r0.esik, alt = esik[hedef], ust = hedef < 3 ? esik[hedef + 1] : esik[3] * 1.6;
+  const hedefTP = hedef < 3 ? alt + (ust - alt) * (0.25 + Math.random() * 0.4) : alt * (1.05 + Math.random() * 0.3);
+  const kisi = r0.seviyeler.length;
+  const carpan = n => { let i = n <= 1 ? 1 : n === 2 ? 2 : n <= 6 ? 3 : n <= 10 ? 4 : n <= 14 ? 5 : 6; if (kisi < 3) i++; else if (kisi >= 6) i--; return CARPANLAR[Math.max(0, Math.min(6, i))]; };
+  const rnd = n => Math.floor(Math.random() * n);
+  let enIyi = null;
+  for (let d = 0; d < 1500; d++) {
+    const havuz = adaylar.filter(y => y.xp * carpan(1) <= ust * 1.05);
+    if (!havuz.length) break;
+    const turSay = 1 + rnd(Math.min(3, havuz.length));
+    const secim = [...havuz].sort(() => Math.random() - 0.5).slice(0, turSay).sort((a, b) => b.xp - a.xp);
+    const liste = secim.map((y, i) => ({ yad: y.ad, adet: i === 0 && turSay > 1 ? 1 + rnd(Math.random() < 0.6 ? 2 : 4) : 1 + rnd(Math.random() < 0.6 ? 5 : 9) }));
+    const ham = liste.reduce((t, x) => t + yaratikBul(x.yad).xp * x.adet, 0), adet = liste.reduce((t, x) => t + x.adet, 0);
+    if (adet > 12) continue;
+    const duz = ham * carpan(adet);
+    const bantta = duz >= alt && duz < ust;
+    const puan = Math.abs(duz - hedefTP) / hedefTP + (bantta ? 0 : 1) + (adet > 8 ? 0.15 : 0) + (turSay === 1 && adet > 6 ? 0.1 : 0);
+    if (!enIyi || puan < enIyi.puan) enIyi = { liste, puan, bantta, duz };
+  }
+  if (!enIyi) { alert('Uygun grup bulunamadı.'); return; }
+  if (!enIyi.bantta && enIyi.duz < alt) { // liste zayıf kalıyorsa: en güçlü yaratıktan yeterince
+    const guclu = [...adaylar].sort((a, b) => b.xp - a.xp)[0];
+    for (let n = 1; n <= 12; n++) {
+      const duz = guclu.xp * n * carpan(n);
+      if (Math.abs(duz - hedefTP) < Math.abs(enIyi.duz - hedefTP)) enIyi = { liste: [{ yad: guclu.ad, adet: n }], duz, bantta: duz >= alt && duz < ust };
+    }
+  }
+  K.liste = enIyi.liste;
+  if (!enIyi.bantta) notlar.push(enIyi.duz < alt ? 'Uyarı: bu türdeki hazır yaratıklar bu seviyedeki grup için yeterince güçlü değil; başka bir tür seçin ya da daha güçlü canavarları "Kendi yaratığını ekle" ile girebilirsiniz.' : 'Uyarı: hedef zorluğa tam uyan bir grup bulunamadı; en yakını seçildi.');
+  K.otoNot = `Hedef: <b>${ZORLUK_AD[hedef]}</b> · Tür: ${OTO_TURLER[K.otoTur || 'karisik'][0]}` + (notlar.length ? '<br>' + notlar.join('<br>') : '');
+}
+
+/* Karşılaşma hazırlama + inisiyatif tek sayfada ("⚔ Savaş") */
+function savasHTML() {
+  const K = dm.karsilasma; const r = karsilasmaHesapla();
+  const acik = dm.karsilasmaAcik ?? !dm.ini.liste.length;
+  return `<details class="dm-katlanir" data-katlanir="karsilasma"${acik ? ' open' : ''}><summary>⚖ Karşılaşma hazırla${K.liste.length ? ` — ${K.liste.map(x => x.adet + '× ' + esc(x.yad)).join(', ')} · <span class="k-zorluk z-${r.zorluk.replace(/\s/g, '')}">${r.zorluk}</span>` : ''}</summary>${karsilasmaHTML()}</details>
+    <h2 class="dm-baslik">⚔ İnisiyatif</h2>${iniHTML()}`;
+}
+function karsilasmaHTML() {
+  const K = dm.karsilasma, r = karsilasmaHesapla();
+  const gruplar = [['PHB', 'PHB Ek D'], ['SRD', 'Temel canavarlar'], ['Özel', 'Kendi yaratıklarım']].map(([kk, ad]) => {
+    const L = tumYaratiklar().filter(y => y.kaynak === kk).sort((a, b) => KD_SAYI(a.kd) - KD_SAYI(b.kd) || a.ad.localeCompare(b.ad, 'tr'));
+    return L.length ? `<optgroup label="${ad}">${L.map(y => `<option value="${esc(y.ad)}">${esc(y.ad)} — zorluk ${y.kd}, ${y.xp} TP</option>`).join('')}</optgroup>` : '';
+  }).join('');
+  const satir = K.liste.map((x, i) => { const y = yaratikBul(x.yad); return y ? `<tr><td><button class="y-link" data-eylem="yGoster" data-yad="${esc(y.ad)}">${esc(y.ad)}</button></td><td>${y.kd}</td><td>${y.xp}</td>
+    <td><input type="number" class="ini-deger" data-k-adet="${i}" value="${x.adet}" min="1"></td><td><b>${y.xp * x.adet}</b></td><td><button class="dugme kucuk" data-eylem="kSil" data-i="${i}">✕</button></td></tr>` : ''; }).join('');
+  const etiket = ['Kolay', 'Orta', 'Zor', 'Ölümcül'];
+  const maks = Math.max(r.esik[3] * 1.25, r.duz, 1);
+  const bar = `<div class="k-bar"><div class="k-dolu z-${r.zorluk.replace(/\s/g, '')}" style="width:${Math.min(100, r.duz / maks * 100)}%"></div>${r.esik.map((e, i) => `<span class="k-cizgi" style="left:${e / maks * 100}%"><small>${etiket[i]}<br>${e}</small></span>`).join('')}</div>`;
+  return `<section class="dm-arac">
+      <b>Grup:</b> ${dm.karakterler.length ? dm.karakterler.map(k => `${esc(k.ch.ad || '?')} (${hesaplaK(k).seviye})`).join(', ')
+        : `<label>Oyuncu sayısı <input type="number" id="k-kisi" min="1" max="10" value="${K.kisi}"></label> <label>Ortalama seviye <input type="number" id="k-seviye" min="1" max="20" value="${K.seviye}"></label> <small>(oyuncu yüklerseniz otomatik)</small>`}
+    </section>
+    <section class="dm-arac oto">
+      <b>🎲 Otomatik karşılaşma:</b>
+      <select id="k-oto-zorluk">${ZORLUK_AD.map((z, i) => `<option value="${i}"${(+K.otoZorluk || (K.otoZorluk === undefined ? 1 : 0)) === i ? ' selected' : ''}>${z}</option>`).join('')}</select>
+      <select id="k-oto-tur">${Object.entries(OTO_TURLER).map(([k, v]) => `<option value="${k}"${(K.otoTur || 'karisik') === k ? ' selected' : ''}>${v[0]}</option>`).join('')}</select>
+      <label title="Oyuncuların kalan CP'si, büyü yuvaları ve sınıf kaynaklarına göre zorluğu düşürür"><input type="checkbox" id="k-oto-durum"${K.otoDurum !== false ? ' checked' : ''}> Grubun durumunu hesaba kat</label>
+      <button class="dugme ana" data-eylem="kOto">${K.otoNot ? '🎲 Yeniden oluştur' : '🎲 Oluştur'}</button>
+      ${K.otoNot ? `<div class="k-oto-not">${K.otoNot}</div>` : ''}
+    </section>
+    <section class="dm-arac ekle">
+      <b>Yaratık ekle:</b> <select id="k-yaratik">${gruplar}</select> <input type="number" id="k-adet" value="1" min="1" max="30" title="Adet">
+      <button class="dugme" data-eylem="kEkle">Ekle</button>
+      <button class="dugme" data-eylem="kInidenAl" title="İnisiyatif listesindeki yaratıkları karşılaşmaya al">⚔ İnisiyatiften al</button>
+      <button class="dugme" data-eylem="kTemizle">Temizle</button>
+    </section>
+    <table class="ini-tablo"><thead><tr><th>Yaratık</th><th>Zorluk</th><th>TP</th><th>Adet</th><th>Toplam</th><th></th></tr></thead>
+      <tbody>${satir || '<tr><td colspan="6" class="dm-bos-hucre">Karşılaşmaya yaratık ekleyin.</td></tr>'}</tbody></table>
+    <section class="k-ozet">
+      <div class="k-sonuc"><span>Ham TP <b>${r.ham}</b></span><span>Çarpan <b>×${r.carpan}</b> <small>(${r.adet} yaratık, ${r.seviyeler.length} oyuncu)</small></span><span>Düzeltilmiş <b>${r.duz}</b></span>
+        <span class="k-zorluk z-${r.zorluk.replace(/\s/g, '')}">${r.zorluk}</span></div>
+      ${bar}
+      <p class="bilgi">Zorluk, düzeltilmiş TP'nin grubun eşikleriyle karşılaştırılmasıdır (kalabalık yaratık grupları çarpanla daha zor sayılır). Oyunculara verilen TP ise <b>ham TP</b>'dir.</p>
+      <div class="dm-arac">
+        <button class="dugme ana" data-eylem="kIniyeEkle"${K.liste.length ? '' : ' disabled'}>⚔ Hepsini inisiyatife ekle</button>
+        <button class="dugme ana" data-eylem="tpDagit"${K.liste.length && dm.karakterler.length ? '' : ' disabled'}>🏆 Karşılaşma bitti: ${r.ham} TP'yi bölüştür${dm.karakterler.length ? ` (kişi başı ${Math.floor(r.ham / dm.karakterler.length)})` : ''}</button>
+        <span class="dm-arac-grup">Elle TP: <input type="number" id="tp-miktar" placeholder="miktar"> <select id="tp-tur"><option value="herkese">her oyuncuya</option><option value="bolustur">gruba bölüştür</option></select>
+          <button class="dugme" data-eylem="tpElle"${dm.karakterler.length ? '' : ' disabled'}>Ver</button></span>
+      </div>
+    </section>`;
+}
+
+/* ------------------------------------------------------------ ÇİZİM */
+function ciz() {
+  if (dm.sekme === 'karsilasma') dm.sekme = 'inisiyatif'; // eski kayıtlar: iki sekme birleşti
+  document.querySelectorAll('[data-sekme]').forEach(b => b.classList.toggle('aktif', b.dataset.sekme === dm.sekme));
+  const ic = document.getElementById('icerik');
+  ic.innerHTML = dm.sekme === 'grup' ? grupHTML() : dm.sekme === 'inisiyatif' ? savasHTML() : dm.sekme === 'harita' && typeof haritaDmHTML === 'function' ? haritaDmHTML() : dm.sekme === 'yaratik' ? yaratikHTML() : dm.sekme === 'karsilasma' ? karsilasmaHTML() : dm.sekme === 'araclar' ? araclarHTML() : dm.sekme === 'defter' ? defterHTML() : zarHTML();
+  kayitCiz();
+  dmKaydet();
+  if (dm.sekme === 'harita' && typeof haritaDmSonra === 'function') haritaDmSonra();
+}
+function kayitCiz() {
+  document.getElementById('zar-kaydi').innerHTML = `<div class="dm-mod">${['normal', 'avantaj', 'dezavantaj'].map(m => `<button class="dm-mod-d${dm.zarModu === m ? ' aktif' : ''}" data-eylem="mod" data-m="${m}">${m[0].toUpperCase() + m.slice(1)}</button>`).join('')}</div>
+    <h3>Zar kaydı <button class="dugme kucuk" data-eylem="kayitTemizle">Temizle</button></h3>
+    <ul class="dm-kayit">${dm.kayit.map(x => `<li class="${x.nat === 20 ? 'nat20' : x.nat === 1 ? 'nat1' : ''}"><div><b>${esc(x.kim)}</b> · ${typeof kaLinkle === 'function' ? kaLinkle(x.ne, x.kim) : esc(x.ne)}</div><div class="dm-kayit-alt"><span>${esc(x.detay)}</span><strong>${x.toplam}</strong></div>${x.hid ? `<div class="dm-kayit-hasar">${x.hedef.map(a => { const u = (x.uyg || {})[a]; return u != null ? `<small>✓ ${esc(a)} −${u}${(x.kalan || {})[a] != null ? ` (kalan ${x.kalan[a]})` : ''}</small>${u > Math.floor(x.hasar / 2) ? `<button class="dugme kucuk" data-eylem="kayitHasarGeri" data-h="${x.hid}" data-ad="${esc(a)}" data-mod="yari" title="Yarıya indir (kurtarmayı başardıysa)">½</button>` : ''}<button class="dugme kucuk" data-eylem="kayitHasarGeri" data-h="${x.hid}" data-ad="${esc(a)}" data-mod="geri" title="Uygulanan hasarı geri al">↶</button>` : `<button class="dugme kucuk" data-eylem="kayitHasar" data-h="${x.hid}" data-ad="${esc(a)}" data-k="1" title="Hasarı uygula">−${x.hasar} ${esc(a)}</button><button class="dugme kucuk" data-eylem="kayitHasar" data-h="${x.hid}" data-ad="${esc(a)}" data-k="0.5" title="Yarı hasar (kurtarmayı başardıysa)">½</button>`; }).join(' ')}</div>` : ''}${x.firsat && !x.firsat.yapildi ? `<div class="dm-kayit-hasar"><button class="dugme kucuk ana" data-eylem="firsatSaldir" data-i="${dm.kayit.indexOf(x)}">⚔ Fırsat saldırısı yap</button></div>` : ''}<small>${x.zaman}</small></li>`).join('') || '<li class="dm-bos-hucre">Henüz zar atılmadı.</li>'}</ul>`;
+}
+
+/* ------------------------------------------------------------ İŞLEMLER */
+function hpDegistir(k, miktar, tur) {
+  const s = hesaplaK(k); const o = k.ch.oyun = k.ch.oyun || {};
+  let hp = mevcutHP(k, s), gec = parseInt(o.gecici) || 0;
+  if (tur === 'hasar') {
+    const em = Math.min(gec, miktar); gec -= em; const kalan = miktar - em;
+    if (hp === 0 && kalan > 0) o.olumF = Math.min(3, (o.olumF || 0) + 1);
+    hp = Math.max(0, hp - kalan);
+    if (k.kons && kalan > 0) kayitEkle({ kim: k.ch.ad, ne: `Konsantrasyon kontrolü gerekli (KZ ${Math.max(10, Math.floor(kalan / 2))})`, detay: '', toplam: '!' });
+  } else if (tur === 'iyiles') { hp = Math.min(s.hp, hp + miktar); o.olumB = 0; o.olumF = 0; }
+  else if (tur === 'gecici') gec = Math.max(gec, miktar);
+  o.hp = hp; o.gecici = gec || '';
+}
+function uzunDinlenmeK(k) {
+  const s = hesaplaK(k); const o = k.ch.oyun = k.ch.oyun || {};
+  o.hp = s.hp; o.gecici = ''; o.olumB = 0; o.olumF = 0; o.yuva = {}; o.pakt = 0; o.kons = '';
+  o.canZari = Math.min(s.toplamSeviye, (o.canZari ?? s.toplamSeviye) + Math.max(1, Math.floor(s.toplamSeviye / 2)));
+  k.kons = false;
+  { const od = kDurum(k); if (od.yorgunluk) od.yorgunluk--; }
+  kaynakYenile(k.ch, s, 'uzun');
+}
+function kisaDinlenmeK(k) {
+  const s = hesaplaK(k); const o = k.ch.oyun = k.ch.oyun || {};
+  o.pakt = 0; kaynakYenile(k.ch, s, 'kisa');
+}
+function indir(ad, veri) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(veri, null, 2)], { type: 'application/json' }));
+  a.download = (ad || 'karakter').replace(/[^\wçğıöşüÇĞİÖŞÜ -]/g, '').trim().replace(/\s+/g, '_') + '.json';
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function karakterEkleDM(ch) {
+  const var_ = dm.karakterler.find(k => k.ch.ad && k.ch.ad === ch.ad);
+  if (var_ && confirm(`"${ch.ad}" zaten panelde. Yenisiyle değiştirilsin mi?`)) var_.ch = ch;
+  else if (!var_) dm.karakterler.push({ id: yeniId(), ch, durumlar: [], kons: false, dmNot: '' });
+  ciz();
+}
+function ktListeAc() {
+  const L = kutuphaneOku().liste;
+  modalAc(`<h3>📚 Kayıtlı karakterler</h3><p class="modal-alt">Bu tarayıcıda Karakter Oluşturucu'da kaydedilmiş karakterler. Eklenen karakter panele kopyalanır.</p>
+    <ul class="kt-liste">${L.map(g => { let o = ''; try { const s = hesapla(Object.assign(yeniKarakter(), g.ch)); o = sinifYazi(s, true); } catch (e) { o = ''; } const var_ = dm.karakterler.some(k => k.ch.ad && k.ch.ad === g.ch.ad);
+      return `<li class="kt-satir"><div><b>${esc(g.ch.ad || 'Adsız')}</b><small>${esc(o)}${var_ ? ' · panelde var' : ''}</small></div><button class="dugme ana" data-eylem="ktEkle" data-id="${g.id}">${var_ ? 'Güncelle' : 'Ekle'}</button></li>`; }).join('') || '<li class="kt-satir">Kayıtlı karakter yok.</li>'}</ul>
+    <div class="kt-yedek"><b>Tam yedek</b><p>Tüm karakterleri ve DM paneli verilerini (grup, inisiyatif, karşılaşma, kendi yaratıklarınız) tek dosyaya kaydeder ya da geri yükler.</p>
+      <button class="dugme" data-eylem="yedekAl">💾 Tüm verileri yedekle</button><button class="dugme" data-eylem="yedekYukle">📂 Yedekten geri yükle</button></div>`);
+}
+function dosyalariOku(dosyalar) {
+  [...dosyalar].forEach(f => {
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const veri = JSON.parse(r.result);
+        if (tamYedekMi(veri)) { if (tamYedekYukle(veri)) location.reload(); return; }
+        if (!veri || !veri.sinif || !veri.irk) throw new Error('Bu bir karakter dosyası değil.');
+        karakterEkleDM(Object.assign(yeniKarakter(), veri));
+      } catch (e) { alert(`${f.name} okunamadı: ${e.message}`); }
+    };
+    r.readAsText(f);
+  });
+}
+function grupIni() {
+  dm.ini.liste = dm.ini.liste.filter(x => !x.kid);
+  dm.karakterler.forEach(k => {
+    const s = hesaplaK(k);
+    const deger = d20At(s.inisiyatif, k.ch.ad, 'İnisiyatif', 'normal');
+    dm.ini.liste.push({ ad: k.ch.ad || 'Oyuncu', deger, bonus: s.inisiyatif, kid: k.id });
+  });
+  iniSirala(); dm.ini.sira = 0; dm.ini.tur = 1;
+}
+function buyuDetayGoster(ad) {
+  const bb = BUYU_BUL[ad], d = BUYU_DETAY[ad];
+  if (!bb) return;
+  modalAc(`<h3>${esc(ad)}</h3><p class="modal-alt">${bb.seviye === 0 ? 'Cantrip' : bb.seviye + '. seviye'} · ${OKUL_AD[bb.okul]}${bb.ritual ? ' · ritüel' : ''}${bb.kons ? ' · konsantrasyon' : ''}</p>
+    ${d ? `<dl class="modal-dl"><dt>Yapılış</dt><dd>${esc(d[0])}</dd><dt>Menzil</dt><dd>${esc(d[1])}</dd><dt>Bileşenler</dt><dd>${esc(d[2])}</dd><dt>Süre</dt><dd>${esc(d[3])}</dd></dl><p class="modal-metin">${esc(d[4])}</p>` : ''}`);
+}
+function modalAc(html) { document.getElementById('modal-icerik').innerHTML = html; document.getElementById('modal').hidden = false; }
+function sayfaGoster(k) {
+  acikSayfa = k.id;
+  k.ch = Object.assign(yeniKarakter(), k.ch);
+  document.getElementById('sayfa').innerHTML = sayfaOlustur(k.ch, hesapla(k.ch));
+  document.getElementById('sayfa-baslik').textContent = (k.ch.ad || '') + ' — sarı alanlar düzenlenebilir, değişiklikler panele kaydedilir';
+  document.getElementById('sayfa-goster').hidden = false;
+  document.body.classList.add('onizleme');
+  window.scrollTo(0, 0);
+}
+
+/* ------------------------------------------------------------ OLAYLAR */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-eylem],[data-sekme],[data-detay],[data-esya]');
+  const m = document.getElementById('modal');
+  if (!m.hidden && (e.target === m || e.target.closest('.modal-kapat'))) { m.hidden = true; return; }
+  if (!t) return;
+  if (t.dataset.sekme) { dm.sekme = t.dataset.sekme; ciz(); return; }
+  if (t.dataset.detay) { buyuDetayGoster(t.dataset.detay); return; }
+  if (t.dataset.esya !== undefined && !t.dataset.eylem) { modalAc(esyaDetayHTML(t.dataset.esya)); return; }
+  const ey = t.dataset.eylem, k = t.dataset.id ? kBul(t.dataset.id) : null;
+  const s = k ? hesaplaK(k) : null;
+  const miktar = () => parseInt((document.querySelector(`[data-miktar="${t.dataset.id}"]`) || {}).value) || 0;
+  switch (ey) {
+    case 'ice': document.getElementById('dosya').click(); return;
+    case 'ktListe': ktListeAc(); return;
+    case 'ktEkle': { const g = kutuphaneOku().liste.find(x => x.id === t.dataset.id); if (g) { karakterEkleDM(Object.assign(yeniKarakter(), JSON.parse(JSON.stringify(g.ch)))); document.getElementById('modal').hidden = true; } break; }
+    case 'yedekAl': dmKaydet(); tamYedekAl(); return;
+    case 'yedekYukle': tamYedekDosyaSec(); return;
+    case 'kEkle': {
+      const yad = document.getElementById('k-yaratik').value, adet = Math.max(1, parseInt(document.getElementById('k-adet').value) || 1);
+      const var_ = dm.karsilasma.liste.find(x => x.yad === yad);
+      if (var_) var_.adet += adet; else dm.karsilasma.liste.push({ yad, adet });
+      break;
+    }
+    case 'kSil': dm.karsilasma.liste.splice(+t.dataset.i, 1); break;
+    case 'kTemizle': dm.karsilasma.liste = []; dm.karsilasma.otoNot = ''; break;
+    case 'kOto': otoKarsilasma(); break;
+    case 'kInidenAl': {
+      const say = {};
+      dm.ini.liste.filter(x => x.yad && yaratikBul(x.yad)).forEach(x => (say[x.yad] = (say[x.yad] || 0) + 1));
+      dm.karsilasma.liste = Object.entries(say).map(([yad, adet]) => ({ yad, adet }));
+      if (!dm.karsilasma.liste.length) alert('İnisiyatif listesinde hazır/özel yaratık yok.');
+      break;
+    }
+    case 'kIniyeEkle': {
+      const sirada = dm.ini.liste[dm.ini.sira];
+      dm.karsilasma.liste.forEach(x => {
+        const y = yaratikBul(x.yad); if (!y) return;
+        const ayni = dm.ini.liste.filter(z => z.yad === y.ad).length, bonus = yMod(y.puan[1]);
+        for (let n = 1; n <= x.adet; n++) {
+          const isim = x.adet > 1 || ayni ? `${y.ad} ${ayni + n}` : y.ad;
+          dm.ini.liste.push({ ad: isim, deger: d20At(bonus, isim, 'İnisiyatif', 'normal'), bonus, hp: y.hp, maxhp: y.hp, zs: y.zs, not: '', yad: y.ad });
+        }
+      });
+      iniSirala(); if (sirada) dm.ini.sira = dm.ini.liste.indexOf(sirada);
+      dm.sekme = 'inisiyatif';
+      break;
+    }
+    case 'tpDagit': {
+      const r = karsilasmaHesapla();
+      tpVer(r.ham, 'bolustur', 'Karşılaşma: ' + dm.karsilasma.liste.map(x => x.adet + '× ' + x.yad).join(', '));
+      break;
+    }
+    case 'tpElle': {
+      const m = parseInt(document.getElementById('tp-miktar').value) || 0;
+      if (m) tpVer(m, document.getElementById('tp-tur').value, 'Elle verilen TP');
+      break;
+    }
+    case 'ySec': dm.secYaratik = t.dataset.yad; break;
+    case 'yGoster': { const y = yaratikBul(t.dataset.yad); if (y) modalAc(statBlokHTML(y, t.dataset.kim)); return; }
+    case 'yZar': yaratikZar(yaratikBul(t.dataset.yad), t.dataset.tip, t.dataset.k, t.dataset.kim || t.dataset.yad); kayitCiz(); dmKaydet(); return;
+    case 'yIniEkle': {
+      const y = yaratikBul(dm.secYaratik); if (!y) return;
+      const adet = Math.max(1, Math.min(20, parseInt(document.getElementById('y-adet').value) || 1));
+      const zarla = document.getElementById('y-hpmod').value === 'zar';
+      const ayni = dm.ini.liste.filter(x => x.yad === y.ad).length;
+      const bonus = yMod(y.puan[1]);
+      const sirada = dm.ini.liste[dm.ini.sira];
+      for (let n = 1; n <= adet; n++) {
+        const r = zarla && y.hpZar ? ifadeAt(y.hpZar) : null;
+        const hp = r ? Math.max(1, r.toplam) : y.hp;
+        const isim = adet > 1 || ayni ? `${y.ad} ${ayni + n}` : y.ad;
+        const deger = d20At(bonus, isim, 'İnisiyatif', 'normal');
+        dm.ini.liste.push({ ad: isim, deger, bonus, hp, maxhp: hp, zs: y.zs, not: '', yad: y.ad });
+      }
+      iniSirala(); if (sirada) dm.ini.sira = dm.ini.liste.indexOf(sirada);
+      kayitEkle({ kim: 'DM', ne: `${adet} × ${y.ad} inisiyatife eklendi`, detay: zarla ? 'CP zarla atıldı' : 'ortalama CP', toplam: '✓' });
+      break;
+    }
+    case 'yOzelKaydet': {
+      const y = ozelYaratikOku(); if (!y) return;
+      dm.ozelYaratiklar = dm.ozelYaratiklar.filter(x => x.ad !== y.ad); dm.ozelYaratiklar.push(y); dm.secYaratik = y.ad; break;
+    }
+    case 'yOzelSil': if (confirm(dm.secYaratik + ' silinsin mi?')) { dm.ozelYaratiklar = dm.ozelYaratiklar.filter(x => x.ad !== dm.secYaratik); dm.secYaratik = 'Kurt'; } break;
+    case 'hasar': case 'iyiles': case 'gecici': if (miktar()) hpDegistir(k, miktar(), ey); break;
+    case 'yuva': {
+      const o = k.ch.oyun = k.ch.oyun || {};
+      if (!o.yuva || Array.isArray(o.yuva)) o.yuva = Object.assign({}, o.yuva || {});
+      const yol = 'oyun.' + t.dataset.anahtar, i = +t.dataset.i, mevcut = yolOku(k.ch, yol) || 0;
+      yolAyarla(k.ch, yol, i < mevcut ? i : i + 1); break;
+    }
+    case 'ilham': { const o = k.ch.oyun = k.ch.oyun || {}; o.ilham = o.ilham ? 0 : 1; kayitEkle({ kim: k.ch.ad, ne: o.ilham ? 'İlham verildi' : 'İlham geri alındı', detay: o.ilham ? 'bir d20 atışını yeniden atabilir' : '', toplam: o.ilham ? '★' : '☆', oyuncu: true }); break; }
+    case 'olum': { const o = k.ch.oyun = k.ch.oyun || {}; const i = +t.dataset.i; o[t.dataset.t] = i < (o[t.dataset.t] || 0) ? i : i + 1; break; }
+    case 'zarOlum': {
+      const o = k.ch.oyun = k.ch.oyun || {}; const z = zarAt(20);
+      let sonuc;
+      if (z === 20) { o.hp = 1; o.olumB = 0; o.olumF = 0; sonuc = 'Doğal 20: 1 CP ile ayağa kalkar!'; }
+      else if (z === 1) { o.olumF = Math.min(3, (o.olumF || 0) + 2); sonuc = 'Doğal 1: iki başarısızlık'; }
+      else if (z >= 10) { o.olumB = Math.min(3, (o.olumB || 0) + 1); sonuc = 'Başarı'; }
+      else { o.olumF = Math.min(3, (o.olumF || 0) + 1); sonuc = 'Başarısızlık'; }
+      if (o.olumB >= 3) sonuc += ' — dengelendi'; if (o.olumF >= 3) sonuc += ' — öldü';
+      kayitEkle({ kim: k.ch.ad, ne: 'Ölüm kurtarması: ' + sonuc, detay: `d20[${z}]`, toplam: z, nat: z }); break;
+    }
+    case 'durum': { const od = kDurum(k); const d = t.dataset.d; od.durumlar = od.durumlar.includes(d) ? od.durumlar.filter(x => x !== d) : [...od.durumlar, d]; break; }
+    case 'kons': k.kons = !k.kons; break;
+    case 'zarKons': d20At(s.kurtarma.CON, k.ch.ad, 'Konsantrasyon (DAY kurtarması)'); break;
+    case 'zarKurtarma': d20At(s.kurtarma[t.dataset.y], k.ch.ad, YETENEK_AD[t.dataset.y] + ' kurtarması'); break;
+    case 'zarYetenek': d20At(s.mod[t.dataset.y], k.ch.ad, YETENEK_AD[t.dataset.y] + ' kontrolü'); break;
+    case 'zarBeceri': d20At(s.beceri[t.dataset.b].bonus, k.ch.ad, BECERILER[t.dataset.b].ad); break;
+    case 'zarSaldiri': {
+      const a = s.saldirilar[+t.dataset.i];
+      if (a.atak !== null && a.atak !== undefined) d20At(a.atak, k.ch.ad, a.ad + ' saldırısı');
+      const hm = /^(\d+×)?(\d*d\d+(?:[+−-]\d+)?|\d+)/.exec(a.hasar.replace('−', '-'));
+      if (hm) {
+        const carp = hm[1] ? parseInt(hm[1]) : 1;
+        for (let n = 0; n < carp; n++) { const r = ifadeAt(hm[2]); if (r) kayitEkle({ kim: k.ch.ad, ne: `${a.ad} hasarı${a.kz ? ' (' + a.kz + ')' : ''}`, detay: r.detay + ' ' + a.hasar.replace(/^\S+\s*/, ''), toplam: Math.max(0, r.toplam) }); }
+      }
+      break;
+    }
+    case 'sayfa': sayfaGoster(k); return;
+    case 'sayfaKapat': document.getElementById('sayfa-goster').hidden = true; document.body.classList.remove('onizleme'); acikSayfa = null; break;
+    case 'indir': indir(k.ch.ad, k.ch); return;
+    case 'hepsiniIndir': dm.karakterler.forEach((x, i) => setTimeout(() => indir(x.ch.ad, x.ch), i * 300)); return;
+    case 'uzunK': uzunDinlenmeK(k); break;
+    case 'kisaK': kisaDinlenmeK(k); kayitEkle({ kim: k.ch.ad, ne: 'Kısa dinlenme', detay: 'kısa dinlenme kaynakları ve pakt yuvaları yenilendi', toplam: '☕' }); break;
+    case 'grupKisa': dm.karakterler.forEach(kisaDinlenmeK); kayitEkle({ kim: 'Grup', ne: 'Kısa dinlenme', detay: '', toplam: '☕' }); break;
+    case 'grupUzun': if (confirm('Tüm grup uzun dinlenme yapsın mı?')) dm.karakterler.forEach(uzunDinlenmeK); break;
+    case 'kaldir': if (confirm(`${k.ch.ad || 'Karakter'} panelden kaldırılsın mı? (Önce 💾 ile indirmeniz önerilir.)`)) { dm.karakterler = dm.karakterler.filter(x => x !== k); dm.ini.liste = dm.ini.liste.filter(x => x.kid !== k.id); } break;
+    case 'grupZar': {
+      const v = document.getElementById('grup-beceri').value;
+      dm.karakterler.forEach(x => {
+        const sx = hesaplaK(x);
+        if (v.startsWith('kurtarma:')) { const y = v.split(':')[1]; d20At(sx.kurtarma[y], x.ch.ad, YETENEK_AD[y] + ' kurtarması'); }
+        else d20At(sx.beceri[v].bonus, x.ch.ad, BECERILER[v].ad);
+      });
+      break;
+    }
+    case 'grupIni': grupIni(); if (dm.sekme !== 'inisiyatif') dm.sekme = 'inisiyatif'; break;
+    case 'canavarEkle': {
+      const ad = document.getElementById('m-ad').value.trim() || 'Canavar';
+      const bonus = parseInt(document.getElementById('m-bonus').value) || 0;
+      const hpIf = document.getElementById('m-hp').value.trim();
+      const zs = document.getElementById('m-zs').value;
+      const adet = Math.max(1, Math.min(20, parseInt(document.getElementById('m-adet').value) || 1));
+      for (let n = 1; n <= adet; n++) {
+        const hpR = hpIf ? ifadeAt(hpIf) : null;
+        const hp = hpR ? Math.max(1, hpR.toplam) : null;
+        const isim = adet > 1 ? `${ad} ${n}` : ad;
+        const deger = d20At(bonus, isim, 'İnisiyatif', 'normal');
+        dm.ini.liste.push({ ad: isim, deger, bonus, hp, maxhp: hp, zs: zs === '' ? '' : +zs, not: '' });
+      }
+      const sirada = dm.ini.liste[dm.ini.sira];
+      iniSirala(); if (sirada) dm.ini.sira = dm.ini.liste.indexOf(sirada);
+      break;
+    }
+    case 'iniHasar': {
+      const i = +t.dataset.i, x = dm.ini.liste[i];
+      const mk = parseInt((document.querySelector(`[data-ini-miktar="${i}"]`) || {}).value) || 0;
+      if (x.hp != null) x.hp = Math.max(0, x.hp - mk);
+      break;
+    }
+    case 'iniSil': { const i = +t.dataset.i; dm.ini.liste.splice(i, 1); if (dm.ini.sira >= dm.ini.liste.length) dm.ini.sira = 0; break; }
+    case 'iniSonraki': iniIlerle(); break;
+    case 'firsatSaldir': { const x = dm.kayit[+t.dataset.i]; if (x && x.firsat && typeof tpDmFirsat === 'function') tpDmFirsat(x.firsat.y, x.firsat.h, x); break; }
+    case 'yBuyuSec': if (typeof tpYBuyuSec === 'function') tpYBuyuSec(t); break;
+    case 'yYuva': if (typeof tpYYuva === 'function') tpYYuva(t); break;
+    case 'spBuyu': if (typeof tpDmBuyu === 'function') tpDmBuyu(); if (dm.ini.spB) { dm.ini.spB.alan = []; } break;
+    case 'spAlan': if (typeof tpDmAlan === 'function') tpDmAlan(); return;
+    case 'spAlanSil': if (dm.ini.spB) dm.ini.spB.alan = []; break;
+    case 'sirEylem': {
+      const x = dm.ini.liste[dm.ini.sira]; const y = x && yaratikBul(x.yad); if (!y) return;
+      const a = y.eylemler[+t.dataset.e]; const hv = (document.getElementById('sp-hedef') || {}).value || '';
+      dm.ini.sonHedef = hv; const h = hedefCoz(hv);
+      const hm = a[3] && /^(\d*d\d+(?:[+-]\d+)?|\d+)/.exec(a[3]);
+      const tip = a[3] ? a[3].replace(/^\S+\s*/, '') : '';
+      if (a[2] !== null && a[2] !== undefined) {
+        const yakin = /yakın/i.test(a[1] || '') || !/menzilli/i.test(a[1] || '');
+        const hDz = h ? (h.k ? kDurum(h.k).durumlar : (h.x.durumlar || [])) : [];
+        const de = saldiriDurumModu(x.durumlar || [], hDz, yakin);
+        const zm = zarModuBirlestir(dm.zarModu, de);
+        const top0 = d20At(a[2], x.ad, a[0] + (h ? ' → ' + h.ad : '') + (de.av.length || de.dez.length ? ` [${[...de.av.map(z => z + ': avantaj'), ...de.dez.map(z => z + ': dezavantaj')].join(', ')}]` : ''), zm); let nat = dm.kayit[0].nat; const sRow = dm.kayit[0];
+        const top = top0 + (typeof tpSatirEk === 'function' ? tpSatirEk(x, sRow, 'saldiri') : 0);
+        const neden = [...de.av.map(z => z + ': avantaj'), ...de.dez.map(z => z + ': dezavantaj')].join(', ');
+        const otoKritik = h && de.kritik && nat !== 1 && top >= (parseInt(h.zs) || 0);
+        if (!h) { if (hm) { const r = ifadeAt(hm[1]); if (r) { kayitEkle({ kim: x.ad, ne: a[0] + ' hasarı', detay: r.detay + ' ' + tip, toplam: Math.max(0, r.toplam) }); dm.ini.sonHasar = { miktar: Math.max(0, r.toplam), ne: a[0] }; } } break; }
+        const isabet = nat === 20 || (nat !== 1 && top >= (parseInt(h.zs) || 0));
+        sRow.ne += ` · ZS ${h.zs} → ${isabet ? (nat === 20 || otoKritik ? 'KRİTİK' : 'İSABET') : 'ISKA'}`;
+        const tpB = { kim: x.ad, ne: a[0], toplam: top, nat, detay: sRow.detay, zs: h.zs, neden };
+        const kzR = /KZ\s*(\d+)\s*(GÜÇ|ÇEV|DAY|ZEK|BİL|KAR)/.exec(a[1] || '');
+        if (!isabet && typeof tpSaldiriBildir === 'function') tpSaldiriBildir(h, Object.assign(tpB, { isabet: false }));
+        if (!isabet) { kayitEkle({ kim: x.ad, ne: `${a[0]} ıskaladı → ${h.ad}`, detay: `${top} < ZS ${h.zs}${nat === 1 ? ' (doğal 1)' : ''}`, toplam: '✗' }); dm.ini.sonHasar = null; break; }
+        if (!hm) { kayitEkle({ kim: x.ad, ne: `${a[0]} isabet → ${h.ad}`, detay: 'hasar yok / özel etki', toplam: '✓' }); if (typeof tpSaldiriBildir === 'function') { tpSaldiriBildir(h, Object.assign(tpB, { isabet: true, hasar: 0 })); if (kzR) tpTehdit(h, { tur: 'kurtarma', kim: x.ad, ne: a[0], yet: KISA_YET[kzR[2]], kz: +kzR[1], hasar: 0, durumlar: tpDurumBul(a[1]) }); } break; }
+        const krt = nat === 20 || otoKritik; const r = hasarAt(hm[1], krt); const mk = Math.max(0, r ? r.toplam : 0);
+        const kalan = hedefHasar(h, mk);
+        kayitEkle({ kim: x.ad, ne: `${krt ? 'KRİTİK! ' : ''}${a[0]} → ${h.ad}: ${mk} hasar${otoKritik && nat !== 20 ? ' (' + de.kritik + ' hedefe yakından)' : ''}`, detay: `${r ? r.detay : ''} ${tip} · kalan CP ${kalan ?? '?'}`, toplam: mk });
+        dm.ini.sonHasar = null;
+        if (typeof tpSaldiriBildir === 'function') { tpSaldiriBildir(h, Object.assign(tpB, { isabet: true, kritik: krt, hasar: mk, hasarDetay: r ? r.detay : '', tip, kalan })); if (kzR && tpDurumBul(a[1]).length) tpTehdit(h, { tur: 'kurtarma', kim: x.ad, ne: a[0], yet: KISA_YET[kzR[2]], kz: +kzR[1], hasar: 0, durumlar: tpDurumBul(a[1]) }); }
+      } else if (hm) {
+        const kzS = /KZ\s*(\d+)\s*(GÜÇ|ÇEV|DAY|ZEK|BİL|KAR)/.exec(a[1] || '');
+        if (h && h.k && kzS && typeof tpTehdit === 'function') {
+          const z = tpZarAt(a[3], false);
+          if (tpTehdit(h, { tur: 'kurtarma', kim: x.ad, ne: a[0], yet: KISA_YET[kzS[2]], kz: +kzS[1], hasar: z.toplam, hasarDetay: z.detay, tip: z.tip, yari: /yarı/i.test(a[1] || ''), durumlar: tpDurumBul(a[1]) })) break;
+        }
+        const r = ifadeAt(hm[1]); const mk = Math.max(0, r ? r.toplam : 0);
+        kayitEkle({ kim: x.ad, ne: a[0] + ' hasarı', detay: (r ? r.detay : '') + ' ' + tip + ' — hedefe uygulamak için düğmeyi kullanın', toplam: mk });
+        dm.ini.sonHasar = { miktar: mk, ne: a[0] };
+      } else kayitEkle({ kim: x.ad, ne: a[0], detay: (a[1] || '').slice(0, 120), toplam: '•' });
+      break;
+    }
+    case 'kayitHasar': {
+      const r = dm.kayit.find(z => z.hid === t.dataset.h); const ad = t.dataset.ad; if (!r) return;
+      const h = hedefAdla(ad);
+      if (!h) { alert(ad + ' inisiyatif listesinde bulunamadı.'); return; }
+      const mk = Math.floor(r.hasar * +t.dataset.k); const kalan = hedefHasar(h, mk);
+      r.uyg = Object.assign(r.uyg || {}, { [ad]: mk }); r.kalan = Object.assign(r.kalan || {}, { [ad]: kalan });
+      break;
+    }
+    case 'kayitHasarGeri': {
+      const r = dm.kayit.find(z => z.hid === t.dataset.h); const ad = t.dataset.ad; if (!r || !r.uyg || r.uyg[ad] == null) return;
+      const h = hedefAdla(ad); if (!h) { alert(ad + ' inisiyatif listesinde bulunamadı.'); return; }
+      const yeni = t.dataset.mod === 'yari' ? Math.floor(r.hasar / 2) : 0;
+      hedefIyiles(h, r.uyg[ad] - yeni);
+      if (yeni) r.uyg[ad] = yeni; else delete r.uyg[ad];
+      r.kalan = Object.assign(r.kalan || {}, { [ad]: h.k ? mevcutHP(h.k, hesaplaK(h.k)) : h.x.hp });
+      break;
+    }
+    case 'sonHasarUygula': {
+      const sh = dm.ini.sonHasar; const hv = (document.getElementById('sp-hedef') || {}).value || ''; const h = hedefCoz(hv);
+      if (!sh) return; if (!h) { alert('Önce bir hedef seçin.'); return; }
+      dm.ini.sonHedef = hv; const mk = Math.floor(sh.miktar * +t.dataset.k); const kalan = hedefHasar(h, mk);
+      kayitEkle({ kim: h.ad, ne: `${sh.ne}: ${mk} hasar aldı${+t.dataset.k < 1 ? ' (yarı)' : ''}`, detay: `kalan CP ${kalan ?? '?'}`, toplam: mk });
+      break;
+    }
+    case 'sureEkle': {
+      const hv = document.getElementById('sd-hedef').value; const h = hedefCoz(hv); if (!h) { alert('Önce bir hedef seçin.'); return; }
+      const d = document.getElementById('sd-durum').value; const n = Math.max(1, parseInt(document.getElementById('sd-tur').value) || 1);
+      const sahip = (dm.ini.liste[dm.ini.sira] || {}).ad || '';
+      hedefDurum(h, d, true);
+      dm.ini.sureler = dm.ini.sureler || [];
+      dm.ini.sureler.push({ hedef: hv, hedefAd: h.ad, durum: d, sure: n, bitisTur: dm.ini.tur + n, sahip });
+      kayitEkle({ kim: h.ad, ne: d + ` (${n} tur)`, detay: `${sahip} sırasında başladı`, toplam: '⏱' });
+      break;
+    }
+    case 'sureSil': { const su = (dm.ini.sureler || [])[+t.dataset.i]; if (!su) return; const h = hedefCoz(su.hedef); if (h) hedefDurum(h, su.durum, false); dm.ini.sureler.splice(+t.dataset.i, 1); break; }
+    case 'iniOnceki': if (dm.ini.liste.length) { dm.ini.sira--; if (dm.ini.sira < 0) { dm.ini.sira = dm.ini.liste.length - 1; dm.ini.tur = Math.max(1, dm.ini.tur - 1); } } break;
+    case 'iniTemizle': { const oz = typeof savasOzeti === 'function' ? savasOzeti() : ''; if (confirm('İnisiyatif listesi temizlensin mi?' + (oz ? ' (Savaş özeti gösterilecek)' : ''))) { dm.ini = { liste: [], sira: 0, tur: 1, sureler: [] }; if (oz) setTimeout(() => modalAc(oz), 60); } break; }
+    case 'ifadeAt': { const v = document.getElementById('zar-ifade').value; const r = ifadeAt(v); if (!r) { alert('Geçersiz zar ifadesi. Örnek: 2d6+3'); return; } kayitEkle({ kim: 'DM', ne: v, detay: r.detay, toplam: r.toplam, nat: /^1?d20$/i.test(v.trim()) ? r.toplam : null }); kayitCiz(); dmKaydet(); return; }
+    case 'hizliZar': { const n = +t.dataset.n; const z = zarAt(n); kayitEkle({ kim: 'DM', ne: 'd' + n, detay: `d${n}[${z}]`, toplam: z, nat: n === 20 ? z : null }); kayitCiz(); dmKaydet(); return; }
+    case 'mod': dm.zarModu = t.dataset.m; kayitCiz(); dmKaydet(); return;
+    case 'kayitTemizle': dm.kayit = []; kayitCiz(); dmKaydet(); return;
+    default: return;
+  }
+  if (acikSayfa) { const kk = kBul(acikSayfa); if (kk) document.getElementById('sayfa').innerHTML = sayfaOlustur(kk.ch, hesapla(kk.ch)); }
+  ciz();
+});
+
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'y-ara') { dm.yaratikAra = t.value; document.getElementById('y-liste').innerHTML = yaratikListeHTML(); return; }
+  if (t.dataset.kalan) { const k = kBul(t.dataset.kalan); const o = k.ch.oyun = k.ch.oyun || {}; o.kalan = o.kalan || {}; o.kalan[t.dataset.r] = t.value === '' ? '' : (parseInt(t.value) || 0); dmKaydet(); return; }
+  if (t.dataset.not) { const k = kBul(t.dataset.not); if (k) { k.dmNot = t.value; dmKaydet(); } }
+  if (t.dataset.iniNot !== undefined) { dm.ini.liste[+t.dataset.iniNot].not = t.value; dmKaydet(); }
+  if (t.dataset.sk && acikSayfa) {
+    const k = kBul(acikSayfa); let v = t.value;
+    if (/^(oyun\.(hp|gecici|canZari|kalan\.)|para\.)/.test(t.dataset.sk)) v = v === '' ? '' : (parseInt(v) || 0);
+    yolAyarla(k.ch, t.dataset.sk, v); dmKaydet();
+  }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.kAdet !== undefined) { dm.karsilasma.liste[+t.dataset.kAdet].adet = Math.max(1, parseInt(t.value) || 1); ciz(); return; }
+  if (t.id === 'k-oto-zorluk') { dm.karsilasma.otoZorluk = +t.value; dmKaydet(); return; }
+  if (t.id === 'k-oto-tur') { dm.karsilasma.otoTur = t.value; dmKaydet(); return; }
+  if (t.id === 'k-oto-durum') { dm.karsilasma.otoDurum = t.checked; dmKaydet(); return; }
+  if (t.id === 'k-kisi' || t.id === 'k-seviye') { dm.karsilasma[t.id === 'k-kisi' ? 'kisi' : 'seviye'] = parseInt(t.value) || 1; ciz(); return; }
+  if (t.id === 'y-kaynak') { dm.yaratikKaynak = t.value; document.getElementById('y-liste').innerHTML = yaratikListeHTML(); return; }
+  if (t.dataset.yorgunluk) { const k = kBul(t.dataset.yorgunluk); kDurum(k).yorgunluk = +t.value; ciz(); }
+  if (t.dataset.iniDeger !== undefined) { const x = dm.ini.liste[+t.dataset.iniDeger]; const sirada = dm.ini.liste[dm.ini.sira]; x.deger = +t.value; iniSirala(); dm.ini.sira = dm.ini.liste.indexOf(sirada); ciz(); }
+  if (t.dataset.iniHp !== undefined) { dm.ini.liste[+t.dataset.iniHp].hp = t.value === '' ? null : +t.value; ciz(); }
+});
+document.addEventListener('toggle', e => { if (e.target.dataset && e.target.dataset.katlanir === 'karsilasma') { dm.karsilasmaAcik = e.target.open; dmKaydet(); } }, true);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.getElementById('modal').hidden = true;
+  if (e.key === 'Enter' && e.target.id === 'zar-ifade') document.querySelector('[data-eylem="ifadeAt"]').click();
+  if (e.key === 'Enter' && e.target.dataset.miktar) document.querySelector(`[data-eylem="hasar"][data-id="${e.target.dataset.miktar}"]`).click();
+});
+/* sayfa görünümündeki daireler (yuva, ölüm, ilham) ve eşya ekle/sil */
+document.getElementById('sayfa').addEventListener('click', e => {
+  const k = acikSayfa && kBul(acikSayfa); if (!k) return;
+  const o = k.ch.oyun = k.ch.oyun || {};
+  if (!o.yuva || Array.isArray(o.yuva)) o.yuva = Object.assign({}, o.yuva || {});
+  const say = e.target.closest('[data-sayac]');
+  if (say) {
+    const tur = say.dataset.sayac;
+    if (tur === 'ilham') o.ilham = !o.ilham;
+    else { const yol = 'oyun.' + tur, mevcut = yolOku(k.ch, yol) || 0; const i = [...say.parentNode.querySelectorAll(`[data-sayac="${tur}"]`)].indexOf(say); yolAyarla(k.ch, yol, i < mevcut ? i : i + 1); }
+  } else if (e.target.closest('[data-esya-sil]')) {
+    const satir = (k.ch.ekipman || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    satir.splice(+e.target.closest('[data-esya-sil]').dataset.esyaSil, 1); k.ch.ekipman = satir.join('\n');
+  } else if (e.target.closest('[data-esya-ekle]')) {
+    const g = document.querySelector('#sayfa [data-yeni-esya]');
+    if (g && g.value.trim()) k.ch.ekipman = ((k.ch.ekipman || '').trim() ? k.ch.ekipman.trim() + '\n' : '') + g.value.trim();
+  } else if (e.target.closest('[data-oyun]')) {
+    const mk = parseInt((document.querySelector('#sayfa [data-hp-miktar]') || {}).value) || 0;
+    if (mk) { hpDegistir(k, mk, e.target.closest('[data-oyun]').dataset.oyun); if (e.target.closest('[data-oyun]').dataset.oyun === 'hasar') ozKonsHasar(k.ch, hesapla(k.ch), mk); }
+  } else return;
+  document.getElementById('sayfa').innerHTML = sayfaOlustur(k.ch, hesapla(k.ch));
+  dmKaydet();
+});
+document.getElementById('dosya').addEventListener('change', e => { dosyalariOku(e.target.files); e.target.value = ''; });
+document.addEventListener('dragover', e => e.preventDefault());
+document.addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer.files.length) dosyalariOku(e.dataTransfer.files); });
+
+window.addEventListener('DOMContentLoaded', () => {
+  dmYukle();
+  if (new URLSearchParams(location.search).has('ornek') && !dm.karakterler.length) dm.karakterler.push({ id: yeniId(), ch: ornekKarakter(), durumlar: [], kons: false, dmNot: '' });
+  ciz();
+});
+
+/* sayfa görünümünde tıkla-zar at ve büyü yapma */
+ozBagla(() => {
+  const k = acikSayfa && kBul(acikSayfa); if (!k) return null;
+  return {
+    ch: k.ch,
+    kaydet: dmKaydet,
+    yenile: () => { document.getElementById('sayfa').innerHTML = sayfaOlustur(k.ch, hesapla(k.ch)); },
+    kayit: (ne, r) => kayitEkle({ kim: k.ch.ad, ne, detay: String(r.detay || '').replace(/<[^>]+>/g, ''), toplam: r.toplam ?? '' }),
+    buyuYapildi: kons => { k.kons = kons; },
+  };
+});

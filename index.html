@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D&amp;D 5e Karakter Oluşturucu</title>
+<link rel="icon" type="image/png" href="img/simge.png">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/koyu.css">
+<script>
+/* Tema: açık / koyu (seçim tarayıcıda saklanır; sayfa açılmadan uygulanır, beyaz parlama olmaz) */
+(function () {
+  var ANAHTAR = 'dnd_tema';
+  function oku() { try { return localStorage.getItem(ANAHTAR) === 'koyu'; } catch (e) { return false; } }
+  function uygula(k) {
+    document.documentElement.classList.toggle('koyu', k);
+    var d = document.getElementById('tema-dugme');
+    if (d) { d.textContent = k ? '☀' : '🌙'; d.title = k ? 'Açık temaya geç' : 'Koyu temaya geç'; }
+  }
+  uygula(oku());
+  window.temaDegistir = function () { var k = !document.documentElement.classList.contains('koyu'); try { localStorage.setItem(ANAHTAR, k ? 'koyu' : 'acik'); } catch (e) {} uygula(k); };
+  document.addEventListener('DOMContentLoaded', function () { uygula(oku()); });
+  window.addEventListener('storage', function (e) { if (e.key === ANAHTAR) uygula(oku()); });
+})();
+</script>
+<script>
+(function () {
+  var H = [];
+  function yaz() {
+    var e = document.getElementById('yukleme-hata'); if (!e) return;
+    e.style.display = 'block';
+    e.innerHTML = '';
+    var b = document.createElement('b'); b.appendChild(document.createTextNode('Teknik bilgi (ekran görüntüsünü geliştiriciye gönderin):')); e.appendChild(b);
+    for (var i = 0; i < H.length && i < 6; i++) { var d = document.createElement('div'); d.appendChild(document.createTextNode('• ' + H[i])); e.appendChild(d); }
+    var t = document.createElement('div'); t.style.marginTop = '6px'; t.appendChild(document.createTextNode('Tarayıcı: ' + navigator.userAgent)); e.appendChild(t);
+  }
+  window.addEventListener('error', function (ev) {
+    var t = ev && ev.target;
+    if (t && t !== window && (t.src || t.href)) H.push('Dosya yüklenemedi: ' + String(t.src || t.href).split('/').slice(-2).join('/'));
+    else if (ev) H.push('Hata: ' + (ev.message || '?') + ' (' + String(ev.filename || '').split('/').pop() + ':' + (ev.lineno || '?') + ')');
+    yaz();
+  }, true);
+  window.addEventListener('load', function () { if (H.length) yaz(); });
+})();
+</script>
+<script>
+/* Ekran ölçeği: arayüz pencere genişliğine göre orantılı büyür (tasarım genişliği 1600 px).
+   Pencerenin dış genişliği kullanılır; böylece tarayıcının Ctrl +/- yakınlaştırması da çalışmaya devam eder. */
+(function () {
+  var ANAHTAR = 'dnd_olcek';
+  function secim() { try { return localStorage.getItem(ANAHTAR) || 'oto'; } catch (e) { return 'oto'; } }
+  function hesap() {
+    var s = secim(), f;
+    if (s === 'oto') { var w = window.outerWidth || (screen && screen.width) || 1600; f = 1 + (w / 1600 - 1) * 0.8; f = Math.max(1, Math.min(2, f)); }
+    else f = parseFloat(s) || 1;
+    f = Math.round(f * 100) / 100;
+    var kok = document.documentElement;
+    kok.style.setProperty('--olcek', f);
+    // A4 oyun sayfası dar ekranda ekrana sığsın (210 mm ≈ 794 px + kenar)
+    var yerel = (window.innerWidth || 1024) / f;
+    kok.style.setProperty('--sayfa-olcek', Math.min(1, Math.max(0.3, (yerel - 16) / 820)).toFixed(3));
+    window.OLCEK = f;
+  }
+  hesap();
+  var bekle = null;
+  window.addEventListener('resize', function () { clearTimeout(bekle); bekle = setTimeout(hesap, 60); });
+  window.olcekAyarla = function (v) { try { localStorage.setItem(ANAHTAR, v); } catch (e) {} hesap(); };
+  document.addEventListener('DOMContentLoaded', function () { var el = document.getElementById('olcek-sec'); if (el) el.value = secim(); });
+})();
+</script>
+</head>
+<body>
+<div id="uygulama">
+  <header class="ust-serit">
+    <div class="logo">⚔ D&amp;D 5e Karakter Oluşturucu <small>2014 kuralları · Türkçe</small></div>
+    <nav id="araclar">
+      <button class="dugme ana" data-eylem="onizle">🎲 Oyun sayfası / önizle</button>
+      <button class="dugme" data-eylem="seviyeAtla">⬆ Seviye atla</button>
+      <a class="dugme" href="dm.html">🛡 DM Paneli</a>
+      <button class="dugme ana" data-eylem="pdf">⬇ PDF olarak kaydet</button>
+      <button class="dugme" data-eylem="kutuphane">📚 Karakterlerim</button>
+      <button class="dugme" data-eylem="ornek">Örnek karakter</button>
+      <button class="dugme" data-eylem="yeni">Yeni</button>
+      <button class="dugme" data-eylem="disa">Dışa aktar (.json)</button>
+      <button class="dugme" data-eylem="ice">İçe aktar</button>
+      <input type="file" id="dosya" accept=".json,application/json" hidden>
+      <button type="button" class="dugme tema-dugme" id="tema-dugme" onclick="temaDegistir()" title="Koyu temaya geç">🌙</button>
+      <label class="olcek-sec" title="Ekran boyutu: Otomatik, pencere genişliğine göre büyütür">🔍 <select id="olcek-sec" aria-label="Ekran boyutu" onchange="olcekAyarla(this.value)"><option value="oto">Otomatik</option><option value="0.8">%80</option><option value="0.9">%90</option><option value="1">%100</option><option value="1.1">%110</option><option value="1.25">%125</option><option value="1.5">%150</option><option value="1.75">%175</option><option value="2">%200</option></select></label>
+    </nav>
+  </header>
+  <main class="duzen">
+    <form id="form" onsubmit="return false"><div class="yukleme-uyari" style="max-width:640px;margin:24px auto;padding:16px 18px;border:2px solid #c0392b;border-radius:10px;background:#fff4f2;font:15px/1.5 system-ui,sans-serif;color:#222">
+      <b style="font-size:17px">⚠ Sayfa yüklenemedi</b>
+      <p>Bu yazı görünüyorsa programın dosyaları (js ve css klasörleri) bulunamadı. Büyük olasılıkla:</p>
+      <ol>
+        <li><b>Zip dosyası çıkarılmadan açıldı.</b> Zip'e sağ tıklayıp <b>"Tümünü ayıkla"</b> deyin, sonra çıkan klasördeki <b>Baslat.cmd</b> (ya da index.html) dosyasını açın.</li>
+        <li><b>Yalnızca index.html gönderildi.</b> Klasörün tamamı (zip olarak) gerekir.</li>
+      </ol>
+      <p>Zip çıkarıldığı hâlde bu yazı duruyorsa tarayıcı çok eski olabilir: Edge ya da Chrome'u güncelleyin (Ayarlar → Microsoft Edge Hakkında).</p>
+      <div id="yukleme-hata" style="display:none;margin-top:8px;padding:8px;background:#fff;border:1px dashed #c0392b;font:12px/1.4 monospace;word-break:break-word"></div>
+    </div></form>
+    <aside id="ozet"></aside>
+  </main>
+  <footer class="alt-bilgi">Seçimleriniz tarayıcıda otomatik saklanır. PDF için "PDF olarak kaydet"e basın ve yazıcı olarak <b>"PDF olarak kaydet / Microsoft Print to PDF"</b> seçin (kâğıt: A4, kenar boşluğu: Yok/Varsayılan, "Arka plan grafikleri" açık).
+  Kurallar D&amp;D 5e SRD 5.1 ve Oyuncu El Kitabı mekaniklerine dayanır; açıklamalar kısa özetlerdir.</footer>
+</div>
+<div id="onizleme-araclar">
+  <button class="dugme" data-eylem="geri">← Düzenlemeye dön</button>
+  <button class="dugme" data-eylem="kisa">☕ Kısa dinlenme</button>
+  <button class="dugme" data-eylem="uzun">🌙 Uzun dinlenme</button>
+  <button class="dugme" data-eylem="disa">💾 Dışa aktar (.json)</button>
+  <button class="dugme ana" data-eylem="pdf">⬇ PDF olarak kaydet</button>
+  <span class="oyun-ipucu">Sarı alanlar düzenlenebilir · daireler tıklanır · eşya/büyü adına tıklayınca açıklama</span>
+</div>
+<div id="sayfa"></div>
+<div id="modal" hidden><div class="modal-kutu"><button type="button" class="modal-kapat" data-eylem="kapat" aria-label="Kapat">×</button><div id="modal-icerik"></div></div></div>
+<script src="js/data.js"></script>
+<script src="js/spells.js"></script>
+<script src="js/spelldesc_a.js"></script>
+<script src="js/spelldesc_b.js"></script>
+<script src="js/spelldesc_c.js"></script>
+<script src="js/spelldesc_d.js"></script>
+<script src="js/personality.js"></script>
+<script src="js/esyalar.js"></script>
+<script src="js/kaynaklar.js"></script>
+<script src="js/ekkurallar.js"></script>
+<script src="js/yaratiklar.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/sheet.js"></script>
+<script src="js/oyunzar.js"></script>
+<script src="js/yedek.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/harita.js"></script>
+<script src="js/lib/peerjs.min.js"></script>
+<script src="js/esitleme.js"></script>
+<script src="js/tepki.js"></script>
+</body>
+</html>

@@ -1,0 +1,538 @@
+D&D 5e (2014) KARAKTER OLUŞTURUCU — KULLANIM
+=============================================
+
+AÇMAK
+  İnternet ve kurulum gerekmez; her şey bu klasörde çalışır. Klasörü (zip'ten çıkarıp)
+  istediğiniz yere koyabilirsiniz. Chrome, Edge, Brave, Chromium veya Firefox yeterlidir.
+
+  WINDOWS
+  * "Baslat.cmd"         -> Karakter Oluşturucu (varsayılan tarayıcınızda; Chrome/Edge/Brave ise
+                            uygulama penceresinde açılır)
+  * "DM_Paneli.cmd"      -> DM Paneli
+  * "Kisayol_Olustur.cmd"-> Masaüstüne ve Başlat menüsüne D&D simgeli kısayollar ekler (bir kez)
+
+  LINUX
+  Klasörde bir terminal açın (dosya yöneticisinde sağ tık -> "Terminalde aç") ve:
+      bash Baslat.sh            -> Karakter Oluşturucu
+      bash Baslat.sh dm         -> DM Paneli
+      bash Baslat.sh kisayol    -> Uygulama menüsüne ve masaüstüne D&D simgeli kısayollar (bir kez)
+  Kısayolları ekledikten sonra programı menüden/masaüstünden açabilirsiniz. Masaüstü simgesi
+  ilk seferde "güvenilir değil" derse sağ tık -> "Başlatmaya izin ver".
+  Tarayıcı sırası: Edge, Chrome, Chromium, Brave, Vivaldi (uygulama penceresi), yoksa Firefox
+  veya varsayılan tarayıcı.
+
+  HER İKİSİNDE: "index.html" veya "dm.html" dosyasını tarayıcıda açmak da yeterlidir.
+  AÇILMIYORSA
+  * Önce zip'i çıkarın (sağ tık -> "Tümünü ayıkla"); zip'in içinden çalıştırmayın.
+  * Boş sayfa ya da tarayıcının başlangıç sayfası açılıyorsa "index.html" dosyasını tarayıcı
+    penceresine sürükleyip bırakın. Yine olmazsa klasörü kısa bir yere taşıyın (ör. C:\DnD).
+  * Kırmızı "Sayfa yüklenemedi" kutusu çıkarsa ekran görüntüsünü geliştiriciye gönderin; kutuda
+    sorunun sebebi ve tarayıcı sürümü yazar.
+  Klasörü taşırsanız kısayolları yeniden oluşturun.
+  Kayıtlar tarayıcıda tutulur; karakteri başka bilgisayara "Dışa aktar (.json)" ile taşıyın.
+  EKRAN BOYUTU: Arayüz ekran çözünürlüğüne göre kendini otomatik büyütür (2K/4K ekranlarda
+  yazılar küçük kalmaz). Yine de küçük/büyük gelirse üst şeritteki "🔍" seçicisinden boyutu
+  elle seçin (seçim kaydedilir; "Oto" ile otomatiğe döner). Ctrl + / Ctrl - de çalışır.
+  KOYU TEMA: Üst şeritteki 🌙 düğmesi koyu temaya, ☀ düğmesi açık temaya geçirir. Seçim
+  kaydedilir ve hem karakter oluşturucuda hem DM panelinde geçerli olur. PDF/yazdırma her
+  zaman açık renkli (kâğıt) çıkar.
+
+KARAKTER OLUŞTURMA
+  Formu yukarıdan aşağıya doldurun: Temel bilgiler -> Irk -> Sınıf -> Yetenek puanları
+  (puan satın alma / standart dizi / 4d6 zar / elle) -> Arka plan ve beceriler -> Ekipman
+  -> Büyüler -> Kişilik. Sağdaki özet paneli ZS, CP, inisiyatif, beceri bonusları, büyü KZ
+  gibi değerleri anında hesaplar ve kurallara aykırı seçimleri "Kontrol edin" kutusunda gösterir.
+
+BÜYÜ AÇIKLAMALARI
+  Büyüler bölümünde (ve önizlemedeki büyü sayfasında) bir büyünün adına tıklayın:
+  yapılış süresi, menzil, bileşenler, süre ve kısa açıklama açılır. PDF'e seçilen büyülerin
+  açıklama sayfası da eklenir (Büyüler bölümündeki kutucukla kapatılabilir).
+
+KİŞİLİK TABLOLARI
+  Kişilik bölümünde her arka plan için özellik (d8), ideal, bağ ve kusur (d6) tabloları var.
+  "🎲 at" ile zar atın ya da "Tablodan seç" listesinden maddeye tıklayın; metin kutusunda
+  düzenleyebilirsiniz. Bu maddeler bu program için yazılmış özgün örneklerdir.
+
+EŞYA AÇIKLAMALARI
+  Ekipman bölümündeki (ve oyun sayfasındaki) eşya adına tıklayın: fiyat, ağırlık, silah/zırh
+  özellikleri ve kısa açıklama açılır. "Katalogdan eşya ekle" kutusu öneri listesi sunar.
+  PDF'in son sayfasında tüm ekipmanın açıklamaları da yazılır (Ekipman bölümündeki
+  "PDF'e ekipman açıklamaları sayfasını ekle" kutusuyla kapatılabilir).
+
+OYUN SAYFASI (OYUN SIRASINDA)
+  "🎲 Oyun sayfası / önizle" ile karakter sayfasını açın. Sarı alanlar düzenlenebilir:
+    * Mevcut / geçici CP, kalan can zarı, TP, paralar, oturum notları.
+    * "miktar" yazıp "− Hasar" / "+ İyileş" (hasar önce geçici CP'den düşer).
+    * Büyü yuvası, ölüm kurtarması ve ilham daireleri tıklanarak işaretlenir.
+    * Eşya listesinin altından yeni eşya eklenir, × ile silinir.
+    * Sınıf kaynakları (Öfke, Ki, Ozan İlhamı, İlahi Kanal, Eylem Atılımı, Vahşi Biçim, Nefes
+      Silahı...) sayfa 2'nin başında daire ya da "Kalan" kutusu olarak görünür; harcadıkça işaretleyin.
+    * SINIF SEÇİMLERİ: Sınıf bölümünde seviyeye göre ek seçimler çıkar: Totem Savaşçısı
+      (Ayı/Kartal/Kurt/Geyik/Kaplan; 3., 6., 14. seviye ayrı ayrı), Avcı korucu seçimleri,
+      Gözde Düşman ve Gözde Arazi, Metabüyü, Pakt Armağanı, Gizemli Çağrılar (seviye/pakt/
+      Eldritch Blast ön koşulu olmayanlar kilitli), Dört Element disiplinleri. Seçilenler sayfada
+      ve PDF'te yazılır. Büyü seçimleri açılır listeyle yapılır: Gizemli Arkanum (6.-9. sv,
+      bilinen sayısına girmez), Kitap Paktı'nın 3 cantrip'i, Büyü Ustalığı ve İmza Büyüleri
+      (büyücü 18/20), Büyülü Sırlar (ozan; Bilgi Okulu'nun ek 2'si). Çağrıyla gelen büyüler
+      (Mage Armor, Disguise Self...) büyü listesine "Çağrı" etiketiyle eklenir.
+    * SEÇİMLER SAVAŞTA: Zar panelindeki "Sınıf yetenekleri" kısmında "🎯 Seçimler" düğmeleri
+      çıkar: Kartal Atılma, Kurt yere düşürme, Geyik ezip geçme (GÜÇ kurtarması), Kaplan ek
+      saldırı (öfkeliyken), Ordu Yıkıcı, Yaylım Ateşi / Kasırga Saldırısı (hedefleri seçin),
+      metabüyüler (büyücülük puanı harcar; Hızlı Büyü sıradaki büyüyü bonus eylem yapar, Uzak
+      Büyü menzili iki katına çıkarır), element disiplinleri (ki harcar; büyü olanlar yuvasız
+      yapılır, Su Kırbacı / Kırılmaz Hava kurtarmalı hasar gönderir). Saldırı kartında tepki
+      olarak: Dev Katili, Akıntıya Direnme, Tekinsiz Kaçış, Çoklu Saldırı Savunması. Ayrıca:
+      Ayı totemi direnci, Agonizing Blast (+KAR), Kolos Avcısı (+1d8) ve Can İçici (+KAR
+      nekrotik) hasar satırında, Susamış Bıçak saldırı eyleminde 2 saldırı, Kaçınma (Evasion)
+      ÇEV kurtarmasında otomatik. Büyü Ustalığı / İmza büyüsünü yaparken pencerede yuvasız
+      seçeneği çıkar (İmza kısa dinlenmede yenilenir).
+    * SINIF ÖZELLİKLERİ: Sınıf bölümündeki "Sınıf özellikleri" listesinde her özelliğin
+      adına (ve seçimlerin adına) tıklayınca kısa açıklaması açılır.
+    * HÜNER SEÇENEKLERİ: Hünerler listesinde Skilled (3 beceri), Weapon Master (4 silah),
+      Elemental Adept (hasar türü), Magic Initiate (sınıf + 2 cantrip + 1 büyü) ve Ritual Caster
+      (sınıf + ritüeller) için açılır listeler çıkar; beceri/silah yeterliliği ve büyüler
+      kendiliğinden eklenir (Magic Initiate büyüsü "yuva harcamadan" yapılır).
+    * VAHŞİ BİÇİM: Druid zar panelinde "🐾 Vahşi Biçim…" ile kayıtlı biçimlerinden ya da
+      seviyesine uygun hayvanlardan birini seçer. Biçimdeyken ZS hayvanınki olur, saldırıları
+      panelde düğme olarak çıkar, gelen hasar önce biçimin CP'sinden düşer (biçim 0'a inince
+      artan hasar kendi CP'ne geçer). "↩ Normal hâline dön" ile çıkılır.
+    * DİĞER SAVAŞ ÖZELLİKLERİ: Kesici Sözler (Bilgi Okulu ozanı, saldırı kartında tepki:
+      saldırı zarından ilham zarı düşer), Açık El Tekniği (yere düşür / 15 ft it / tepkisiz bırak),
+      Koruma savaş stili (tepki düğmesi, DM dezavantajı uygular), Karanlığın Lütfu (İblis
+      hamisi: oturumda düşman öldürünce geçici CP kendiliğinden gelir), Arkana Kalkanı (Koruma
+      okulu: koruma büyüsü yapınca kurulur/dolar, hasarı önce kalkan emer).
+    * IRK VE SINIF OTOMATİKLERİ: Yarı Ork Amansız Dayanıklılık (0 CP yerine 1 CP, uzun
+      dinlenmede bir kez) ve Vahşi Saldırılar (kritikte +1 silah zarı), Buçukluk Şanslı (doğal 1
+      yeniden atılır), Barbar Acımasız Kritik (kritikte ek zar) ve Tehlike Sezgisi (ÇEV
+      kurtarmasında avantaj), Element Ustası (seçilen türde 1'ler 2 sayılır), Ölüm Hasadı
+      (büyüyle öldürünce CP) kendiliğinden işler. Düğmeyle: Pervasız Saldırı (bu tur yakın
+      saldırılar avantajlı), Yavaş Düşüş, Ok Saptırma (saldırı kartında tepki), Ay Çemberi
+      biçimde yuva harcayıp iyileşme, Yıkım okulunda alan büyüsünden müttefikleri çıkarma.
+    * MÜTTEFİKE TEPKİ: Bir müttefikine saldırı isabet edince, Kesici Sözler (Bilgi Okulu ozanı)
+      ya da Koruma savaş stili olan oyuncunun ekranına "🤝" kartı düşer; tepkiyle saldırı
+      düşürülür / dezavantajla yeniden atılır, ıskalarsa hasar geri verilir.
+    * İLAHİ KANAL: Rahip ve paladinde varsayılan "İlahi Kanal" düğmesi yerine alt sınıfa göre seçenekler
+      çıkar (Ölümsüzleri Kovma, Yaşamı Koru, Şafağın Işıltısı, Yıkıcı Öfke, Rehber Vuruş +10, Kutsal Silah,
+      Düşmanlık Yemini vb.). Kurtarmalı olanlar hedeflere DM'de kendiliğinden kurtarma attırır; Kutsal Silah,
+      Rehber Vuruş ve Yemin saldırı zarına kendiliğinden eklenir.
+    * KORUMA AURASI (paladin 6+): KAR değiştiricisi kendi kurtarmalarına eklenir; oturumda haritada 10 ft
+      (18. seviyede 30 ft) içindeki müttefiklerin kurtarma kartlarına da kendiliğinden eklenir.
+    * KURNAZ EYLEM (haydut 2+): Atılma, Geri Çekilme ve Saklan (Gizlilik zarı) bonus eylem düğmeleri.
+    * SİNSİ SALDIRI KONTROLÜ: Saldırı avantajlı değilse ve haritada hedefin 5 ft yakınında müttefik yoksa
+      eklemeden önce sorar; turda bir kez.
+    * DM OTOMATİKLERİ: Pervasız Saldırı yapan karaktere saldırılar avantajlı; Kurt totemi hedefi "Yerde"
+      yapar; Çoklu Saldırı Savunması o tur aynı saldırgana karşı ZS +4; Yükseltilmiş Büyü ilk hedefe
+      dezavantajlı kurtarma attırır.
+    * SUİKAST (Suikastçı haydut 3+): Oturumda ilk turda henüz sırası gelmemiş hedefe saldırı kendiliğinden
+      avantajlı. "Hedef sürprizde" açıkken isabet eden saldırının hasarı kritik atılır (tur sonunda kapanır).
+    * GÖLGE ADIMI (Gölge Yolu keşiş 6+): Bonus eylem; sıradaki yakın saldırı avantajlı.
+    * DİKKATLİ BÜYÜ: Sıradaki kurtarmalı büyüde hangi hedeflerin kurtarmayı kendiliğinden başaracağını sorar;
+      DM tarafı bunu uygular.
+    * AKINTIYA DİRENME (Avcı): Tepki kartında saldırının yöneleceği yaratığı seçersiniz; DM aynı saldırıyı
+      ona kendiliğinden yeniden atar ve hasarı uygular.
+    * CESARET AURASI (paladin 10+): Paladin ve haritada 10 ft (18. seviyede 30 ft) içindeki müttefikleri
+      "Korkmuş" olamaz; DM'de bu durum uygulanmaz, kayda not düşülür.
+    * ŞAMPİYON KRİTİĞİ: Şampiyon savaşçının silah saldırıları 19–20'de (15. seviyede 18–20) kritik olur;
+      hasar kritik atılır, oturumda DM de isabet ve kritik sayar.
+    * ÇILGINLIK (Çılgın Savaşçı barbar 3+): Öfkeliyken "Çılgınlığa gir"; sonra her tur bonus eylemle yakın
+      saldırı düğmesi. Öfke bitince 1 yorgunluk seviyesi kendiliğinden eklenir.
+    * SAVAŞ BÜYÜSÜ (Büyülü Şövalye 7+): Cantrip yaptığın turda (18. seviyede herhangi bir büyü) bonus
+      eylemle silah saldırısı.
+    * ÖLÜM DARBESİ (Suikastçı 17+): "Hedef sürprizde" açıkken hasar atınca hedefe DAY kurtarması attırılır;
+      başaramazsa aynı hasar bir kez daha uygulanır (toplam iki katı).
+    * ELMAS RUH (keşiş 14+): Tüm kurtarmalarda yeterlilik; başarısız kurtarma kartında 1 ki ile yeniden atma.
+    * SEÇİLMEYENLER LİSTESİ: Sağdaki özette mavi "📝 Seçilmeyenler" kutusu, henüz yapmadığın seçimleri
+      gösterir (ör. "2 ek dil seçmedin", "Yetenek Puanı Artışı: 2 puan dağıtmadın", eksik beceri, uzmanlık,
+      cantrip/büyü, savaş stili, manevra, sınıf ve hüner seçimleri). Hepsi tamamlanınca yeşil onay çıkar.
+    * YÜKSEK SEVİYE: Titreyen Avuç (Açık El 17: yerleştir 3 ki, eylemle tetikle; DM kurtarmayı atar),
+      Boş Beden (keşiş 18: görünmez + saldırı kartında direnç), Cehenneme Fırlat (Fiend 14, uzun dinlenmede
+      yenilenir), Hayatta Kalan (Şampiyon 18: tur başında CP yarının altındaysa 5+DAY iyileşir),
+      Düşman Katili (korucu 20: turda bir kez saldırıya +BİL).
+    * SAVAŞ MANEVRALARI: Savaş Ustası (Battle Master) ya da Martial Adept hüneri olan karakter
+      oluşturucunun Sınıf bölümünde bildiği manevraları işaretler (adına tıklayınca açıklaması açılır) (3. seviyede 3, 7./10./15.
+      seviyede 2'şer daha; Martial Adept +2). Seçilenler sayfada ve PDF'te "Savaş Manevraları"
+      başlığıyla KZ ve zar büyüklüğüyle yazılır, zar panelinde ayrı düğme olarak çıkar:
+      Ayak Çelme / Korkutma / İtme / Silahsızlandırma / Kışkırtma: hedefi seçip basın; zar hasara
+      eklenir, DM hedefin kurtarmasını atar, başarısızsa Yerde / Korkmuş kendiliğinden işlenir.
+      Hassas Saldırı: son saldırı zarınıza eklenir ve isabet yeniden hesaplanır. Süpürme: ikinci
+      yaratığı hedef seçin, zar kadar hasar alır. Parry ve Riposte saldırı kartında yalnızca o
+      manevrayı bilen karaktere çıkar (hiç manevra seçilmemişse eskisi gibi herkese).
+    * SINIF YETENEKLERİ: zar panelindeki "⚡ Sınıf yetenekleri" bölümünden tek tıkla kullanılır;
+      hak kendiliğinden düşer, sonuç zar geçmişine (bağlıysanız DM'e) gider. 😠 Öfkelen: yakın GÜÇ
+      saldırılarına hasar bonusu eklenir, size ezme/delme/kesme saldırısı gelince kartta "Öfke
+      direnci" çıkar (dinlenince ya da "bitir" ile sona erer). 💚 İkinci Soluk ve 🤲 Şifalı Eller
+      CP'nizi doldurur (Şifalı Eller "kime?" diye sorar; başka oyuncuya verince CP'sine eklenir). ☯ Ki:
+      Darbe Yağmuru, Sabırlı Savunma, Rüzgâr Adımı; Sersemletici Darbe seçili hedefe DAY kurtarması
+      yaptırır, kaybederse Sersemlemiş olur. 🐉 Nefes Silahı seçili hedeflere hasar ve kurtarma
+      gönderir (başarıda yarı). ⚔ Manevra üstünlük zarını atar (hedef seçiliyse hasar olarak).
+      Diğerleri (Eylem Atılımı, İlahi Kanal, Vahşi Biçim...) "kullanıldı" olarak bildirilir.
+      Panel sınıf, seviye ya da sayaç değişince kendiliğinden güncellenir.
+    * TUR GÖSTERGESİ: zar panelinin üstünde "⚔ Eylem · ➕ Bonus · ↩ Tepki · 👣 hareket (ft)" durur.
+      Saldırı eylem harcar (Ek Saldırı'da "1 saldırı daha" sayılır), büyü süresine göre eylem /
+      bonus / tepki harcar, Shield / Parry / fırsat saldırısı tepki harcar, Öfke ve İkinci Soluk
+      bonus eylem harcar, Eylem Atılımı ek eylem verir; haritada jetonu taşıyınca hareket düşer
+      ("🏃 Atıl" hız kadar ek hareket verir). Kutuya tıklamak elle harcar, sağ tık geri alır.
+      Oturumda sıra size gelince (yeşil "▶ Sıra sizde") hepsi yenilenir; "↺ Yeni tur" elle yeniler.
+      TUR KURALLARI: çevrimiçi oturumda inisiyatif açıkken (DM kapatmadıysa) sıranız değilken
+      yalnızca tepki kullanabilirsiniz; eyleminiz bitince saldırı ve büyü engellenir ("Yapacak
+      eylemin kalmadı"). Eylem bitmişken saldırırsanız bonus eylemle mi yaptığınız sorulur
+      (ikinci silah, Polearm Master...). Haritada kalan hareketinizden uzağa jeton bırakamazsınız
+      (sürüklerken "kalan ... ft" görünür, aşınca kırmızı olur). Bu sırada "↺ Yeni tur", "+5" ve
+      sağ tıkla geri alma kilitlidir; yanlışlık olursa DM'e söyleyin.
+      SIRAMI BİTİR: sıra sizdeyken panelde yeşil "✔ Sıramı bitir" düğmesi vardır; eylem ve bonus
+      eyleminiz bitince saldırmaya/büyü yapmaya çalışırsanız sıranızı bitirmek isteyip
+      istemediğiniz sorulur.
+      MENZİL: haritada jetonlar varken menzil dışı hedefe saldıramaz ve büyü yapamazsınız (yakın
+      dövüş 5 ft, uzun erimli silah 10 ft, dokunma büyüleri 5 ft). Menzilli silahta uzun
+      menzile dezavantaj kendiliğinden eklenir; fırlatılabilir silahla (hançer, cirit) uzaktaki
+      hedefe saldırınca "fırlatıyor musun?" diye sorulur.
+      ALAN BÜYÜLERİ: Fireball, Burning Hands, Lightning Bolt, Thunderwave gibi alanlı bir büyüyü
+      yaparken "Alanı haritada yerleştireyim mi?" sorulur. Tamam derseniz harita açılır, şekil
+      (daire / küp / koni / çizgi) imleci izler; içinde kalan jetonlar turuncu yanar. Tıklayınca
+      içindekiler hedef olur ve büyü yapılır (Esc: iptal). Kendiniz alandaysanız uyarılırsınız.
+      CEPHANE TOPLAMA: savaşta harcanan oklar/cıvatalar panelde sayılır; savaş bitince
+      "Yarısını topla" harcananın yarısını envantere geri ekler.
+    * AÇIKLAMA: zar geçmişinde (ve DM'in zar kaydında) altı noktalı çizgili adlar tıklanır:
+      büyü, sınıf/ırk özelliği, hüner, yaratık eylemi ya da kural (Fırsat saldırısı, Konsantrasyon,
+      Ölüm kurtarması...) adına tıklayınca kısa açıklaması açılır.
+    * İLHAM İLE YENİDEN AT: sayfadaki İlham daireniz doluysa, d20 sonuçlarının altında
+      "✨ İlhamla yeniden at" çıkar. Basınca ilham harcanır, önceki sonuç geçersiz sayılır
+      (CP, ölüm kurtarması, konsantrasyon eski hâline döner) ve aynı atış aynı hedefle yeniden
+      atılır (eylem yeniden harcanmaz). DM'in büyüsüne karşı kurtarma kartında da çıkar: DM
+      tarafında verilen hasar ve durumlar geri alınır, yeni sonuç uygulanır. Konsantrasyon
+      kartında başarısız olursanız ilhamla yeniden atıp büyüyü koruyabilirsiniz. Saldırının
+      hasarı atıldıktan sonra yeniden atılamaz.
+    * "Kısa dinlenme" pakt yuvalarını ve kısa dinlenmeli kaynakları, "Uzun dinlenme" CP'yi,
+      tüm yuvaları ve tüm kaynakları yeniler.
+    * TIKLA-ZAR AT: yetenek kutusu, kurtarma, beceri, inisiyatif ya da saldırı satırına
+      tıklayın; d20 + bonus atılır. Saldırıda önce yalnızca isabet zarı atılır; isabet ettiyse
+      sonucun altındaki "🎲 Hasar at" ile hasar zarı atılır (doğal 20'de hasar zarları iki katı,
+      doğal 1 ıska). Sonuç sağ alttaki zar panelinde görünür; panelin üstünden Normal / Avantaj /
+      Dezavantaj seçilir. Ölüm kurtarmaları kutusundaki "🎲 At" sonucu dairelere işler.
+    * BÜYÜ YAPMA: büyü sayfasında her büyünün yanındaki ⚡ düğmesi hangi yuvayla yapılacağını
+      sorar (daha yüksek yuva, pakt yuvası, ritüel ya da yuvasız) ve yuvayı kendisi harcar.
+      Konsantrasyon büyüsünde "◉ Konsantrasyon" CP kutusunda görünür; hasar alınca panel
+      gereken KZ'yi söyler ve tek tıkla DAY kurtarması atılır (başarısızsa konsantrasyon biter).
+    * DURUMLAR ZARA İŞLER: zar panelindeki "Durum" kutusundan durum (Zehirlenmiş, Kör, Korkmuş,
+      Yerde, Kısıtlanmış, Görünmez, Felçli...) ve yorgunluk seviyesi eklenir. Atışlar avantaj /
+      dezavantajı kendisi uygular ve nedenini yazar (ör. Zehirlenmiş: saldırı ve kontrollerde
+      dezavantaj; Felçli/Sersemlemiş/Bilinçsiz: GÜÇ ve ÇEV kurtarmaları otomatik başarısız;
+      yorgunluk 1: kontrol, 3: saldırı ve kurtarma dezavantajı). DM'in verdiği durumlar da işler.
+    * EK HASAR: aynı kutuda sınıfınıza uygun anahtarlar çıkar: Öfkeli (Rage hasar bonusu), Hex,
+      Hunter's Mark, "Hedef ölümsüz/iblis" (İlahi Darbe +1d8). Açıkken her isabetli saldırıya
+      kendiliğinden eklenir; Gelişmiş İlahi Darbe (paladin 11) her zaman eklenir. Saldırı
+      sonucunun altındaki "İsabet ettiyse" düğmeleri tek seferlik ekleri atar: Sinsi Saldırı ve
+      yuva seviyesine göre İlahi Darbe (seçilen yuvayı kendisi harcar).
+    * SERBEST ZAR: zar panelindeki d4…d100 düğmeleri ya da kutuya "2d6+3", "8d6" yazıp "At"
+      (Enter). Kurallarda olmayan durumlar, büyü hasarları (ör. Fireball 8d6) vb. için.
+    * SARF MALZEMESİ: ekipman satırlarındaki "−1" adedi bir azaltır (ör. "Meşale (10)");
+      iyileşme iksirlerinde "🧪 İç" iksirin zarını atar, CP'nize ekler ve adedi düşer.
+      Menzilli silahla saldırınca uygun cephane (ok, cıvata, mermi, iğne) kendiliğinden azalır.
+  Her değişiklik otomatik kaydedilir. Yazdırırken düğmeler gizlenir, değerler yazı olarak çıkar.
+
+SEVİYE ATLAMA
+  Üstteki "⬆ Seviye atla" düğmesi (TP yettiğinde sağ paneldeki uyarıdan da açılır) adım adım:
+    * CP: ortalama ya da zarla (d-zarı atılır, DAY eklenir; DAY artarsa geriye dönük eklenir).
+    * Alt sınıf seviyesindeyseniz alt sınıf seçimi.
+    * Yetenek Puanı Artışı seviyesinde: bir yeteneğe +2, iki yeteneğe +1 ya da hüner.
+    * Yeni özellikler, uzmanlık bonusu, kaynak ve büyü yuvası değişiklikleri listelenir.
+  Yeni büyüler ve uzmanlık (expertise) seçimleri sonra formdan yapılır; eksikler sağ panelde
+  "Kontrol edin" kutusunda görünür. TP eşikleri: 300, 900, 2700, 6500, 14000...
+
+ÇOKLU SINIF (MULTICLASS)
+  Sınıf bölümündeki "Çok sınıf (multiclass)" kutusundan ikinci (üçüncü...) sınıf eklenir; her sınıfın
+  seviyesi ve alt sınıfı ayrı seçilir. Ön koşul (ör. Savaşçı için GÜÇ ya da ÇEV 13) sağlanmazsa
+  uyarı çıkar; çoklu sınıfın verdiği sınırlı yeterlilikler otomatik eklenir.
+  * Toplam seviye uzmanlık bonusunu, CP'yi (her sınıfın kendi zarıyla) ve can zarlarını belirler.
+  * Birden çok büyü yapan sınıfta yuvalar ortak havuzdan hesaplanır (tam + yarım/2 + üçte bir/3);
+    büyüsü olan her sınıfın ayrı büyü bölümü ve PDF'te ayrı büyü sayfası vardır.
+  * "⬆ Seviye atla" sihirbazında hangi sınıfta seviye atlanacağı (ya da yeni sınıf) seçilir.
+
+HÜNERLER (FEATS)
+  Yetenek puanı artışı yerine hüner seçildiğinde (veya Değişken İnsan) "Hünerler (feats)" alanından
+  seçilir. Bilinen hünerlerin mekaniği otomatik uygulanır: Alert (+5 inisiyatif), Tough (+2 CP/
+  seviye), Mobile (+10 ft hız), Resilient (yetenek +1 ve kurtarma yeterliliği), Observant
+  (pasif algı/araştırma +5), Lucky (3 şans puanı), War Caster, Great Weapon Master ve
+  Sharpshooter notları, yarım yetenek artışları vb. Sayfa 2'de kısa açıklamalarıyla yazılır.
+
+BÜYÜLÜ EŞYALAR VE YÜK
+  Ekipman bölümündeki "✨ Büyülü eşyalar" kutusundan katalogdan seçin (+1/+2/+3 silah, zırh,
+  kalkan, Koruma Yüzüğü, Savunma Bileklikleri, Ogre Gücü Eldivenleri, değnekler...) ya da "Özel"
+  eşya tanımlayın. Silah bonusu saldırı ve hasara, zırh/kalkan bonusu ZS'ye eklenir. Bağlanma
+  (attunement) gerektiren eşyalar yalnızca "bağlı" işaretliyse etki eder; en fazla 3 eşya bağlanır.
+  Şarjlı eşyalar sınıf kaynakları gibi sayfa 2'de daire/kalan kutusu olarak görünür.
+  Yük: taşınan eşyaların ağırlığı (paralar dahil, 50 para = 1 lb) toplanır, kapasite GÜÇ × 15 lb.
+  "Ayrıntılı yük kuralı" açılırsa GÜÇ × 5 üstünde hız −10, GÜÇ × 10 üstünde −20 olur.
+
+YOLDAŞLAR, FAMILIAR, VAHŞİ BİÇİM VE BİNEK
+  Ekipman bölümündeki "🐾 Yoldaşlar, familiar ve biçimler" kutusundan "+ Yoldaş / biçim ekle":
+  tür (Familiar, Hayvan Yoldaş, Vahşi Biçim, Binek, Çağrılan yaratık) ve yaratık seçilir; liste
+  türe uygun yaratıkları gösterir (Vahşi Biçimde druid seviyesine / Ay Çemberine göre KD sınırı,
+  yüzme ve uçma kısıtları; İmp, Kuazit gibi familiarlar Pact of the Chain içindir). Hayvan Terbiyecisi
+  (Beast Master) yoldaşına yeterlilik bonusu ZS, saldırı ve hasara eklenir, CP'si en az korucu
+  seviyesi × 4 olur. Oyun sayfasında ayrı bir "Yoldaşlar" sayfası çıkar: ZS, düzenlenebilir CP,
+  hız, tıklayınca zar atan yetenekler ve saldırılar, özellikler.
+
+HAZIRLANAN BÜYÜLERİ DEĞİŞTİRME
+  Hazırlayan sınıflarda (Büyücü, Ruhban, Druid, Paladin) oyun sayfasındaki büyü sayfasında
+  "📖 Hazırlanan büyüleri değiştir" düğmesi açılır; uzun dinlenmeden sonra listeden işaretleyip
+  hazırlananları değiştirin. Sayaç hazırlanabilecek sayıyı gösterir. Her zaman hazır büyüler
+  (alan/yemin büyüleri) listeye girmez.
+
+TELEFONDA KULLANIM
+  Program telefon tarayıcısında da çalışır: form ve DM paneli tek sütuna iner, oyun sayfası
+  A4 yerine ekrana sığan tek sütun düzeninde gösterilir (PDF yine A4 çıkar). Dosyaları telefona
+  kopyalayıp index.html'i açabilir ya da karakteri .json olarak aktarabilirsiniz.
+
+ÇEVRİMİÇİ OTURUM (UZAKTAN OYUN)
+  Uzaktan oynarken DM paneli ile oyuncuların karakterleri internet üzerinden anlık eşitlenir.
+  Hesap açmak gerekmez; bağlantı tarayıcılar arasında doğrudan (WebRTC / PeerJS) kurulur.
+  DM:
+    * DM Panelinde "🌐 Çevrimiçi oturum" -> "Oturumu başlat". Çıkan 6 karakterlik ODA KODUNU
+      oyunculara verin (Discord vb. üzerinden).
+    * Bağlanan oyuncunun karakteri panele kendiliğinden eklenir (JSON alıp vermeye gerek yok).
+      Panelde aynı adlı bir karakter zaten varsa (ör. önceden JSON ile yüklediyseniz ya da oyuncu
+      başka cihazdan bağlandıysa) yeni kart açılmaz, o kart oyuncuya bağlanır; inisiyatifteki kart
+      önceliklidir. Eski sürümden kalma çift kartları "Panelden kaldır" ile silebilirsiniz.
+    * Verdiğiniz hasar, iyileştirme, durumlar (Zehirlenmiş...), yorgunluk ve canavar saldırıları
+      oyuncunun sayfasına anında işlenir. Oyuncunun CP'si, harcadığı yuva ve kaynakları, seviye
+      ve ekipman değişiklikleri size anında gelir.
+    * Oyuncuların zar atışları sağdaki zar kaydınıza düşer. Kendi atışlarınız (canavar saldırıları
+      vb.) varsayılan olarak gizlidir; oyuncular yalnızca kendilerini ilgilendiren sonuçları görür.
+      "Kendi zar atışlarımı oyunculara göster" kutusuyla hepsini paylaşabilirsiniz.
+    * Oyuncunun hedefli hasarı canavara KENDİLİĞİNDEN uygulanır (ıskalanan hedeflere uygulanmaz).
+      Zar kaydında "✓ Goblin 1 −7 (kalan 23)" görünür: "½" yarıya indirir (kurtarmayı başardıysa),
+      "↶" geri alır. Hedef bir oyuncu karakteriyse (iyileştirme olabilir) "−7 Ad" düğmesiyle siz
+      uygularsınız. Otomatik uygulamayı oturum penceresindeki kutudan kapatabilirsiniz; o zaman
+      hepsi düğmeyle gelir.
+    * Araçlar sekmesinde ganimet "Ver" ya da "Gruba eşit böl" ilgili oyuncuya bildirim olarak gider.
+    * Oturum penceresindeki "🗳 Soru / oylama" ile oyunculara soru sorun (ör. "Kısa dinlenme
+      yapalım mı?", seçenekler virgülle). Yanıtlar canlı sayılır; "Bitir" sonucu kayda yazar.
+    * Kampanya defterinde "Oyuncularla paylaş" işaretli kayıtlar oyunculara "📖 Bildiklerimiz"
+      olarak gider (DM notu gitmez).
+    * DM paneli oturum boyunca açık kalmalıdır (oda sizin tarayıcınızda çalışır). Sayfayı yenilerseniz
+      oda aynı kodla kendiliğinden yeniden açılır, oyuncular birkaç saniye içinde geri bağlanır.
+    * "Oturumu kapat" herkesin bağlantısını keser.
+  OYUNCU:
+    * Karakter Oluşturucu'da "🌐 Oturuma katıl" -> oda kodunu yazın -> "Bağlan". O an açık olan
+      karakteriniz gönderilir.
+    * Altta bir şerit inisiyatif sırasını, canavarların durumunu (sağlam / yaralı / ağır yaralı)
+      ve size verilen durumları gösterir; sıra size gelince "🔔 Sıra sende!" yazar ve sekme
+      başlığında 🔔 belirir. "Masa kaydı" ile masadaki atışları görürsünüz.
+    * Savaşta sol üstte "⚔ İnisiyatif" paneli çıkar: sıra numarası, inisiyatif değeri, sıradaki
+      (▶), durumlar ve DM izin verdiyse canavarların CP çubuğu. ▾ ile küçültülür.
+    * Sıra sizdeyken "✔ Sıramı bitirdim" inisiyatifi sıradakine geçirir.
+    * 🗺 HARİTA: DM haritayı paylaşınca şeritte "🗺 Harita" düğmesi çıkar. Kendi jetonunuzu
+      (mavi halka) sürükleyerek taşırsınız; sürüklerken mesafe ft olarak görünür (her kare 5 ft).
+      Canavar jetonuna tıklamak onu hedef seçer. Boş alanı sürükleyin: kayar; tekerlek: yakınlaştırır.
+    * SİZE SALDIRI GELİNCE ekranın üstünde kart çıkar: önce saldırı zarı ve ZS'nize karşı
+      sonucu (İSABET / ISKA), ardından hasar ve kalan CP'niz. İsabette uygun tepkiler düğme
+      olarak çıkar: 🛡 Shield (ZS +5 yetiyorsa, yuva harcar, hasar geri alınır), 🔥 Hellish
+      Rebuke (saldıran canavara, kurtarmasını DM paneli atar), 🤸 Tekinsiz Kaçınma (hasar
+      yarıya iner), 🤺 Savunmacı Düellocu (ZS + uzmanlık bonusu), 🛡 Parry (Savaş Ustası:
+      üstünlük zarı + ÇEV kadar hasar azalır), 🎵 Savaş İlhamı (Valor ozanından aldığınız
+      ilham zarı ZS'ye eklenir; yeterse saldırı ıskalar). Iskalayan yakın saldırıda Savaş
+      Ustası "⚔ Riposte" ile karşı saldırı yapabilir (üstünlük zarı hasara eklenir).
+    * SİZE BÜYÜ / KURTARMALI ETKİ GELİNCE kart "Ne yapacaksın?" diye sorar: "🎲 ... kurtarması
+      at" (durumlarınız ve seçili Avantaj/Dezavantaj işler; Kaçınma özelliği varsa ÇEV
+      kurtarmasında kendiliğinden uygulanır), "✨ Counterspell" (boş 3.+ yuvanız varsa; yuva
+      büyünün seviyesinden düşükse kontrol zarı atılır), Magic Missile'e karşı "🛡 Shield",
+      büyü saldırısında "Bırak gelsin". Sonuç DM'e gider; hasar ve durum (Yerde, Felçli...)
+      kendiliğinden uygulanır.
+    * KONSANTRASYON: konsantre olduğunuz bir büyü varken hasar alırsanız kart "KZ x DAY
+      kurtarması" ister (KZ = 10 ya da hasarın yarısı, hangisi büyükse; Savaş Büyücüsü hünerinde
+      avantaj). Başarısızsanız konsantrasyon biter ve büyünün verdiği durumlar / bufflar kalkar.
+      CP 0'a düşerse konsantrasyon kendiliğinden biter.
+    * FIRSAT SALDIRISI: haritada bir canavar yanınızdaki kareden uzaklaşırsa "⚡ Fırsat
+      saldırısı" kartı çıkar; yakın dövüş silahınızı seçince normal iki adımlı saldırı yapılır.
+    * BUFFLAR: Bless'i yapınca "kimlere?" penceresi açılır (grubunuz listelenir, kendiniz
+      dahil; en çok 3 hedef, üst seviye yuvada fazlası). Seçilenlerin saldırı ve kurtarma
+      zarlarına +1d4 kendiliğinden eklenir; büyücünün konsantrasyonu bitince kalkar. Ozan,
+      "⚡ Sınıf yetenekleri"ndeki "🎵 Ozan İlhamı ver…" ile kime vereceğini seçer (kaynaktan
+      düşer); alan oyuncu panelindeki "🎵 Ozan İlhamı · kullan" düğmesine basar, zar bir sonraki
+      d20 atışına eklenip harcanır. Listede olmayan biri için adını yazabilirsiniz.
+    * ZAYIFLATMALAR: Bane'i canavarlara yapınca kurtaramayanların saldırı ve kurtarma
+      zarlarından 1d4 düşülür (DM panelinde inisiyatifte "▼ Bane" görünür). Bir canavar size
+      Bane yaparsa ve kurtaramazsanız aynı ceza sizin zarlarınıza işlenir; zar panelindeki
+      "▼ Bane" çipinden × ile kaldırılabilir (büyü bittiğinde).
+    * HEDEF SEÇME: şeritteki inisiyatif listesinde bir ada tıklayın (🎯; birden çok seçilebilir,
+      tekrar tıklayınca bırakılır). Saldırılar, büyüler (⚡) ve hasar zarları "→ Goblin 1" gibi
+      hedefle DM'e gider. Saldırınca DM paneli canavarın ZS'sine bakar ve size yalnızca "İSABET"
+      ya da "ISKA" döner (ZS gizli kalır); isabetse "🎲 Hasar at" ile hasarı atın, hasar
+      canavarın canından kendiliğinden düşer. Hedef Kör, Yerde, Felçli gibi bir durumdaysa
+      avantaj/dezavantaj kendiliğinden uygulanır. Hedef seçmeden saldırırsanız hasar düşmez
+      (DM elle uygular); sonuçta bunu hatırlatan bir uyarı çıkar.
+    * KURTARMALI BÜYÜLER (Fireball, Burning Hands, Shatter, Hold Person, Sacred Flame...):
+      hedefleri seçip büyüyü ⚡ ile yapın. DM paneli her canavar için kurtarma zarını kendisi atar
+      (canavarın kurtarma bonusu, Felçli gibi durumlar ve Büyü Direnci hesaba katılır) ve
+      sonucu size gönderir: "Goblin 1: kurtardı (yarı hasar) · Goblin 2: kurtaramadı". Sonra
+      büyü satırındaki "🎲 Hasar at" ile hasarı atın; yüksek seviyeli yuvada zar sayısı
+      kendiliğinden artar (gerekirse kutudaki ifadeyi düzeltin). Kurtaramayan tam, kurtaran
+      yarı hasar alır (yarısı olmayan büyülerde hiç almaz). Oyuncu karakterleri kendi
+      kurtarmalarını kendileri atar.
+    * BÜYÜYLE GELEN DURUMLAR: kurtaramayan canavara büyünün durumu kendiliğinden verilir
+      (Hold Person: Felçli, Tasha's Hideous Laughter: Yerde + Etkisiz, Fear: Korkmuş,
+      Hypnotic Pattern: Büyülenmiş + Etkisiz, Grease: Yerde...). "Her turunun sonunda
+      kurtarmayı tekrarlar" yazan büyülerde canavarın sırası bitince DM paneli kurtarmayı
+      yeniden atar, başarırsa durum kalkar. Konsantrasyon büyülerinde büyücünün konsantrasyonu
+      bitince (◉ düğmesi, başka konsantrasyon büyüsü, kurtarma başarısızlığı) durum kalkar.
+      "Kör veya sağır" gibi seçimli büyülerde ilk seçenek verilir; DM değiştirebilir. Seçenekli
+      ya da karmaşık büyülerde (Eyebite, Divine Word, Prismatic Spray...) durumu DM verir.
+    * Oyun sayfasında "Kısa dinlenme" / "Uzun dinlenme" yapınca DM'e bildirim gider ve
+      masa kaydına yazılır (kalan can zarı sayısıyla).
+    * DM soru sorarsa şeritte seçenek düğmeleri çıkar; yanıtınızı sonradan değiştirebilirsiniz.
+    * DM'in size verdiği eşya/para bildirim olarak görünür ve masa kaydına düşer.
+    * "📖 Bildiklerimiz": DM'in paylaştığı yerler, kişiler, görevler ve notlar.
+    * Bağlantı koparsa program kendisi yeniden dener; sayfayı yeniden açtığınızda da son odaya
+      otomatik bağlanır. "Oturumdan ayrıl" ile çıkılır.
+  Notlar: İnternet gerekir. Bağlantıyı kurmak için PeerJS'nin ücretsiz aracı sunucusu kullanılır;
+  karakter verileri doğrudan tarayıcılar arasında gider ve yalnızca odadakilerle paylaşılır.
+  Bazı kurumsal/okul ağları eşler arası bağlantıyı engelleyebilir; bağlanamayan oyuncu başka bir
+  ağ (ör. telefondan paylaşılan internet) deneyebilir. Aynı anda iki taraf aynı alanı değiştirirse
+  son yapılan değişiklik geçerli olur.
+
+DM PANELİ
+  Üstteki "🛡 DM Paneli" bağlantısı (veya dm.html) ile açılır.
+  * Oyuncular "Dışa aktar (.json)" dosyalarını size verir; "Oyuncu JSON'larını yükle" ile
+    (birden çok dosya seçerek ya da sürükleyip bırakarak) panele eklersiniz. Panel kendini saklar.
+    Aynı bilgisayarda oluşturulan karakterler "📚 Kayıtlı karakterlerden ekle" ile doğrudan eklenir.
+  * 📄 ile açılan karakter sayfasında da tıkla-zar at ve ⚡ büyü yapma çalışır; atışlar zar kaydına düşer.
+  * Grup sekmesi: her karakter için ZS, inisiyatif, hız, pasif algı/sezgi/araştırma, CP çubuğu
+    (hasar/iyileş/geçici CP, 0 CP'de ölüm kurtarmaları), durumlar (Kör, Zehirlenmiş... üzerine
+    gelince açıklama), yorgunluk, konsantrasyon, büyü KZ/saldırı ve tıklanabilir büyü yuvaları.
+    Kurtarma, yetenek, saldırı (hasar zarıyla) ve beceri düğmelerine basınca zar atılır.
+    📄 tam karakter sayfasını açar, 💾 güncel JSON'u oyuncuya geri vermek için indirir,
+    ☕ kısa, 🌙 uzun dinlenme yaptırır. Kartta sınıf kaynakları ve TP görünür; TP yeten oyuncuda
+    "⬆ Seviye atlayabilir" rozeti çıkar (seviyeyi oyuncu kendi programında atlar).
+  * Üst araçlar: grup inisiyatifi, herkese aynı beceri/kurtarma zarı (ör. Algı), herkese kısa/uzun
+    dinlenme, tümünü indir.
+  * Savaş sekmesi (karşılaşma ve inisiyatif tek sayfada): üstteki katlanır "⚖ Karşılaşma
+    hazırla" bölümünde karşılaşma kurulur, altında inisiyatif listesi vardır. Canavar/NPC ekleme (CP "2d6" gibi zar olabilir, adet seçilebilir),
+    sıralı liste, "Sıradaki" ile tur takibi, canavar CP'si ve not alanı.
+    ✨ BÜYÜ: sıradaki yaratığın panelinde büyü adı (İngilizce, listeden), seviye, KZ ve saldırı
+    bonusu girip "✨ Yap". Bağlı oyuncuya gelen büyüde oyuncuya seçenek kartı gider (kurtarma,
+    Counterspell, Shield); cevap gelince hasar/durum uygulanır. Cevap gelmezse kayıttaki
+    "−n / ½" düğmeleriyle elle uygulayın. Canavar hedeflerin kurtarmasını panel kendisi atar.
+    "tüm oyuncular" işaretliyse (Fireball gibi) bağlı tüm oyunculara gider. Canavar eylemi
+    bağlı bir oyuncuya isabet ederse oyuncu ekranında saldırı kartı görür; "KZ 13 GÜÇ ...
+    yere düşer" gibi eklerde oyuncuya kurtarma sorulur. Büyü bilen yaratıklarda panelde
+    büyü düğmeleri ve kalan yuvalar görünür; düğmeye basınca ad, KZ ve saldırı bonusu dolar,
+    büyü yapılınca uygun yuva kendiliğinden harcanır. Bless / Bane gibi zar etkileri
+    canavarların saldırı ve kurtarma zarlarına da işlenir (inisiyatifte ▲ / ▼ etiketi).
+    ⚡ FIRSAT SALDIRISI: haritada bir oyuncu canavarın yanından uzaklaşınca kayda "⚔ Fırsat
+    saldırısı yap" düğmesi düşer (Geri Çekilme yaptıysa yok sayın); basınca canavarın ilk yakın
+    dövüş saldırısı atılır.
+    CANAVAR CANI: "Canavar canını göster" (oturum penceresi ya da Harita sekmesi) açıkken
+    oyuncular canavarların CP'sini sayı ve çubuk olarak görür; kapalıyken yalnızca sağlam /
+    yaralı / ağır yaralı.
+  * Harita sekmesi (🗺): "Harita resmi yükle" ile bir resim seçin (2000 px'e küçültülüp bu
+    tarayıcıda saklanır) ya da boş ızgara kullanın. "Kare (px)" ve "Kaydır X / Y" ile ızgarayı
+    resimdeki karelere oturtun. İnisiyatifteki her kayıt jeton olur (canavar kırmızı, oyuncu
+    mavi, sıradaki sarı halkalı; Büyük yaratık 2×2, Devasa 3×3 kare); inisiyatif boşsa gruptaki
+    karakterler gösterilir. Jetonları sürükleyin (mesafe ft olarak görünür); 👁 / 🚫 ile bir
+    canavarı oyunculardan gizleyin. "Oyunculara göster" açıkken harita oturumdaki herkese
+    gider; oyuncular yalnızca kendi jetonlarını taşıyabilir.
+    YER İŞARETLERİ: haritanın üstündeki "Yer işareti" çubuğundan bir tür seçin (🛢 Yağ, 🔥 Alev,
+    🧊 Buz, 💧 Su, 🪨 Zorlu arazi, 🌑 Karanlık, 🌫 Sis, 💡 Işık, 🕸 Örümcek ağı, ☠ Zehirli bulut,
+    ⚠ Tuzak) ve haritada kareleri sürükleyerek boyayın; "🧽 Sil" ile sürüklediğiniz alandaki
+    işaretler silinir, "✋ Bitti" jeton taşımaya döner. "gizli" işaretliyse (tuzaklar
+    varsayılan olarak gizli) işareti yalnızca siz görürsünüz. İşaretin üstüne gelince kısa
+    kural notu çıkar. JETON BOYUTU: Jetonlar listesinde −/+ ile Minik'ten Muazzam'a kadar
+    boyut değişir (Enlarge/Reduce, Polymorph...).
+    TUR KURALLARI: Savaş sekmesindeki "Tur kuralları" (ve oturum panelindeki "Tur kurallarını
+    uygula") işaretliyken oyuncular sırası gelmeden ya da eylemi / bonusu / hareketi bitince
+    saldıramaz, büyü yapamaz, yürüyemez; tepkiler sıra dışında da kullanılabilir. Serbest
+    oynamak için işareti kaldırın.
+    ALANLA HEDEFLEME: savaş sekmesinde sıradaki yaratığın büyüsü alanlıysa (Fireball...) "📐
+    Alanla hedefle" çıkar. Haritada alanı yerleştirin; içindekiler büyünün hedefi olur ve
+    "✨ Yap" hepsine birden uygulanır (oyunculara kurtarma kartı gider).
+    SÜRE TAKİBİ: Bless, Bane, Hold Person gibi büyülerin etkisi, büyüyü yapanın her sırasında bir
+    tur azalır (etiketteki "·7t" kalan tur); süre dolunca etki kalkar, konsantrasyon biter ve
+    kayda "⏱ ... sona erdi" düşer. Barbarın Öfkesi 10 tur sonra kendiliğinden biter.
+    SAVAŞ ÖZETİ: inisiyatifte "Temizle"ye basınca kaç tur sürdüğü, kimin ne kadar hasar verip
+    aldığı ve yenilen düşmanların TP'si gösterilir; "⭐ Herkese ... TP ver" ile TP eşit bölünür.
+    İLHAM VERMEK: Grup sekmesinde her karakter kartında "İlham ☆" kutusu vardır; tıklayınca
+    oyuncuya ilham verilir (★), yeniden tıklayınca geri alınır. Oyuncunun sayfasında (ve PDF
+    çıktısında) İlham dairesi dolar; oyuncu bunu bir d20 atışını yeniden atmak için harcar.
+    SIRADAKİ YARATIK: sıra hazır bir yaratığa geldiğinde eylemleri düğme olarak çıkar. Hedef
+    seçip eyleme basın: isabet zarı hedefin ZS'siyle karşılaştırılır, isabet ederse hasar
+    atılır ve doğrudan oyuncunun CP'sinden (ya da hedef canavarın CP'sinden) düşülür (doğal 20
+    kritik). Kurtarma isteyen eylemlerde hasar atılır; "Hedefe uygula" ya da "Yarısını uygula".
+    SÜRELİ DURUM: hedef, durum (Korkmuş, Sersemlemiş...) ve tur sayısı seçip "Ekle". Durum
+    hedefe işlenir; o kadar tur sonra, başladığı yaratığın sırası gelince kendiliğinden kalkar
+    ve kayda yazılır. Etkin durumlar listede kalan turlarıyla görünür.
+  * Karşılaşma hazırla (Savaş sekmesinin üstü): yaratıkları ve adetlerini seçin; grubun seviyesine göre zorluk
+    (Kolay / Orta / Zor / Ölümcül) çubukla gösterilir (kalabalık gruplar çarpanla hesaplanır).
+    "İnisiyatiften al" ile listedeki canavarlar alınır, "Hepsini inisiyatife ekle" ile savaş
+    başlar. "Karşılaşma bitti" yaratıkların TP'sini oyunculara bölüştürür; "Elle TP" ile
+    görev ödülü vb. eklenir. Seviye atlayacak oyuncular zar kaydında bildirilir.
+    🎲 Otomatik karşılaşma: zorluk ve tür (karışık, goblinoidler, haydutlar, ölümsüzler,
+    vahşi hayvanlar, ork-gnoll, canavarlar, devler, ejderhalar, iblis/element/yapılar, kendi
+    yaratıklarınız) seçip "Oluştur"a basın; grubun TP
+    bütçesine uyan bir canavar grubu kurulur ("Yeniden oluştur" başka bir tane dener).
+    "Grubun durumunu hesaba kat" açıksa oyuncuların kalan CP'si, büyü yuvaları ve sınıf
+    kaynaklarına bakılır; grup yıpranmışsa zorluk bir-iki kademe düşürülür ve nedeni yazılır.
+    Hazır yaratıklar zorluk 15'e kadar gider, 1.–20. seviye gruplar için kullanılabilir.
+  * Yaratıklar sekmesi: 100 hazır istatistik bloğu — Oyuncu El Kitabı Ek D'deki yaratıklar
+    (familiar, binek, Wild Shape, Animate Dead: kurt, ayı, at, baykuş, imp, iskelet, zombi...)
+    ve temel canavarlar: goblin, ork, haydut, ogre'den trol, dev, hayalet, vampir, medusa,
+    hidra, golem, genç ve yetişkin ejderhalara kadar (zorluk 0–15). Efsanevi yaratıklarda
+    efsanevi direnç ve eylemler özellikler arasında yazılıdır.
+    Arama/filtre, yetenek ve kurtarma zarları, saldırı düğmesi (isabet + hasar), büyü adlarına
+    tıklayınca açıklama. "Ekle ve inisiyatif at" ile istenen adette (CP ortalama ya da zarla)
+    inisiyatife eklenir; inisiyatif listesinde yaratık adına tıklayınca bloğu açılır.
+    "Kendi yaratığını ekle" ile özel yaratık kaydedebilirsiniz.
+    Büyü bilen yaratıkların (Rahip Yamağı, Büyücü, Başbüyücü, Oni, Mumya Lordu, Fırtına
+    Devi) bloğunda "✨ Büyüler" bölümü vardır: seviyeye göre büyüler, kısa açıklama, KZ ve
+    büyü saldırısı bonusu. İnisiyatifteki yaratığın bloğunda yuva daireleri tıklanarak
+    harcanır / geri alınır; "✨ seç" büyüyü Savaş sayfasında hazırlar.
+  * Zar sekmesi: "2d6+3" gibi ifadeler ve hızlı d4–d100 düğmeleri.
+  * Araçlar sekmesi:
+    GANİMET: zorluk aralığı (KD 0–4 ... 17+) ve tür (bireysel / hazine istifi) seçip "Üret".
+    Para, değerli taş/sanat eşyası ve büyülü eşyalar çıkar. "Gruba eşit böl" paraları oyuncuların
+    kesesine ekler; eşyanın yanındaki "Ver" seçili karaktere verir (büyülü eşyalar karakterin
+    "Büyülü eşyalar" listesine girer). Tablolar bu program için basitleştirilmiştir.
+    NPC: ırk/cinsiyet seçip (ya da rastgele) "🎲 NPC": ad, meslek, görünüş, kişilik, konuşma
+    tarzı, istek, sır ve tavır. "10 isim" hızlı isim listesi, "🍺 Han adı" han adı üretir.
+    OTURUM GÜNLÜĞÜ: notlarınızı tarih ve oturum numarasıyla kaydedin. Ganimet ve NPC'ler
+    "Günlüğe ekle" ile, zar kaydındaki kritikler / sona eren durumlar "Zar kaydından özet" ile
+    eklenir. "+ Yeni oturum" numarayı artırır, "⬇ .txt indir" günlüğü dosya olarak verir.
+  * Kampanya sekmesi (📖): yerler, NPC'ler, görevler (aktif / tamamlandı / başarısız /
+    beklemede), fraksiyonlar, eşyalar ve notlar. Her kaydın gizli DM notu ve "oyuncuların
+    bildiği" metni vardır. Metinde [[Ad]] yazınca o kayda bağlantı olur (yoksa tıklayınca
+    oluşturulur); "Bu kayda bağlananlar" ters bağlantıları gösterir. Arama, türe göre filtre,
+    ".txt" dışa aktarma. NPC üreticideki "📖 Deftere kaydet" NPC'yi deftere ekler.
+  * Canavar saldırıları hedefin ve canavarın durumlarını hesaba katar (ör. Kör / Yerde / Felçli
+    hedefe avantaj, Zehirlenmiş canavara dezavantaj; Felçli/Bilinçsiz hedefe yakından isabet
+    kritik sayılır). Nedeni kayıtta görünür.
+  * Sağdaki kayıt tüm atışları gösterir; Normal / Avantaj / Dezavantaj modu d20 atışlarına uygulanır.
+  Not: Hasar alan, konsantrasyonda olan karakter için kayda gereken KZ uyarısı düşer.
+
+PDF ALMAK
+  "PDF olarak kaydet" düğmesine basın. Açılan yazdırma penceresinde:
+    Hedef/Yazıcı: "PDF olarak kaydet" (veya "Microsoft Print to PDF")
+    Kâğıt boyutu: A4, Kenar boşlukları: Yok veya Varsayılan
+    Diğer ayarlar -> "Arka plan grafikleri" açık
+  "Sayfayı önizle" ile önce sayfayı görebilirsiniz.
+
+KAYDETME, KARAKTERLERİM VE YEDEK
+  Seçimler tarayıcıda otomatik saklanır. "📚 Karakterlerim" penceresinde istediğiniz kadar
+  karakter tutulur: Aç (geçiş), Kopyala, Sil, Yeni, Örnek, Dosyadan ekle. "Yeni" ve
+  "Örnek karakter" artık mevcut karakteri silmez, listeye yeni karakter ekler.
+  Tek karakteri başkasına vermek için "Dışa aktar (.json)", almak için "İçe aktar".
+  TAM YEDEK: Karakterlerim penceresinde (DM Panelinde "📚 Kayıtlı karakterlerden ekle"
+  penceresinde) "💾 Tüm verileri yedekle" bütün karakterleri ve DM verilerini tek .json
+  dosyasına kaydeder; "📂 Yedekten geri yükle" bu dosyayı geri yükler (o tarayıcıdaki mevcut
+  verilerin yerini alır). Tarayıcı verisini silmeden ya da bilgisayar değiştirmeden önce
+  yedek almanız önerilir. Tam yedek dosyası "İçe aktar" ile de açılabilir.
+
+ÖRNEK
+  "Örnek karakter" düğmesi seviye 3 Yüksek Elf Büyücü (Yıkım Okulu) yükler.
+  Ornek_Aelar_Galanodel.pdf bu karakterin çıktısıdır.
+
+KAPSAM / NOTLAR
+  * Oyuncu El Kitabı'ndaki 9 ırk (alt ırklarıyla), 12 sınıf ve tüm alt sınıflar (1-20. seviye),
+    13 arka plan + özel arka plan, ~360 büyü.
+  * Özellik açıklamaları kendi kısa özetlerimizdir; tam kural metni için kitaba bakın.
+  * Çoklu sınıf, yaygın hünerlerin mekaniği ve temel büyülü eşyalar desteklenir. Listede
+    olmayan hünerler isim olarak yazılır; etkilerini notlara ekleyin.
