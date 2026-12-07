@@ -1,7 +1,14 @@
 D&D 5e (2014) KARAKTER OLUŞTURUCU — KULLANIM
 =============================================
 
-AÇMAK
+EN KOLAYI: İNTERNETTEN AÇIN (indirme/kurulum yok, hep son sürüm)
+  Karakter Oluşturucu: https://efekank.github.io/DND/
+  DM Paneli:           https://efekank.github.io/DND/dm.html
+  Masaüstüne eklemek için tarayıcı menüsünde "Uygulama olarak yükle" / "Kısayol oluştur" seçin.
+  Karakterler yalnızca sizin tarayıcınızda saklanır. Bu klasördeki sürümden siteye geçerken
+  karakterleri "Dışa aktar (.json)" ile kaydedip sitede "İçe aktar" ile yükleyin.
+
+AÇMAK (bu klasörden, internetsiz)
   İnternet ve kurulum gerekmez; her şey bu klasörde çalışır. Klasörü (zip'ten çıkarıp)
   istediğiniz yere koyabilirsiniz. Chrome, Edge, Brave, Chromium veya Firefox yeterlidir.
 
