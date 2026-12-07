@@ -2,8 +2,8 @@
 
 Tarayıcıda çalışan, kurulum gerektirmeyen D&D 5e karakter oluşturucu, oyun sayfası ve DM paneli.
 
-- **Karakter Oluşturucu:** https://efekank.github.io/dnd/
-- **DM Paneli:** https://efekank.github.io/dnd/dm.html
+- **Karakter Oluşturucu:** https://efekank.github.io/DND/
+- **DM Paneli:** https://efekank.github.io/DND/dm.html
 
 Karakterler yalnızca kendi tarayıcınızda saklanır; sunucuya hiçbir şey gönderilmez.
 Başka bir bilgisayara/tarayıcıya taşımak için "Dışa aktar (.json)" / "İçe aktar" kullanın.
