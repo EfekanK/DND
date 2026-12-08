@@ -1427,11 +1427,11 @@ function alanSor(c, ad, devam) {
     const mn = mzAktif() ? mzBuyuMenzil(ad) : null;
     hrSablonBaslat(HR.oyKok, Object.assign({ ad, kaynak: ben.ad, menzil: mn, iptal: () => { hrOyKapat(); if (confirm(`${ad}: alan yerleştirilmedi. Şablonsuz devam edilsin mi? (hedefleri elle seçtiysen)`)) { OZ._alanGec = true; try { devam(); } finally { OZ._alanGec = false; } } }, bitir: (adlar, r) => {
       if (mn && r && r.merkezFt > mn) { alert(`📏 Menzil dışı: ${ad} en fazla ${mn} ft uzağa yapılır (seçtiğin yer ${r.merkezFt} ft). Yeniden deneyin.`); return; }
-      const L = adlar.filter(x => x !== c.ch.ad);
+      const L = adlar.slice();
       if (!L.length && !(typeof ALAN_KALICI_MI === 'function' && ALAN_KALICI_MI(ad)) && !confirm('Alanda kimse yok. Büyü yine de yapılsın mı?')) return;
       OZ._alanSon = r && r.hucreler ? { ad, hucreler: r.hucreler, takip: r.takip, ft: r.ft } : null;
       OZ.hedefler = L.slice(0, 30); if (typeof heykelSor === 'function') OZ.hedefler = heykelSor(c, ad, OZ.hedefler); if (typeof esOyuncuSerit === 'function') esOyuncuSerit();
-      if (adlar.includes(c.ch.ad)) alert('⚠ Sen de alanın içindesin! Kendi kurtarmanı da at.');
+      if (adlar.includes(c.ch.ad) && !confirm('⚠ Sen de alanın içindesin: kurtarmanı DM atar ve hasarı sen de alırsın. Devam edilsin mi?')) return;
       OZ._alanGec = true; try { devam(); } finally { OZ._alanGec = false; }
       if (typeof hrOyYenile === 'function') hrOyYenile();
     } }, A));

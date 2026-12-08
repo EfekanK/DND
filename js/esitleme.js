@@ -160,7 +160,7 @@ function esDmMesaj(conn, m) {
         x.detay = x.detay.replace(' — DM atıyor…', '') + ' · ' + kur.map(s => `${s.ad}: ${YETENEK_KISA[s.yet]} kurtarması ${s.detay}${s.oto ? '' : ' = ' + s.toplam} → ${s.basari ? 'başarılı' : 'başarısız'}`).join(', ');
         const dzL = Array.isArray(m.kurtarma.durumlar) ? m.kurtarma.durumlar.filter(d => DURUMLAR.includes(d)).slice(0, 2) : [];
         if (dzL.length) kur.forEach(s => {
-          if (s.basari) return;
+          if (s.basari || s.oyuncu) return;
           const ie = dm.ini.liste.find(z => z.ad === s.ad); if (!ie) return;
           s.durumlar = buyuDurumVer(ie, dzL, { buyu: String(m.kurtarma.buyu || '').slice(0, 60), esId: b.esId, kim: x.kim, kz: Math.min(40, +m.kurtarma.kz), yet: String(m.kurtarma.yet), tekrar: !!m.kurtarma.tekrar, kons: !!m.kurtarma.kons });
           if (s.durumlar.length) x.detay += ` · ${s.ad} → ${s.durumlar.join(', ')}`;
@@ -185,7 +185,8 @@ function esDmMesaj(conn, m) {
         let mk = x.hasar;
         if (v2) { const s = v2.find(z => z.ad === ad); if (s && s.kurtarma) mk = s.basari ? (s.yari ? Math.floor(x.hasar / 2) : Math.min(999, Math.max(0, +((m.kurtarma || {}).basariHasar) || 0))) : x.hasar; else if (s && !s.vurdu) return; }
         if (!mk) { x.uyg[ad] = 0; return; }
-        const h = hedefAdla(ad); if (!h || h.k) return; // oyuncu karakterine (iyileştirme olabilir) DM elle uygular
+        const h = hedefAdla(ad); if (!h) return;
+        if (h.k && !(v2 && (v2.find(z => z.ad === ad) || {}).kurtarma)) return; // oyuncu karakterine (iyileştirme olabilir) DM elle uygular; kurtarmalı alan hasarı uygulanır
         x.kalan[ad] = hedefHasar(h, mk); x.uyg[ad] = mk; if (x.kalan[ad] === 0 && typeof tpOldurdu === 'function') tpOldurdu(b, ad, x);
       });
       ES.cizBekle = true;
@@ -215,7 +216,15 @@ function esIsabetHesapla(hedefler, sd) {
 /* oyuncunun büyüsüne karşı canavarların kurtarma zarları (oyuncu karakterleri kendi atar) */
 function esKurtarmaAt(hedefler, yet, kz, yari) {
   return hedefler.map(ad => {
-    const ie = (dm.ini.liste || []).find(z => z.ad === ad); if (!ie || ie.kid) return null;
+    const ie = (dm.ini.liste || []).find(z => z.ad === ad);
+    const hk = typeof hedefAdla === 'function' ? hedefAdla(ad) : null;
+    if (hk && hk.k) { // alandaki oyuncu (büyüyü yapan da olabilir): kurtarmayı DM atar
+      const s = hesaplaK(hk.k); const d = 1 + Math.floor(Math.random() * 20); const b = (s.kurtarma || {})[yet] || 0; const au = typeof tpAura === 'function' ? tpAura(hk) : 0;
+      const top = d + b + au; let basari = top >= kz, yr = basari && yari; let detay = `d20[${d}]${b >= 0 ? '+' : ''}${b}${au ? ' +' + au + ' aura' : ''}`;
+      if (yet === 'DEX' && yari && (s.ozellikler || []).some(g => (g.liste || []).some(o => o.ad === 'Kaçınma'))) { if (basari) { yr = false; detay += ' · Kaçınma: hasar yok'; } else { basari = true; yr = true; detay += ' · Kaçınma: yarı hasar'; } }
+      return { ad, yet, toplam: top, basari, yari: yr, kurtarma: true, vurdu: !basari, detay, oto: false, oyuncu: true };
+    }
+    if (!ie || ie.kid) return null;
     const r = canavarKurtarma(ie, yet, kz, true);
     return { ad, yet, toplam: r.toplam, basari: r.basari, yari: r.basari && yari, kurtarma: true, vurdu: !r.basari, detay: r.detay, oto: r.oto };
   }).filter(Boolean);
