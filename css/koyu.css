@@ -904,6 +904,9 @@ html.koyu .bs-baslik {
 html.koyu .bs-sec-et {
   color: hsl(35, 14.8%, 72.1%);
 }
+html.koyu .fz-satir {
+  border: 1px solid hsl(39, 12.9%, 32.4%);
+}
 
 /* ---- css/dm.css */
 html.koyu body.dm {

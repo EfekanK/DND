@@ -775,3 +775,10 @@ body.onizleme #es-serit [data-es="masa"], body.onizleme #es-serit .es-masa { dis
 .bs-urun .dugme { padding: 1px 10px; }
 .bs-baslik { margin: 8px 0 4px; font-size: 15px; color: var(--kirmizi); }
 .bs-sec-et { font-size: 12px; color: #8a7a63; }
+/* Magic Missile dart dağıtımı */
+.fz-liste { display: grid; gap: 4px; margin: 8px 0; }
+.fz-satir { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 3px 8px; border: 1px solid var(--cizgi); border-radius: 6px; }
+.fz-satir input, .fz-elle input[type=number] { width: 60px; }
+.fz-elle { display: flex; gap: 6px; margin: 6px 0; }
+.fz-elle input[type=text] { flex: 1; }
+.fz-kalan { font-size: 13px; margin: 4px 0; }

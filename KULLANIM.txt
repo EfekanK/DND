@@ -242,6 +242,10 @@ OYUN SAYFASI (OYUN SIRASINDA)
       sorar (daha yüksek yuva, pakt yuvası, ritüel ya da yuvasız) ve yuvayı kendisi harcar.
       Konsantrasyon büyüsünde "◉ Konsantrasyon" CP kutusunda görünür; hasar alınca panel
       gereken KZ'yi söyler ve tek tıkla DAY kurtarması atılır (başarısızsa konsantrasyon biter).
+      Saldırı zarlı büyülerde (Guiding Bolt, Scorching Ray...) isabet zarı kendiliğinden atılır,
+      isabet ederse "🎲 Hasar at"a basın; Scorching Ray her ışın için ayrı zar atar. Magic Missile
+      yapınca dart sayısını hedeflere dağıttığınız bir pencere açılır (ör. 2 dart Goblin 1,
+      1 dart Goblin 2); her hedefin hasarı DM'e ayrı gider.
     * DURUMLAR ZARA İŞLER: zar panelindeki "Durum" kutusundan durum (Zehirlenmiş, Kör, Korkmuş,
       Yerde, Kısıtlanmış, Görünmez, Felçli...) ve yorgunluk seviyesi eklenir. Atışlar avantaj /
       dezavantajı kendisi uygular ve nedenini yazar (ör. Zehirlenmiş: saldırı ve kontrollerde

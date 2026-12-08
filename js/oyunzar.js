@@ -469,7 +469,81 @@ function ozBuyuYap(ad, yol, sv) {
   ozEkle({ ad: '⚡ ' + ad + (yol !== 'ritual' && yol !== 'serbest' && +sv > bb.seviye ? ` (${sv}. sv)` : '') + (hdf.length ? ' → ' + hdf.join(', ') : ''), gid, detay, sinif: 'buyu', hedef: hdf, kurtarma: etk.yet && hdf.length ? { yet: etk.yet, kz, yari: etk.yari && !!etk.zar, buyu: ad, durumlar: etk.durumlar, tekrar: etk.tekrar, kons: etk.kons } : null });
   if (c.kayit) c.kayit('⚡ ' + ad + (hdf.length ? ' → ' + hdf.join(', ') : ''), { detay: not });
   c.kaydet(); c.yenile();
+  // kurtarmasız hasar büyüleri: saldırı zarlı (Guiding Bolt, Scorching Ray…) ya da otomatik isabet (Magic Missile)
+  if (etk.zar && !etk.yet) ozBuyuHasar(c, ad, yol === 'ritual' || yol === 'serbest' ? (bb ? bb.seviye : 0) : +sv, etk, hdf);
 }
+
+function ozBuyuHasar(c, ad, sv, etk, hdf) {
+  const d = String((typeof BUYU_DETAY !== 'undefined' && BUYU_DETAY[ad] || [])[4] || '');
+  const bb = BUYU_BUL[ad] || {};
+  if (ad === 'Magic Missile') { ozFuzeAc(c, sv, hdf); return; }
+  if (/büyü saldırısı/i.test(d.split(/Yüksek seviye/)[0])) {
+    const s = hesapla(c.ch);
+    const atak = s.buyu ? s.buyu.atak : ((s.ekBuyu || [])[0] || {}).atak || 0;
+    const isin = ad === 'Scorching Ray' ? 3 + Math.max(0, sv - (bb.seviye || 2)) : 1;
+    const once = OZ.hedefler; OZ.hedefler = hdf.slice();
+    try {
+      for (let i = 1; i <= isin; i++) {
+        const el = document.createElement('button');
+        Object.assign(el.dataset, { r: atak, rAd: `⚡ ${ad}${isin > 1 ? ` (ışın ${i}/${isin})` : ''}`, rHasar: etk.zar, rTur: 'saldiri', rSald: /yakın dövüş büyü saldırısı/i.test(d) ? 'melee' : 'buyu' });
+        ozAt(el);
+      }
+    } finally { OZ.hedefler = once; }
+    return;
+  }
+  // diğer otomatik hasarlar: hedeflerin hepsine aynı hasar
+  const r = ozHasarHesapla(c, etk.zar, '', false, false, 'g' + (OZ.sayac + 1));
+  const g = { ad: `⚡ ${ad} hasarı${hdf.length ? ' → ' + hdf.join(', ') : ''}`, gid: 'g' + (++OZ.sayac), toplam: r.toplam, detay: r.detay };
+  if (hdf.length) { g.hedef = hdf.slice(); g.hasar = r.toplam; }
+  ozEkle(g); if (c.kayit) c.kayit(g.ad, g);
+}
+
+/* Magic Missile: 3 dart (+1 / yükseltilen seviye); dartlar hedeflere dağıtılır, her dart 1d4+1 güç */
+function ozFuzeAc(c, sv, hdf) {
+  const dart = 2 + Math.max(1, sv || 1);
+  const benAd = c.ch.ad || 'Ben';
+  const liste = (OZ.hedefBilgi ? OZ.hedefBilgi() : []).map(x => x.ad).filter(a => a && a !== benAd);
+  hdf.forEach(a => { if (!liste.includes(a)) liste.push(a); });
+  const pay = {}; hdf.forEach((a, i) => { pay[a] = 0; }); for (let i = 0; i < dart && hdf.length; i++) pay[hdf[i % hdf.length]]++;
+  if (!hdf.length && liste.length === 1) pay[liste[0]] = dart;
+  const satir = a => `<label class="fz-satir"><span>${esc(a)}</span><input type="number" min="0" max="${dart}" value="${pay[a] || 0}" data-fz-ad="${esc(a)}"></label>`;
+  document.getElementById('modal-icerik').innerHTML = `<h3>⚡ Magic Missile — ${dart} dart</h3>
+    <p class="modal-alt">Her dart otomatik isabet eder ve 1d4 + 1 güç hasarı verir. Dartları hedeflere dağıt (hepsi tek hedefe de gidebilir).</p>
+    ${liste.length ? `<div class="fz-liste">${liste.map(satir).join('')}</div>` : '<p class="modal-not">Seçilebilecek hedef yok (oturum dışı). Dartlar hedefsiz atılır; hasarı DM\'e söyleyin.</p>'}
+    <div class="fz-elle"><input type="text" data-fz-elle placeholder="Listede olmayan hedef (ad)"> <input type="number" min="0" max="${dart}" value="0" data-fz-elle-n style="width:60px"></div>
+    <p class="fz-kalan" data-fz-kalan></p>
+    <div class="oz-secenek"><button type="button" class="dugme ana" data-fz-at="${dart}">🎲 Dartları at</button></div>`;
+  document.getElementById('modal').hidden = false;
+  ozFuzeSay();
+}
+function ozFuzeSay() {
+  const k = document.querySelector('[data-fz-kalan]'), b = document.querySelector('[data-fz-at]'); if (!k || !b) return;
+  const dart = +b.dataset.fzAt;
+  const top = [...document.querySelectorAll('[data-fz-ad], [data-fz-elle-n]')].reduce((t, i) => t + (parseInt(i.value) || 0), 0);
+  const hedefYok = !document.querySelector('[data-fz-ad]') && !document.querySelector('[data-fz-elle]').value.trim();
+  k.textContent = hedefYok ? `${dart} dart hedefsiz atılacak.` : top === dart ? `${dart} dartın hepsi dağıtıldı.` : top < dart ? `${dart - top} dart dağıtılmadı (hedefsiz atılır).` : `Fazla: en çok ${dart} dart var.`;
+  k.className = 'fz-kalan' + (top > dart ? ' oz-uyari' : '');
+  b.disabled = top > dart;
+}
+function ozFuzeAt(dart) {
+  const c = OZ.baglam && OZ.baglam(); if (!c) return;
+  const pay = [...document.querySelectorAll('[data-fz-ad]')].map(i => [i.dataset.fzAd, parseInt(i.value) || 0]);
+  const elle = (document.querySelector('[data-fz-elle]') || {}).value || '';
+  if (elle.trim()) pay.push([elle.trim().slice(0, 60), parseInt(document.querySelector('[data-fz-elle-n]').value) || 0]);
+  const dagitilan = pay.reduce((t, p) => t + p[1], 0);
+  if (dagitilan > dart) return;
+  if (dagitilan < dart) pay.push(['', dart - dagitilan]);
+  document.getElementById('modal').hidden = true;
+  pay.filter(p => p[1] > 0).forEach(([hedef, n]) => {
+    const L = Array.from({ length: n }, () => ozIfade('1d4+1', false));
+    const toplam = L.reduce((t, z) => t + z.toplam, 0);
+    const g = { ad: `⚡ Magic Missile${hedef ? ' → ' + hedef : ''} (${n} dart)`, gid: 'g' + (++OZ.sayac), toplam, detay: esc(`${n} dart: ${L.map(z => z.toplam).join(' + ')} = ${toplam} güç hasarı`) + (hedef ? '' : '<br><small>Hedef seçilmedi: DM hasarı elle uygular.</small>'), sinif: 'buyu' };
+    if (hedef) { g.hedef = [hedef]; g.hasar = toplam; }
+    ozEkle(g); if (c.kayit) c.kayit(g.ad, g);
+  });
+}
+document.addEventListener('input', e => { if (e.target.closest && e.target.closest('#modal-icerik [data-fz-ad], #modal-icerik [data-fz-elle-n], #modal-icerik [data-fz-elle]')) ozFuzeSay(); });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-fz-at]'); if (b) { e.preventDefault(); e.stopPropagation(); ozFuzeAt(+b.dataset.fzAt); } }, true);
 /* Hasar sonrası konsantrasyon hatırlatması (sayfalar çağırır) */
 function ozKonsHasar(ch, s, hasar) {
   const o = ch.oyun || {};
