@@ -1435,7 +1435,7 @@ function alanSor(c, ad, devam) {
       const g0 = OZ.gecmis[0];
       OZ._alanGec = true; try { devam(); } finally { OZ._alanGec = false; }
       if (OZ._heykelNot) { const g = OZ.gecmis[0]; if (g && g !== g0) { g.detay = (g.detay || '') + `<br><small>${esc(OZ._heykelNot)}</small>`; ozPanel(); } OZ._heykelNot = null; }
-      if (typeof hrOyYenile === 'function') hrOyYenile();
+      if (typeof hrOyKapat === 'function') hrOyKapat(); else if (typeof hrOyYenile === 'function') hrOyYenile();
     } }, A));
   }, 60);
   return true;
