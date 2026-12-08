@@ -41,9 +41,9 @@ function svYuvalar(c, s) {
 function svSinif() {
   if (typeof ykPanelHTML !== 'function') return '';
   const t = document.createElement('template'); t.innerHTML = ykPanelHTML();
-  const d = t.content.querySelector('.zp-durumlar'); if (!d) return '';
-  d.querySelectorAll('.zp-yk-bos').forEach(x => x.remove());
-  return d.innerHTML;
+  const D = [...t.content.querySelectorAll('.zp-yk > .zp-durumlar')]; if (!D.length) return '';
+  D.forEach(d => d.querySelectorAll('.zp-yk-bos').forEach(x => x.remove()));
+  return D.map(d => d.innerHTML).join('');
 }
 function svEsyalar(sayfa) {
   return [...sayfa.querySelectorAll('[data-sarf]')].map(b => {

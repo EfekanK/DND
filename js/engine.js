@@ -348,6 +348,11 @@ function hesapla(ch) {
     const guc = huner('great weapon master') && w.tur === 'melee' && w.ozl.includes('heavy') ? 'bsu' : huner('sharpshooter') && w.tur === 'ranged' ? 'kn' : '';
     s.saldirilar.push({ guc, tip: w.tur === 'ranged' ? 'ranged' : 'melee', finesse: w.ozl.includes('finesse'), ad: (bb ? `+${bb} ` : '') + w.ad, en: w.id, atak, hasar: `${zar}${hasarBonus ? isaret(hasarBonus) : ''} ${w.hasarTuru}`, not: [...ozl, ...notlar].join(', ') });
   });
+  // Kargı Ustası: sap ucu (bonus eylem, 1d4 ezme)
+  if (huner('polearm master')) {
+    const sa = s.saldirilar.find(a => ['Glaive', 'Halberd', 'Quarterstaff', 'Spear'].includes(a.en));
+    if (sa) { const b = (/[+\-]\d+/.exec(sa.hasar.split(' ')[0]) || ['+0'])[0]; s.saldirilar.push({ tip: 'melee', ad: `${sa.ad.replace(/^\+\d+ /, '')}: sap ucu (bonus)`, en: sa.en, atak: sa.atak, hasar: `1d4${+b ? b : ''} ezme`, not: 'Kargı Ustası · bonus eylem', guc: sa.guc }); }
+  }
   // silahsız vuruş
   if (huner('tavern brawler') && !monkSv) {
     s.saldirilar.push({ tip: 'melee', ad: 'Silahsız vuruş', en: 'Unarmed', atak: s.mod.STR + s.pb, hasar: `1d4${isaret(s.mod.STR)} ezme`, not: 'Meyhane Kavgacısı' });

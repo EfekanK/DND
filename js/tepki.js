@@ -181,8 +181,8 @@ function tpDmCevap(b, m) {
     delete TP.bekleyen[m.id]; tpSonuc(b, m.id, `🤸 Hasar yarıya indi: ${Math.floor(P.hasar / 2)}.`);
     ES.cizBekle = true; return;
   }
-  if ((m.secim === 'parry' || m.secim === 'saptir') && P.tur === 'saldiri' && P.isabet) {
-    const etk = m.secim === 'saptir' ? '🏹 Ok Saptırma' : '🛡 Parry';
+  if ((m.secim === 'parry' || m.secim === 'saptir' || m.secim === 'hzu') && P.tur === 'saldiri' && P.isabet) {
+    const etk = m.secim === 'hzu' ? '🛡 Ağır Zırh Ustası' : m.secim === 'saptir' ? '🏹 Ok Saptırma' : '🛡 Parry';
     const az = Math.min(P.hasar, Math.max(0, Math.round(+m.azalt) || 0));
     hedefIyiles(h, az);
     kayitEkle({ kim: h.ad, ne: `${etk} → ${P.ne} hasarı ${az} azaldı`, detay: `${m.detay || ''} · ${P.hasar} yerine ${P.hasar - az}`, toplam: P.hasar - az, oyuncu: true });
@@ -610,6 +610,12 @@ function tpDmEtkiVer(b, m) {
     kayitEkle({ kim: kaynak.ch.ad || 'Oyuncu', ne: `${String(m.ad || '🤲 Şifalı Eller').slice(0, 40)} → ${h.ad}: +${n} CP`, detay: '', toplam: '+' + n, oyuncu: true });
     ES.cizBekle = true; return;
   }
+  if (m.tur === 'gecici') {
+    const n = Math.min(200, Math.max(0, Math.floor(+m.miktar) || 0)); const h = hedefAdla(String((m.hedef || [])[0] || '')); if (!n || !h || !h.k) return;
+    const o = h.k.ch.oyun = h.k.ch.oyun || {}; o.gecici = Math.max(parseInt(o.gecici) || 0, n);
+    kayitEkle({ kim: kaynak.ch.ad || 'Oyuncu', ne: `${String(m.ad || 'Geçici CP').slice(0, 40)} → ${h.ad}: ${n} geçici CP`, detay: '', toplam: '+' + n, oyuncu: true });
+    ES.cizBekle = true; return;
+  }
   let E;
   if (m.tur === 'ilham') { if (!/^d(6|8|10|12)$/.test(String(m.zar))) return; E = { ad: 'Ozan İlhamı', zar: m.zar, turler: [], tek: true, kons: false, savas: kaynak.ch.sinif === 'bard' && kaynak.ch.altsinif === 'valor' }; }
   else { const T = TP_BUFF[m.buyu]; if (!T) return; E = { ad: m.buyu, zar: T.zar, turler: T.turler, tek: false, kons: T.kons }; }
@@ -893,7 +899,8 @@ function ykPanelHTML() {
   const d = (v, yazi, t, kapali, aktif) => `<button type="button" class="zp-chip${aktif ? ' aktif' : ''}" data-yk="${esc(v)}"${kapali ? ' disabled' : ''} title="${esc(t)}">${yazi}</button>`;
   const kisa = r => esc(r.ad.replace(/ \(.*\)/, ''));
   const monk = s.sinifSv ? s.sinifSv('monk') : (c.ch.sinif === 'monk' ? s.seviye : 0);
-  const dg = L.map(r => {
+  const HUNER_K = ['sansli', 'ustunlukH', 'lider', 'sifaci'];
+  const ciz = r => {
     const k = r.sinirsiz ? 1 : ykKalan(c, r); const kal = r.sinirsiz ? '<small>sınırsız</small>' : `<small>${k}/${r.max}</small>`;
     switch (r.id) {
       case 'ilham': return d('ilham:ilham', `🎵 Ozan İlhamı ${esc(r.not)} ver… ${kal}`, 'Bonus eylem: kime vereceğinizi seçin; oturumdaysa zar doğrudan o oyuncunun paneline gider', k < 1);
@@ -910,9 +917,12 @@ function ykPanelHTML() {
       case 'buyuPuani': return d('puan:buyuPuani', `✨ Büyücülük Puanı ${kal}`, 'Harcanacak puanı girin', k < 1);
       default: return d('kullan:' + r.id, `${kisa(r)} ${kal}`, YK_ACIKLAMA[r.id] || r.not || 'Kullan', k < 1);
     }
-  }).join('');
-  const bos = L.length ? '' : `<small class="zp-yk-bos">Bu karakterin harcanan başka sınıf kaynağı yok. Sinsi Saldırı, İlahi Darbe, Hex, Hunter's Mark gibi ek hasarlar saldırı isabet edince hasar satırında düğme olarak çıkar.</small>`;
-  return `<details class="zp-yk"${OZ.ykAcik !== false ? ' open' : ''}><summary data-yk-ozet>⚡ Sınıf yetenekleri${o.ofkeli ? ' · 😠 öfkeli' : ''}</summary><div class="zp-durumlar">${dg}${typeof scPanelHTML === 'function' ? scPanelHTML(c, s, d) : ''}${bos}</div></details>`;
+  };
+  const dg = L.filter(r => !HUNER_K.includes(r.id)).map(ciz).join('');
+  const hunerHTML = L.filter(r => HUNER_K.includes(r.id)).map(ciz).join('') + (typeof hunerEkHTML === 'function' ? hunerEkHTML(c, s, d) : '');
+  const hunerBlok = hunerHTML ? `<details class="zp-yk zp-huner"${OZ.hunAcik !== false ? ' open' : ''}><summary data-hun-ozet>🎖 Hünerler (feat)</summary><div class="zp-durumlar">${hunerHTML}</div></details>` : '';
+  const bos = L.some(r => !HUNER_K.includes(r.id)) ? '' : `<small class="zp-yk-bos">Bu karakterin harcanan başka sınıf kaynağı yok. Sinsi Saldırı, İlahi Darbe, Hex, Hunter's Mark gibi ek hasarlar saldırı isabet edince hasar satırında düğme olarak çıkar.</small>`;
+  return `<details class="zp-yk"${OZ.ykAcik !== false ? ' open' : ''}><summary data-yk-ozet>⚡ Sınıf yetenekleri${o.ofkeli ? ' · 😠 öfkeli' : ''}</summary><div class="zp-durumlar">${dg}${typeof scPanelHTML === 'function' ? scPanelHTML(c, s, d) : ''}${bos}</div></details>${hunerBlok}`;
 }
 function ykTik(v) {
   const c = tpBaglam(); if (!c) return;
@@ -990,6 +1000,7 @@ function ykTik(v) {
 document.addEventListener('click', e => {
   const t = e.target; if (!t.closest) return;
   const y = t.closest('[data-yk]'); if (y) { e.stopPropagation(); ykTik(y.dataset.yk); return; }
+  if (t.closest('[data-hun-ozet]')) setTimeout(() => { const d = document.querySelector('#zar-panel .zp-huner'); OZ.hunAcik = !!(d && d.open); }, 0);
   if (t.closest('[data-yk-ozet]')) setTimeout(() => { const d = document.querySelector('#zar-panel .zp-yk'); OZ.ykAcik = !!(d && d.open); }, 0);
 });
 /* oyuncu sayfası yeniden çizilince (sınıf/seviye/sayaç/dinlenme/DM eşitlemesi) zar panelini de yenile */
@@ -1361,7 +1372,7 @@ function mzSaldiri(c, el) {
   }
   if (!uzun) return true;
   if (uzak > uzun) return ekoUyar(`📏 Menzil dışı: ${kim} ${uzak} ft uzakta, ${a.ad} en fazla ${uzun} ft'e atar.`);
-  if (uzak > kisa) { OZ.mzNot = `uzun menzil (${uzak} ft > ${kisa} ft): dezavantaj`; return 'dez'; }
+  if (uzak > kisa) { { const cc = tpBaglam(); if (cc && tpHunerVar(hesapla(cc.ch), 'sharpshooter')) { OZ.mzNot = `uzun menzil (${uzak} ft): Keskin Nişancı → dezavantaj yok`; return true; } } OZ.mzNot = `uzun menzil (${uzak} ft > ${kisa} ft): dezavantaj`; return 'dez'; }
   return true;
 }
 /* büyü menzili: "120 ft", "Dokunma", "Kendisi..." */
@@ -1585,7 +1596,8 @@ function manevraYap(c, s, r, id, hedef, kalanYazi) {
     const son = (OZ.gecmis || []).find(x => x.saldiri && typeof x.saldiri.toplam === 'number');
     const yeni = son ? son.saldiri.toplam + z.toplam : null;
     const g = { ad: '🎯 ' + M.kisa + (son && son.hedef ? ' → ' + son.hedef.join(', ') : ''), toplam: '+' + z.toplam, detay: esc(`üstünlük zarı ${z.detay} saldırı zarına eklendi${son ? ` · saldırı ${son.saldiri.toplam} → ${yeni}` : ''}${kalanYazi()}`) };
-    if (son && son.hedef && son.hedef.length) Object.assign(g, { hedef: son.hedef, gid, saldiri: { toplam: yeni, nat: son.saldiri.nat === 1 ? 1 : 0, sald: son.saldiri.sald } });
+    if (son && son.hedef && son.hedef.length) Object.assign(g, { hedef: son.hedef, gid: son.gid || gid, hassas: true, saldiri: { toplam: yeni, nat: son.saldiri.nat === 1 ? 1 : 0, sald: son.saldiri.sald, kritik: !!son.saldiri.kritik } });
+    if (son) son.saldiri = Object.assign({}, son.saldiri, { toplam: yeni });
     return ykBitir(c, g);
   }
   if (id === 'rally') {
@@ -2465,7 +2477,8 @@ function tpBuyuIyiles(c, ad, sv) {
   const benAd = c.ch.ad || 'Ben';
   const onSecili = OZ.hedefler.filter(a => a === benAd || tpOturumdaMi(a));
   tpKisiSec({ baslik: `💚 ${ad} kime?`, aciklama: `${ifade} CP iyileştirme${murid ? ` (Yaşamın Müridi +${murid} dahil)` : ''}. Ölümsüz ve yapılara etki etmez.`, benDahil: true, coklu: T.max > 1, max: T.max, secili: onSecili }, sec => {
-    const z = n ? ozIfade(ifade, false) : { toplam: ek, detay: String(ek) };
+    const yuce = n && s.altVar && s.altVar('cleric', 'life') && TP_SV(s, 'cleric') >= 17;
+    const z = !n ? { toplam: ek, detay: String(ek) } : yuce ? { toplam: n * T.zar + ek, detay: `${n}d${T.zar} en yüksek (Yüce Şifa) = ${n * T.zar}${ek ? (ek > 0 ? ' +' : ' ') + ek : ''}` } : ozIfade(ifade, false);
     const sonuc = sec.map(a => {
       if (a === benAd) {
         const o = c.ch.oyun = c.ch.oyun || {}; const once = o.hp === '' || o.hp == null ? s.hp : +o.hp;
@@ -2475,6 +2488,10 @@ function tpBuyuIyiles(c, ad, sv) {
       if (tpOturumdaMi(a) && typeof ES !== 'undefined' && ES.conn) { esGonder(ES.conn, { t: 'etkiVer', tur: 'iyiles', miktar: z.toplam, hedef: [a], ad: '💚 ' + ad }); return `${a}: +${z.toplam} CP (DM'e gitti)`; }
       return `${a}: +${z.toplam} CP (oturum dışı — CP'sine elle ekleyin)`;
     });
+    if (s.altVar && s.altVar('cleric', 'life') && TP_SV(s, 'cleric') >= 6 && (bb.seviye || 0) >= 1 && sec.some(a => a !== benAd)) {
+      const n2 = 2 + (sv || bb.seviye); const o = c.ch.oyun = c.ch.oyun || {}; const once = o.hp === '' || o.hp == null ? s.hp : +o.hp;
+      o.hp = Math.min(s.hp, once + n2); sonuc.push(`Kutsanmış Şifacı: sen +${n2} (CP ${once} → ${o.hp})`);
+    }
     const g = { ad: `💚 ${ad} → ${sec.join(', ')}`, gid: 'g' + (++OZ.sayac), toplam: '+' + z.toplam, detay: esc(`${z.detay} · ${sonuc.join(' · ')}`), sinif: 'buyu' };
     ozEkle(g); if (c.kayit) c.kayit(g.ad, { detay: g.detay, toplam: g.toplam });
     c.kaydet(); c.yenile();
@@ -2489,7 +2506,6 @@ function gucPanel(c, s, d) {
   const kim = bsu && kn ? 'ağır yakın dövüş ve menzilli silah' : bsu ? 'ağır yakın dövüş silahı' : 'menzilli silah';
   return d('sc:gucVurus', OZ.gucVurus ? `💪 ${ad}: −5/+10 AÇIK` : `💪 ${ad}: −5/+10`, `Açıkken ${kim} saldırılarında isabet −5, isabet ederse hasar +10. Tekrar basınca kapanır.`, false, !!OZ.gucVurus);
 }
-{ const _scpG = scPanelHTML; scPanelHTML = function (c, s, d) { return _scpG(c, s, d) + gucPanel(c, s, d); }; }
 { const _scyG = scYap; scYap = function (c, s, id) {
   if (id === 'gucVurus') { OZ.gucVurus = !OZ.gucVurus; ozPanel(); return; }
   return _scyG.apply(this, arguments);
@@ -2506,3 +2522,151 @@ if (typeof ozAt === 'function') {
     finally { ds.r = r0; ds.rHasar = h0; const g = OZ.gecmis[0]; if (g && g !== once) { g.detay = (g.detay || '') + `<br><small>💪 ${ds.rGuc === 'bsu' ? 'Büyük Silah Ustası' : 'Keskin Nişancı'}: −5 isabet / +10 hasar</small>`; ozPanel(); } }
   };
 }
+
+/* ======================= Hünerler paneli: zarı etkileyen hünerler ======================= */
+function tpHunerVar(s, k) { return (s.hunerler || []).some(h => h.anahtar === k); }
+function hunerEkHTML(c, s, d) {
+  const L = [gucPanel(c, s, d)];
+  const E = ekoAl(c);
+  if (tpHunerVar(s, 'savage attacker')) L.push(d('sc:vahsiSald', OZ.vahsiSald === false ? '🪓 Vahşi Saldırgan: kapalı' : `🪓 Vahşi Saldırgan: açık${E.vs ? ' (bu tur kullanıldı)' : ''}`, 'Turda bir kez: ilk yakın silah hasarın iki kez atılır, yüksek olan alınır. Kapatmak için basın.', false, OZ.vahsiSald !== false && !E.vs));
+  if (tpHunerVar(s, 'charger')) L.push(d('sc:hucum', OZ.hucum ? '🐂 Hücumcu: sıradaki yakın vuruş +5' : '🐂 Hücumcu (+5)', 'Atılma eyleminden sonra en az 10 ft düz koşup bonus eylemle yakın saldırı: isabet ederse hasar +5', false, !!OZ.hucum));
+  if (tpHunerVar(s, 'war caster')) L.push(d('sc:savasBuyucu', '🧙 Savaş Büyücüsü', 'Konsantrasyon kurtarmalarında avantaj: konsantrasyon kurtarması otomatik avantajla atılır', false, true));
+  if (tpHunerVar(s, 'heavy armor master') && s.zirh && s.zirh.tur === 'heavy') L.push(d('sc:hzuBilgi', '🛡 Ağır Zırh Ustası', 'Büyüsüz ezme/delme/kesme hasarı 3 azalır: sana isabet eden saldırı kartında seçenek çıkar', false, true));
+  return L.join('');
+}
+/* hünerler ve yeni sınıf yetenekleri için düğmeler */
+{ const _scyH = scYap; scYap = function (c, s, id) {
+  if (id === 'vahsiSald') { OZ.vahsiSald = OZ.vahsiSald === false; ozPanel(); return; }
+  if (id === 'hucum') { OZ.hucum = !OZ.hucum; ozPanel(); return; }
+  if (id === 'savasBuyucu' || id === 'hzuBilgi') { ozPanel(); return; }
+  if (id === 'sansiBuk') {
+    const r = (s.kaynaklar || []).find(x => x.id === 'buyuPuani'); if (!r || ykKalan(c, r) < 2) { alert('2 büyücülük puanı gerekir.'); return; }
+    ykHarca(c, r, 2); const z = ozIfade('1d4');
+    return ykBitir(c, { ad: '🎲 Şansı Bükme', toplam: '±' + z.toplam, detay: esc(`${z.detay}: gördüğün bir yaratığın saldırı, kontrol ya da kurtarma zarına ekle ya da çıkar (tepki) · kalan ${ykKalan(c, r)} puan`) });
+  }
+  return _scyH.apply(this, arguments);
+}; }
+{ const _scpH = scPanelHTML; scPanelHTML = function (c, s, d) {
+  let h = _scpH(c, s, d);
+  if (s.altVar && s.altVar('sorcerer', 'wildmagic') && TP_SV(s, 'sorcerer') >= 6) h += d('sc:sansiBuk', '🎲 Şansı Bükme (2 puan)', 'Tepki: bir yaratığın d20 atışına 1d4 ekle ya da çıkar', false);
+  return h;
+}; }
+/* tur başı: Vahşi Saldırgan hakkı yenilenir */
+{ const _esH = ekoSifirla; ekoSifirla = function (c) { const r = _esH.apply(this, arguments); if (c) { const E = ekoAl(c); delete E.vs; } return r; }; }
+
+/* hasar zarı: Vahşi Saldırgan, Hücumcu, büyü hasarı ekleri (Güçlü Büyü, Güçlendirilmiş Yıkım, Elemental Yakınlık) */
+const TP_BUYU_ADLAR = typeof BUYU_BUL !== 'undefined' ? Object.keys(BUYU_BUL).sort((a, b) => b.length - a.length) : [];
+function tpBuyuAdBul(t) { t = String(t || ''); return TP_BUYU_ADLAR.find(k => t.includes(k)) || ''; }
+function tpBuyuHasarEk(c, s, ad, ifade) {
+  const b = BUYU_BUL[ad]; if (!b) return [];
+  const L = []; const tur = String(ifade).toLocaleLowerCase('tr');
+  const cl = TP_SV(s, 'cleric'), wz = TP_SV(s, 'wizard'), so = TP_SV(s, 'sorcerer');
+  if (cl >= 8 && b.seviye === 0 && /C/.test(b.siniflar || '') && s.altVar && (s.altVar('cleric', 'knowledge') || s.altVar('cleric', 'light'))) L.push({ ad: 'Güçlü Büyü (BİL)', n: Math.max(0, s.mod.WIS) });
+  if (wz >= 10 && b.okul === 'Ev' && /W/.test(b.siniflar || '') && s.altVar && s.altVar('wizard', 'evocation')) L.push({ ad: 'Güçlendirilmiş Yıkım (ZEK)', n: Math.max(0, s.mod.INT) });
+  if (so >= 6 && s.altVar && s.altVar('sorcerer', 'draconic') && s.ejderAtasi && tur.includes(String(s.ejderAtasi.hasar || '').toLocaleLowerCase('tr'))) L.push({ ad: 'Elemental Yakınlık (KAR)', n: Math.max(0, s.mod.CHA) });
+  return L.filter(x => x.n > 0);
+}
+if (typeof ozHasarAt === 'function') { const _oha = ozHasarAt; ozHasarAt = function (gid) { const b = OZ.bekleyen[gid]; OZ._hasarAd = b ? b.ad : ''; try { return _oha.apply(this, arguments); } finally { OZ._hasarAd = ''; } }; }
+if (typeof ozHasarHesapla === 'function') {
+  const _ohh = ozHasarHesapla;
+  ozHasarHesapla = function (c, ifade, sald, finesse, kritik, gid) {
+    const s = c && c.ch ? hesapla(c.ch) : null;
+    let r = _ohh.apply(this, arguments);
+    if (!s) return r;
+    const notlar = [];
+    if (sald === 'melee' && tpHunerVar(s, 'savage attacker') && OZ.vahsiSald !== false) {
+      const E = ekoAl(c);
+      if (!E.vs) { const r2 = _ohh.apply(this, arguments); E.vs = 1; ekoKaydet(c); notlar.push(`🪓 Vahşi Saldırgan: iki kez atıldı (${r.toplam} / ${r2.toplam}) → ${Math.max(r.toplam, r2.toplam)}`); if (r2.toplam > r.toplam) r = r2; }
+    }
+    let ek = 0;
+    if (sald === 'melee' && OZ.hucum && tpHunerVar(s, 'charger')) { ek += 5; OZ.hucum = false; notlar.push('🐂 Hücumcu +5'); }
+    if (OZ._hasarAd) { const ad = tpBuyuAdBul(OZ._hasarAd); if (ad) tpBuyuHasarEk(c, s, ad, ifade).forEach(x => { ek += x.n; notlar.push(`${x.ad} +${x.n}`); }); }
+    if (!ek && !notlar.length) return r;
+    const toplam = r.toplam + ek;
+    let detay = String(r.detay || '').replace(/<b>\d+<\/b>/, `<b>${toplam}</b>`);
+    const i = detay.indexOf('</small>'); const not = esc(' + ' + notlar.join(' + '));
+    detay = i >= 0 ? detay.slice(0, i) + not + detay.slice(i) : detay + `<small>${not}</small>`;
+    return { toplam, detay };
+  };
+}
+/* Savaş Büyücüsü: konsantrasyon kurtarması avantajlı */
+if (typeof ozAt === 'function') {
+  const _ozAtSB = ozAt;
+  ozAt = function (el) {
+    const c = tpBaglam(); const ds = el && el.dataset;
+    if (!c || !ds || !/^Konsantrasyon/.test(ds.rAd || '') || !tpHunerVar(hesapla(c.ch), 'war caster')) return _ozAtSB.apply(this, arguments);
+    const m0 = OZ.mod; OZ.mod = m0 === 'dezavantaj' ? 'normal' : 'avantaj';
+    try { return _ozAtSB.apply(this, arguments); } finally { OZ.mod = m0; const g = OZ.gecmis[0]; if (g) g.detay = (g.detay || '') + '<br><small>🧙 Savaş Büyücüsü: avantaj</small>'; ozPanel(); }
+  };
+}
+/* Ağır Zırh Ustası: isabet eden büyüsüz ezme/delme/kesme hasarı 3 azalır */
+{ const _tpsH = tpSecenekler; tpSecenekler = function (k, c, s) {
+  const L = _tpsH.apply(this, arguments); const v = k.v;
+  if (k.tur === 'saldiri' && v.isabet && v.hasar > 0 && !v.buyu && !k.bitti && !k.gonderildi && k.asama >= 1 && tpHunerVar(s, 'heavy armor master') && s.zirh && s.zirh.tur === 'heavy' && /ezme|delme|kesi|kesme|bludg|pierc|slash/i.test(`${v.tip || ''} ${v.hasarDetay || ''}`)) {
+    const i = L.findIndex(x => x[0] === 'tamam'); L.splice(i < 0 ? L.length : i, 0, ['hzu', `🛡 Ağır Zırh Ustası: hasar 3 azalır (${v.hasar} → ${Math.max(0, v.hasar - 3)}; silah büyülüyse kullanmayın)`]);
+  }
+  return L;
+}; }
+{ const _tptH = tpTik; tpTik = function (e) {
+  const b = e.target.closest && e.target.closest('[data-tp-sec]');
+  if (b && b.dataset.tpSec === 'hzu') {
+    const kart = b.closest('[data-tp]'); const k = TP.kartlar.find(z => z.id === kart.dataset.tp); if (!k) return;
+    esGonder(ES.conn, { t: 'tpCevap', id: k.id, secim: 'hzu', azalt: 3, detay: 'büyüsüz ezme/delme/kesme' }); k.gonderildi = true; k.sonuc = '🛡 Ağır Zırh Ustası: hasar 3 azaldı'; tpCiz(); return;
+  }
+  return _tptH.apply(this, arguments);
+}; }
+/* kaynak düğmeleri: Fırtınanın Gazabı, İlham Veren Lider, Şifacı, Talihin Akışı, Kehanet, Karanlığın Şansı */
+{ const _ykH = ykTik; ykTik = function (v) {
+  const [a, id] = String(v).split(':');
+  const ozel = ['firtina', 'lider', 'sifaci', 'talih', 'kehanet', 'iblisSans'];
+  if (a !== 'kullan' || !ozel.includes(id)) return _ykH.apply(this, arguments);
+  const c = tpBaglam(); if (!c) return; const s = hesapla(c.ch); const o = c.ch.oyun = c.ch.oyun || {};
+  const r = (s.kaynaklar || []).find(x => x.id === id); if (!r) return;
+  const yok = () => alert('Bu yeteneğin hakkı kalmadı (dinlenince yenilenir).');
+  const kal = () => ` · kalan ${ykKalan(c, r)}/${r.max}`;
+  const benAd = c.ch.ad || 'Ben';
+  if (id === 'firtina') {
+    const hedef = OZ.hedefler.slice(0, 1); if (!hedef.length) { alert('Önce sana vuran yaratığı hedef olarak seçin.'); return; }
+    if (!ykHarca(c, r)) return yok(); const kz = (s.buyu && s.buyu.dc) || 8 + s.pb + s.mod.WIS;
+    const tur = confirm('Gök gürültüsü mü? (Tamam = gök gürültüsü, İptal = yıldırım)') ? 'gök gürültüsü' : 'yıldırım'; const z = ozIfade('2d8');
+    return ykBitir(c, { ad: `⚡ Fırtınanın Gazabı → ${hedef[0]}`, toplam: z.toplam, hedef, hasar: z.toplam, gid: 'fg' + Date.now().toString(36), detay: esc(`${z.detay} ${tur} · tepki · KZ ${kz} ÇEV kurtarması, başarıda yarı${kal()}`), kurtarma: { yet: 'DEX', kz, yari: true, buyu: 'Fırtınanın Gazabı' } });
+  }
+  if (id === 'iblisSans') { if (!ykHarca(c, r)) return yok(); const z = ozIfade('1d10'); return ykBitir(c, { ad: '😈 Karanlığın Şansı', toplam: '+' + z.toplam, detay: esc(`${z.detay}: bir yetenek kontrolüne ya da kurtarma zarına ekle (zarı gördükten sonra, sonuç açıklanmadan)${kal()}`) }); }
+  if (id === 'talih') { if (!ykHarca(c, r)) return yok(); OZ.mod = 'avantaj'; return ykBitir(c, { ad: '🌀 Talihin Akışı', toplam: '✓', detay: esc(`Zar modu Avantaj yapıldı: sıradaki saldırı, kontrol ya da kurtarma avantajlı (sonra Normal'e dönün)${kal()}`) }); }
+  if (id === 'kehanet') {
+    if (!Array.isArray(o.kehanet) || (!o.kehanet.length && ykKalan(c, r) === r.max)) {
+      o.kehanet = Array.from({ length: r.max }, () => ozZar(20));
+      return ykBitir(c, { ad: '🔮 Kehanet zarları atıldı', toplam: o.kehanet.join(', '), detay: esc('Uzun dinlenmeye kadar bir saldırı, kontrol ya da kurtarma zarının yerine bunlardan birini koyabilirsin (zar atılmadan önce). Kullanmak için yine bu düğmeye basın.') });
+    }
+    if (!o.kehanet.length || ykKalan(c, r) < 1) return yok();
+    const n = parseInt(prompt(`Hangi kehanet zarı kullanılsın? (${o.kehanet.join(', ')})`, String(o.kehanet[0]))); const i = o.kehanet.indexOf(n); if (i < 0) return;
+    o.kehanet.splice(i, 1); ykHarca(c, r);
+    return ykBitir(c, { ad: '🔮 Kehanet zarı kullanıldı', toplam: n, detay: esc(`d20 yerine ${n} sayılır${o.kehanet.length ? ' · kalan zarlar: ' + o.kehanet.join(', ') : ''}`) });
+  }
+  if (id === 'lider') {
+    if (ykKalan(c, r) < 1) return yok(); const n = (s.toplamSeviye || s.seviye) + Math.max(0, s.mod.CHA);
+    tpKisiSec({ baslik: `🗣 İlham Veren Lider: ${n} geçici CP kimlere?`, aciklama: '10 dk konuşma · sen dahil en çok 6 yaratık.', benDahil: true, coklu: true, max: 6 }, sec => {
+      if (!ykHarca(c, r)) return yok();
+      const sonuc = sec.map(ad => {
+        if (ad === benAd) { o.gecici = Math.max(parseInt(o.gecici) || 0, n); return `${ad}: ${n} geçici CP`; }
+        if (tpOturumdaMi(ad) && typeof ES !== 'undefined' && ES.conn) { esGonder(ES.conn, { t: 'etkiVer', tur: 'gecici', miktar: n, hedef: [ad], ad: '🗣 İlham Veren Lider' }); return `${ad}: ${n} geçici CP (DM'e gitti)`; }
+        return `${ad}: ${n} geçici CP (elle ekleyin)`;
+      });
+      ykBitir(c, { ad: '🗣 İlham Veren Lider', toplam: '+' + n, detay: esc(sonuc.join(' · ') + kal()) });
+    });
+    return;
+  }
+  if (id === 'sifaci') {
+    tpKisiSec({ baslik: '🩹 Şifacı çantası kime?', aciklama: 'Eylem · bir şifacı çantası kullanımı harcanır. Her yaratık kısa ya da uzun dinlenmeye kadar bir kez.', benDahil: true }, sec => {
+      const ad = sec[0]; const ben = ad === benAd;
+      const sv = ben ? (s.toplamSeviye || s.seviye) : parseInt(prompt(`${ad} kaçıncı seviye? (can zarı sayısı)`, String(s.toplamSeviye || s.seviye)));
+      if (!(sv > 0)) return; if (!ykHarca(c, r)) return yok();
+      const z = ozIfade(`1d6+${4 + sv}`);
+      if (ben) { const once = o.hp === '' || o.hp == null ? s.hp : +o.hp; o.hp = Math.min(s.hp, once + z.toplam); if (o.hp > 0) { o.olumB = 0; o.olumF = 0; } return ykBitir(c, { ad: '🩹 Şifacı', toplam: '+' + z.toplam, detay: esc(`${z.detay} · CP ${once} → ${o.hp}${kal()}`) }); }
+      const gitti = tpOturumdaMi(ad) && typeof ES !== 'undefined' && ES.conn;
+      if (gitti) esGonder(ES.conn, { t: 'etkiVer', tur: 'iyiles', miktar: z.toplam, hedef: [ad], ad: '🩹 Şifacı' });
+      ykBitir(c, { ad: `🩹 Şifacı → ${ad}`, toplam: '+' + z.toplam, detay: esc(`${z.detay}${gitti ? ' (CP\'sine eklendi)' : ' (elle ekleyin)'}${kal()}`) });
+    });
+    return;
+  }
+}; }

@@ -77,6 +77,7 @@ function sinifKaynaklari(sinifId, sv, alt, s, M, ekle, kademe) {
       if (alt === 'wildmagic') ekle('talih', 'Talihin Akışı (Tides of Chaos)', 1, 'uzun');
       break;
     case 'warlock':
+      if (alt === 'fiend' && sv >= 6) ekle('iblisSans', 'Karanlığın Şansı', 1, 'kisa', '+1d10');
       if (sv >= 20) ekle('ustad', 'Kadim Ustalık (Eldritch Master)', 1, 'uzun');
       break;
     case 'wizard':
@@ -91,6 +92,7 @@ function kaynakYenile(ch, s, tur) {
   const o = ch.oyun = ch.oyun || {};
   o.kaynak = o.kaynak || {}; o.kalan = o.kalan || {};
   o.ofkeli = false; // dinlenince öfke biter
+  if (tur === 'uzun') delete o.kehanet; // Kehanet zarları her uzun dinlenmede yeniden atılır
   (s.kaynaklar || []).forEach(r => {
     if (tur === 'uzun' || r.yenilenme === 'kisa') { delete o.kaynak[r.id]; delete o.kalan[r.id]; }
   });

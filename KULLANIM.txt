@@ -60,6 +60,16 @@ KİŞİLİK TABLOLARI
   "🎲 at" ile zar atın ya da "Tablodan seç" listesinden maddeye tıklayın; metin kutusunda
   düzenleyebilirsiniz. Bu maddeler bu program için yazılmış özgün örneklerdir.
 
+HÜNERLER (FEAT) ZAR PANELİNDE
+  Zar panelinde sınıf yeteneklerinin altında ayrı bir "🎖 Hünerler (feat)" bölümü vardır:
+  Şanslı (ek d20), Savaş Ustası hüneri manevraları, Büyük Silah Ustası / Keskin Nişancı
+  (−5 isabet / +10 hasar aç-kapa), Vahşi Saldırgan (turdaki ilk yakın hasar iki kez atılır,
+  yüksek olan alınır), Hücumcu (+5), Savaş Büyücüsü (konsantrasyon kurtarması avantajlı),
+  İlham Veren Lider (geçici CP), Şifacı (şifacı çantası). Kargı Ustası'nın sap ucu
+  saldırısı saldırılar listesine eklenir; Ağır Zırh Ustası sana isabet eden saldırı
+  kartında "hasar 3 azalır" seçeneği olarak çıkar. Keskin Nişancı uzun menzil
+  dezavantajını yok sayar.
+
 BAŞLANGIÇ EKİPMANI VE ALIŞVERİŞ
   Ekipman bölümü iki kısımdır:
   A) Başlangıç ekipmanı: sınıfınızın ekipmanı "a) ... veya b) ..." seçenekleriyle listelenir.

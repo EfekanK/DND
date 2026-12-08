@@ -137,6 +137,7 @@ function ozEkSecenek(ch) {
     ofke: b ? (b >= 16 ? 4 : b >= 9 ? 3 : 2) : 0,
     kolos: !!(s.secim && s.secim('avciAv', 'kolos')),
     can: s.secim && s.secim('cagri', 'lifedrinker') ? Math.max(1, s.mod.CHA) : 0,
+    ilahi: (() => { const cl = sv('cleric'); if (cl < 8 || !s.altVar) return null; const T = { life: 'ışıltı', nature: 'soğuk/ateş/yıldırım', tempest: 'gök gürültüsü', trickery: 'zehir', war: '' }; const k = Object.keys(T).find(x => s.altVar('cleric', x)); return k ? { zar: (cl >= 14 ? 2 : 1) + 'd8', tur: T[k] } : null; })(),
   };
 }
 /* sürekli ekler (açık/kapalı): saldırı türüne uyanları döndürür */
@@ -158,6 +159,9 @@ function ozEkAt(el) {
     g = { ad: 'Sinsi Saldırı' + (kritik ? ' (kritik)' : ''), toplam: h.toplam, detay: `${esc(h.detay)} · tur başına bir kez` };
   } else if (el.dataset.ozEk === 'can') {
     g = { ad: 'Can İçici', toplam: sec.can, detay: `+${sec.can} nekrotik (KAR) · pakt silahıyla isabet` };
+  } else if (el.dataset.ozEk === 'ilahi' && sec.ilahi) {
+    const h = ozIfade(sec.ilahi.zar, kritik);
+    g = { ad: 'İlahi Vuruş' + (kritik ? ' (kritik)' : ''), toplam: h.toplam, detay: `${esc(h.detay)} ${esc(sec.ilahi.tur || 'silah türünde')} · tur başına bir kez` };
   } else if (el.dataset.ozEk === 'kolos') {
     const h = ozIfade('1d8', kritik);
     g = { ad: 'Kolos Avcısı' + (kritik ? ' (kritik)' : ''), toplam: h.toplam, detay: `${esc(h.detay)} · hedefin CP'si maksimumun altındaysa, tur başına bir kez` };
@@ -263,6 +267,7 @@ function ozHasarHesapla(c, ifade, sald, finesse, kritik, gid) {
     const dg = [];
     if (sec.sinsi && (sald === 'ranged' || finesse)) dg.push(`<button type="button" class="zp-at" data-oz-ek="sinsi" data-oz-g="${gid}" data-oz-kritik="${kritik ? 1 : 0}">+ Sinsi Saldırı ${sec.sinsi}d6</button>`);
     if (sec.can && sald === 'melee') dg.push(`<button type="button" class="zp-at" data-oz-ek="can" data-oz-g="${gid}">+ Can İçici ${sec.can} nekrotik</button>`);
+    if (sec.ilahi && (sald === 'melee' || sald === 'ranged')) dg.push(`<button type="button" class="zp-at" data-oz-ek="ilahi" data-oz-g="${gid}" data-oz-kritik="${kritik ? 1 : 0}">+ İlahi Vuruş ${sec.ilahi.zar}${sec.ilahi.tur ? ' ' + esc(sec.ilahi.tur) : ''}</button>`);
     if (sec.kolos && sald && sald !== 'buyu') dg.push(`<button type="button" class="zp-at" data-oz-ek="kolos" data-oz-g="${gid}" data-oz-kritik="${kritik ? 1 : 0}">+ Kolos Avcısı 1d8</button>`);
     if (sec.smite && sald === 'melee') {
       const sv = [...new Set(ozYuvalar(c.ch, sec.s, 1).filter(y => y.kul < y.max && !String(y.yol).includes('ark')).map(y => y.seviye))].sort((a, b) => a - b);
@@ -286,8 +291,10 @@ function ozHasarAt(gid) {
 }
 /* DM'den gelen isabet sonucu (oturumda hedefli saldırı) */
 function ozIsabetIsle(gid, sonuclar) {
-  const g = OZ.gecmis.find(x => x.gid === gid); if (!g || !Array.isArray(sonuclar)) return;
+  const g = OZ.gecmis.find(x => x.gid === gid && !x.hassas) || OZ.gecmis.find(x => x.gid === gid); if (!g || !Array.isArray(sonuclar)) return;
   const b = OZ.bekleyen[gid];
+  /* aynı saldırıya ikinci sonuç (ör. Hassas Saldırı ile toplam arttı): eski sonucu sil */
+  if (g.isabetYazi) { g.detay = g.detay.replace('<br>' + g.isabetYazi, '').replace('<small>ıskaladı — DM aksini söylemedikçe hasar yok</small>', '<small>isabet ettiyse</small>'); }
   g.isabetSonuc = sonuclar.map(s => ({ ad: s.ad, vurdu: !!s.vurdu, kurtarma: !!s.kurtarma }));
   const yazi = sonuclar.map(s => s.kurtarma ? `🎯 ${esc(s.ad)}: ${s.basari ? `<b class="zp-iska">kurtardı${s.yari ? ' (yarı hasar)' : ''}</b>` : `<b class="zp-vurdu">kurtaramadı${(s.durumlar || []).length ? ' → ' + s.durumlar.map(esc).join(', ') : ''}</b>`}` : `🎯 ${esc(s.ad)}: ${s.vurdu ? `<b class="zp-vurdu">İSABET${s.kritik ? ' — KRİTİK' : ''}</b>` : '<b class="zp-iska">ISKA</b>'}`).join(' · ');
   g.detay = g.detay.replace(' — DM atıyor…', '');
@@ -295,6 +302,8 @@ function ozIsabetIsle(gid, sonuclar) {
   if (b && sonuclar.length && sonuclar.every(s => !s.vurdu && !s.kurtarma)) g.detay = g.detay.replace('<small>isabet ettiyse</small>', '<small>ıskaladı — DM aksini söylemedikçe hasar yok</small>');
   g.detay = g.detay.replace(/<br><span class="zp-hasar-bekle">/, `<br>${yazi}<br><span class="zp-hasar-bekle">`);
   if (!g.detay.includes(yazi)) g.detay += '<br>' + yazi;
+  g.isabetYazi = yazi;
+  OZ.gecmis.forEach(x => { if (x !== g && x.gid === gid && x.hassas) x.isabetSonuc = g.isabetSonuc, x.detay = (x.detay || '').replace(/<br>🎯 [^]*$/, '') + '<br>' + yazi; });
   ozPanel();
 }
 /* büyü açıklamasından: hangi kurtarma, hasar zarı (yüksek seviyeyle), başarılıysa yarısı mı */
