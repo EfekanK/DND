@@ -643,3 +643,44 @@ span.eko-k { cursor: default; }
 @media print { :root { --olcek: 1 !important; --sayfa-olcek: 1 !important; } }
 .olcek-sec { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: inherit; }
 .olcek-sec select { font: inherit; font-size: 12px; padding: 2px 4px; border-radius: 6px; border: 1px solid #c9b48f; background: #fffdf8; color: #3b2f22; }
+
+/* ------------------------------------------------------------ SAVAŞ GÖRÜNÜMÜ (js/savas.js) */
+#savas-dugme { display: none; }
+#savas-bar { display: none; }
+@media screen and (min-width: 1200px) {
+  body.onizleme #savas-dugme { display: inline-block; }
+  body.onizleme.savas #onizleme-araclar { padding-right: 310px; }
+  body.onizleme.savas #sayfa { padding: 14px 304px calc(var(--sv-bar-h, 180px) + 24px) 0; }
+  body.onizleme.savas #zar-panel { top: 10px; bottom: 10px; right: 10px; width: 284px; max-height: none; }
+  body.onizleme.savas #zar-panel .zp-eko, body.onizleme.savas #zar-panel .zp-yk { display: none; }
+  body.onizleme.savas #savas-bar { display: block; position: fixed; left: 10px; right: 304px; bottom: 10px; z-index: 19; max-height: calc(42vh / var(--olcek, 1)); overflow: auto;
+    background: #fffdf8; border: 1px solid #c9b48f; border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.25); padding: 8px 10px; font-size: 13px; }
+}
+.sv-ust { display: flex; gap: 12px; align-items: stretch; flex-wrap: wrap; border-bottom: 1px solid #e3d8c3; padding-bottom: 6px; margin-bottom: 6px; }
+.sv-ust .zp-eko { flex: 1 1 420px; margin: 0; border: 0; padding: 0; background: transparent; }
+.sv-kim { display: flex; flex-direction: column; gap: 3px; min-width: 170px; }
+.sv-kim b { font-family: Georgia, Cambria, 'Noto Serif', serif; font-size: 15px; color: #8b1e1e; }
+.sv-kim small { color: #6b5a45; }
+.sv-cp { position: relative; display: block; height: 18px; border-radius: 9px; background: #e8dfcf; overflow: hidden; border: 1px solid #c9b99b; }
+.sv-cp i { position: absolute; left: 0; top: 0; bottom: 0; background: #2e7d32; }
+.sv-cp.yarim i { background: #d79b22; } .sv-cp.kritik i { background: #b3261e; }
+.sv-cp span { position: relative; display: block; text-align: center; font-size: 12px; font-weight: 600; line-height: 16px; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.sv-gruplar { display: flex; gap: 10px; overflow-x: auto; align-items: flex-start; }
+.sv-grup { flex: 0 0 auto; min-width: 90px; border: 1px solid #e3d8c3; border-radius: 8px; padding: 5px 6px; background: #fbf7ef; }
+.sv-baslik { font-size: 11px; font-weight: 700; color: #6b5a45; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.sv-dugmeler { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, auto); gap: 4px; align-items: stretch; }
+.sv-dugmeler .zp-chip { margin: 0; }
+.sv-dugmeler .zp-yk-grup { font-size: 11px; color: #6b5a45; align-self: center; max-width: 120px; }
+.sv-dugmeler .zp-chip { max-width: 150px; white-space: normal; font-size: 12px; }
+.sv-d { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 92px; padding: 4px 6px; border: 1px solid #c9b99b; border-radius: 7px; background: #fffdf8; color: #2b2118; cursor: pointer; font: inherit; font-size: 12px; line-height: 1.15; }
+.sv-d:hover { background: #f3e9d6; border-color: #8b1e1e; }
+.sv-d.aktif { background: #efe2f7; border-color: #7a3fa0; }
+.sv-d .sv-ikon { font-size: 18px; line-height: 1.1; }
+.sv-d .sv-ad { font-weight: 600; max-width: 84px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sv-d small { color: #6b5a45; font-size: 10.5px; white-space: nowrap; }
+.sv-yuvalar { display: inline-flex; gap: 8px; text-transform: none; letter-spacing: 0; font-weight: 400; }
+.sv-yuva { display: inline-flex; gap: 2px; align-items: center; }
+.sv-yuva b { color: #7a3fa0; margin-right: 1px; }
+.sv-yuva i { width: 8px; height: 8px; border-radius: 50%; border: 1px solid #7a3fa0; display: inline-block; }
+.sv-yuva i.dolu { background: #7a3fa0; }
+@media print { #savas-bar { display: none !important; } }

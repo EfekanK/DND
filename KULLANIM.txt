@@ -68,6 +68,12 @@ EŞYA AÇIKLAMALARI
 
 OYUN SAYFASI (OYUN SIRASINDA)
   "🎲 Oyun sayfası / önizle" ile karakter sayfasını açın. Sarı alanlar düzenlenebilir:
+    * SAVAŞ GÖRÜNÜMÜ (geniş ekran, 1200 px ve üstü): üstteki "⚔ Savaş görünümü" düğmesi oyun
+      tarzı düzeni açar. Ortada karakter sayfası, sağda zar kaydı, altta eylem çubuğu durur.
+      Çubukta CP, Eylem/Bonus/Tepki/Hareket, saldırılar, genel eylemler (Kaçın, Geri çekil,
+      Yardım, Saklan), hazırlanmış büyüler ve büyü yuvası noktaları, sınıf yetenekleri ve sarf
+      eşyalar tek tıkla kullanılır. Fare tekerleği çubuğu yana kaydırır. "📄 Sayfa görünümü"
+      ile eski düzene dönülür; seçim kaydedilir.
     * Mevcut / geçici CP, kalan can zarı, TP, paralar, oturum notları.
     * "miktar" yazıp "− Hasar" / "+ İyileş" (hasar önce geçici CP'den düşer).
     * Büyü yuvası, ölüm kurtarması ve ilham daireleri tıklanarak işaretlenir.
