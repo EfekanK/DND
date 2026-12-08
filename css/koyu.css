@@ -1357,3 +1357,4 @@ html.koyu .oz-bar {
 html.koyu body { background: #14110e; }
 html.koyu .tema-dugme { min-width: 34px; }
 }
+html.koyu body.onizleme.savas #sv-grup-yan { background: hsl(43, 45%, 12.8%); border: 1px solid hsl(38, 14%, 37.9%); }

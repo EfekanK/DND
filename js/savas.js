@@ -115,7 +115,7 @@ function svGrup(c, s) {
 function svCiz() {
   SV.bekle = 0;
   let bar = document.getElementById('savas-bar');
-  if (!svAcik() || !document.body.classList.contains('onizleme')) { if (bar) bar.innerHTML = ''; svSiraCiz(); svHarita(); return; }
+  if (!svAcik() || !document.body.classList.contains('onizleme')) { if (bar) bar.innerHTML = ''; svSiraCiz(); svHarita(); const g = document.getElementById('sv-grup-yan'); if (g) g.remove(); document.body.classList.remove('sv-grup-solda'); return; }
   const c = typeof tpBaglam === 'function' && tpBaglam(); const sayfa = document.getElementById('sayfa');
   if (!c || !sayfa) return;
   if (!bar) { bar = document.createElement('div'); bar.id = 'savas-bar'; document.body.appendChild(bar); }
@@ -137,7 +137,7 @@ function svCiz() {
       ${typeof ekoPanelHTML === 'function' ? ekoPanelHTML() : ''}
     </div>
     <div class="sv-gruplar">
-      ${grup('👥 Grup', grupU)}
+      ${svGrupYan(grupU) ? '' : grup('👥 Grup', grupU)}
       ${grup('⚔ Saldırılar', sald)}
       ${grup('🎯 Eylemler', eylem)}
       ${grup('🪄 Cantripler', cantrip)}
@@ -148,12 +148,30 @@ function svCiz() {
     </div>`;
   const yeni = bar.querySelector('.sv-gruplar'); if (yeni) yeni.scrollLeft = sx;
   document.documentElement.style.setProperty('--sv-bar-h', bar.offsetHeight + 'px');
-  svSiraCiz(); svHarita();
+  svSiraCiz(); svGrupYanKonum(); svHarita();
 }
+/* grup kartları: sayfanın solunda yer varsa sıra şeridinin altına, yoksa alt panelde */
+function svGrupYan(html) {
+  let el = document.getElementById('sv-grup-yan');
+  const yer = window.matchMedia('(min-width: 1200px)').matches;
+  document.body.classList.toggle('sv-grup-solda', !!(html && svAcik() && yer));
+  if (!html || !svAcik() || !yer) { if (el) el.remove(); return false; }
+  if (!el) { el = document.createElement('div'); el.id = 'sv-grup-yan'; document.body.appendChild(el); }
+  el.innerHTML = `<div class="sv-baslik">👥 Grup</div><div class="sv-grup-yan-liste">${html}</div>`;
+  svGrupYanKonum();
+  return true;
+}
+function svGrupYanKonum() {
+  const el = document.getElementById('sv-grup-yan'); if (!el) return;
+  const s = document.getElementById('sv-sira') || document.getElementById('onizleme-araclar'); const ust = s ? Math.max(0, s.getBoundingClientRect().bottom) : 0;
+  el.style.top = (ust + 10) + 'px';
+}
+window.addEventListener('scroll', svGrupYanKonum, { passive: true });
+window.addEventListener('resize', () => { if (typeof svPlanla === 'function') svPlanla(); });
 function svPlanla() { if (!svAcik() || SV.bekle) return; SV.bekle = requestAnimationFrame(svCiz); }
 function svAyarla(acik) {
   document.body.classList.toggle('savas', acik);
-  if (acik) svCiz(); else { const b = document.getElementById('savas-bar'); if (b) b.innerHTML = ''; svSiraCiz(); }
+  if (acik) svCiz(); else { const b = document.getElementById('savas-bar'); if (b) b.innerHTML = ''; svSiraCiz(); const g = document.getElementById('sv-grup-yan'); if (g) g.remove(); document.body.classList.remove('sv-grup-solda'); }
   svHarita();
 }
 
