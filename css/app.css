@@ -720,3 +720,16 @@ span.eko-k { cursor: default; }
 .sv-uye-ust b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sv-uye .sv-etiketler { justify-content: flex-start; }
 @media print { #sv-sira { display: none !important; } }
+
+/* savaş görünümü: mini harita */
+.sv-harita-buyut { display: none; }
+@media screen and (min-width: 1200px) {
+  body.onizleme.savas #hr-oy.mini { inset: auto; top: 10px; right: 10px; width: 284px; height: 220px; padding: 4px 4px 4px; border-radius: 10px; border: 1px solid #c9b48f; box-shadow: 0 6px 24px rgba(0,0,0,.3); z-index: 21; }
+  body.onizleme.savas #hr-oy.mini .hr-oy-ust { padding: 0 4px 4px; font-size: 12px; }
+  body.onizleme.savas #hr-oy.mini .hr-oy-ust .dugme, body.onizleme.savas #hr-oy.mini .hr-zoom { display: none; }
+  body.onizleme.savas #hr-oy.mini .hr-oy-yer { padding-bottom: 0; position: relative; }
+  body.onizleme.savas #hr-oy.mini .hr-alan { min-height: 0; }
+  body.onizleme.savas #hr-oy.mini .sv-harita-buyut { display: flex; align-items: flex-end; justify-content: flex-end; position: absolute; inset: 0; z-index: 7; padding: 6px; background: transparent; border: 0; cursor: zoom-in; }
+  .sv-harita-buyut span { background: rgba(20,18,14,.75); color: #fff; font-size: 12px; border-radius: 6px; padding: 2px 8px; }
+  body.onizleme.savas.sv-harita-mini #zar-panel { top: 240px; }
+}

@@ -152,9 +152,51 @@ function svAyarla(acik) {
   try { localStorage.setItem(SV.anahtar, acik ? '1' : '0'); } catch (e) { /* yok */ }
   const d = document.getElementById('savas-dugme'); if (d) { d.textContent = acik ? '📄 Sayfa görünümü' : '⚔ Savaş görünümü'; d.classList.toggle('ana', !acik); }
   if (acik) svCiz(); else { const b = document.getElementById('savas-bar'); if (b) b.innerHTML = ''; svSiraCiz(); }
+  svHarita();
 }
 
-if (typeof esIniYan === 'function') { const _ey = esIniYan; esIniYan = function () { const r = _ey.apply(this, arguments); svSiraCiz(); return r; }; }
+/* ---------- mini harita: DM haritayı paylaşınca sağ üstte durur, tıklayınca büyür */
+function svGenis() { return window.matchMedia('(min-width: 1200px)').matches; }
+function svHaritaOlmali() { return svAcik() && svGenis() && document.body.classList.contains('onizleme') && typeof ES !== 'undefined' && !!ES.harita; }
+function svHaritaBoyut(mini) {
+  const p = document.getElementById('hr-oy'); if (!p) return;
+  mini = !!mini && svHaritaOlmali();
+  p.classList.toggle('mini', mini);
+  document.body.classList.toggle('sv-harita-mini', mini && !p.hidden);
+  if (!p.querySelector('.sv-harita-buyut')) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'sv-harita-buyut'; b.title = 'Haritayı büyüt'; b.setAttribute('aria-label', 'Haritayı büyüt');
+    b.innerHTML = '<span>⤢ Büyüt</span>';
+    b.addEventListener('click', e => { e.stopPropagation(); svHaritaBoyut(false); });
+    const yer = p.querySelector('.hr-oy-yer'); if (yer) yer.appendChild(b);
+  }
+  const k = p.querySelector('[data-hroy="kapat"]'); if (k) k.textContent = svHaritaOlmali() ? '▾ Küçült' : 'Kapat ×';
+  if (typeof HR !== 'undefined' && HR.oyKok) { HR.oyKok._g = null; requestAnimationFrame(() => { if (typeof hrOyYenile === 'function') hrOyYenile(); }); }
+}
+function svHarita() {
+  const p = document.getElementById('hr-oy');
+  if (!svHaritaOlmali()) {
+    if (p && p.classList.contains('mini')) { p.classList.remove('mini'); if (typeof _svHrKapat === 'function') _svHrKapat(); }
+    document.body.classList.remove('sv-harita-mini');
+    return;
+  }
+  if (!p || p.hidden) { if (typeof _svHrAc === 'function') { _svHrAc(); svHaritaBoyut(true); } }
+  else document.body.classList.toggle('sv-harita-mini', p.classList.contains('mini'));
+}
+let _svHrAc = null, _svHrKapat = null;
+if (typeof hrOyAc === 'function' && typeof hrOyKapat === 'function') {
+  _svHrAc = hrOyAc; _svHrKapat = hrOyKapat;
+  // "🗺 Harita" düğmesi: büyük açar
+  hrOyAc = function () { _svHrAc(); svHaritaBoyut(false); };
+  // Kapat / Esc: savaş görünümünde haritayı kapatmak yerine küçültür
+  hrOyKapat = function () {
+    const p = document.getElementById('hr-oy');
+    if (p && !p.hidden && !p.classList.contains('mini') && svHaritaOlmali()) { svHaritaBoyut(true); return; }
+    if (p && p.classList.contains('mini') && svHaritaOlmali()) return;
+    _svHrKapat(); document.body.classList.remove('sv-harita-mini');
+  };
+}
+
+if (typeof esIniYan === 'function') { const _ey = esIniYan; esIniYan = function () { const r = _ey.apply(this, arguments); svSiraCiz(); svHarita(); return r; }; }
 { const _op = ozPanel; ozPanel = function () { const p = _op.apply(this, arguments); svPlanla(); return p; }; }
 
 document.addEventListener('click', e => {
@@ -167,7 +209,7 @@ document.addEventListener('wheel', e => {
   if (!g || g.scrollWidth <= g.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
   e.preventDefault(); g.scrollLeft += e.deltaY;
 }, { passive: false });
-window.addEventListener('resize', () => { if (svAcik()) { const b = document.getElementById('savas-bar'); if (b) document.documentElement.style.setProperty('--sv-bar-h', b.offsetHeight + 'px'); } });
+window.addEventListener('resize', () => { svHarita(); if (svAcik()) { const b = document.getElementById('savas-bar'); if (b) document.documentElement.style.setProperty('--sv-bar-h', b.offsetHeight + 'px'); } });
 
 (function svKur() {
   const arac = document.getElementById('onizleme-araclar'); if (!arac) return;

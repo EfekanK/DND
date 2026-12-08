@@ -844,6 +844,11 @@ html.koyu .sv-uye {
   border: 1px solid hsl(39, 11.9%, 36.6%);
   background: hsl(43, 45%, 12.8%);
 }
+@media screen and (min-width: 1200px) {
+html.koyu body.onizleme.savas #hr-oy.mini {
+  border: 1px solid hsl(38, 14%, 37.9%);
+}
+}
 
 /* ---- css/dm.css */
 html.koyu body.dm {

@@ -75,7 +75,9 @@ OYUN SAYFASI (OYUN SIRASINDA)
       eşyalar tek tıkla kullanılır. Fare tekerleği çubuğu yana kaydırır.
       Çevrimiçi oturumda üstte inisiyatif şeridi çıkar: sırası gelen kart altın çerçeveli,
       oyuncular yeşil, canavarlar kırmızı kenarlıdır; karta tıklayınca hedef seçilir/bırakılır.
-      Eylem çubuğunun başındaki "Grup" kısmında diğer oyuncuların CP'si ve durumları görünür. "📄 Sayfa görünümü"
+      Eylem çubuğunun başındaki "Grup" kısmında diğer oyuncuların CP'si ve durumları görünür.
+      DM haritayı paylaşınca sağ üstte mini harita çıkar; tıklayınca tam ekran büyür (jetonunu
+      sürükle, düşman jetonuna tıklayıp hedef seç). Esc ya da "▾ Küçült" ile köşeye döner. "📄 Sayfa görünümü"
       ile eski düzene dönülür; seçim kaydedilir.
     * Mevcut / geçici CP, kalan can zarı, TP, paralar, oturum notları.
     * "miktar" yazıp "− Hasar" / "+ İyileş" (hasar önce geçici CP'den düşer).
