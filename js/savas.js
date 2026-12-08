@@ -38,10 +38,10 @@ function svYuvalar(c, s) {
   const L = ozYuvalar(c.ch, s, 1);
   return L.map(y => `<span class="sv-yuva" title="${esc(y.ad)}: ${y.max - y.kul}/${y.max} kaldı"><b>${esc(/Pakt/.test(y.ad) ? 'P' : /Arkanum/.test(y.ad) ? 'A' : String(y.seviye))}</b>${Array.from({ length: y.max }, (_, i) => `<i class="${i < y.max - y.kul ? 'dolu' : ''}"></i>`).join('')}</span>`).join('');
 }
-function svSinif() {
+function svSinif(huner) {
   if (typeof ykPanelHTML !== 'function') return '';
   const t = document.createElement('template'); t.innerHTML = ykPanelHTML();
-  const D = [...t.content.querySelectorAll('.zp-yk > .zp-durumlar')]; if (!D.length) return '';
+  const D = [...t.content.querySelectorAll(huner ? '.zp-huner > .zp-durumlar' : '.zp-yk:not(.zp-huner) > .zp-durumlar')]; if (!D.length) return '';
   D.forEach(d => d.querySelectorAll('.zp-yk-bos').forEach(x => x.remove()));
   return D.map(d => d.innerHTML).join('');
 }
@@ -128,7 +128,7 @@ function svCiz() {
   const eylem = SV_EYLEM.map(([id, ikon, ad, t]) => `<button type="button" class="sv-d" data-sv-eylem="${id}" title="${esc(t)}"><span class="sv-ikon">${ikon}</span><span class="sv-ad">${esc(ad)}</span></button>`).join('');
   const bg = svBuyuler(sayfa);
   const buyu = Object.keys(bg).sort((a, b) => a - b).map(sv => bg[sv].join('')).join('');
-  const sinif = svSinif();
+  const sinif = svSinif(); const hunerD = svSinif(true);
   const esya = svEsyalar(sayfa).join('');
   const kaydir = bar.querySelector('.sv-gruplar'); const sx = kaydir ? kaydir.scrollLeft : 0;
   bar.innerHTML = `<div class="sv-ust">
@@ -141,6 +141,7 @@ function svCiz() {
       ${grup('🎯 Eylemler', eylem)}
       ${grup('✨ Büyüler', buyu, `<span class="sv-yuvalar">${svYuvalar(c, s)}</span>`)}
       ${grup('⚡ Sınıf', sinif)}
+      ${grup('🎖 Hünerler', hunerD)}
       ${grup('🎒 Eşyalar', esya)}
     </div>`;
   const yeni = bar.querySelector('.sv-gruplar'); if (yeni) yeni.scrollLeft = sx;
