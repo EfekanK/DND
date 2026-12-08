@@ -470,32 +470,44 @@ function ozBuyuYap(ad, yol, sv) {
   if (c.kayit) c.kayit('⚡ ' + ad + (hdf.length ? ' → ' + hdf.join(', ') : ''), { detay: not });
   c.kaydet(); c.yenile();
   // kurtarmasız hasar büyüleri: saldırı zarlı (Guiding Bolt, Scorching Ray…) ya da otomatik isabet (Magic Missile)
-  if (etk.zar && !etk.yet) ozBuyuHasar(c, ad, yol === 'ritual' || yol === 'serbest' ? (bb ? bb.seviye : 0) : +sv, etk, hdf);
+  const svE = yol === 'ritual' || yol === 'serbest' ? (bb ? bb.seviye : 0) : +sv;
+  if (typeof tpBuyuIyiles === 'function' && typeof TP_SIFA !== 'undefined' && TP_SIFA[ad]) { tpBuyuIyiles(c, ad, svE); return; }
+  if (!etk.yet || !etk.zar) ozBuyuHasar(c, ad, svE, etk, hdf);
 }
 
+// Hasarı başka yerde işlenen ya da yapılınca hasar vermeyen büyüler (ek hasar düğmeleri, kaza hasarı…)
+const OZ_HASAR_ATLA = ['Hex', "Hunter's Mark", 'Dimension Door', 'Teleport', 'Wish', 'Alter Self', 'Enlarge/Reduce'];
 function ozBuyuHasar(c, ad, sv, etk, hdf) {
   const d = String((typeof BUYU_DETAY !== 'undefined' && BUYU_DETAY[ad] || [])[4] || '');
+  const ana = d.split(/Yüksek seviye/)[0];
   const bb = BUYU_BUL[ad] || {};
+  if (OZ_HASAR_ATLA.includes(ad)) return;
   if (ad === 'Magic Missile') { ozFuzeAc(c, sv, hdf); return; }
-  if (/büyü saldırısı/i.test(d.split(/Yüksek seviye/)[0])) {
-    const s = hesapla(c.ch);
-    const atak = s.buyu ? s.buyu.atak : ((s.ekBuyu || [])[0] || {}).atak || 0;
+  const s = hesapla(c.ch);
+  const blok = s.buyu || (s.ekBuyu || [])[0] || {};
+  let zar = etk.zar;
+  if (ad === 'Spiritual Weapon') { const m = s.mod[blok.yetenek] || 0; zar = `${1 + Math.floor(Math.max(0, sv - 2) / 2)}d8${m ? (m > 0 ? '+' : '') + m : ''} güç`; }
+  if (/büyü saldırısı/i.test(ana)) {
+    const atak = blok.atak || 0;
     const isin = ad === 'Scorching Ray' ? 3 + Math.max(0, sv - (bb.seviye || 2)) : 1;
     const once = OZ.hedefler; OZ.hedefler = hdf.slice();
     try {
       for (let i = 1; i <= isin; i++) {
         const el = document.createElement('button');
-        Object.assign(el.dataset, { r: atak, rAd: `⚡ ${ad}${isin > 1 ? ` (ışın ${i}/${isin})` : ''}`, rHasar: etk.zar, rTur: 'saldiri', rSald: /yakın dövüş büyü saldırısı/i.test(d) ? 'melee' : 'buyu' });
+        Object.assign(el.dataset, { r: atak, rAd: `⚡ ${ad}${isin > 1 ? ` (ışın ${i}/${isin})` : ''}`, rTur: 'saldiri', rSald: /yakın dövüş büyü saldırısı/i.test(ana) ? 'melee' : 'buyu' });
+        if (zar) el.dataset.rHasar = zar;
         ozAt(el);
       }
     } finally { OZ.hedefler = once; }
     return;
   }
-  // diğer otomatik hasarlar: hedeflerin hepsine aynı hasar
-  const r = ozHasarHesapla(c, etk.zar, '', false, false, 'g' + (OZ.sayac + 1));
-  const g = { ad: `⚡ ${ad} hasarı${hdf.length ? ' → ' + hdf.join(', ') : ''}`, gid: 'g' + (++OZ.sayac), toplam: r.toplam, detay: r.detay };
-  if (hdf.length) { g.hedef = hdf.slice(); g.hasar = r.toplam; }
-  ozEkle(g); if (c.kayit) c.kayit(g.ad, g);
+  if (!zar || etk.yet) return;
+  // Divine Favor, Branding Smite, Cloud of Daggers… hasar büyü yapılınca değil, etki tetiklenince gelir:
+  // düğmeyi hazır bırak, oyuncu uygun anda basar
+  const gid = 'g' + (++OZ.sayac);
+  OZ.bekleyen[gid] = { ad: '⚡ ' + ad, hasar: zar, sald: '', finesse: false, kritik: false, hedef: hdf.slice() };
+  ozEkle({ ad: `⚡ ${ad}: hasar zarı hazır`, gid, sinif: 'buyu',
+    detay: `<small>${esc(ana.length > 160 ? ana.slice(0, 160) + '…' : ana)}</small><br><span class="zp-hasar-bekle"><input class="zp-hasar-ifade" data-oz-hasar-ifade="${gid}" value="${esc(zar)}"> <button type="button" class="zp-at ana" data-oz-hasar="${gid}">🎲 Hasar at</button> <small>etki tetiklenince (isabette / alana girince)</small></span><!--hs-->` });
 }
 
 /* Magic Missile: 3 dart (+1 / yükseltilen seviye); dartlar hedeflere dağıtılır, her dart 1d4+1 güç */

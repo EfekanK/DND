@@ -607,7 +607,7 @@ function tpDmEtkiVer(b, m) {
   if (m.tur === 'iyiles') { // Şifalı Eller gibi başka oyuncuya iyileştirme
     const n = Math.min(200, Math.max(0, Math.floor(+m.miktar) || 0)); const h = hedefAdla(String((m.hedef || [])[0] || '')); if (!n || !h) return;
     hedefIyiles(h, n);
-    kayitEkle({ kim: kaynak.ch.ad || 'Oyuncu', ne: `🤲 Şifalı Eller → ${h.ad}: +${n} CP`, detay: '', toplam: '+' + n, oyuncu: true });
+    kayitEkle({ kim: kaynak.ch.ad || 'Oyuncu', ne: `${String(m.ad || '🤲 Şifalı Eller').slice(0, 40)} → ${h.ad}: +${n} CP`, detay: '', toplam: '+' + n, oyuncu: true });
     ES.cizBekle = true; return;
   }
   let E;
@@ -2432,3 +2432,39 @@ if (typeof kaynakYenile === 'function') { const _ky3 = kaynakYenile; kaynakYenil
   }
   return _tpt2.apply(this, arguments);
 }; }
+
+/* ---------- İyileştirme büyüleri: kime? → zar at → kendine ya da DM üzerinden başka oyuncuya CP ekle */
+var TP_SIFA = {
+  'Cure Wounds': { n: 1, zar: 8, mod: true, max: 1 }, 'Healing Word': { n: 1, zar: 4, mod: true, max: 1 },
+  'Prayer of Healing': { n: 2, zar: 8, mod: true, max: 6 }, 'Mass Healing Word': { n: 1, zar: 4, mod: true, max: 6 },
+  'Mass Cure Wounds': { n: 3, zar: 8, mod: true, max: 6 }, 'Regenerate': { n: 4, zar: 8, sabit: 15, max: 1, yukZar: 0 },
+  'Aura of Vitality': { n: 2, zar: 6, max: 1, yukZar: 0, yasamYok: true }, 'Heal': { n: 0, zar: 0, sabit: 70, yukSabit: 10, max: 1 },
+};
+function tpBuyuIyiles(c, ad, sv) {
+  const T = TP_SIFA[ad]; const bb = BUYU_BUL[ad] || {}; if (!T) return;
+  const s = hesapla(c.ch); const blok = s.buyu || (s.ekBuyu || [])[0] || {};
+  const fark = Math.max(0, (sv || bb.seviye) - (bb.seviye || 1));
+  const n = T.n + (T.yukZar === 0 ? 0 : fark);
+  let ek = (T.mod ? (s.mod[blok.yetenek] || 0) : 0) + (T.sabit || 0) + (T.yukSabit || 0) * fark;
+  // Yaşam Alanı rahibi: Yaşamın Müridi (+2 + büyü seviyesi)
+  const murid = s.altVar && s.altVar('cleric', 'life') && !T.yasamYok ? 2 + (sv || bb.seviye) : 0;
+  ek += murid;
+  const ifade = n ? `${n}d${T.zar}${ek ? (ek > 0 ? '+' : '') + ek : ''}` : String(ek);
+  const benAd = c.ch.ad || 'Ben';
+  const onSecili = OZ.hedefler.filter(a => a === benAd || tpOturumdaMi(a));
+  tpKisiSec({ baslik: `💚 ${ad} kime?`, aciklama: `${ifade} CP iyileştirme${murid ? ` (Yaşamın Müridi +${murid} dahil)` : ''}. Ölümsüz ve yapılara etki etmez.`, benDahil: true, coklu: T.max > 1, max: T.max, secili: onSecili }, sec => {
+    const z = n ? ozIfade(ifade, false) : { toplam: ek, detay: String(ek) };
+    const sonuc = sec.map(a => {
+      if (a === benAd) {
+        const o = c.ch.oyun = c.ch.oyun || {}; const once = o.hp === '' || o.hp == null ? s.hp : +o.hp;
+        o.hp = Math.min(s.hp, once + z.toplam); if (o.hp > 0) { o.olumB = 0; o.olumF = 0; }
+        return `${a}: CP ${once} → ${o.hp}`;
+      }
+      if (tpOturumdaMi(a) && typeof ES !== 'undefined' && ES.conn) { esGonder(ES.conn, { t: 'etkiVer', tur: 'iyiles', miktar: z.toplam, hedef: [a], ad: '💚 ' + ad }); return `${a}: +${z.toplam} CP (DM'e gitti)`; }
+      return `${a}: +${z.toplam} CP (oturum dışı — CP'sine elle ekleyin)`;
+    });
+    const g = { ad: `💚 ${ad} → ${sec.join(', ')}`, gid: 'g' + (++OZ.sayac), toplam: '+' + z.toplam, detay: esc(`${z.detay} · ${sonuc.join(' · ')}`), sinif: 'buyu' };
+    ozEkle(g); if (c.kayit) c.kayit(g.ad, { detay: g.detay, toplam: g.toplam });
+    c.kaydet(); c.yenile();
+  });
+}
