@@ -311,6 +311,12 @@ function ozBuyuEtki(ad, sv) {
     zar = `${adet}d${h[2]}${h[3] ? h[3].replace(/\s/g, '') : ''}${h[4] ? ' ' + h[4].trim() : ''}`;
     if (h[5]) zar += ` & ${h[5]}${h[6] ? ' ' + h[6].trim() : ''}`;
   }
+  if (BUYU_ZAR_EK[ad]) { // açıklamadan okunamayan hasarlar (yüksek seviye artışı korunur)
+    const [n0, y, tur, ek2] = BUYU_ZAR_EK[ad]; let n = n0;
+    const ys = /Yüksek seviye[^]*?\+(\d+)d(\d+)/.exec(d);
+    if (ys && +ys[2] === y && sv > (bb.seviye || 0) && bb.seviye > 0) n += +ys[1] * (sv - bb.seviye);
+    zar = `${n}d${y} ${tur}${ek2 ? ' & ' + ek2 : ''}`;
+  }
   // kurtaramayana verilen durum ("başarısızsa felç olur", "yere düşer, etkisiz hale gelir")
   const durumlar = [];
   if (k && !BUYU_DURUM_HARIC.includes(ad)) {
@@ -324,6 +330,7 @@ function ozBuyuEtki(ad, sv) {
   }
   return { yet: k ? KISA_YET[k[1]] : '', zar, yari: /yarısı|yarı hasar/.test(trKucuk(d)), durumlar: durumlar.slice(0, 2), tekrar: /her turunun sonunda/.test(trKucuk(d)), kons: !!bb.kons };
 }
+const BUYU_ZAR_EK = { 'Destructive Wave': [5, 6, 'gök gürültüsü', '5d6 ışıma'], 'Fire Shield': [2, 8, 'ateş'], 'Forbiddance': [5, 10, 'ışıma'], 'Spirit Guardians': [3, 8, 'ışıma'] };
 const BUYU_DURUM_RE = [[/felç/, 'Felçli'], [/kork/, 'Korkmuş'], [/büyülen/, 'Büyülenmiş'], [/yere düş/, 'Yerde'], [/etkisiz/, 'Etkisiz'], [/\bkör\b|kör (olur|kalır)/, 'Kör'], [/sağır/, 'Sağır'], [/sersem/, 'Sersemlemiş'], [/bilinçsiz/, 'Bilinçsiz'], [/zehirlen/, 'Zehirlenmiş'], [/kısıtlan|bağlı \(restrained\)/, 'Kısıtlanmış']];
 // birden çok seçenekli ya da karmaşık etkili büyüler: durumu DM verir
 const BUYU_DURUM_HARIC = ['Calm Emotions', 'Eyebite', 'Divine Word', 'Prismatic Spray', 'Prismatic Wall', 'Symbol', 'Dispel Evil and Good', 'Contagion', 'Holy Aura', 'Dream'];
