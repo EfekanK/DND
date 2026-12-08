@@ -60,6 +60,17 @@ KİŞİLİK TABLOLARI
   "🎲 at" ile zar atın ya da "Tablodan seç" listesinden maddeye tıklayın; metin kutusunda
   düzenleyebilirsiniz. Bu maddeler bu program için yazılmış özgün örneklerdir.
 
+BAŞLANGIÇ EKİPMANI VE ALIŞVERİŞ
+  Ekipman bölümü iki kısımdır:
+  A) Başlangıç ekipmanı: sınıfınızın ekipmanı "a) ... veya b) ..." seçenekleriyle listelenir.
+     Her satırda bir seçenek işaretleyin, istemediğiniz eşyanın tikini kaldırın; "bir savaş
+     silahı" gibi seçeneklerde açılır listeden silah seçin. Arka plan eşyaları ve kesesi de
+     burada. "Seçilenleri envantere ekle" silahları silah listesine, zırh/kalkanı kuşanılanlara,
+     diğerlerini eşya listesine ekler. İsterseniz "Yerine altın al" ile ekipman yerine
+     sınıfınızın başlangıç altınını zarla atın.
+  B) Eşya satın al: tüm silah, zırh ve eşyalar fiyatlarıyla listelenir. Arama kutusuyla
+     süzün, "Al" fiyatı kesenizden düşer (para üstü gümüş/bakır olarak verilir) ve eşyayı ekler.
+
 EŞYA AÇIKLAMALARI
   Ekipman bölümündeki (ve oyun sayfasındaki) eşya adına tıklayın: fiyat, ağırlık, silah/zırh
   özellikleri ve kısa açıklama açılır. "Katalogdan eşya ekle" kutusu öneri listesi sunar.

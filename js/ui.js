@@ -237,14 +237,14 @@ function formOlustur(s) {
     const etiket = w.ozl.map(o => o.split(':')[0]).map(o => OZELLIK_AD[o] || '').filter(Boolean).join(', ');
     return `<div class="silah-satir"><label class="kutu ${uz ? '' : 'soluk'}" title="${esc(oz ? oz.metin : '')}"><input type="checkbox" data-silah="${esc(w.id)}"${(ch.silahlar || []).includes(w.id) ? ' checked' : ''}> ${esc(w.ad)}${etiket ? ` <em class="silah-ozl">${esc(etiket)}</em>` : ''} <small>${w.zar}${w.menzil ? ' · ' + w.menzil : ''}</small></label><button type="button" class="bilgi-d" data-esya="${esc(w.ad)}" title="Açıklama">ⓘ</button></div>`;
   }).join('')}</div>`;
-  h.push(`<section class="kart"><h2><span>6</span> Ekipman</h2><div class="izgara">
+  h.push(`<section class="kart"><h2><span>6</span> Ekipman</h2>
+  ${ekipmanBolumleri(s)}
+  <h3 class="bs-baslik">Kuşanılanlar</h3><div class="izgara">
     ${alan('Zırh', sec('zirh', ZIRHLAR.map(z => [z.id, z.tur === 'none' ? z.ad : `${z.ad} — ZS ${z.zs}${z.cevSinir === null ? ' + ÇEV' : z.cevSinir ? ' + ÇEV (en çok 2)' : ''} (${ZIRH_TUR_AD[z.tur]})${s.zirhP.has(z.tur) ? '' : ' ⚠'}`])), s.zirh.tur !== 'none' ? `${esc(esyaOzet(s.zirh.ad)?.metin || '')} <button type="button" class="bilgi-d" data-esya="${esc(s.zirh.ad)}" title="Açıklama">ⓘ</button>` : 'Zırhsız ZS = 10 + ÇEV (sınıf özellikleri değiştirebilir).')}
     ${alan('Kalkan', `<label class="kutu"><input type="checkbox" data-k="kalkan"${ch.kalkan ? ' checked' : ''}> Kalkan (+2 ZS)${s.zirhP.has('shield') ? '' : ' ⚠ yeterlilik yok'}</label> <button type="button" class="bilgi-d" data-esya="Kalkan" title="Açıklama">ⓘ</button>`)}
   </div>
   <p class="bilgi">Silahlar (soluk olanlarda yeterliliğiniz yok). ⓘ düğmesi silahın açıklamasını açar; üzerine gelince kısa özet görünür.</p>
   <div class="silahlar">${silahGrup('simple', 'melee', 'Basit yakın dövüş')}${silahGrup('simple', 'ranged', 'Basit menzilli')}${silahGrup('martial', 'melee', 'Savaş yakın dövüş')}${silahGrup('martial', 'ranged', 'Savaş menzilli')}</div>
-  <p class="bilgi">Sınıf başlangıç ekipmanı: <i>${esc(sinif.ekipman)}</i><br>Arka plan ekipmanı: <i>${esc(ap.ekipman || '—')}</i> (${ap.para} ap)
-  <button type="button" class="dugme kucuk" data-eylem="ekipmanEkle">Önerilen ekipmanı listeye ekle</button></p>
   ${buyuluEsyaBolumu(s)}
   ${yoldasBolumu(s)}
   <div class="izgara">

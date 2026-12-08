@@ -748,3 +748,29 @@ body.onizleme #es-serit [data-es="masa"], body.onizleme #es-serit .es-masa { dis
   body.onizleme #es-serit [data-es="harita"], body.onizleme #es-serit .es-ini, body.onizleme #es-serit .es-durumlar { display: none; }
   body.onizleme #es-serit:not(:has([data-es="defter"], .es-oy)) { display: none; }
 }
+
+/* ---- Başlangıç ekipmanı + dükkân ---- */
+.bs-iki { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; margin: 6px 0 12px; align-items: start; }
+.bs-kutu { border: 1px solid var(--cizgi); border-radius: 8px; padding: 8px 12px; background: #fffdf8; }
+.bs-kutu h3 { margin: 2px 0 6px; font-size: 15px; color: var(--kirmizi); }
+.bs-kutu h4 { margin: 10px 0 4px; font-size: 13px; }
+.bs-mod { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; }
+.bs-grup { display: flex; flex-wrap: wrap; align-items: stretch; gap: 4px; margin: 4px 0; padding-bottom: 4px; border-bottom: 1px dashed var(--cizgi); }
+.bs-secenek { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; padding: 3px 8px; border: 1px solid transparent; border-radius: 6px; opacity: .55; }
+.bs-secenek.secili { opacity: 1; border-color: var(--cizgi); background: #f6efe0; }
+.bs-veya { align-self: center; font-size: 11px; font-style: italic; color: #8a7a63; }
+.bs-radyo { font-weight: bold; font-size: 13px; }
+.bs-esya { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; }
+.bs-esya select { font-size: 12px; max-width: 220px; }
+.bs-fiyat { color: #7a5a14; font-size: 11px; white-space: nowrap; }
+.bs-alt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 2px; font-size: 13px; }
+.bs-tamam { color: #2e7d32; font-weight: bold; }
+.bs-ara { width: 100%; box-sizing: border-box; margin: 4px 0; }
+.bs-liste { max-height: 420px; overflow-y: auto; border-top: 1px solid var(--cizgi); }
+.bs-kat { position: sticky; top: 0; background: #efe4cc; font-weight: bold; font-size: 12px; padding: 2px 6px; color: var(--kirmizi); }
+.bs-urun { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 8px; padding: 2px 4px; font-size: 13px; border-bottom: 1px solid #efe6d4; }
+.bs-urun small { color: #8a7a63; white-space: nowrap; }
+.bs-urun-ad { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bs-urun .bs-fiyat { font-size: 12px; min-width: 56px; text-align: right; }
+.bs-urun .dugme { padding: 1px 10px; }
+.bs-baslik { margin: 8px 0 4px; font-size: 15px; color: var(--kirmizi); }

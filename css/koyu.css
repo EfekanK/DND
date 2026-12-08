@@ -862,6 +862,45 @@ html.koyu .zp-masa summary small {
 html.koyu .zp-masa .es-toplam {
   color: hsl(0, 58%, 78.1%);
 }
+html.koyu .bs-kutu {
+  border: 1px solid hsl(39, 12.9%, 32.4%);
+  background: hsl(43, 45%, 12.8%);
+}
+html.koyu .bs-kutu h3 {
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu .bs-grup {
+  border-bottom: 1px dashed hsl(39, 12.9%, 32.4%);
+}
+html.koyu .bs-secenek.secili {
+  border-color: hsl(39, 12.9%, 32.4%);
+  background: hsl(41, 24.8%, 16.3%);
+}
+html.koyu .bs-veya {
+  color: hsl(35, 14.8%, 72.1%);
+}
+html.koyu .bs-fiyat {
+  color: hsl(41, 64.6%, 80.5%);
+}
+html.koyu .bs-tamam {
+  color: hsl(123, 41.6%, 77.9%);
+}
+html.koyu .bs-liste {
+  border-top: 1px solid hsl(39, 12.9%, 32.4%);
+}
+html.koyu .bs-kat {
+  background: hsl(41, 23.5%, 19.2%);
+  color: hsl(0, 58%, 78.1%);
+}
+html.koyu .bs-urun {
+  border-bottom: 1px solid hsl(40, 18.3%, 26.4%);
+}
+html.koyu .bs-urun small {
+  color: hsl(35, 14.8%, 72.1%);
+}
+html.koyu .bs-baslik {
+  color: hsl(0, 58%, 78.1%);
+}
 
 /* ---- css/dm.css */
 html.koyu body.dm {
