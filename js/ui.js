@@ -119,7 +119,13 @@ function formOlustur(s) {
   }
   if (irk.ejderSoyu) irkEk += alan('Ejder soyu', sec('ejder', Object.entries(EJDER_SOYLARI).map(([k, v]) => [k, `${v.ad} — ${v.hasar}`]), '— seç —'));
   if (alt.irkCantrip) irkEk += alan('Irk cantrip\'i (Büyücü listesi)', sec('irkCantrip', BUYULER.filter(b => b.seviye === 0 && b.siniflar.includes(alt.irkCantrip.sinif)).map(b => [b.ad, b.ad]), '— seç —'));
-  if (alt.feat) irkEk += alan('Başlangıç hüneri (feat)', metin('irkHuner', 'ör. Alert, Lucky, War Caster'));
+  if (alt.feat) {
+    const hc = hunerCoz(ch.irkHuner || ''); const anah = hc.h ? hc.anahtar : '';
+    const ops = Object.entries(HUNERLER).sort((a, b) => a[1].ad.localeCompare(b[1].ad, 'tr')).map(([k, v]) => [k, `${v.ad} (${k.replace(/\b\w/g, c => c.toUpperCase())})`]);
+    const elle = String(ch.irkHuner || '').trim() && !hc.h ? `<option value="" selected>${esc(ch.irkHuner)} (katalogda yok)</option>` : '';
+    const artis = hc.h && hc.h.artis && hc.h.artis.length > 1 ? `<select data-irk-huner-yet>${secenekler(hc.h.artis.map(y => [y, YETENEK_AD[y]]), hc.yet || '', '— +1 yetenek seç —')}</select>` : '';
+    irkEk += alan('Başlangıç hüneri (feat)', `<div class="coklu"><select data-irk-huner>${elle}${secenekler(ops, anah, elle ? undefined : '— hüner seç —')}</select>${artis}</div>${hc.h ? `<small class="huner-acik">${esc(hc.h.aciklama)}</small>${hunerSecimHTML(hc)}` : ''}`);
+  }
   const bonusYazi = YETENEKLER.filter(y => s.irkBonus[y]).map(y => `${YETENEK_KISA[y]} ${isaret(s.irkBonus[y])}`).join(', ') || '—';
   h.push(`<section class="kart"><h2><span>2</span> Irk</h2><div class="izgara">
     ${alan('Irk', sec('irk', Object.entries(IRKLAR).map(([k, v]) => [k, `${v.ad} (${v.en})`])))}
@@ -941,3 +947,14 @@ function hunerSecimHTML(h) {
   }
   return `<div class="huner-secim">${x}</div>`;
 }
+
+/* Varyant İnsan başlangıç hüneri: listeden seç */
+document.addEventListener('change', e => {
+  const t = e.target; if (!t.matches || !t.matches('[data-irk-huner], [data-irk-huner-yet]')) return;
+  const kutu = t.closest('.coklu'); const k = kutu.querySelector('[data-irk-huner]').value; const yS = kutu.querySelector('[data-irk-huner-yet]');
+  if (!k) { ch.irkHuner = ''; ciz(true); return; }
+  const h = HUNERLER[k]; const ad = k.replace(/\b\w/g, c => c.toUpperCase());
+  const y = t.matches('[data-irk-huner]') ? '' : (yS ? yS.value : '');
+  ch.irkHuner = ad + (h.artis && h.artis.length > 1 && y && h.artis.includes(y) ? ` (${YETENEK_KISA[y]})` : h.artis && h.artis.length === 1 ? '' : '');
+  ciz(true);
+});
