@@ -29,6 +29,7 @@
   function yaz() {
     var e = document.getElementById('yukleme-hata'); if (!e) return;
     e.style.display = 'block';
+    if (/^https?:/.test(location.protocol)) { var k = e.parentNode, w = k.querySelector('.yh-web'), y = k.querySelector('.yh-yerel'); if (w) w.style.display = 'block'; if (y) y.style.display = 'none'; }
     e.innerHTML = '';
     var b = document.createElement('b'); b.appendChild(document.createTextNode('Teknik bilgi (ekran görüntüsünü geliştiriciye gönderin):')); e.appendChild(b);
     for (var i = 0; i < H.length && i < 6; i++) { var d = document.createElement('div'); d.appendChild(document.createTextNode('• ' + H[i])); e.appendChild(d); }
@@ -40,7 +41,14 @@
     else if (ev) H.push('Hata: ' + (ev.message || '?') + ' (' + String(ev.filename || '').split('/').pop() + ':' + (ev.lineno || '?') + ')');
     yaz();
   }, true);
-  window.addEventListener('load', function () { if (H.length) yaz(); });
+  window.addEventListener('load', function () {
+    var web = /^https?:/.test(location.protocol), d = null;
+    try { d = sessionStorage.getItem('dnd_yeniden'); } catch (e) {}
+    if (!H.length) { try { sessionStorage.removeItem('dnd_yeniden'); } catch (e) {} return; }
+    // İnternetten açılmışsa ve dosya inemediyse bir kez kendiliğinden yeniden dene
+    if (web && !d && H.join().indexOf('Dosya yüklenemedi') >= 0) { try { sessionStorage.setItem('dnd_yeniden', '1'); } catch (e) {} location.reload(); return; }
+    yaz();
+  });
 })();
 </script>
 <script>
@@ -91,12 +99,13 @@
   <main class="duzen">
     <form id="form" onsubmit="return false"><div class="yukleme-uyari" style="max-width:640px;margin:24px auto;padding:16px 18px;border:2px solid #c0392b;border-radius:10px;background:#fff4f2;font:15px/1.5 system-ui,sans-serif;color:#222">
       <b style="font-size:17px">⚠ Sayfa yüklenemedi</b>
-      <p>Bu yazı görünüyorsa programın dosyaları (js ve css klasörleri) bulunamadı. Büyük olasılıkla:</p>
+      <div class="yh-web" style="display:none"><p>Programın dosyaları internetten tam inemedi. Genelde bağlantı o an koptuğu ya da yavaş olduğu için olur.</p><ol><li>Aşağıdaki <b>Yeniden dene</b> düğmesine basın (ya da sayfayı yenileyin).</li><li>Düzelmezse Wi-Fi / mobil veri arasında geçiş yapıp tekrar deneyin.</li><li>Reklam engelleyici, VPN ya da "veri tasarrufu" açıksa bu site için kapatın.</li><li>Instagram / WhatsApp içinden açtıysanız bağlantıyı Chrome'da açın.</li></ol><p><button type="button" onclick="try{sessionStorage.removeItem('dnd_yeniden')}catch(e){};location.reload()" style="font-size:16px;padding:6px 14px">↻ Yeniden dene</button></p></div>
+      <div class="yh-yerel"><p>Bu yazı görünüyorsa programın dosyaları (js ve css klasörleri) bulunamadı. Büyük olasılıkla:</p>
       <ol>
         <li><b>Zip dosyası çıkarılmadan açıldı.</b> Zip'e sağ tıklayıp <b>"Tümünü ayıkla"</b> deyin, sonra çıkan klasördeki <b>Baslat.cmd</b> (ya da index.html) dosyasını açın.</li>
         <li><b>Yalnızca index.html gönderildi.</b> Klasörün tamamı (zip olarak) gerekir.</li>
       </ol>
-      <p>Zip çıkarıldığı hâlde bu yazı duruyorsa tarayıcı çok eski olabilir: Edge ya da Chrome'u güncelleyin (Ayarlar → Microsoft Edge Hakkında).</p>
+      <p>Zip çıkarıldığı hâlde bu yazı duruyorsa tarayıcı çok eski olabilir: Edge ya da Chrome'u güncelleyin (Ayarlar → Microsoft Edge Hakkında).</p></div>
       <div id="yukleme-hata" style="display:none;margin-top:8px;padding:8px;background:#fff;border:1px dashed #c0392b;font:12px/1.4 monospace;word-break:break-word"></div>
     </div></form>
     <aside id="ozet"></aside>
