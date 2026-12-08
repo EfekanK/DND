@@ -296,7 +296,7 @@ function ozIsabetIsle(gid, sonuclar) {
   /* aynı saldırıya ikinci sonuç (ör. Hassas Saldırı ile toplam arttı): eski sonucu sil */
   if (g.isabetYazi) { g.detay = g.detay.replace('<br>' + g.isabetYazi, '').replace('<small>ıskaladı — DM aksini söylemedikçe hasar yok</small>', '<small>isabet ettiyse</small>'); }
   g.isabetSonuc = sonuclar.map(s => ({ ad: s.ad, vurdu: !!s.vurdu, kurtarma: !!s.kurtarma }));
-  const yazi = sonuclar.map(s => s.kurtarma ? `🎯 ${esc(s.ad)}: ${s.basari ? `<b class="zp-iska">kurtardı${s.yari ? ' (yarı hasar)' : ''}</b>` : `<b class="zp-vurdu">kurtaramadı${(s.durumlar || []).length ? ' → ' + s.durumlar.map(esc).join(', ') : ''}</b>`}` : `🎯 ${esc(s.ad)}: ${s.vurdu ? `<b class="zp-vurdu">İSABET${s.kritik ? ' — KRİTİK' : ''}</b>` : '<b class="zp-iska">ISKA</b>'}`).join(' · ');
+  const yazi = sonuclar.map(s => s.kurtarma ? `🎯 ${esc(s.ad)}${s.toplam != null ? ` <small>(${s.yet ? esc(YETENEK_KISA[s.yet] || s.yet) + ' ' : ''}🎲 ${s.toplam})</small>` : s.oto ? ` <small>(${esc(s.oto)})</small>` : ''}: ${s.basari ? `<b class="zp-iska">kurtardı${s.yari ? ' (yarı hasar)' : ''}</b>` : `<b class="zp-vurdu">kurtaramadı${(s.durumlar || []).length ? ' → ' + s.durumlar.map(esc).join(', ') : ''}</b>`}` : `🎯 ${esc(s.ad)}: ${s.vurdu ? `<b class="zp-vurdu">İSABET${s.kritik ? ' — KRİTİK' : ''}</b>` : '<b class="zp-iska">ISKA</b>'}`).join(' · ');
   g.detay = g.detay.replace(' — DM atıyor…', '');
   if (b && sonuclar.some(s => s.kritik)) { b.kritik = true; g.detay = g.detay.replace('🎲 Hasar at</button>', '🎲 Hasar at (kritik)</button>'); }
   if (b && sonuclar.length && sonuclar.every(s => !s.vurdu && !s.kurtarma)) g.detay = g.detay.replace('<small>isabet ettiyse</small>', '<small>ıskaladı — DM aksini söylemedikçe hasar yok</small>');
