@@ -1133,6 +1133,7 @@ function ekoPanelHTML() {
     <div class="eko-ust"><b>${siram ? '▶ Sıra sizde' : '🕐 Bu tur'}</b>${E.sk > 0 ? ` <small>· Saldırı eylemi: ${E.sk} saldırı daha</small>` : ekS > 1 ? ` <small>· Ek Saldırı: eylem başına ${ekS} saldırı</small>` : ''}<button type="button" class="eko-yeni" data-eko="yeni" title="Yeni tur: eylem, bonus, tepki ve hareket yenilenir">↺ Yeni tur</button></div>
     <div class="eko-satir">
       ${kutu('e', '⚔', 'Eylem', E.e || 0, E.eMax || 1, 'Saldırı, büyü, Atılma, Kaçınma, Yardım, Saklanma...')}
+      ${ekS > 1 ? (() => { const kal = (E.sk || 0) > 0 ? E.sk : (E.e || 0) < (E.eMax || 1) ? ekS : 0; return `<span class="eko-k ${kal > 0 ? 'var' : 'yok'}" title="Ek Saldırı: Saldırı eylemi başına ${ekS} saldırı. İlk saldırı eylemi harcar, kalanlar bu sayaçtan düşer.">🗡 Saldırı <b>${kal}/${ekS}</b></span>`; })() : ''}
       ${kutu('b', '➕', 'Bonus', E.b || 0, 1, 'Bonus eylem: Healing Word, Misty Step, Öfke, ikinci silahla saldırı...')}
       ${kutu('t', '↩', 'Tepki', E.t || 0, 1, 'Tepki: fırsat saldırısı, Shield, Counterspell... Kendi turunuzun başında yenilenir')}
       <span class="eko-k ${kalanFt > 0 ? 'var' : 'yok'}" title="Hareket: haritada jetonu taşıyınca kendiliğinden düşer">👣 <b>${kalanFt}</b>/${hizMax} ft</span>
