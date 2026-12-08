@@ -153,8 +153,9 @@ function hedefCoz(v) {
 }
 /* inisiyatifteki adla hedef (canavar ya da oyuncu karakteri) */
 function hedefAdla(ad) {
-  const ie = dm.ini.liste.find(z => z.ad === ad);
-  const kk = ie && ie.kid ? kBul(ie.kid) : dm.karakterler.find(z => z.ch.ad === ad);
+  const n = x => String(x || '').trim().toLocaleLowerCase('tr-TR'); const an = n(ad);
+  const ie = dm.ini.liste.find(z => z.ad === ad) || dm.ini.liste.find(z => n(z.ad) === an);
+  const kk = (ie && ie.kid && kBul(ie.kid)) || dm.karakterler.find(z => z.ch && n(z.ch.ad) === an) || (ie && ie.esId && typeof esDmKarakter === 'function' && esDmKarakter(ie.esId)) || null;
   return kk ? { k: kk, ad: kk.ch.ad } : ie ? { x: ie, ad: ie.ad } : null;
 }
 /* ---- büyüyle verilen durumlar (oyuncunun Hold Person'ı vb.) */
