@@ -2476,3 +2476,29 @@ function tpBuyuIyiles(c, ad, sv) {
     c.kaydet(); c.yenile();
   });
 }
+
+/* ======================= Büyük Silah Ustası / Keskin Nişancı: −5 isabet / +10 hasar ======================= */
+function gucPanel(c, s, d) {
+  const bsu = (s.saldirilar || []).some(a => a.guc === 'bsu'), kn = (s.saldirilar || []).some(a => a.guc === 'kn');
+  if (!bsu && !kn) return '';
+  const ad = bsu && kn ? 'BSU / Keskin Nişancı' : bsu ? 'Büyük Silah Ustası' : 'Keskin Nişancı';
+  const kim = bsu && kn ? 'ağır yakın dövüş ve menzilli silah' : bsu ? 'ağır yakın dövüş silahı' : 'menzilli silah';
+  return d('sc:gucVurus', OZ.gucVurus ? `💪 ${ad}: −5/+10 AÇIK` : `💪 ${ad}: −5/+10`, `Açıkken ${kim} saldırılarında isabet −5, isabet ederse hasar +10. Tekrar basınca kapanır.`, false, !!OZ.gucVurus);
+}
+{ const _scpG = scPanelHTML; scPanelHTML = function (c, s, d) { return _scpG(c, s, d) + gucPanel(c, s, d); }; }
+{ const _scyG = scYap; scYap = function (c, s, id) {
+  if (id === 'gucVurus') { OZ.gucVurus = !OZ.gucVurus; ozPanel(); return; }
+  return _scyG.apply(this, arguments);
+}; }
+if (typeof ozAt === 'function') {
+  const _ozAtG = ozAt;
+  ozAt = function (el) {
+    const ds = el && el.dataset;
+    if (!OZ.gucVurus || !ds || ds.rTur !== 'saldiri' || !ds.rGuc || ds.r === undefined || ds.r === '') return _ozAtG.apply(this, arguments);
+    const r0 = ds.r, h0 = ds.rHasar || '', once = OZ.gecmis[0];
+    ds.r = String(+r0 - 5);
+    ds.rHasar = h0.replace(/^(\s*\d*d\d+)\s*([+\-−]\s*\d+)?/, (m, z, b) => { const n = (b ? parseInt(b.replace(/\s/g, '').replace('−', '-')) : 0) + 10; return z + (n >= 0 ? '+' : '') + n; });
+    try { return _ozAtG.apply(this, arguments); }
+    finally { ds.r = r0; ds.rHasar = h0; const g = OZ.gecmis[0]; if (g && g !== once) { g.detay = (g.detay || '') + `<br><small>💪 ${ds.rGuc === 'bsu' ? 'Büyük Silah Ustası' : 'Keskin Nişancı'}: −5 isabet / +10 hasar</small>`; ozPanel(); } }
+  };
+}

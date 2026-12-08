@@ -34,7 +34,7 @@ function sayfaOlustur(ch, s) {
 
   /* --- C sütunu: savaş */
   const olumKutulari = n => Array.from({ length: n }, () => '<span class="s-daire"></span>').join('');
-  const saldirilar = s.saldirilar.slice(0, 9).map(a => `<tr class="zarli"${zr(a.atak !== null && a.atak !== undefined ? a.atak : '', a.ad, ` data-r-hasar="${e(a.hasar)}"${a.kz ? ` data-r-kz="${e(a.kz)}"` : ''}${a.atak !== null && a.atak !== undefined ? ' data-r-tur="saldiri"' : ''}${a.tip ? ` data-r-sald="${a.tip}"` : ''}${a.finesse ? ' data-r-finesse' : ''}`)}><td class="s-sad">${e(a.ad)}</td><td class="s-orta">${a.atak !== null && a.atak !== undefined ? isaret(a.atak) : e(a.kz)}</td><td>${e(a.hasar)}</td><td class="s-not">${e(a.not)}</td></tr>`).join('');
+  const saldirilar = s.saldirilar.slice(0, 9).map(a => `<tr class="zarli"${zr(a.atak !== null && a.atak !== undefined ? a.atak : '', a.ad, ` data-r-hasar="${e(a.hasar)}"${a.kz ? ` data-r-kz="${e(a.kz)}"` : ''}${a.atak !== null && a.atak !== undefined ? ' data-r-tur="saldiri"' : ''}${a.tip ? ` data-r-sald="${a.tip}"` : ''}${a.finesse ? ' data-r-finesse' : ''}${a.guc ? ` data-r-guc="${a.guc}"` : ''}`)}><td class="s-sad">${e(a.ad)}</td><td class="s-orta">${a.atak !== null && a.atak !== undefined ? isaret(a.atak) : e(a.kz)}</td><td>${e(a.hasar)}</td><td class="s-not">${e(a.not)}</td></tr>`).join('');
   const bosSatir = Math.max(0, 6 - s.saldirilar.length);
   const ekipmanListe = [];
   if (s.zirh.tur !== 'none') ekipmanListe.push(s.zirh.ad + (s.zirh.gizlilikDez ? ' (Gizlilikte dezavantaj)' : ''));

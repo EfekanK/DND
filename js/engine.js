@@ -345,7 +345,8 @@ function hesapla(ch) {
     if (bb) { atak += bb; hasarBonus += bb; notlar.push('büyülü'); }
     if (huner('great weapon master') && w.tur === 'melee' && w.ozl.includes('heavy')) notlar.push('BSU: −5 isabet/+10 hasar');
     if (huner('sharpshooter') && w.tur === 'ranged') notlar.push('KN: −5 isabet/+10 hasar');
-    s.saldirilar.push({ tip: w.tur === 'ranged' ? 'ranged' : 'melee', finesse: w.ozl.includes('finesse'), ad: (bb ? `+${bb} ` : '') + w.ad, en: w.id, atak, hasar: `${zar}${hasarBonus ? isaret(hasarBonus) : ''} ${w.hasarTuru}`, not: [...ozl, ...notlar].join(', ') });
+    const guc = huner('great weapon master') && w.tur === 'melee' && w.ozl.includes('heavy') ? 'bsu' : huner('sharpshooter') && w.tur === 'ranged' ? 'kn' : '';
+    s.saldirilar.push({ guc, tip: w.tur === 'ranged' ? 'ranged' : 'melee', finesse: w.ozl.includes('finesse'), ad: (bb ? `+${bb} ` : '') + w.ad, en: w.id, atak, hasar: `${zar}${hasarBonus ? isaret(hasarBonus) : ''} ${w.hasarTuru}`, not: [...ozl, ...notlar].join(', ') });
   });
   // silahsız vuruş
   if (huner('tavern brawler') && !monkSv) {
