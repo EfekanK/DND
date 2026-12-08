@@ -372,7 +372,7 @@ function hrSablonBaslat(k, S) {
   HR.sablon = Object.assign({ kok: k }, S); k.classList.add('sablon');
   const ipucu = k.querySelector('.hr-olcu'); ipucu.hidden = false; ipucu.classList.remove('asim');
   ipucu.style.left = '8px'; ipucu.style.top = '8px';
-  ipucu.textContent = `📐 ${S.ad || 'Alan'}: ${S.ft} ft ${({ daire: 'yarıçap', kup: 'küp', koni: 'koni', cizgi: 'çizgi' })[S.sekil]} · yerleştirmek için tıklayın (Esc: iptal)`;
+  ipucu.textContent = `📐 ${S.ad || 'Alan'}: ${S.ft} ft ${({ daire: 'yarıçap', kup: 'küp', koni: 'koni', cizgi: 'çizgi' })[S.sekil]}${S.sekil === 'daire' ? ` (çap ${2 * S.ft} ft = ${2 * S.ft / 5} kare)` : ` (${S.ft / 5} kare)`} · yerleştirmek için tıklayın (Esc: iptal)`;
 }
 function hrSablonKapat() {
   const S = HR.sablon; HR.sablon = null; if (!S) return;
@@ -422,7 +422,7 @@ function hrSablonCiz(k, P) {
   g.innerHTML = cizim;
   k.querySelectorAll('.hr-jeton').forEach(el => { const j = d.jetonlar[+el.dataset.i]; el.classList.toggle('alanda', !!j && adlar.includes(j.ad)); });
   const o = k.querySelector('.hr-olcu'); o.hidden = false;
-  o.textContent = `📐 ${S.ad || 'Alan'}: ${adlar.length ? adlar.join(', ') : 'kimse yok'} · tıkla: yerleştir · Esc: iptal`;
+  o.textContent = `📐 ${S.ad || 'Alan'} (${S.sekil === 'daire' ? `${S.ft} ft yarıçap, ${2 * S.ft / 5} kare çap` : `${S.ft} ft, ${S.ft / 5} kare`}): ${adlar.length ? adlar.join(', ') : 'kimse yok'} · tıkla: yerleştir · Esc: iptal`;
   const merkezFt = merkez && kay && !S.kendi ? Math.round(Math.max(0, Math.abs(merkez[0] - C[0]) - yari, Math.abs(merkez[1] - C[1]) - yari) / h) * 5 : 0;
   if (S.menzil && merkezFt > S.menzil) { o.textContent = `📏 ${S.ad}: menzil ${S.menzil} ft, burası ${merkezFt} ft uzakta · daha yakına tıklayın`; o.classList.add('asim'); } else o.classList.remove('asim');
   const hucreler = []; const kol = Math.ceil((W0 - ox) / h), sat = Math.ceil((H0 - oy) / h);

@@ -162,6 +162,7 @@ function esDmMesaj(conn, m) {
     }
     if (hedef.length && Array.isArray(m.durumVer)) { const dz = m.durumVer.filter(d => DURUMLAR.includes(d)).slice(0, 2); hedef.forEach(ad => { const h = hedefAdla(ad); if (!h || h.k) return; dz.forEach(d => hedefDurum(h, d, true)); if (dz.length) x.detay += ` · ${ad} → ${dz.join(', ')}`; }); ES.cizBekle = true; }
     if (hedef.length && m.kurtarma && YETENEK_KISA[m.kurtarma.yet] && +m.kurtarma.kz > 0) {
+      ES._kurBaglam = { buyu: String(m.kurtarma.buyu || '').slice(0, 60), kim: x.kim, key: b.esId + ':' + String(m.gid || ''), yari: !!m.kurtarma.yari };
       const kur = esKurtarmaAt(hedef, String(m.kurtarma.yet), Math.min(40, +m.kurtarma.kz), !!m.kurtarma.yari, Array.isArray(m.kurtarma.dez) ? m.kurtarma.dez.map(String) : null, Array.isArray(m.kurtarma.koru) ? m.kurtarma.koru.map(String).slice(0, 6) : null);
       if (kur.length) {
         ES.isabetler[b.esId + ':' + String(m.gid || '')] = kur;
@@ -194,7 +195,7 @@ function esDmMesaj(conn, m) {
         if (v2) { const s = v2.find(z => z.ad === ad); if (s && s.kurtarma) mk = s.basari ? (s.yari ? Math.floor(x.hasar / 2) : Math.min(999, Math.max(0, +((m.kurtarma || {}).basariHasar) || 0))) : x.hasar; else if (s && !s.vurdu) return; }
         if (!mk) { x.uyg[ad] = 0; return; }
         const h = hedefAdla(ad); if (!h) return;
-        x.kalan[ad] = hedefHasar(h, mk); x.uyg[ad] = mk; if (x.kalan[ad] === 0 && typeof tpOldurdu === 'function') tpOldurdu(b, ad, x);
+        x.kalan[ad] = hedefHasar(h, mk); x.uyg[ad] = mk; if (h.k && typeof tpKurtarHasar === 'function') tpKurtarHasar(b, String(m.kaynak || m.gid || ''), ad, mk, x, h); if (x.kalan[ad] === 0 && typeof tpOldurdu === 'function') tpOldurdu(b, ad, x);
       });
       ES.cizBekle = true;
     }
@@ -229,7 +230,9 @@ function esKurtarmaAt(hedefler, yet, kz, yari) {
       const s = hesaplaK(hk.k); const d = 1 + Math.floor(Math.random() * 20); const b = (s.kurtarma || {})[yet] || 0; const au = typeof tpAura === 'function' ? tpAura(hk) : 0;
       const top = d + b + au; let basari = top >= kz, yr = basari && yari; let detay = `d20[${d}]${b >= 0 ? '+' : ''}${b}${au ? ' +' + au + ' aura' : ''}`;
       if (yet === 'DEX' && yari && (s.ozellikler || []).some(g => (g.liste || []).some(o => o.ad === 'Kaçınma'))) { if (basari) { yr = false; detay += ' · Kaçınma: hasar yok'; } else { basari = true; yr = true; detay += ' · Kaçınma: yarı hasar'; } }
-      return { ad, yet, toplam: top, basari, yari: yr, kurtarma: true, vurdu: !basari, detay, oto: false, oyuncu: true };
+      const sonuc = { ad, yet, toplam: top, basari, yari: yr, kurtarma: true, vurdu: !basari, detay, oto: false, oyuncu: true };
+      if (typeof tpKurtarBildir === 'function') tpKurtarBildir(hk, sonuc, { d, bonus: b + au, kz, yariBuyu: !!yari, kac: detay.includes('Kaçınma') });
+      return sonuc;
     }
     if (!ie || ie.kid) return null;
     const r = canavarKurtarma(ie, yet, kz, true);
