@@ -141,7 +141,7 @@ function bsEsyaEtiket(gi, si, ei, es, d, secili) {
     const [baslik, f] = BS_SECIM[es];
     const sec = f(), id = d.s[k] || sec[0].id;
     const secilen = sec.find(w => w.id === id) || sec[0];
-    return `<span class="bs-esya">${kutu} <select data-bs-sil="${k}" title="${esc(baslik)}"${secili ? '' : ' disabled'}>${sec.map(w => `<option value="${esc(w.id)}"${w.id === id ? ' selected' : ''}>${esc(w.ad)} — ${bsParaYaz(bsEsyaFiyat(w.ad))}</option>`).join('')}</select>
+    return `<span class="bs-esya">${kutu} <em class="bs-sec-et">${esc(baslik)} seç:</em> <select data-bs-sil="${k}" title="${esc(baslik)}"${secili ? '' : ' disabled'}>${sec.map(w => `<option value="${esc(w.id)}"${w.id === id ? ' selected' : ''}>${esc(w.ad)} — ${bsParaYaz(bsEsyaFiyat(w.ad))}</option>`).join('')}</select>
       <button type="button" class="bilgi-d" data-esya="${esc(secilen.ad)}" title="Açıklama">ⓘ</button></span>`;
   }
   return `<label class="bs-esya">${kutu} ${esc(es)}${bsFiyatEt(es)} <button type="button" class="bilgi-d" data-esya="${esc(bsAdet(es).ad)}" title="Açıklama">ⓘ</button></label>`;
@@ -173,7 +173,7 @@ function baslangicBolumu(s) {
       ${altin ? `<label><input type="radio" name="bs-mod" data-bs-mod="altin"${esyaMod ? '' : ' checked'}> Yerine altın al (${altin[0]}d4${altin[1] > 1 ? ' × ' + altin[1] : ''} ap)</label>` : ''}
     </div>
     ${esyaMod ? `
-    <p class="bilgi">Her satırda bir seçenek işaretle; istemediğin eşyanın tikini kaldır. Fiyatlar değer bilgisi içindir, başlangıç ekipmanı ücretsizdir.</p>
+    <p class="bilgi">Her satırda bir seçenek işaretle; istemediğin eşyanın tikini kaldır. Açılır listeli satırlarda kitap "istediğin bir silah" der; listeden kendin seçersin. Fiyatlar değer bilgisi içindir, başlangıç ekipmanı ücretsizdir.<br><b>ap</b> = altın · <b>gp</b> = gümüş (1 ap = 10 gp) · <b>bp</b> = bakır (1 gp = 10 bp)</p>
     <h4>${esc(s.sinif.ad)}</h4>${gruplar || '<p class="bilgi">Bu sınıf için liste yok.</p>'}
     <h4>Arka plan: ${esc(s.ap.ad)}</h4>
     <div class="bs-grup"><div class="bs-secenek secili">${apListe.map((es, i) => `<label class="bs-esya"><input type="checkbox" data-bs-kutu="ap.${i}"${d.kapali['ap.' + i] ? '' : ' checked'}> ${esc(es)}${bsFiyatEt(es)}</label>`).join('') || '<span class="bilgi">—</span>'}
@@ -218,7 +218,7 @@ function dukkanBolumu() {
   }).join('');
   return `<div class="bs-kutu bs-dukkan">
     <h3>B) Eşya satın al</h3>
-    <p class="bs-alt">Kesende: <b>${bsParaYaz(cuzdan)}</b> <small>(fiyat keseden düşülür, para üstü gümüş/bakır olarak verilir)</small></p>
+    <p class="bs-alt">Kesende: <b>${bsParaYaz(cuzdan)}</b> <small>(ap altın · gp gümüş · bp bakır; fiyat keseden düşülür, para üstü gümüş/bakır olarak verilir)</small></p>
     <input type="search" class="bs-ara" data-bs-ara placeholder="Ara (ör. iksir, ip, kılıç)" value="${esc(BS.ara)}">
     <div class="bs-liste">${satirlar}</div>
   </div>`;

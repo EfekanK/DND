@@ -901,6 +901,9 @@ html.koyu .bs-urun small {
 html.koyu .bs-baslik {
   color: hsl(0, 58%, 78.1%);
 }
+html.koyu .bs-sec-et {
+  color: hsl(35, 14.8%, 72.1%);
+}
 
 /* ---- css/dm.css */
 html.koyu body.dm {

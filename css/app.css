@@ -774,3 +774,4 @@ body.onizleme #es-serit [data-es="masa"], body.onizleme #es-serit .es-masa { dis
 .bs-urun .bs-fiyat { font-size: 12px; min-width: 56px; text-align: right; }
 .bs-urun .dugme { padding: 1px 10px; }
 .bs-baslik { margin: 8px 0 4px; font-size: 15px; color: var(--kirmizi); }
+.bs-sec-et { font-size: 12px; color: #8a7a63; }
