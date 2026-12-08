@@ -234,7 +234,12 @@ function esHerkese(x) {
 }
 function esGrupListe() {
   const bagli = new Set([...ES.baglantilar.values()].map(b => b.esId).filter(Boolean));
-  return (dm.karakterler || []).filter(k => k.ch && k.ch.ad).map(k => ({ ad: k.ch.ad, esId: k.ch.esId || null, bagli: !!(k.ch.esId && bagli.has(k.ch.esId)) }));
+  return (dm.karakterler || []).filter(k => k.ch && k.ch.ad).map(k => {
+    // savaş görünümündeki grup paneli için CP ve durumlar
+    let can = null; try { const mx = +hesapla(k.ch).hp || 0; const o = k.ch.oyun || {}; if (mx) can = [o.hp === '' || o.hp == null ? mx : +o.hp, mx, +o.gecici || 0]; } catch (e) { /* yok */ }
+    const d = typeof kDurum === 'function' ? kDurum(k) : { durumlar: [] };
+    return { ad: k.ch.ad, esId: k.ch.esId || null, bagli: !!(k.ch.esId && bagli.has(k.ch.esId)), can, durumlar: (d.durumlar || []).slice(0, 12) };
+  });
 }
 function esDmTik() {
   if (!ES.peer || ES.durum !== 'acik') return;
@@ -358,7 +363,7 @@ function esOyuncuMesaj(m) {
     esArayuz();
   } else if ((m.t === 'tpSaldiri' || m.t === 'tpTehdit' || m.t === 'tpSonuc' || m.t === 'tpFirsat' || m.t === 'tpMuttefik') && typeof tpOyMesaj === 'function') { tpOyMesaj(m);
   } else if ((m.t === 'harita' || m.t === 'haritaResim') && typeof haritaOyMesaj === 'function') { haritaOyMesaj(m);
-  } else if (m.t === 'grup') { ES.grup = Array.isArray(m.liste) ? m.liste.slice(0, 30).map(x => ({ ad: String(x.ad || '').slice(0, 60), esId: x.esId ? String(x.esId) : null, bagli: !!x.bagli })).filter(x => x.ad) : [];
+  } else if (m.t === 'grup') { ES.grup = Array.isArray(m.liste) ? m.liste.slice(0, 30).map(x => ({ ad: String(x.ad || '').slice(0, 60), esId: x.esId ? String(x.esId) : null, bagli: !!x.bagli, can: Array.isArray(x.can) && x.can.length >= 2 ? x.can.slice(0, 3).map(n => +n || 0) : null, durumlar: Array.isArray(x.durumlar) ? x.durumlar.slice(0, 12).map(d => String(d).slice(0, 30)) : [] })).filter(x => x.ad) : []; if (typeof svPlanla === 'function') svPlanla();
   } else if (m.t === 'ini') { ES.ini = m.ini && Array.isArray(m.ini.liste) ? m.ini : null; if (typeof ekoIniKontrol === 'function') ekoIniKontrol(); if (typeof OZ !== 'undefined') { const adlar = ES.ini ? ES.ini.liste.map(x => x.ad) : []; const once = OZ.hedefler.length; OZ.hedefler = OZ.hedefler.filter(a => adlar.includes(a)); if (once !== OZ.hedefler.length) ozPanel(); } esArayuz(); }
   else if (m.t === 'isabet' && m.gid && typeof ozIsabetIsle === 'function') { const L = (m.sonuc || []).slice(0, 30).map(x => ({ ad: String(x.ad || '').slice(0, 60), vurdu: !!x.vurdu, kritik: !!x.kritik, kurtarma: !!x.kurtarma, basari: !!x.basari, yari: !!x.yari, durumlar: Array.isArray(x.durumlar) ? x.durumlar.slice(0, 2).map(d => String(d).slice(0, 20)) : [] })); ozIsabetIsle(String(m.gid), L); const v = L.filter(x => x.vurdu).length; esBildirimGoster(L.some(x => x.kurtarma) ? `🛡 Kurtarma: ${L.map(x => x.ad + (x.basari ? ' kurtardı' : ' kurtaramadı')).join(', ')}` : v ? `🎯 İsabet! Hasar zarını atın.` : '✗ Iskaladınız.'); }
   else if (m.t === 'zar' && m.x) { ES.masa.unshift(m.x); ES.masa = ES.masa.slice(0, 40); esArayuz(); }

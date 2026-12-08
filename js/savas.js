@@ -73,10 +73,48 @@ function svEylemTik(id) {
   if (c.kayit) c.kayit(g.ad, g);
 }
 
+function svCpCubuk(can, kucuk) {
+  if (!can || !can[1]) return '';
+  const [hp, mx, gec] = can; const o = hp / mx;
+  return `<span class="sv-cp${kucuk ? ' kucuk' : ''}${o <= 0.25 ? ' kritik' : o <= 0.5 ? ' yarim' : ''}" title="CP ${hp}/${mx}${gec ? ' +' + gec + ' geçici' : ''}"><i style="width:${Math.max(0, Math.min(100, o * 100))}%"></i><span>${hp}/${mx}${gec ? ' +' + gec : ''}</span></span>`;
+}
+function svEtiketler(L, n = 3) {
+  L = L || []; if (!L.length) return '';
+  return `<span class="sv-etiketler">${L.slice(0, n).map(d => `<span class="es-etiket" title="${esc((typeof DURUM_ACIKLAMA !== 'undefined' && DURUM_ACIKLAMA[d]) || d)}">${esc(d)}</span>`).join('')}${L.length > n ? `<span class="es-etiket" title="${esc(L.slice(n).join(', '))}">+${L.length - n}</span>` : ''}</span>`;
+}
+function svBasHarf(ad) { return esc(String(ad || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toLocaleUpperCase('tr-TR')); }
+function svSiraCiz() {
+  let el = document.getElementById('sv-sira');
+  const I = typeof ES !== 'undefined' && ES.ini;
+  const goster = svAcik() && document.body.classList.contains('onizleme') && I && Array.isArray(I.liste) && I.liste.length;
+  if (!goster) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'sv-sira'; const a = document.getElementById('onizleme-araclar'); (a || document.body.firstChild).after(el); }
+  const benId = typeof ch !== 'undefined' && ch && ch.esId;
+  const hed = typeof OZ !== 'undefined' ? OZ.hedefler : [];
+  const kartlar = I.liste.map((x, i) => {
+    const ben = x.esId && x.esId === benId; const hedefte = hed.includes(x.ad);
+    const alt = x.can ? svCpCubuk([+x.can[0], +x.can[1]], true) : x.saglik ? `<small class="sv-saglik">${esc(x.saglik)}</small>` : '';
+    return `<button type="button" class="sv-kart${i === I.sira ? ' sirada' : ''}${ben ? ' ben' : ''}${hedefte ? ' hedefte' : ''}${x.oyuncu ? ' oyuncu' : ' canavar'}" data-es="hedef" data-ad="${esc(x.ad)}" title="${esc(x.ad)}${x.deger != null ? ' · inisiyatif ' + x.deger : ''} · tıkla: hedef seç / bırak"><span class="sv-harf">${hedefte ? '🎯' : svBasHarf(x.ad)}</span>${x.deger != null ? `<span class="sv-ini">${+x.deger}</span>` : ''}<span class="sv-kart-ad">${ben ? 'Sen' : esc(x.ad)}</span>${alt}${svEtiketler(x.durumlar, 2)}</button>`;
+  }).join('');
+  const sira = I.liste[I.sira] || {}; const benim = sira.esId && sira.esId === benId;
+  el.innerHTML = `<div class="sv-sira-bas${benim ? ' sende' : ''}"><b>${benim ? '🔔 Sıra sende' : '⚔ Sıra: ' + esc(sira.ad || '—')}</b><small>Tur ${+I.tur || 1}</small><small>Hedef için karta tıkla</small></div><div class="sv-sira-kartlar">${kartlar}</div>`;
+  const s = el.querySelector('.sv-kart.sirada'); const k = el.querySelector('.sv-sira-kartlar');
+  if (s && k) k.scrollLeft = Math.max(0, s.offsetLeft - k.offsetLeft - 40);
+}
+function svGrup(c, s) {
+  if (typeof ES === 'undefined' || ES.durum !== 'acik' || !(ES.grup || []).length) return '';
+  const o = c.ch.oyun || {}; const mx = s.hp || 0;
+  return ES.grup.map(u => {
+    const ben = (u.esId && u.esId === c.ch.esId) || u.ad === c.ch.ad;
+    const can = ben ? [o.hp === '' || o.hp == null ? mx : +o.hp, mx, +o.gecici || 0] : u.can;
+    const dz = ben ? (o.durumlar || []) : u.durumlar;
+    return `<div class="sv-uye${ben ? ' ben' : ''}" title="${esc(u.ad)}${ben ? ' (sen)' : u.bagli ? ' · bağlı' : ' · bağlı değil'}"><div class="sv-uye-ust"><span class="es-nokta ${ben || u.bagli ? 'yesil' : 'kirmizi'}"></span><b>${esc(u.ad)}</b></div>${svCpCubuk(can, true) || '<small>CP bilinmiyor</small>'}${svEtiketler(dz, 2)}</div>`;
+  }).join('');
+}
 function svCiz() {
   SV.bekle = 0;
   let bar = document.getElementById('savas-bar');
-  if (!svAcik() || !document.body.classList.contains('onizleme')) { if (bar) bar.innerHTML = ''; return; }
+  if (!svAcik() || !document.body.classList.contains('onizleme')) { if (bar) bar.innerHTML = ''; svSiraCiz(); return; }
   const c = typeof tpBaglam === 'function' && tpBaglam(); const sayfa = document.getElementById('sayfa');
   if (!c || !sayfa) return;
   if (!bar) { bar = document.createElement('div'); bar.id = 'savas-bar'; document.body.appendChild(bar); }
@@ -84,6 +122,7 @@ function svCiz() {
   const o = c.ch.oyun || {};
   const hpMax = s.hp || 0; const hp = o.hp === '' || o.hp == null ? hpMax : +o.hp;
   const grup = (baslik, icerik, ek = '') => icerik ? `<section class="sv-grup"><div class="sv-baslik">${baslik}${ek}</div><div class="sv-dugmeler">${icerik}</div></section>` : '';
+  const grupU = svGrup(c, s);
   const sald = svSaldirilar(sayfa).join('');
   const eylem = SV_EYLEM.map(([id, ikon, ad, t]) => `<button type="button" class="sv-d" data-sv-eylem="${id}" title="${esc(t)}"><span class="sv-ikon">${ikon}</span><span class="sv-ad">${esc(ad)}</span></button>`).join('');
   const bg = svBuyuler(sayfa);
@@ -96,6 +135,7 @@ function svCiz() {
       ${typeof ekoPanelHTML === 'function' ? ekoPanelHTML() : ''}
     </div>
     <div class="sv-gruplar">
+      ${grup('👥 Grup', grupU)}
       ${grup('⚔ Saldırılar', sald)}
       ${grup('🎯 Eylemler', eylem)}
       ${grup('✨ Büyüler', buyu, `<span class="sv-yuvalar">${svYuvalar(c, s)}</span>`)}
@@ -104,15 +144,17 @@ function svCiz() {
     </div>`;
   const yeni = bar.querySelector('.sv-gruplar'); if (yeni) yeni.scrollLeft = sx;
   document.documentElement.style.setProperty('--sv-bar-h', bar.offsetHeight + 'px');
+  svSiraCiz();
 }
 function svPlanla() { if (!svAcik() || SV.bekle) return; SV.bekle = requestAnimationFrame(svCiz); }
 function svAyarla(acik) {
   document.body.classList.toggle('savas', acik);
   try { localStorage.setItem(SV.anahtar, acik ? '1' : '0'); } catch (e) { /* yok */ }
   const d = document.getElementById('savas-dugme'); if (d) { d.textContent = acik ? '📄 Sayfa görünümü' : '⚔ Savaş görünümü'; d.classList.toggle('ana', !acik); }
-  if (acik) svCiz(); else { const b = document.getElementById('savas-bar'); if (b) b.innerHTML = ''; }
+  if (acik) svCiz(); else { const b = document.getElementById('savas-bar'); if (b) b.innerHTML = ''; svSiraCiz(); }
 }
 
+if (typeof esIniYan === 'function') { const _ey = esIniYan; esIniYan = function () { const r = _ey.apply(this, arguments); svSiraCiz(); return r; }; }
 { const _op = ozPanel; ozPanel = function () { const p = _op.apply(this, arguments); svPlanla(); return p; }; }
 
 document.addEventListener('click', e => {

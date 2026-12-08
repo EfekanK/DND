@@ -814,6 +814,36 @@ html.koyu .sv-d small {
 html.koyu .sv-yuva b {
   color: hsl(276, 39.1%, 73.3%);
 }
+html.koyu .sv-kart {
+  border: 2px solid #8a7a63;
+  background: hsl(43, 45%, 12.8%);
+  color: hsl(28, 25.5%, 87.1%);
+}
+html.koyu .sv-kart.ben .sv-kart-ad {
+  color: hsl(123, 41.6%, 77.9%);
+}
+html.koyu .sv-harf {
+  background: hsl(38, 15.8%, 19.7%);
+  color: hsl(33, 21.7%, 80.2%);
+}
+html.koyu .sv-kart.canavar .sv-harf {
+  background: hsl(6, 32.1%, 15%);
+  color: hsl(0, 53.5%, 79.5%);
+}
+html.koyu .sv-kart.oyuncu .sv-harf {
+  background: hsl(93, 18.3%, 17.8%);
+  color: hsl(120, 35.1%, 79.4%);
+}
+html.koyu .sv-ini {
+  color: hsl(33, 19.4%, 77.5%);
+}
+html.koyu .sv-saglik {
+  color: hsl(33, 19.4%, 77.5%);
+}
+html.koyu .sv-uye {
+  border: 1px solid hsl(39, 11.9%, 36.6%);
+  background: hsl(43, 45%, 12.8%);
+}
 
 /* ---- css/dm.css */
 html.koyu body.dm {
