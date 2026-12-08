@@ -11,7 +11,7 @@ function svOzellikKopya(el) {
 }
 function svSaldirilar(sayfa) {
   return [...sayfa.querySelectorAll('tr.zarli[data-r-ad][data-r-hasar]')]
-    .filter(tr => !/: /.test(tr.dataset.rAd))
+    .filter(tr => !/: /.test(tr.dataset.rAd) && !(tr.dataset.rSald === 'buyu' && typeof BUYU_BUL !== 'undefined' && (BUYU_BUL[tr.dataset.rAd] || {}).seviye === 0))
     .map(tr => {
       const td = tr.querySelectorAll('td');
       const isabet = td[1] ? td[1].textContent.trim() : '', hasar = td[2] ? td[2].textContent.trim() : '';
@@ -127,7 +127,8 @@ function svCiz() {
   const sald = svSaldirilar(sayfa).join('');
   const eylem = SV_EYLEM.map(([id, ikon, ad, t]) => `<button type="button" class="sv-d" data-sv-eylem="${id}" title="${esc(t)}"><span class="sv-ikon">${ikon}</span><span class="sv-ad">${esc(ad)}</span></button>`).join('');
   const bg = svBuyuler(sayfa);
-  const buyu = Object.keys(bg).sort((a, b) => a - b).map(sv => bg[sv].join('')).join('');
+  const cantrip = (bg[0] || []).join('');
+  const buyu = Object.keys(bg).filter(sv => +sv > 0).sort((a, b) => a - b).map(sv => bg[sv].join('')).join('');
   const sinif = svSinif(); const hunerD = svSinif(true);
   const esya = svEsyalar(sayfa).join('');
   const kaydir = bar.querySelector('.sv-gruplar'); const sx = kaydir ? kaydir.scrollLeft : 0;
@@ -139,6 +140,7 @@ function svCiz() {
       ${grup('👥 Grup', grupU)}
       ${grup('⚔ Saldırılar', sald)}
       ${grup('🎯 Eylemler', eylem)}
+      ${grup('🪄 Cantripler', cantrip)}
       ${grup('✨ Büyüler', buyu, `<span class="sv-yuvalar">${svYuvalar(c, s)}</span>`)}
       ${grup('⚡ Sınıf', sinif)}
       ${grup('🎖 Hünerler', hunerD)}
