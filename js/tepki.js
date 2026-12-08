@@ -1431,8 +1431,10 @@ function alanSor(c, ad, devam) {
       if (!L.length && !(typeof ALAN_KALICI_MI === 'function' && ALAN_KALICI_MI(ad)) && !confirm('Alanda kimse yok. Büyü yine de yapılsın mı?')) return;
       OZ._alanSon = r && r.hucreler ? { ad, hucreler: r.hucreler, takip: r.takip, ft: r.ft } : null;
       OZ.hedefler = L.slice(0, 30); if (typeof heykelSor === 'function') OZ.hedefler = heykelSor(c, ad, OZ.hedefler); if (typeof esOyuncuSerit === 'function') esOyuncuSerit();
-      if (adlar.includes(c.ch.ad) && !confirm('⚠ Sen de alanın içindesin: kurtarmanı DM atar ve hasarı sen de alırsın. Devam edilsin mi?')) return;
+      if (OZ.hedefler.includes(c.ch.ad) && !confirm('⚠ Sen de alanın içindesin: kurtarmanı DM atar ve hasarı sen de alırsın. Devam edilsin mi?')) return;
+      const g0 = OZ.gecmis[0];
       OZ._alanGec = true; try { devam(); } finally { OZ._alanGec = false; }
+      if (OZ._heykelNot) { const g = OZ.gecmis[0]; if (g && g !== g0) { g.detay = (g.detay || '') + `<br><small>${esc(OZ._heykelNot)}</small>`; ozPanel(); } OZ._heykelNot = null; }
       if (typeof hrOyYenile === 'function') hrOyYenile();
     } }, A));
   }, 60);
@@ -1936,8 +1938,8 @@ function heykelSor(c, ad, L) {
   const s = hesapla(c.ch); const bb = BUYU_BUL[ad] || {};
   if (bb.okul !== 'Ev' || !(s.altVar && s.altVar('wizard', 'evocation')) || TP_SV(s, 'wizard') < 2) return L;
   const ben = c.ch.ad || ''; const dost = L.filter(x => x === ben || tpOturumdaMi(x)); if (!dost.length) return L;
-  const n = 1 + (bb.seviye || 0); const sec = dost.slice(0, n);
-  if (!confirm(`🎯 Büyüyü Biçimlendir: ${sec.join(', ')} alandan korunsun mu? (kurtarmayı otomatik geçer, hasar almaz · en fazla ${n})`)) return L;
+  const n = 1 + (bb.seviye || 0); const sec = [...dost.filter(x => x === ben), ...dost.filter(x => x !== ben)].slice(0, n);
+  OZ._heykelNot = `🎯 Büyüyü Biçimlendir: ${sec.join(', ')} alandan korundu (hasar almaz)${dost.length > n ? ` · en fazla ${n} kişi korunabildi` : ''}`;
   return L.filter(x => !sec.includes(x));
 }
 /* panel: Pervasız Saldırı, Yavaş Düşüş, Savaş Biçimi */
