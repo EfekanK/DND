@@ -254,10 +254,12 @@ function sureKontrol() {
 function iniIlerle() {
   if (!dm.ini.liste.length) return;
   dotTetikle('son', dm.ini.liste[dm.ini.sira]);
+  if (typeof alanTurSonu === 'function') alanTurSonu(dm.ini.liste[dm.ini.sira]);
   buyuDurumTurSonu(dm.ini.liste[dm.ini.sira]);
   dm.ini.sira++; if (dm.ini.sira >= dm.ini.liste.length) { dm.ini.sira = 0; dm.ini.tur++; }
   dm.ini.sonHasar = null; sureKontrol();
   dotTetikle('bas', dm.ini.liste[dm.ini.sira]);
+  if (typeof alanTurBasi === 'function') alanTurBasi(dm.ini.liste[dm.ini.sira]);
 }
 function siradakiPanel() {
   const x = dm.ini.liste[dm.ini.sira];
@@ -280,7 +282,8 @@ function siradakiPanel() {
     const kalan = su.bitisTur - dm.ini.tur;
     return `<span class="sp-sure">${esc(su.hedefAd)}: <b>${esc(su.durum)}</b> <small>(${kalan > 0 ? kalan + ' tur' : 'bu tur'}, ${esc(su.sahip)} sırasında biter)</small> <button class="sp-sil" data-eylem="sureSil" data-i="${i}" title="Kaldır">✕</button></span>`;
   }).join('');
-  const kalkD = x && !x.kid && (x.durumlar || []).includes('Yerde') ? `<div class="sp-satir"><b>${esc(x.ad)} yerde.</b> <button class="dugme kucuk" data-eylem="iniKalk">🧍 Ayağa kalk</button> <small>hızının yarısı kadar hareket harcar</small></div>` : '';
+  const geriV = x && x.geriCekil === `${dm.ini.tur}:${dm.ini.sira}`;
+  const kalkD = x && !x.kid ? `<div class="sp-satir">${(x.durumlar || []).includes('Yerde') ? `<b>${esc(x.ad)} yerde.</b> <button class="dugme kucuk" data-eylem="iniKalk">🧍 Ayağa kalk</button> <small>hızının yarısı kadar hareket harcar</small> · ` : ''}<button class="dugme kucuk${geriV ? ' ana' : ''}" data-eylem="iniGeri" title="Geri Çekilme (Disengage): bu tur hareketi fırsat saldırısı tetiklemez (Nöbetçi hariç)">↩ Geri çekil${geriV ? ' ✓' : ''}</button></div>` : '';
   return `${kalkD}${eylem}<div class="sp-durum"><b>Süreli durum:</b> ${hSecim('sd-hedef', '')}
       <select id="sd-durum">${DURUMLAR.map(d => `<option>${d}</option>`).join('')}</select>
       <input id="sd-tur" type="number" min="1" max="100" value="1" title="Kaç tur"> tur
@@ -1029,6 +1032,7 @@ document.addEventListener('click', e => {
       kayitEkle({ kim: h.ad, ne: `⏱ ${d.ad}: ${d.zar} ${d.tur} (${d.zaman === 'bas' ? 'her tur başında' : 'her tur sonunda'})`, detay: d.yet ? `KZ ${d.kz} ${YETENEK_KISA[d.yet]} kurtarırsa biter` : (d.kalan ? d.kalan + ' kez' : 'kaldırılana dek'), toplam: '⏱' });
       break;
     }
+    case 'iniGeri': { const x = dm.ini.liste[dm.ini.sira]; if (!x) return; x.geriCekil = `${dm.ini.tur}:${dm.ini.sira}`; kayitEkle({ kim: x.ad, ne: '↩ Geri Çekilme', detay: 'bu tur hareketi fırsat saldırısı tetiklemez (Nöbetçi hariç)', toplam: '↩' }); break; }
     case 'iniKalk': { const x = dm.ini.liste[dm.ini.sira]; if (!x) return; x.durumlar = (x.durumlar || []).filter(d => d !== 'Yerde'); kayitEkle({ kim: x.ad, ne: '🧍 Ayağa kalktı', detay: 'hızının yarısı kadar hareket harcandı', toplam: '🧍' }); break; }
     case 'dotSil': { (dm.ini.dotlar || []).splice(+t.dataset.i, 1); break; }
     case 'sureSil': { const su = (dm.ini.sureler || [])[+t.dataset.i]; if (!su) return; const h = hedefCoz(su.hedef); if (h) hedefDurum(h, su.durum, false); dm.ini.sureler.splice(+t.dataset.i, 1); break; }

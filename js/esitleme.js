@@ -125,6 +125,7 @@ function esDmMesaj(conn, m) {
     }
     ES.cizBekle = true;
   } else if (m.t === 'dotVer' && b.esId && typeof tpDmDotVer === 'function') { tpDmDotVer(b, m); ES.cizBekle = true;
+  } else if (m.t === 'alanVer' && b.esId && typeof tpDmAlanVer === 'function') { tpDmAlanVer(b, m); ES.cizBekle = true;
   } else if (m.t === 'etkiVer' && b.esId && typeof tpDmEtkiVer === 'function') { tpDmEtkiVer(b, m);
   } else if (m.t === 'tpCevap' && b.esId && typeof tpDmCevap === 'function') { tpDmCevap(b, m);
   } else if ((m.t === 'jeton' || m.t === 'haritaIste') && typeof haritaDmMesaj === 'function') { haritaDmMesaj(b, m);
@@ -368,7 +369,7 @@ function esOyuncuMesaj(m) {
     const j = JSON.stringify(yeni);
     if (j !== JSON.stringify(ch)) { ch = yeni; ES.son.ch = j; kaydet(); ES.cizBekle = true; }
     esArayuz();
-  } else if ((m.t === 'tpSaldiri' || m.t === 'tpTehdit' || m.t === 'tpSonuc' || m.t === 'tpFirsat' || m.t === 'tpMuttefik') && typeof tpOyMesaj === 'function') { tpOyMesaj(m);
+  } else if ((m.t === 'tpSaldiri' || m.t === 'tpTehdit' || m.t === 'tpSonuc' || m.t === 'tpFirsat' || m.t === 'tpMuttefik' || m.t === 'tpBilgi') && typeof tpOyMesaj === 'function') { tpOyMesaj(m);
   } else if ((m.t === 'harita' || m.t === 'haritaResim') && typeof haritaOyMesaj === 'function') { haritaOyMesaj(m);
   } else if (m.t === 'grup') { ES.grup = Array.isArray(m.liste) ? m.liste.slice(0, 30).map(x => ({ ad: String(x.ad || '').slice(0, 60), esId: x.esId ? String(x.esId) : null, bagli: !!x.bagli, can: Array.isArray(x.can) && x.can.length >= 2 ? x.can.slice(0, 3).map(n => +n || 0) : null, durumlar: Array.isArray(x.durumlar) ? x.durumlar.slice(0, 12).map(d => String(d).slice(0, 30)) : [] })).filter(x => x.ad) : []; if (typeof svPlanla === 'function') svPlanla();
   } else if (m.t === 'ini') { ES.ini = m.ini && Array.isArray(m.ini.liste) ? m.ini : null; if (typeof ekoIniKontrol === 'function') ekoIniKontrol(); if (typeof OZ !== 'undefined') { const adlar = ES.ini ? ES.ini.liste.map(x => x.ad) : []; const once = OZ.hedefler.length; OZ.hedefler = OZ.hedefler.filter(a => adlar.includes(a)); if (once !== OZ.hedefler.length) ozPanel(); } esArayuz(); }

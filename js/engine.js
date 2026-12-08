@@ -350,6 +350,8 @@ function hesapla(ch) {
     const guc = huner('great weapon master') && w.tur === 'melee' && w.ozl.includes('heavy') ? 'bsu' : huner('sharpshooter') && w.tur === 'ranged' ? 'kn' : '';
     s.saldirilar.push({ guc, tip: w.tur === 'ranged' ? 'ranged' : 'melee', finesse: w.ozl.includes('finesse'), ad: (bb ? `+${bb} ` : '') + w.ad, en: w.id, atak, hasar: `${zar}${hasarBonus ? isaret(hasarBonus) : ''} ${w.hasarTuru}`, not: [...ozl, ...notlar].join(', ') });
   });
+  // Arbalet Uzmanı: el arbaletiyle bonus saldırı
+  if (huner('crossbow expert')) { const ea = s.saldirilar.find(a => a.en === 'Hand crossbow'); if (ea) s.saldirilar.push(Object.assign({}, ea, { ad: `${ea.ad.replace(/^\+\d+ /, '')} (bonus)`, not: 'Arbalet Uzmanı · bonus eylem', guc: ea.guc })); }
   // Kargı Ustası: sap ucu (bonus eylem, 1d4 ezme)
   if (huner('polearm master')) {
     const sa = s.saldirilar.find(a => ['Glaive', 'Halberd', 'Quarterstaff', 'Spear'].includes(a.en));

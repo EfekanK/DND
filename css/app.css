@@ -603,6 +603,8 @@ span.eko-k { cursor: default; }
 /* harita yer işaretleri */
 .hr-isaretler { position: absolute; inset: 0; pointer-events: none; }
 .hr-isaret { position: absolute; display: flex; align-items: center; justify-content: center; border: 1px dashed rgba(0,0,0,.35); border-radius: 4px; box-sizing: border-box; pointer-events: auto; }
+.hr-alanetki { position: absolute; display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 1px dashed rgba(0,0,0,.18); pointer-events: none; }
+.hr-alanetki span { opacity: .9; filter: drop-shadow(0 1px 1px rgba(0,0,0,.5)); }
 .hr-isaret span { opacity: .85; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
 .hr-isaret.gizli { outline: 2px dashed #b00; outline-offset: -3px; opacity: .75; }
 .hr-i-alev { animation: hrAlev 1.6s ease-in-out infinite alternate; }

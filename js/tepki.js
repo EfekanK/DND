@@ -722,6 +722,7 @@ function tpFirsatKontrol(J, ad, eski) {
     .forEach(z => {
       if (z.oyuncu && !j.oyuncu && typeof tpKargiKontrol === 'function' && tpKargiKontrol(z, once, j)) return;
       if (!tpYakin(once, z) || tpYakin(j, z)) return; // yanından ayrılmadı
+      if (typeof tpGeriCekildi === 'function' && tpGeriCekildi(j)) { if (z.oyuncu) tpHunerFirsat(z, j.ad, `${j.ad} Geri Çekilme yapsa da yanından ayrılıyor (Nöbetçi)`, { anahtar: 'sentinel', ad: '🛡 Nöbetçi' }); return; }
       if (z.oyuncu) { // oyuncu, canavar uzaklaşırken saldırabilir
         const h = hedefAdla(z.ad); const b = h && h.k && tpBaglanti(h.k);
         if (b) esGonder(b.conn, { t: 'tpFirsat', id: tpId(), kim: j.ad });
@@ -1420,15 +1421,15 @@ function alanBilgi(ad) {
 function alanSor(c, ad, devam) {
   if (OZ._alanGec || typeof ES === 'undefined' || ES.durum !== 'acik' || !ES.harita || typeof hrSablonBaslat !== 'function') return false;
   const A = alanBilgi(ad); const ben = mzBen(c); if (!A || !ben) return false;
-  if (!confirm(`${ad}: ${A.ft} ft ${({ daire: 'yarıçaplı alan', kup: 'küp', koni: 'koni', cizgi: 'çizgi' })[A.sekil]}.\nAlanı haritada yerleştireyim mi? İçinde kalanlar hedef olarak seçilir.\n\nİptal: şablonsuz devam (hedefleri elle seçtiysen).`)) return false;
   if (typeof hrOyAc === 'function') hrOyAc();
   setTimeout(() => {
     if (!HR.oyKok) return;
     const mn = mzAktif() ? mzBuyuMenzil(ad) : null;
-    hrSablonBaslat(HR.oyKok, Object.assign({ ad, kaynak: ben.ad, menzil: mn, bitir: (adlar, r) => {
+    hrSablonBaslat(HR.oyKok, Object.assign({ ad, kaynak: ben.ad, menzil: mn, iptal: () => { hrOyKapat(); if (confirm(`${ad}: alan yerleştirilmedi. Şablonsuz devam edilsin mi? (hedefleri elle seçtiysen)`)) { OZ._alanGec = true; try { devam(); } finally { OZ._alanGec = false; } } }, bitir: (adlar, r) => {
       if (mn && r && r.merkezFt > mn) { alert(`📏 Menzil dışı: ${ad} en fazla ${mn} ft uzağa yapılır (seçtiğin yer ${r.merkezFt} ft). Yeniden deneyin.`); return; }
       const L = adlar.filter(x => x !== c.ch.ad);
-      if (!L.length) { alert('Alanda kimse yok; büyü yapılmadı. Yeniden deneyin.'); return; }
+      if (!L.length && !(typeof ALAN_KALICI_MI === 'function' && ALAN_KALICI_MI(ad)) && !confirm('Alanda kimse yok. Büyü yine de yapılsın mı?')) return;
+      OZ._alanSon = r && r.hucreler ? { ad, hucreler: r.hucreler, takip: r.takip, ft: r.ft } : null;
       OZ.hedefler = L.slice(0, 30); if (typeof heykelSor === 'function') OZ.hedefler = heykelSor(c, ad, OZ.hedefler); if (typeof esOyuncuSerit === 'function') esOyuncuSerit();
       if (adlar.includes(c.ch.ad)) alert('⚠ Sen de alanın içindesin! Kendi kurtarmanı da at.');
       OZ._alanGec = true; try { devam(); } finally { OZ._alanGec = false; }
@@ -1451,7 +1452,7 @@ function tpDmAlan() {
     hrSablonBaslat(HR.dmKok, Object.assign({ ad, kaynak: kay, menzil: kay ? mzBuyuMenzil(ad) : null, bitir: (adlar, r) => {
       const mn = kay ? mzBuyuMenzil(ad) : null;
       if (mn && r && r.merkezFt > mn) alert(`Not: ${ad} menzili ${mn} ft, seçilen yer ${r.merkezFt} ft uzakta.`);
-      dm.ini.spB = Object.assign({}, dm.ini.spB || {}, { alan: adlar, alanAd: ad });
+      dm.ini.spB = Object.assign({}, dm.ini.spB || {}, { alan: adlar, alanAd: ad, alanHucre: r && r.hucreler ? { hucreler: r.hucreler, takip: r.takip, ft: r.ft } : null });
       dm.sekme = 'inisiyatif'; dmKaydet(); ciz();
     }, iptal: () => { dm.sekme = 'inisiyatif'; ciz(); } }, A));
   }, 80);
@@ -2869,3 +2870,302 @@ if (typeof ozD20 === 'function') {
     return r;
   };
 }
+
+/* ======================= kalıcı alanlar: haritada görünen büyü alanları ======================= */
+const ALAN_TUR_GORUNUM = [[/ateş/, '🔥', 'rgba(255,90,0,.38)'], [/soğuk/, '❄', 'rgba(130,210,255,.42)'], [/asit/, '🧪', 'rgba(120,200,40,.38)'], [/zehir/, '☠', 'rgba(80,180,60,.38)'], [/ışıma|ışıltı|parlak/, '✨', 'rgba(255,230,120,.4)'], [/nekrotik/, '💀', 'rgba(90,40,120,.38)'], [/yıldırım/, '⚡', 'rgba(120,160,255,.4)'], [/gök gürültüsü/, '💥', 'rgba(160,160,255,.35)'], [/güç/, '🔮', 'rgba(200,120,255,.35)'], [/psişik/, '🧠', 'rgba(255,120,200,.35)'], [/kesme|delme|ezme/, '🗡', 'rgba(150,150,150,.4)']];
+const ALAN_AD_GORUNUM = { 'Grease': ['🛢', 'rgba(150,110,20,.42)'], 'Web': ['🕸', 'rgba(255,255,255,.55)'], 'Fog Cloud': ['🌫', 'rgba(210,210,210,.6)'], 'Darkness': ['🌑', 'rgba(0,0,0,.55)'], 'Stinking Cloud': ['☠', 'rgba(140,170,40,.42)'], 'Cloudkill': ['☠', 'rgba(110,170,40,.45)'], 'Entangle': ['🌿', 'rgba(60,140,40,.4)'], 'Sleet Storm': ['🧊', 'rgba(150,200,255,.45)'], 'Silence': ['🔇', 'rgba(120,120,160,.35)'], 'Spike Growth': ['🌵', 'rgba(110,140,50,.4)'], 'Hunger of Hadar': ['🌑', 'rgba(20,0,40,.6)'], 'Moonbeam': ['🌙', 'rgba(220,230,255,.45)'], 'Spirit Guardians': ['👼', 'rgba(255,230,140,.3)'], 'Cloud of Daggers': ['🗡', 'rgba(190,190,200,.45)'], "Evard's Black Tentacles": ['🐙', 'rgba(40,20,60,.45)'], 'Insect Plague': ['🦗', 'rgba(120,110,40,.42)'], 'Incendiary Cloud': ['🔥', 'rgba(255,110,30,.45)'], 'Faerie Fire': ['✨', 'rgba(200,140,255,.3)'], 'Hypnotic Pattern': ['🌀', 'rgba(255,140,220,.3)'], 'Wall of Fire': ['🔥', 'rgba(255,90,0,.45)'] };
+/* sürekli hasar veren alanlar: tur başı/sonu, kurtarma, başarıda yarı (yari) ya da hiç (yok) */
+const ALAN_HASAR = { 'Spirit Guardians': { zaman: 'bas', yet: 'WIS', mod: 'yari', secici: true }, 'Moonbeam': { zaman: 'bas', yet: 'CON', mod: 'yari' }, 'Cloud of Daggers': { zaman: 'bas', yet: '' }, 'Cloudkill': { zaman: 'bas', yet: 'CON', mod: 'yari' }, 'Incendiary Cloud': { zaman: 'son', yet: 'DEX', mod: 'yari' }, 'Insect Plague': { zaman: 'son', yet: 'CON', mod: 'yari' }, 'Hunger of Hadar': { zaman: 'bas', yet: '', zar: '2d6 soğuk' }, "Evard's Black Tentacles": { zaman: 'bas', yet: 'DEX', mod: 'yok', zar: '3d6 ezme' } };
+function ALAN_KALICI_MI(ad) { const sure = String(((typeof BUYU_DETAY !== 'undefined' && BUYU_DETAY[ad]) || [])[3] || ''); return !/Anında/i.test(sure) && !!sure; }
+/* oyuncu/DM: alanın DM'e gidecek tanımı */
+function alanTanim(ad, sv, kz, r) {
+  const bb = (typeof BUYU_BUL !== 'undefined' && BUYU_BUL[ad]) || {}; const kalici = ALAN_KALICI_MI(ad);
+  const etk = typeof ozBuyuEtki === 'function' ? ozBuyuEtki(ad, sv) : {}; const A = ALAN_HASAR[ad]; let hasar = null;
+  if (A) { const zs = A.zar || String(etk.zar || '').split('&')[0].trim(); const m = /^(\d+d\d+(?:[+-]\d+)?)\s*(.*)$/.exec(zs); if (m) hasar = { zar: m[1], tur: m[2] || '', zaman: A.zaman, yet: A.yet, kz: A.yet ? kz : 0, mod: A.mod || '', secici: !!A.secici }; }
+  return { ad, hucreler: r.hucreler, takip: r.takip || null, ft: r.ft || 0, hasar, kons: !!bb.kons, sure: kalici ? (sureTurSay(ad) || 10) : 0, anlik: !kalici, turYazi: String(etk.zar || '') };
+}
+function alanListe() { const H = hrDm(); H.alanlar = Array.isArray(H.alanlar) ? H.alanlar : []; return H.alanlar; }
+function alanEkle(v, sahip, sahipEsId) {
+  const ad = String(v.ad || 'Alan').slice(0, 40);
+  const G = ALAN_AD_GORUNUM[ad] || (ALAN_TUR_GORUNUM.find(g => g[0].test(String(v.turYazi || (v.hasar && v.hasar.tur) || ''))) || [null, '✨', 'rgba(180,120,255,.3)']).slice(1);
+  const hucreler = (Array.isArray(v.hucreler) ? v.hucreler : []).slice(0, 3000).map(c => [Math.round(+c[0]), Math.round(+c[1])]).filter(c => Number.isFinite(c[0]) && Number.isFinite(c[1]) && c[0] >= 0 && c[1] >= 0 && c[0] < 500 && c[1] < 500);
+  if (!hucreler.length && !v.takip) return null;
+  let hasar = null;
+  if (v.hasar && /^\d{1,2}d\d{1,3}([+-]\d{1,3})?$/.test(String(v.hasar.zar || ''))) { const H = v.hasar; const yet = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'].includes(H.yet) ? H.yet : ''; hasar = { zar: H.zar, tur: String(H.tur || '').slice(0, 20), zaman: H.zaman === 'son' ? 'son' : 'bas', yet, kz: yet ? Math.max(1, Math.min(40, parseInt(H.kz) || 13)) : 0, mod: H.mod === 'yari' ? 'yari' : H.mod === 'yok' ? 'yok' : '', secici: !!H.secici }; }
+  const L = alanListe();
+  for (let i = L.length - 1; i >= 0; i--) if (L[i].ad === ad && L[i].sahip === sahip) L.splice(i, 1); // aynı büyü yeniden yapılınca eskisi kalkar
+  const anlik = !!v.anlik;
+  const z = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), ad, ikon: G[0], renk: G[1], hucreler, takip: v.takip ? String(v.takip).slice(0, 60) : null, ft: Math.max(0, Math.min(120, +v.ft || 0)), sahip: sahip || '', sahipEsId: sahipEsId || null, kons: v.kons ? ad : '', kalanTur: anlik ? 0 : Math.max(1, Math.min(6000, parseInt(v.sure) || 10)), anlik, hasar, tetik: {}, t: Date.now() };
+  z.not = `${sahip || ''}${anlik ? ' · tur sonunda silinir' : z.kons ? ' · konsantrasyon sürdükçe' : ` · ${z.kalanTur} tur`}${hasar ? ` · ${hasar.zaman === 'bas' ? 'tur başında' : 'tur sonunda'} / girince ${hasar.zar} ${hasar.tur}${hasar.yet ? ` (KZ ${hasar.kz} ${YETENEK_KISA[hasar.yet]})` : ''}` : ''}`;
+  L.push(z); while (L.length > 30) L.shift();
+  if (anlik && !(dm.ini.liste || []).length) setTimeout(() => { alanSil(z.id, true); }, 10000);
+  kayitEkle({ kim: sahip || 'Alan', ne: `${z.ikon} ${ad}: alan haritada`, detay: z.not, toplam: z.ikon, oyuncu: !!sahipEsId });
+  if (typeof dmKaydet === 'function') dmKaydet(); if (typeof hrDmYenile === 'function') hrDmYenile(); if (typeof ES !== 'undefined') ES.cizBekle = true;
+  return z;
+}
+function alanSil(id, sessiz) { const H = hrDm(); const z = (H.alanlar || []).find(a => a.id === id); H.alanlar = (H.alanlar || []).filter(a => a.id !== id); if (z && !sessiz) kayitEkle({ kim: z.sahip || 'Alan', ne: `${z.ikon} ${z.ad} alanı kaldırıldı`, detay: '', toplam: '✕' }); dmKaydet(); hrDmYenile(); if (typeof ES !== 'undefined') ES.cizBekle = true; if (typeof ciz === 'function' && !sessiz) ciz(); }
+function alanHucre(z, J) {
+  if (!z.takip) return z.hucreler || [];
+  const j = (J || []).find(t => t.ad === z.takip); if (!j) return z.hucreler || [];
+  const b = j.boy || 1, cx = j.x + b / 2, cy = j.y + b / 2, R = z.ft / 5 + b / 2; const L = [];
+  for (let x = Math.max(0, Math.floor(cx - R)); x <= Math.ceil(cx + R); x++) for (let y = Math.max(0, Math.floor(cy - R)); y <= Math.ceil(cy + R); y++) if (Math.hypot(x + 0.5 - cx, y + 0.5 - cy) <= R + 0.01) L.push([x, y]);
+  return L;
+}
+function alanGorunum(J) { if (typeof dm === 'undefined') return []; return alanListe().map(z => ({ ad: z.ad, ikon: z.ikon, renk: z.renk, not: z.not, hucreler: alanHucre(z, J) })); }
+function alanIcinde(z, j, J) {
+  if (!j || (z.takip && j.ad === z.takip)) return false;
+  const S = new Set(alanHucre(z, J).map(c => c[0] + ',' + c[1])); const b = j.boy || 1;
+  for (let a = 0; a < b; a++) for (let c = 0; c < b; c++) if (S.has((j.x + a) + ',' + (j.y + c))) return true;
+  return false;
+}
+/* alan hasarı: yaratık başına turda bir kez (tur başı / sonu ya da alana girince) */
+function alanTetik(z, ad, neden) {
+  const H = z.hasar; if (!H) return;
+  const key = `${dm.ini.tur}:${dm.ini.sira}`; z.tetik = z.tetik || {}; if (z.tetik[ad] === key) return;
+  const h = hedefAdla(ad); if (!h) return;
+  if (H.secici && !!h.k === !!z.sahipEsId) return; // Spirit Guardians: büyücünün tarafını etkilemez
+  z.tetik[ad] = key;
+  let carp = 1;
+  if (H.yet) {
+    let r;
+    if (h.x) r = canavarKurtarma(h.x, H.yet, H.kz, true);
+    else { const s = hesaplaK(h.k); const d = 1 + Math.floor(Math.random() * 20); const b = (s.kurtarma || {})[H.yet] || 0; r = { toplam: d + b, basari: d + b >= H.kz, detay: `d20[${d}]${b >= 0 ? '+' : ''}${b}`, oto: false }; }
+    kayitEkle({ kim: h.ad, ne: `${z.ikon} ${z.ad}: ${YETENEK_KISA[H.yet]} kurtarması ${r.basari ? 'başarılı' : 'başarısız'}${r.basari ? (H.mod === 'yari' ? ' → yarı hasar' : ' → hasar yok') : ''}`, detay: `${r.detay}${r.oto ? '' : ' = ' + r.toplam} (KZ ${H.kz}) · ${neden}`, toplam: r.basari ? '✓' : '✗', oyuncu: true });
+    if (r.basari) carp = H.mod === 'yari' ? 0.5 : 0;
+  }
+  if (!carp) return;
+  const zr = ifadeAt(H.zar); const mk = Math.floor(Math.max(0, zr ? zr.toplam : 0) * carp); const kalan = hedefHasar(h, mk);
+  kayitEkle({ kim: h.ad, ne: `${z.ikon} ${z.ad}: ${mk} ${H.tur} hasarı (${neden})`, detay: `${zr ? zr.detay : ''}${carp < 1 ? ' · yarısı' : ''} · kalan CP ${kalan ?? '?'}`, toplam: mk, oyuncu: true });
+}
+function alanTetikle(zaman, ie) {
+  if (!ie || typeof hrDmJetonlar !== 'function') return; const J = hrDmJetonlar(); const j = J.find(t => t.ad === ie.ad); if (!j) return;
+  alanListe().forEach(z => { if (z.hasar && z.hasar.zaman === zaman && alanIcinde(z, j, J)) alanTetik(z, ie.ad, zaman === 'bas' ? 'tur başı' : 'tur sonu'); });
+}
+function alanTurSonu(ie) {
+  alanTetikle('son', ie);
+  const L = alanListe(); const sil = L.filter(z => z.anlik);
+  if (sil.length) { hrDm().alanlar = L.filter(z => !z.anlik); dmKaydet(); hrDmYenile(); }
+}
+function alanTurBasi(ie) {
+  if (!ie) return;
+  const L = alanListe(); const biten = [];
+  L.forEach(z => { if (!z.anlik && z.sahip === ie.ad && z.kalanTur > 0) { z.kalanTur--; if (z.kalanTur <= 0) biten.push(z); } });
+  if (biten.length) { hrDm().alanlar = L.filter(z => !biten.includes(z)); biten.forEach(z => kayitEkle({ kim: z.sahip, ne: `⏱ ${z.ad} sona erdi`, detay: 'süresi doldu, alan haritadan kalktı', toplam: '⏱', oyuncu: true })); }
+  alanKonsKontrol();
+  alanTetikle('bas', ie);
+  dmKaydet(); hrDmYenile();
+}
+/* konsantrasyon bitince alan kalkar */
+function alanKonsKontrol() {
+  if (typeof dm === 'undefined') return false;
+  const L = alanListe(); const biten = L.filter(z => {
+    if (!z.kons) return false;
+    if (z.sahipEsId) { const k = esDmKarakter(z.sahipEsId); if (!k) return false; if (((k.ch.oyun || {}).kons || '') === z.kons) { z.goruldu = true; return false; } return z.goruldu || Date.now() - (z.t || 0) > 8000; }
+    const ie = (dm.ini.liste || []).find(x => x.ad === z.sahip && !x.kid); return !!ie && ie.kons !== z.kons;
+  });
+  if (!biten.length) return false;
+  hrDm().alanlar = L.filter(z => !biten.includes(z));
+  biten.forEach(z => kayitEkle({ kim: z.sahip, ne: `${z.ikon} ${z.ad} sona erdi`, detay: 'konsantrasyon bitti, alan haritadan kalktı', toplam: '⏱', oyuncu: true }));
+  dmKaydet(); hrDmYenile(); return true;
+}
+if (typeof tpEtkiKonsKontrol === 'function') { const _tekA = tpEtkiKonsKontrol; tpEtkiKonsKontrol = function () { const r = _tekA.apply(this, arguments); return alanKonsKontrol() || r; }; }
+/* jeton alana girince */
+if (typeof tpFirsatKontrol === 'function') {
+  const _tfkA = tpFirsatKontrol;
+  tpFirsatKontrol = function (J, ad, eski) {
+    const r = _tfkA.apply(this, arguments);
+    try {
+      if (typeof dm !== 'undefined' && eski) {
+        const j = J.find(z => z.ad === ad); const once = j && Object.assign({}, j, { x: eski[0], y: eski[1] });
+        if (j) alanListe().forEach(z => { if (z.hasar && alanIcinde(z, j, J) && !alanIcinde(z, once, J)) alanTetik(z, ad, 'alana girdi'); });
+        hrDmYenile(); if (typeof kayitCiz === 'function') kayitCiz();
+      }
+    } catch (e) { console.warn(e); }
+    return r;
+  };
+}
+/* DM: oyuncudan gelen alan */
+function tpDmAlanVer(b, m) {
+  const k = esDmKarakter(b.esId); if (!k || typeof BUYU_BUL === 'undefined' || !BUYU_BUL[m.ad]) return;
+  const v = Object.assign({}, m); if (v.hasar) v.hasar = Object.assign({}, v.hasar, { kz: Math.min(+v.hasar.kz || 13, (hesaplaK(k).buyuDC || 30)) });
+  if (v.takip && v.takip !== k.ch.ad) v.takip = k.ch.ad;
+  alanEkle(v, k.ch.ad, b.esId);
+}
+/* DM haritası ve süreli hasar panelinde alan listesi */
+function alanListeHTML() {
+  const L = typeof dm !== 'undefined' ? alanListe() : []; if (!L.length) return '';
+  return `<div class="sp-satir"><b>Haritadaki alanlar:</b> ${L.map(z => `<span class="sp-sure">${z.ikon} <b>${esc(z.ad)}</b> <small>${esc(z.not || '')}</small> <button class="sp-sil" data-alan-sil="${esc(z.id)}" title="Alanı kaldır">✕</button></span>`).join('')}</div>`;
+}
+if (typeof dotPanelHTML === 'function') { const _dphA = dotPanelHTML; dotPanelHTML = function () { return _dphA.apply(this, arguments) + alanListeHTML(); }; }
+if (typeof haritaDmHTML === 'function') { const _hdhA = haritaDmHTML; haritaDmHTML = function () { const h = _hdhA.apply(this, arguments); const i = h.lastIndexOf('</aside>'); return i < 0 ? h + alanListeHTML() : h.slice(0, i) + alanListeHTML() + h.slice(i); }; }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-alan-sil]'); if (!b || typeof dm === 'undefined') return; alanSil(b.dataset.alanSil); });
+
+/* oyuncu: büyü yapılınca alanı DM'e gönder (dışarıdaki sarmalayıcı: alanSor'dan sonra) */
+if (typeof ozBuyuYap === 'function' && typeof dm === 'undefined') {
+  const _obyA = ozBuyuYap;
+  ozBuyuYap = function (ad, yol, sv) {
+    const g0 = OZ.gecmis[0];
+    const r = _obyA.apply(this, arguments);
+    try {
+      const A = OZ._alanSon; const g = OZ.gecmis[0];
+      if (A && A.ad === ad && g && g !== g0 && String(g.ad || '').includes(ad) && typeof ES !== 'undefined' && ES.conn) {
+        OZ._alanSon = null; const c = tpBaglam(); const bb = BUYU_BUL[ad] || {};
+        const svE = yol === 'ritual' || yol === 'serbest' ? (bb.seviye || 0) : +sv;
+        const v = alanTanim(ad, svE, (c && hesapla(c.ch).buyuDC) || 13, A);
+        esGonder(ES.conn, Object.assign({ t: 'alanVer' }, v));
+        g.detay = (g.detay || '') + `<br><small>🗺 Alan haritada gösteriliyor${v.anlik ? ' (tur sonunda silinir)' : v.kons ? ' (konsantrasyon bitince kalkar)' : ` (${v.sure} tur)`}${v.hasar ? `; içinde turuna başlayan ya da alana giren ${v.hasar.zar} ${v.hasar.tur} alır` : ''}</small>`; ozPanel();
+      }
+    } catch (e) { console.warn(e); }
+    return r;
+  };
+}
+/* alan haritaya gittiyse aynı büyü için hedef başına süreli hasar gönderme */
+{ const _tdgA = tpDotGonder; tpDotGonder = function (hedefler, v) { if (v && v.kons && OZ._alanSon && OZ._alanSon.ad === v.kons && ALAN_HASAR[v.kons]) return 0; return _tdgA.apply(this, arguments); }; }
+
+/* DM: canavarın alan büyüsü + konsantrasyonu */
+if (typeof tpDmBuyu === 'function') {
+  const _tdbA = tpDmBuyu;
+  tpDmBuyu = function () {
+    const x = dm.ini.liste[dm.ini.sira]; const B = Object.assign({}, dm.ini.spB || {}); const ad = String(B.ad || '').trim(); const n0 = dm.kayit.length;
+    const r = _tdbA.apply(this, arguments);
+    try {
+      if (dm.kayit.length > n0 && BUYU_BUL[ad]) {
+        const bb = BUYU_BUL[ad];
+        if (bb.kons && x && !x.kid) { if (x.kons && x.kons !== ad) kayitEkle({ kim: x.ad, ne: `${x.kons} konsantrasyonu bitti`, detay: 'yeni konsantrasyon büyüsü', toplam: '⏱' }); x.kons = ad; }
+        if (B.alanAd === ad && B.alanHucre) {
+          const sv = Math.max(bb.seviye, +B.sv || bb.seviye);
+          alanEkle(alanTanim(ad, sv, +B.kz || 13, B.alanHucre), x ? x.ad : 'DM', x && x.kid ? ((kBul(x.kid) || {}).ch || {}).esId : null);
+          dm.ini.spB.alanHucre = null;
+        }
+      }
+    } catch (e) { console.warn(e); }
+    return r;
+  };
+}
+/* canavar hasar alınca konsantrasyon kurtarması (Büyücü Avcısı: dezavantaj) */
+if (typeof hedefHasar === 'function' && typeof dm !== 'undefined') {
+  const _hhA = hedefHasar;
+  hedefHasar = function (h, miktar) {
+    const r = _hhA.apply(this, arguments);
+    try {
+      if (h && h.x && h.x.kons && miktar > 0) {
+        const kz = Math.max(10, Math.floor(miktar / 2));
+        if (h.x.hp === 0) { kayitEkle({ kim: h.x.ad, ne: `${h.x.kons} konsantrasyonu bitti`, detay: 'düştü', toplam: '⏱' }); h.x.kons = ''; }
+        else {
+          const sira = dm.ini.liste[dm.ini.sira]; const vk = sira && sira.kid && kBul(sira.kid);
+          const ms = vk && tpHunerVar(hesaplaK(vk), 'mage slayer');
+          let k1 = canavarKurtarma(h.x, 'CON', kz, false);
+          if (ms) { const k2 = canavarKurtarma(h.x, 'CON', kz, false); if (k2.toplam < k1.toplam) k1 = k2; }
+          kayitEkle({ kim: h.x.ad, ne: `Konsantrasyon kurtarması (${h.x.kons})${ms ? ' · 🧙 Büyücü Avcısı: dezavantaj' : ''}`, detay: `${k1.detay}${k1.oto ? '' : ' = ' + k1.toplam} (KZ ${kz}) → ${k1.basari ? 'korundu' : 'bozuldu'}`, toplam: k1.basari ? '✓' : '✗' });
+          if (!k1.basari) h.x.kons = '';
+        }
+        if (!h.x.kons) alanKonsKontrol();
+      }
+    } catch (e) { console.warn(e); }
+    return r;
+  };
+}
+/* Geri Çekilme: canavar (DM düğmesi) ya da oyuncu (savaş çubuğu / Kurnaz Eylem / Rüzgâr Adımı) */
+function tpGeriCekildi(j) {
+  if (typeof dm === 'undefined' || !j) return false;
+  const ie = (dm.ini.liste || []).find(x => x.ad === j.ad);
+  if (ie && !ie.kid) return ie.geriCekil === `${dm.ini.tur}:${dm.ini.sira}`;
+  const h = hedefAdla(j.ad); const E = h && h.k && ((h.k.ch.oyun || {}).eko || {});
+  return !!(E && E.geri);
+}
+function tpGeriIsaretle() { const c = tpBaglam(); if (!c) return; const E = ekoAl(c); E.geri = 1; ekoKaydet(c); }
+{ const _esG = ekoSifirla; ekoSifirla = function (c) { const r = _esG.apply(this, arguments); if (c) delete ekoAl(c).geri; return r; }; }
+if (typeof svEylemTik === 'function') { const _sveG = svEylemTik; svEylemTik = function (id) { const r = _sveG.apply(this, arguments); if (id === 'geri') tpGeriIsaretle(); return r; }; }
+{ const _scyG2 = scYap; scYap = function (c, s, id) { const r = _scyG2.apply(this, arguments); if (id === 'kurnaz:geri') tpGeriIsaretle(); return r; }; }
+{ const _ykG = ykTik; ykTik = function (v) { const r = _ykG.apply(this, arguments); if (v === 'ki:ki:ruzgar' && confirm('Rüzgâr Adımı: Geri Çekilme mi? (İptal = Atılma)')) tpGeriIsaretle(); return r; }; }
+
+/* ======================= hünerler: Büyü Keskin Nişancısı, Güreşçi, Atlı Savaşçı, Kalkan Ustası, Dayanıklı, BSU kritik ======================= */
+if (typeof mzBuyuMenzil === 'function' && typeof dm === 'undefined') {
+  const _mbmS = mzBuyuMenzil;
+  mzBuyuMenzil = function (ad) {
+    const r = _mbmS.apply(this, arguments); if (r == null || r <= 5) return r;
+    const c = tpBaglam(); if (!c || !tpHunerVar(hesapla(c.ch), 'spell sniper')) return r;
+    return /büyü saldırısı/i.test(String(((typeof BUYU_DETAY !== 'undefined' && BUYU_DETAY[ad]) || [])[4] || '')) ? r * 2 : r;
+  };
+}
+if (typeof ozAt === 'function') {
+  const _ozAtH = ozAt;
+  ozAt = function (el) {
+    const ds = el && el.dataset; const c = tpBaglam(); const m0 = OZ.mod; const notlar = [];
+    let s = null;
+    if (c && ds && ds.rTur === 'saldiri') {
+      s = hesapla(c.ch);
+      const hb = OZ.hedefler.length === 1 && OZ.hedefBilgi ? OZ.hedefBilgi().find(x => x.ad === OZ.hedefler[0]) : null;
+      const hd = (hb && hb.durumlar) || [];
+      let av = false;
+      if (tpHunerVar(s, 'grappler') && hd.includes('Yakalanmış')) { av = true; notlar.push('🤼 Güreşçi: yakaladığın hedefe avantaj'); }
+      if (tpHunerVar(s, 'mounted combatant') && OZ.binekli && ds.rSald === 'melee') { av = true; notlar.push('🐎 Atlı Savaşçı: binekten küçük, bineksiz hedefe avantaj'); }
+      if (av) OZ.mod = OZ.mod === 'dezavantaj' ? 'normal' : 'avantaj';
+    }
+    const once = OZ.gecmis[0];
+    let r;
+    try { r = _ozAtH.apply(this, arguments); } finally { OZ.mod = m0; }
+    const g = OZ.gecmis[0];
+    if (g && g !== once) {
+      if (notlar.length) { g.detay = (g.detay || '') + `<br><small>${notlar.join(' · ')}</small>`; ozPanel(); }
+      if (s && ds.rGuc === 'bsu' && tpHunerVar(s, 'great weapon master')) g.bsuSald = true;
+    }
+    return r;
+  };
+}
+/* BSU: kritik vuruşta bonus saldırı hakkı */
+if (typeof ozIsabetIsle === 'function') {
+  const _oiiB = ozIsabetIsle;
+  ozIsabetIsle = function (gid, sonuclar) {
+    const r = _oiiB.apply(this, arguments);
+    try { const g = OZ.gecmis.find(x => x.gid === gid && x.bsuSald && !x.bsuTamam); if (g && (sonuclar || []).some(s => s.kritik)) { g.bsuTamam = true; OZ.bsuHak = true; ozEkle({ ad: '💪 Büyük Silah Ustası: kritik!', toplam: '✓', detay: esc('Bonus eylemle bir yakın silah saldırısı daha yapabilirsin: Hünerler\'deki "BSU bonus saldırısı" düğmesine bas') }); } } catch (e) { console.warn(e); }
+    return r;
+  };
+}
+/* BSU: DM bir yaratığı 0 CP'ye düşürdüğünü bildirince */
+function tpBsuOldurdu(b, ad) {
+  const k = dm.karakterler.find(x => x.ch && x.ch.esId === b.esId); if (!k || !tpHunerVar(hesaplaK(k), 'great weapon master')) return;
+  esGonder(b.conn, { t: 'tpBilgi', tur: 'bsu', ad: String(ad).slice(0, 40) });
+}
+if (typeof tpOldurdu === 'function') { const _toB = tpOldurdu; tpOldurdu = function (b, ad, x) { const r = _toB.apply(this, arguments); try { tpBsuOldurdu(b, ad); } catch (e) { console.warn(e); } return r; }; }
+{ const _tomB = tpOyMesaj; tpOyMesaj = function (m) {
+  if (m && m.t === 'tpBilgi') { if (m.tur === 'bsu') { OZ.bsuHak = true; ozEkle({ ad: `💪 Büyük Silah Ustası: ${String(m.ad || '')} düştü`, toplam: '✓', detay: esc('Yakın silahla bir yaratığı 0 CP\'ye düşürdüysen bonus eylemle bir saldırı daha yapabilirsin: Hünerler\'deki "BSU bonus saldırısı"') }); } return; }
+  return _tomB.apply(this, arguments);
+}; }
+{ const _hekC = hunerEkHTML; hunerEkHTML = function (c, s, d) {
+  let h = _hekC.apply(this, arguments);
+  if (OZ.bsuHak) h = h.replace('💪 BSU bonus saldırısı', '💪 BSU bonus saldırısı ✨ hak kazandın');
+  if (tpHunerVar(s, 'mounted combatant')) h += d('sc:binekli', OZ.binekli ? '🐎 Binekteyim (açık)' : '🐎 Binekteyim', 'Atlı Savaşçı: binekteyken bineğinden küçük, bineksiz hedeflere yakın saldırıda avantaj. Hedefin boyutunu siz kontrol edin.', false, !!OZ.binekli);
+  if (tpHunerVar(s, 'shield master') && c.ch.kalkan) h += d('sc:kalkanIt', '🛡 Kalkanla it (bonus)', `Saldırı eyleminden sonra bonus eylem: Atletizm (${isaret(((s.beceri || {}).athletics || {}).bonus || 0)}) ile hedefi 5 ft it ya da yere düşür (hedef Atletizm/Akrobasi ile karşı koyar). Ayrıca sadece seni hedefleyen ÇEV kurtarmalarına +2; yarı hasarlı ÇEV kurtarmasını başarırsan tepkiyle hiç hasar almazsın.`, false);
+  if (tpHunerVar(s, 'crossbow expert')) h += d('sc:arbaletBilgi', '🏹 Arbalet Uzmanı', 'Doldurma kuralı yok; yanındaki düşmana menzilli saldırıda dezavantaj yok; tek elli silahla saldırınca bonus eylemle el arbaletiyle saldırı (saldırılar listesinde "(bonus)" satırı)', false, true);
+  if (tpHunerVar(s, 'spell sniper')) h += d('sc:keskinBuyu', '🎯 Büyü Keskin Nişancısı', 'Saldırı zarı isteyen büyülerin menzili iki katı (haritada otomatik); yarım ve dörtte üç siperi yok sayar', false, true);
+  if (tpHunerVar(s, 'grappler')) h += d('sc:guresBilgi', '🤼 Güreşçi', 'Yakaladığın (Yakalanmış) hedefe saldırılarda avantaj: hedef tekse otomatik', false, true);
+  return h;
+}; }
+{ const _scyH2 = scYap; scYap = function (c, s, id) {
+  if (id === 'binekli') { OZ.binekli = !OZ.binekli; ozPanel(); return; }
+  if (['arbaletBilgi', 'keskinBuyu', 'guresBilgi'].includes(id)) { ozPanel(); return; }
+  if (id === 'bsuBonus') OZ.bsuHak = false;
+  if (id === 'kalkanIt') {
+    const E = ekoAl(c); if ((E.b || 0) >= 1 && !confirm('Bu turun bonus eylemini zaten kullandın. Yine de itilsin mi?')) return;
+    E.b = (E.b || 0) + 1; E.son = 'Kalkan Ustası: itme'; ekoKaydet(c);
+    const b = ((s.beceri || {}).athletics || {}).bonus || 0; const d = ozD20(b, OZ.mod, 'kontrol');
+    const hdf = OZ.hedefler.slice(0, 1);
+    return ykBitir(c, { ad: `🛡 Kalkanla itme${hdf.length ? ' → ' + hdf[0] : ''}`, toplam: d.toplam, sinif: d.nat === 20 ? 'nat20' : d.nat === 1 ? 'nat1' : '', detay: esc(`${d.detay} Atletizm · hedef Atletizm ya da Akrobasi ile karşı koyar; kazanırsan 5 ft itilir ya da yere düşer (bonus eylem)`) });
+  }
+  if (id === 'canZari') {
+    const o = c.ch.oyun = c.ch.oyun || {}; const kalan = o.canZari === '' || o.canZari == null ? s.toplamSeviye : +o.canZari;
+    if (kalan < 1) { alert('Can zarın kalmadı (uzun dinlenmede yarısı yenilenir).'); return; }
+    const zarlar = String(s.canZari || '').match(/d(\d+)/g) || ['d8']; const y = Math.max(...zarlar.map(z => +z.slice(1)));
+    const at = ozIfade('1d' + y); const con = s.mod.CON; let n = at.toplam + con; let not = '';
+    if (tpHunerVar(s, 'durable') && n < 2 * con) { not = ` · 💪 Dayanıklı: en az ${2 * con}`; n = 2 * con; }
+    n = Math.max(0, n);
+    const once = o.hp === '' || o.hp == null ? s.hp : +o.hp; o.hp = Math.min(s.hp, once + n); o.canZari = kalan - 1;
+    return ykBitir(c, { ad: '🎲 Can zarı harcandı', toplam: '+' + n, detay: esc(`${at.detay} ${isaret(con)} DAY${not} · CP ${once} → ${o.hp} · kalan can zarı ${o.canZari}/${s.toplamSeviye}`) });
+  }
+  return _scyH2.apply(this, arguments);
+}; }
+{ const _scpC = scPanelHTML; scPanelHTML = function (c, s, d) {
+  const o = c.ch.oyun || {}; const kalan = o.canZari === '' || o.canZari == null ? s.toplamSeviye : +o.canZari;
+  return _scpC.apply(this, arguments) + d('sc:canZari', `🎲 Can zarı harca <small>${kalan}/${s.toplamSeviye}</small>`, `Kısa dinlenmede: can zarını at + DAY kadar iyileş${tpHunerVar(s, 'durable') ? ' (Dayanıklı: en az 2×DAY)' : ''}`, kalan < 1);
+}; }

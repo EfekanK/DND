@@ -86,7 +86,9 @@ function hrGuncelle(k, d, resim, sec) {
 }
 function hrIsaretCiz(k) {
   const d = k._d, h = Math.max(10, +d.hucre || 50), ox = +d.ox || 0, oy = +d.oy || 0;
-  k.querySelector('.hr-isaretler').innerHTML = (d.isaretler || []).map(m => { const T = HR_ISARET[m.t]; if (!T) return ''; const W = m.w * h, Hh = m.h * h; return `<div class="hr-isaret hr-i-${m.t}${m.gizli ? ' gizli' : ''}" style="left:${ox + m.x * h}px;top:${oy + m.y * h}px;width:${W}px;height:${Hh}px;background:${T.renk};font-size:${Math.max(10, Math.min(W, Hh) * 0.45)}px" title="${esc(T.ad + ': ' + T.not + (m.gizli ? ' (oyunculardan gizli)' : ''))}"><span>${T.ikon}</span></div>`; }).join('');
+  k.querySelector('.hr-isaretler').innerHTML = (d.isaretler || []).map(m => { const T = HR_ISARET[m.t]; if (!T) return ''; const W = m.w * h, Hh = m.h * h; return `<div class="hr-isaret hr-i-${m.t}${m.gizli ? ' gizli' : ''}" style="left:${ox + m.x * h}px;top:${oy + m.y * h}px;width:${W}px;height:${Hh}px;background:${T.renk};font-size:${Math.max(10, Math.min(W, Hh) * 0.45)}px" title="${esc(T.ad + ': ' + T.not + (m.gizli ? ' (oyunculardan gizli)' : ''))}"><span>${T.ikon}</span></div>`; }).join('')
+    + (d.alanlar || []).map(z => { const H = (z.hucreler || []).slice(0, 3000); if (!H.length) return ''; const mx = H.reduce((s, c) => s + c[0], 0) / H.length, my = H.reduce((s, c) => s + c[1], 0) / H.length; const orta = H.reduce((e, c) => Math.hypot(c[0] + 0.5 - mx - 0.5, c[1] + 0.5 - my - 0.5) < Math.hypot(e[0] - mx, e[1] - my) ? c : e, H[0]); const renk = /^rgba?\([\d.,\s]+\)$/.test(z.renk || '') ? z.renk : 'rgba(180,120,255,.3)';
+      return H.map(c => `<div class="hr-alanetki" style="left:${ox + c[0] * h}px;top:${oy + c[1] * h}px;width:${h}px;height:${h}px;background:${renk};font-size:${Math.max(10, h * 0.5)}px" title="${esc(z.ad + (z.not ? ' · ' + z.not : ''))}">${c === orta ? `<span>${esc(z.ikon || '✨')}</span>` : ''}</div>`).join(''); }).join('');
 }
 function hrJetonCiz(k) {
   const d = k._d, h = Math.max(10, +d.hucre || 50), sec = k._sec || {};
@@ -211,7 +213,7 @@ const hrDmSec = {
   },
   birak: (j, x, y) => { const H = hrDm(); const eski = H.konum[j.ad]; H.konum[j.ad] = [x, y]; dmKaydet(); if (typeof tpFirsatKontrol === 'function') tpFirsatKontrol(hrDmJetonlar(), j.ad, eski); },
 };
-function hrDmVeri() { const H = hrDm(); return { resimId: H.resimId, gen: H.gen, yuk: H.yuk, hucre: H.hucre, ox: H.ox, oy: H.oy, izgara: H.izgara, isaretler: H.isaretler, jetonlar: hrDmJetonlar() }; }
+function hrDmVeri() { const H = hrDm(); const J = hrDmJetonlar(); return { resimId: H.resimId, gen: H.gen, yuk: H.yuk, hucre: H.hucre, ox: H.ox, oy: H.oy, izgara: H.izgara, isaretler: H.isaretler, jetonlar: J, alanlar: typeof alanGorunum === 'function' ? alanGorunum(J) : [] }; }
 function hrDmYenile() { if (HR.dmKok && HR.dmKok.isConnected) hrGuncelle(HR.dmKok, hrDmVeri(), HR.resimId === hrDm().resimId ? HR.resim : '', hrDmSec); }
 function haritaDmHTML() {
   const H = hrDm(); const J = hrDmJetonlar();
@@ -269,7 +271,7 @@ function haritaGorunum() {
   if (typeof dm === 'undefined') return null;
   const H = hrDm(); if (H.paylas === false) return null;
   const J = hrDmJetonlar().filter(j => !j.gizli).map(j => ({ ad: j.ad, x: j.x, y: j.y, boy: j.boy, oyuncu: j.oyuncu, esId: j.esId, sirada: !!j.sirada, dustu: !!j.dustu, durumlar: j.durumlar, can: dm.esCanGoster ? j.can : null }));
-  return { resimId: HR.resimId === H.resimId ? H.resimId : '', gen: H.gen, yuk: H.yuk, hucre: H.hucre, ox: H.ox, oy: H.oy, izgara: H.izgara, isaretler: H.isaretler.filter(m => !m.gizli).map(m => ({ t: m.t, x: m.x, y: m.y, w: m.w, h: m.h })), jetonlar: J };
+  return { resimId: HR.resimId === H.resimId ? H.resimId : '', gen: H.gen, yuk: H.yuk, hucre: H.hucre, ox: H.ox, oy: H.oy, izgara: H.izgara, isaretler: H.isaretler.filter(m => !m.gizli).map(m => ({ t: m.t, x: m.x, y: m.y, w: m.w, h: m.h })), jetonlar: J, alanlar: typeof alanGorunum === 'function' ? alanGorunum(hrDmJetonlar()) : [] };
 }
 function haritaDmTik() {
   const j = JSON.stringify(haritaGorunum());
@@ -423,5 +425,7 @@ function hrSablonCiz(k, P) {
   o.textContent = `📐 ${S.ad || 'Alan'}: ${adlar.length ? adlar.join(', ') : 'kimse yok'} · tıkla: yerleştir · Esc: iptal`;
   const merkezFt = merkez && kay && !S.kendi ? Math.round(Math.max(0, Math.abs(merkez[0] - C[0]) - yari, Math.abs(merkez[1] - C[1]) - yari) / h) * 5 : 0;
   if (S.menzil && merkezFt > S.menzil) { o.textContent = `📏 ${S.ad}: menzil ${S.menzil} ft, burası ${merkezFt} ft uzakta · daha yakına tıklayın`; o.classList.add('asim'); } else o.classList.remove('asim');
-  return { adlar, merkezFt };
+  const hucreler = []; const kol = Math.ceil((W0 - ox) / h), sat = Math.ceil((H0 - oy) / h);
+  for (let x = 0; x < kol && hucreler.length < 3000; x++) for (let y = 0; y < sat; y++) if (ici([ox + (x + 0.5) * h, oy + (y + 0.5) * h])) hucreler.push([x, y]);
+  return { adlar, merkezFt, hucreler, takip: S.kendi && S.sekil === 'daire' && kay ? S.kaynak : null, ft: S.ft };
 }

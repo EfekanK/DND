@@ -83,6 +83,27 @@ SÜRELİ HASAR
   başaran yarı hasar alır; büyücünün konsantrasyonu bitince etki kalkar. Alandan çıkan
   hedefi DM listeden ✕ ile siler.
 
+ALAN BÜYÜLERİ HARİTADA
+  Oturumda harita açıkken alan büyüsü (Fireball, Moonbeam, Spirit Guardians, Web...)
+  seçilince harita kendiliğinden açılır; şablonu yerleştirin, içindekiler hedef olur
+  (Esc: iptal, isterseniz şablonsuz devam). Alan haritada renkli kareler ve simgeyle
+  (🔥 ateş, ❄ soğuk, ☠ zehir, 🌙 ay ışığı...) görünür. Anında biten büyüler o turun
+  sonunda silinir; süreli büyüler süre dolunca ya da konsantrasyon bozulunca kalkar.
+  Hasar veren alanlarda (Spirit Guardians, Moonbeam, Cloud of Daggers, Cloudkill...)
+  içinde turuna başlayan ya da alana giren yaratık kurtarmasını atar ve hasarı alır
+  (turda bir kez). DM de canavarın büyüsünü "alan" düğmesiyle haritada yerleştirir.
+  Haritadaki alanların listesi Harita ve Savaş sekmelerinde, ✕ ile kaldırılır.
+  Canavar konsantrasyon büyüsü yapınca hasar aldıkça konsantrasyon kurtarması otomatik
+  atılır. DM "↩ Geri çekil" ile canavarın fırsat saldırısı tetiklememesini sağlar
+  (Nöbetçi yine saldırabilir); oyuncunun Geri Çekilme'si de otomatik sayılır.
+
+DİĞER
+  Zar panelinde "🎲 Can zarı harca" kısa dinlenmede can zarı atar (Dayanıklı: en az
+  2×DAY). Arbalet Uzmanı el arbaletiyle "(bonus)" saldırısı, Büyü Keskin Nişancısı iki
+  kat menzil, Güreşçi yakalanmış hedefe avantaj, Atlı Savaşçı "Binekteyim" düğmesi,
+  Kalkan Ustası "Kalkanla it" düğmesi. Büyük Silah Ustası kritikte ya da yaratık
+  düşünce bonus saldırı hakkını bildirir.
+
 BAŞLANGIÇ EKİPMANI VE ALIŞVERİŞ
   Ekipman bölümü iki kısımdır:
   A) Başlangıç ekipmanı: sınıfınızın ekipmanı "a) ... veya b) ..." seçenekleriyle listelenir.
