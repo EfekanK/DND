@@ -66,9 +66,22 @@ HÜNERLER (FEAT) ZAR PANELİNDE
   (−5 isabet / +10 hasar aç-kapa), Vahşi Saldırgan (turdaki ilk yakın hasar iki kez atılır,
   yüksek olan alınır), Hücumcu (+5), Savaş Büyücüsü (konsantrasyon kurtarması avantajlı),
   İlham Veren Lider (geçici CP), Şifacı (şifacı çantası). Kargı Ustası'nın sap ucu
-  saldırısı saldırılar listesine eklenir; Ağır Zırh Ustası sana isabet eden saldırı
-  kartında "hasar 3 azalır" seçeneği olarak çıkar. Keskin Nişancı uzun menzil
-  dezavantajını yok sayar.
+  saldırısı saldırılar listesine eklenir ve atınca bonus eylemi harcar. Büyük Silah
+  Ustası'nın "bonus saldırısı" düğmesi kritik ya da öldürmeden sonra bir saldırı ekler.
+  Çift Silahlı'nın +1 ZS'si düğmeyle açılıp kapanır. Ağır Zırh Ustası'nın −3'ü DM
+  tarafında kendiliğinden düşülür (canavarın silahları büyülüyse düşülmez). Talihin
+  Akışı'nın avantajı sıradaki d20'den sonra kendiliğinden Normal'e döner. Keskin
+  Nişancı uzun menzil dezavantajını yok sayar.
+  Haritada fırsat saldırısı: Nöbetçi (yanındaki canavar başkasına saldırınca, isabette
+  hedefin hızı 0), Büyücü Avcısı (yanındaki canavar büyü yapınca) ve Kargı Ustası
+  (canavar erişimine girince) oyuncuya fırsat kartı olarak sorulur.
+
+SÜRELİ HASAR
+  DM panelindeki "Süreli hasar" listesine elle eklenebilir. Oyuncu Searing Smite ya da
+  Melf's Acid Arrow hasarını atınca, Spirit Guardians / Moonbeam / Cloud of Daggers
+  büyüsünü hedef seçerek yapınca liste kendiliğinden dolar. Alan büyülerinde kurtarmayı
+  başaran yarı hasar alır; büyücünün konsantrasyonu bitince etki kalkar. Alandan çıkan
+  hedefi DM listeden ✕ ile siler.
 
 BAŞLANGIÇ EKİPMANI VE ALIŞVERİŞ
   Ekipman bölümü iki kısımdır:

@@ -281,7 +281,7 @@ function hesapla(ch) {
   }
   etkin.forEach(e => { if (e.zs) { zs += e.zs; s.zsAciklama += ', ' + e.ad.replace(/ \(.*\)/, ''); } });
   // Çift Silahlı: kalkansız, iki ayrı tek elli yakın dövüş silahı varsa ZS +1
-  if (huner('dual wielder') && !kalkan && (ch.silahlar || []).map(id => SILAHLAR.find(x => x.id === id)).filter(w => w && w.tur === 'melee' && !w.ozl.includes('two-handed')).length >= 2) { zs += 1; s.zsAciklama += ', Çift Silahlı'; }
+  if (huner('dual wielder') && !kalkan && ch.ciftSilah !== false && (ch.silahlar || []).map(id => SILAHLAR.find(x => x.id === id)).filter(w => w && w.tur === 'melee' && !w.ozl.includes('two-handed')).length >= 2) { zs += 1; s.zsAciklama += ', Çift Silahlı'; }
   s.zs = zs;
 
   /* ---- hız ve yük */

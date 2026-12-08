@@ -124,6 +124,7 @@ function esDmMesaj(conn, m) {
       if (ES.oy && !ES.oy.bitti) esGonder(conn, { t: 'oy', id: ES.oy.id, soru: ES.oy.soru, secenekler: ES.oy.secenekler });
     }
     ES.cizBekle = true;
+  } else if (m.t === 'dotVer' && b.esId && typeof tpDmDotVer === 'function') { tpDmDotVer(b, m); ES.cizBekle = true;
   } else if (m.t === 'etkiVer' && b.esId && typeof tpDmEtkiVer === 'function') { tpDmEtkiVer(b, m);
   } else if (m.t === 'tpCevap' && b.esId && typeof tpDmCevap === 'function') { tpDmCevap(b, m);
   } else if ((m.t === 'jeton' || m.t === 'haritaIste') && typeof haritaDmMesaj === 'function') { haritaDmMesaj(b, m);

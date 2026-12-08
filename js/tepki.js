@@ -720,6 +720,7 @@ function tpFirsatKontrol(J, ad, eski) {
   const once = Object.assign({}, j, { x: eski[0], y: eski[1] });
   J.filter(z => z.ad !== ad && z.oyuncu !== j.oyuncu && !z.dustu && !(z.durumlar || []).some(d => /Etkisiz|Felçli|Sersemlemiş|Bilinçsiz/.test(d)))
     .forEach(z => {
+      if (z.oyuncu && !j.oyuncu && typeof tpKargiKontrol === 'function' && tpKargiKontrol(z, once, j)) return;
       if (!tpYakin(once, z) || tpYakin(j, z)) return; // yanından ayrılmadı
       if (z.oyuncu) { // oyuncu, canavar uzaklaşırken saldırabilir
         const h = hedefAdla(z.ad); const b = h && h.k && tpBaglanti(h.k);
@@ -747,7 +748,7 @@ function tpDmFirsat(yAd, hAd, satir) {
   if (satir) satir.firsat.yapildi = true;
   const hm = a[3] && /^(\d*d\d+(?:[+-]\d+)?|\d+)/.exec(a[3]); const tip = a[3] ? a[3].replace(/^\S+\s*/, '') : '';
   let mk = 0, r = null, kalan = null;
-  if (isabet && hm) { r = hasarAt(hm[1], nat === 20); mk = Math.max(0, r ? r.toplam : 0); kalan = hedefHasar(hz, mk); kayitEkle({ kim: yAd, ne: `⚡ ${a[0]} → ${hz.ad}: ${mk} hasar`, detay: `${r ? r.detay : ''} ${tip} · kalan CP ${kalan ?? '?'}`, toplam: mk }); }
+  if (isabet && hm) { r = hasarAt(hm[1], nat === 20); mk = Math.max(0, r ? r.toplam : 0); { const hzu = tpHzuAzalt(ie, hz, mk, tip); if (hzu) { mk = hzu.mk; if (r) r.detay += hzu.not; } } kalan = hedefHasar(hz, mk); kayitEkle({ kim: yAd, ne: `⚡ ${a[0]} → ${hz.ad}: ${mk} hasar`, detay: `${r ? r.detay : ''} ${tip} · kalan CP ${kalan ?? '?'}`, toplam: mk }); }
   tpSaldiriBildir(hz, { kim: yAd, ne: '⚡ Fırsat saldırısı: ' + a[0], toplam: top, nat, detay: sRow.detay, zs: hz.zs, isabet, kritik: nat === 20, hasar: mk, hasarDetay: r ? r.detay : '', tip, kalan });
 }
 /* oyuncu: fırsat saldırısı kartı — yakın dövüş saldırı satırlarından biriyle saldır */
@@ -758,7 +759,7 @@ function tpFirsatKart(m) {
 function tpFirsatHTML(k) {
   const satirlar = [...document.querySelectorAll('[data-r-tur="saldiri"][data-r-sald="melee"]')];
   const adlar = [...new Map(satirlar.map(el => [el.dataset.rAd, el])).keys()].slice(0, 5);
-  return `<div class="tp-kart vurdu${k.bitti ? ' bitti' : ''}" data-tp="${esc(k.id)}"><div class="tp-ust">⚡ <b>${esc(k.v.kim)}</b> yanından ayrılıyor: <b>fırsat saldırısı</b> yapabilirsin (tepkini harcar).<button type="button" class="tp-kapat" data-tp-sec="kapat" title="Kapat">×</button></div>
+  return `<div class="tp-kart vurdu${k.bitti ? ' bitti' : ''}" data-tp="${esc(k.id)}"><div class="tp-ust">⚡ ${k.v.neden ? esc(k.v.neden) : `<b>${esc(k.v.kim)}</b> yanından ayrılıyor`}: <b>fırsat saldırısı</b> yapabilirsin (tepkini harcar).<button type="button" class="tp-kapat" data-tp-sec="kapat" title="Kapat">×</button></div>
     ${k.sonuc ? `<div class="tp-sonuc">${esc(k.sonuc)}</div>` : ''}
     ${k.bitti ? '' : `<div class="tp-secenek">${adlar.map((a, i) => `<button type="button" class="dugme kucuk${i === 0 ? ' ana' : ''}" data-tp-sec="firsat" data-silah="${esc(a)}">⚔ ${esc(a)}</button>`).join('') || '<small>Yakın dövüş saldırısı bulunamadı; zar panelinden atın.</small>'}<button type="button" class="dugme kucuk" data-tp-sec="gec">Saldırma</button></div>`}</div>`;
 }
@@ -2267,7 +2268,7 @@ function tpDmYonlendir(yAd, saldiriNe, hAd) {
   sRow.ne += ` · ZS ${hz.zs} → ${isabet ? (nat === 20 ? 'KRİTİK' : 'İSABET') : 'ISKA'}`;
   const hm = a[3] && /^(\d*d\d+(?:[+-]\d+)?|\d+)/.exec(a[3]); const tip = a[3] ? a[3].replace(/^\S+\s*/, '') : '';
   let mk = 0, r = null, kalan = null;
-  if (isabet && hm) { r = hasarAt(hm[1], nat === 20); mk = Math.max(0, r ? r.toplam : 0); kalan = hedefHasar(hz, mk); kayitEkle({ kim: yAd, ne: `🌊 ${a[0]} → ${hz.ad}: ${mk} hasar`, detay: `${r ? r.detay : ''} ${tip} · kalan CP ${kalan ?? '?'}`, toplam: mk }); }
+  if (isabet && hm) { r = hasarAt(hm[1], nat === 20); mk = Math.max(0, r ? r.toplam : 0); { const hzu = tpHzuAzalt(ie, hz, mk, tip); if (hzu) { mk = hzu.mk; if (r) r.detay += hzu.not; } } kalan = hedefHasar(hz, mk); kayitEkle({ kim: yAd, ne: `🌊 ${a[0]} → ${hz.ad}: ${mk} hasar`, detay: `${r ? r.detay : ''} ${tip} · kalan CP ${kalan ?? '?'}`, toplam: mk }); }
   if (hz.k) tpSaldiriBildir(hz, { kim: yAd, ne: '🌊 Yönlendirilen saldırı: ' + a[0], toplam: top, nat, detay: sRow.detay, zs: hz.zs, isabet, kritik: nat === 20, hasar: mk, hasarDetay: r ? r.detay : '', tip, kalan });
   ES.cizBekle = true; if (typeof kayitCiz === 'function') kayitCiz();
 }
@@ -2544,7 +2545,7 @@ function hunerEkHTML(c, s, d) {
   if (tpHunerVar(s, 'savage attacker')) L.push(d('sc:vahsiSald', OZ.vahsiSald === false ? '🪓 Vahşi Saldırgan: kapalı' : `🪓 Vahşi Saldırgan: açık${E.vs ? ' (bu tur kullanıldı)' : ''}`, 'Turda bir kez: ilk yakın silah hasarın iki kez atılır, yüksek olan alınır. Kapatmak için basın.', false, OZ.vahsiSald !== false && !E.vs));
   if (tpHunerVar(s, 'charger')) L.push(d('sc:hucum', OZ.hucum ? '🐂 Hücumcu: sıradaki yakın vuruş +5' : '🐂 Hücumcu (+5)', 'Atılma eyleminden sonra en az 10 ft düz koşup bonus eylemle yakın saldırı: isabet ederse hasar +5', false, !!OZ.hucum));
   if (tpHunerVar(s, 'war caster')) L.push(d('sc:savasBuyucu', '🧙 Savaş Büyücüsü', 'Konsantrasyon kurtarmalarında avantaj: konsantrasyon kurtarması otomatik avantajla atılır', false, true));
-  if (tpHunerVar(s, 'heavy armor master') && s.zirh && s.zirh.tur === 'heavy') L.push(d('sc:hzuBilgi', '🛡 Ağır Zırh Ustası', 'Büyüsüz ezme/delme/kesme hasarı 3 azalır: sana isabet eden saldırı kartında seçenek çıkar', false, true));
+  if (tpHunerVar(s, 'heavy armor master') && s.zirh && s.zirh.tur === 'heavy') L.push(d('sc:hzuBilgi', '🛡 Ağır Zırh Ustası', 'Büyüsüz ezme/delme/kesme hasarı 3 azalır: DM tarafında otomatik uygulanır (canavarın silahları büyülüyse uygulanmaz)', false, true));
   return L.join('');
 }
 /* hünerler ve yeni sınıf yetenekleri için düğmeler */
@@ -2615,7 +2616,7 @@ if (typeof ozAt === 'function') {
 /* Ağır Zırh Ustası: isabet eden büyüsüz ezme/delme/kesme hasarı 3 azalır */
 { const _tpsH = tpSecenekler; tpSecenekler = function (k, c, s) {
   const L = _tpsH.apply(this, arguments); const v = k.v;
-  if (k.tur === 'saldiri' && v.isabet && v.hasar > 0 && !v.buyu && !k.bitti && !k.gonderildi && k.asama >= 1 && tpHunerVar(s, 'heavy armor master') && s.zirh && s.zirh.tur === 'heavy' && /ezme|delme|kesi|kesme|bludg|pierc|slash/i.test(`${v.tip || ''} ${v.hasarDetay || ''}`)) {
+  if (false && k.tur === 'saldiri' && v.isabet && v.hasar > 0 && !v.buyu && !k.bitti && !k.gonderildi && k.asama >= 1 && tpHunerVar(s, 'heavy armor master') && s.zirh && s.zirh.tur === 'heavy' && /ezme|delme|kesi|kesme|bludg|pierc|slash/i.test(`${v.tip || ''} ${v.hasarDetay || ''}`)) {
     const i = L.findIndex(x => x[0] === 'tamam'); L.splice(i < 0 ? L.length : i, 0, ['hzu', `🛡 Ağır Zırh Ustası: hasar 3 azalır (${v.hasar} → ${Math.max(0, v.hasar - 3)}; silah büyülüyse kullanmayın)`]);
   }
   return L;
@@ -2645,7 +2646,7 @@ if (typeof ozAt === 'function') {
     return ykBitir(c, { ad: `⚡ Fırtınanın Gazabı → ${hedef[0]}`, toplam: z.toplam, hedef, hasar: z.toplam, gid: 'fg' + Date.now().toString(36), detay: esc(`${z.detay} ${tur} · tepki · KZ ${kz} ÇEV kurtarması, başarıda yarı${kal()}`), kurtarma: { yet: 'DEX', kz, yari: true, buyu: 'Fırtınanın Gazabı' } });
   }
   if (id === 'iblisSans') { if (!ykHarca(c, r)) return yok(); const z = ozIfade('1d10'); return ykBitir(c, { ad: '😈 Karanlığın Şansı', toplam: '+' + z.toplam, detay: esc(`${z.detay}: bir yetenek kontrolüne ya da kurtarma zarına ekle (zarı gördükten sonra, sonuç açıklanmadan)${kal()}`) }); }
-  if (id === 'talih') { if (!ykHarca(c, r)) return yok(); OZ.mod = 'avantaj'; return ykBitir(c, { ad: '🌀 Talihin Akışı', toplam: '✓', detay: esc(`Zar modu Avantaj yapıldı: sıradaki saldırı, kontrol ya da kurtarma avantajlı (sonra Normal'e dönün)${kal()}`) }); }
+  if (id === 'talih') { if (!ykHarca(c, r)) return yok(); OZ.mod = 'avantaj'; return ykBitir(c, { ad: '🌀 Talihin Akışı', toplam: '✓', detay: esc(`Zar modu Avantaj yapıldı: sıradaki saldırı, kontrol ya da kurtarma avantajlı (sonra kendiliğinden Normal'e döner)${kal()}`) }); }
   if (id === 'kehanet') {
     if (!Array.isArray(o.kehanet) || (!o.kehanet.length && ykKalan(c, r) === r.max)) {
       o.kehanet = Array.from({ length: r.max }, () => ozZar(20));
@@ -2695,3 +2696,176 @@ document.addEventListener('click', e => {
   const g = { ad: `💀 Ölüm Darbesi${hedef.length ? ' → ' + hedef.join(', ') : ''}`, gid: 'g' + (++OZ.sayac), toplam: '+' + top, hasar: top, hedef: hedef.slice(), detay: esc(`${L.map(x => x.ad.replace(/ → .*/, '') + ' ' + x.hasar).join(' + ')} = ${top} · hedef KZ ${kz} DAY kurtarması; başaramazsa ${top} ek hasar (toplam iki katı)`), kurtarma: { yet: 'CON', kz, yari: false, durumlar: [], buyu: 'Ölüm Darbesi' } };
   ozEkle(g); if (c.kayit) c.kayit(g.ad, g);
 });
+
+/* ======================= süreli hasar büyüleri (oyuncu → DM) ======================= */
+const TP_ALAN_DOT = { 'Spirit Guardians': { yet: 'WIS', mod: 'yari' }, 'Moonbeam': { yet: 'CON', mod: 'yari' }, 'Cloud of Daggers': { yet: '', mod: '' } };
+function tpDotGonder(hedefler, v) {
+  if (typeof dm !== 'undefined' || typeof ES === 'undefined' || !ES.conn) return 0;
+  const L = (hedefler || []).filter(a => tpOturumdaMi(a) || ((ES.ini && ES.ini.liste) || []).some(x => x.ad === a));
+  if (!L.length) return 0;
+  esGonder(ES.conn, Object.assign({ t: 'dotVer', hedef: L }, v)); return L.length;
+}
+/* Searing Smite / Melf's Acid Arrow: ilk hasar atılınca süreli hasar DM'e gider */
+if (typeof ozHasarAt === 'function') {
+  const _ohaD = ozHasarAt;
+  ozHasarAt = function (gid) {
+    const b = OZ.bekleyen[gid]; const ad = b ? tpBuyuAdBul(b.ad) : ''; const hdf = b ? (b.hedef || []).slice() : [];
+    const ifade = (document.querySelector(`[data-oz-hasar-ifade="${gid}"]`) || {}).value || (b && b.hasar) || '';
+    const r = _ohaD.apply(this, arguments);
+    try {
+      const c = tpBaglam(); if (!c || !hdf.length) return r;
+      const kz = hesapla(c.ch).buyuDC || 13; let n = 0;
+      if (ad === 'Searing Smite') n = tpDotGonder(hdf, { ad: '🔥 Searing Smite', zar: '1d6', tur: 'ateş', zaman: 'bas', kalan: 0, yet: 'CON', kz, mod: '', kons: 'Searing Smite' });
+      else if (ad === "Melf's Acid Arrow") { const m = /(\d+)d4/.exec(ifade); const a = Math.max(2, (m ? +m[1] : 4) - 2); n = tpDotGonder(hdf, { ad: '🧪 Asit Oku', zar: `${a}d4`, tur: 'asit', zaman: 'son', kalan: 1, yet: '', kz: 0, mod: '' }); }
+      if (n && OZ.gecmis[0]) { OZ.gecmis[0].detay = (OZ.gecmis[0].detay || '') + `<br><small>⏱ Süreli hasar DM'in listesine eklendi${ad === 'Searing Smite' ? ' (tur başında 1d6 ateş, DAY kurtarırsa söner)' : ' (hedefin turu sonunda bir kez)'}</small>`; ozPanel(); }
+    } catch (e) { console.warn(e); }
+    return r;
+  };
+}
+/* alan büyüleri (Spirit Guardians, Moonbeam, Cloud of Daggers): seçili hedeflerin tur başında hasar, konsantrasyon bitince kalkar */
+if (typeof ozBuyuYap === 'function') {
+  const _obyD = ozBuyuYap;
+  ozBuyuYap = function (ad, yol, sv) {
+    const A = TP_ALAN_DOT[ad]; const hdf = OZ.hedefler.slice(); 
+    const r = _obyD.apply(this, arguments);
+    try {
+      const c = tpBaglam(); if (!A || !c || !hdf.length || ((c.ch.oyun || {}).kons !== ad)) return r;
+      const bb = BUYU_BUL[ad] || {}; const svE = yol === 'ritual' || yol === 'serbest' ? (bb.seviye || 0) : +sv;
+      const etk = ozBuyuEtki(ad, svE); const m = /^(\d+d\d+)\s*(.*)$/.exec(String(etk.zar || '').split('&')[0].trim()); if (!m) return r;
+      const kz = hesapla(c.ch).buyuDC || 13;
+      const n = tpDotGonder(hdf, { ad: '🌀 ' + ad, zar: m[1], tur: m[2] || '', zaman: 'bas', kalan: 0, yet: A.yet, kz: A.yet ? kz : 0, mod: A.mod, kons: ad });
+      if (n && OZ.gecmis[0]) { OZ.gecmis[0].detay = (OZ.gecmis[0].detay || '') + `<br><small>⏱ ${esc(hdf.join(', '))}: alanda kaldıkça her tur başında ${esc(m[1])} ${esc(m[2] || '')}${A.yet ? ` (${YETENEK_KISA[A.yet]} kurtarırsa yarı)` : ''}; konsantrasyon bitince kalkar. Alandan çıkan olursa DM listeden siler.</small>`; ozPanel(); }
+    } catch (e) { console.warn(e); }
+    return r;
+  };
+}
+/* DM: oyuncudan gelen süreli hasar */
+function tpDmDotVer(b, m) {
+  const kaynak = esDmKarakter(b.esId); if (!kaynak) return;
+  const zar = String(m.zar || '').slice(0, 20); if (!/^\d{1,2}d\d{1,3}([+-]\d{1,3})?$/.test(zar) || !ifadeAt(zar)) return;
+  const yet = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'].includes(m.yet) ? m.yet : '';
+  const ad = String(m.ad || 'Süreli hasar').slice(0, 40);
+  dm.ini.dotlar = dm.ini.dotlar || []; const eklenen = [];
+  (Array.isArray(m.hedef) ? m.hedef : []).slice(0, 20).forEach(a => {
+    const h = hedefAdla(String(a)); if (!h) return;
+    const hedef = h.k ? 'k:' + h.k.id : 'm:' + h.ad;
+    dm.ini.dotlar = dm.ini.dotlar.filter(d => !(d.ad === ad && d.hedef === hedef));
+    dm.ini.dotlar.push({ hedef, hedefAd: h.ad, ad, zar, tur: String(m.tur || '').slice(0, 20), zaman: m.zaman === 'son' ? 'son' : 'bas', kalan: Math.max(0, Math.min(100, parseInt(m.kalan) || 0)), yet, kz: yet ? Math.max(1, Math.min(40, parseInt(m.kz) || 10)) : 0, mod: m.mod === 'yari' ? 'yari' : '', kons: m.kons ? { esId: b.esId, buyu: String(m.kons).slice(0, 40) } : null });
+    eklenen.push(h.ad);
+  });
+  if (eklenen.length) kayitEkle({ kim: kaynak.ch.ad || 'Oyuncu', ne: `⏱ ${ad} → ${eklenen.join(', ')}: ${zar} ${m.tur || ''}`, detay: `${m.zaman === 'son' ? 'tur sonunda' : 'tur başında'}${yet ? ` · KZ ${m.kz} ${YETENEK_KISA[yet]} ${m.mod === 'yari' ? 'kurtarırsa yarı' : 'kurtarırsa biter'}` : ''}${m.kons ? ' · konsantrasyon sürdükçe' : ''}`, toplam: '⏱', oyuncu: true });
+}
+
+/* ======================= Ağır Zırh Ustası (DM tarafında otomatik) ======================= */
+function tpHzuAzalt(ie, h, mk, tip) {
+  if (!h || !h.k || !(mk > 0)) return null;
+  const s = hesaplaK(h.k); if (!tpHunerVar(s, 'heavy armor master') || !s.zirh || s.zirh.tur !== 'heavy') return null;
+  if (!/ezme|delme|kesme|kesi|bludg|pierc|slash/i.test(String(tip || ''))) return null;
+  const y = ie && ie.yad && typeof yaratikBul === 'function' ? yaratikBul(ie.yad) : null;
+  if (y && (y.ozellikler || []).some(o => /Büyülü Silah|Magic Weapon/i.test(o[0]))) return null;
+  return { mk: Math.max(0, mk - 3), not: ` · 🛡 Ağır Zırh Ustası −3` };
+}
+
+/* ======================= hünerlerden fırsat saldırıları (DM) ======================= */
+function tpJetonlar() { return (typeof ES !== 'undefined' && ES.harita && Array.isArray(ES.harita.jetonlar)) ? ES.harita.jetonlar : []; }
+function tpJetonHuner(z, anahtar) {
+  if (!z || !z.oyuncu || z.dustu || (z.durumlar || []).some(d => /Etkisiz|Felçli|Sersemlemiş|Bilinçsiz/.test(d))) return null;
+  const h = hedefAdla(z.ad); if (!h || !h.k) return null;
+  const s = hesaplaK(h.k); if (!tpHunerVar(s, anahtar)) return null;
+  return { h, s, b: tpBaglanti(h.k) };
+}
+function tpHunerFirsat(z, kim, neden, kayit) {
+  const H = tpJetonHuner(z, kayit.anahtar); if (!H) return false;
+  if (H.b) esGonder(H.b.conn, { t: 'tpFirsat', id: tpId(), kim, neden });
+  kayitEkle({ kim: z.ad, ne: `⚡ ${kayit.ad}: fırsat saldırısı → ${kim}`, detay: H.b ? 'oyuncuya soruldu' : 'oyuncu isterse yakın dövüş saldırısı yapar', toplam: '⚡' });
+  ES.cizBekle = true; return true;
+}
+/* Nöbetçi: yanındaki canavar başka birine saldırınca */
+function tpNobetciKontrol(saldiranAd, hedefAd) {
+  const J = tpJetonlar(); const j = J.find(z => z.ad === saldiranAd && !z.oyuncu); if (!j) return;
+  J.filter(z => z.ad !== hedefAd && z.ad !== saldiranAd && tpYakin(j, z)).forEach(z => tpHunerFirsat(z, saldiranAd, `${saldiranAd} yanındayken ${hedefAd} hedefine saldırdı (Nöbetçi)`, { anahtar: 'sentinel', ad: '🛡 Nöbetçi' }));
+}
+/* Büyücü Avcısı: yanındaki canavar büyü yapınca */
+if (typeof tpDmBuyu === 'function') {
+  const _tdbM = tpDmBuyu;
+  tpDmBuyu = function () {
+    const x = dm.ini.liste[dm.ini.sira]; const n0 = dm.kayit.length;
+    const r = _tdbM.apply(this, arguments);
+    try {
+      if (x && !x.kid && dm.kayit.length > n0) { const J = tpJetonlar(); const j = J.find(z => z.ad === x.ad && !z.oyuncu); if (j) J.filter(z => tpYakin(j, z)).forEach(z => tpHunerFirsat(z, x.ad, `${x.ad} yanında büyü yaptı (Büyücü Avcısı)`, { anahtar: 'mage slayer', ad: '🧙 Büyücü Avcısı' })); }
+    } catch (e) { console.warn(e); }
+    return r;
+  };
+}
+/* Kargı Ustası: canavar erişimine girince (glaive/halberd 10 ft, diğerleri 5 ft) */
+function tpMesafeKare(a, b) {
+  const ab = a.boy || 1, bb = b.boy || 1;
+  return Math.max(Math.max(0, a.x - (b.x + bb - 1), b.x - (a.x + ab - 1)), Math.max(0, a.y - (b.y + bb - 1), b.y - (a.y + ab - 1)));
+}
+function tpKargiKontrol(z, once, j) {
+  const H = tpJetonHuner(z, 'polearm master'); if (!H) return false;
+  const sa = (H.s.saldirilar || []).find(a => ['Glaive', 'Halberd', 'Quarterstaff', 'Spear', 'Pike'].includes(a.en)); if (!sa) return false;
+  const erisim = ['Glaive', 'Halberd', 'Pike'].includes(sa.en) ? 2 : 1;
+  if (!(tpMesafeKare(once, z) > erisim && tpMesafeKare(j, z) <= erisim)) return false;
+  return tpHunerFirsat(z, j.ad, `${j.ad} erişimine girdi (Kargı Ustası)`, { anahtar: 'polearm master', ad: '🔱 Kargı Ustası' });
+}
+
+/* ======================= oyuncu: Nöbetçi isabeti, bonus saldırılar, Çift Silahlı, Talih ======================= */
+if (typeof ozIsabetIsle === 'function') {
+  const _oiiN = ozIsabetIsle;
+  ozIsabetIsle = function (gid, sonuclar) {
+    const r = _oiiN.apply(this, arguments);
+    try {
+      const g = OZ.gecmis.find(x => x.gid === gid && x.nobetci && !x.nobetciTamam);
+      if (g && (sonuclar || []).some(s => s.vurdu)) { g.nobetciTamam = true; const ad = (sonuclar.find(s => s.vurdu) || {}).ad || ''; ozEkle({ ad: `🛡 Nöbetçi: ${ad} hızı 0`, toplam: '✓', detay: esc(`Fırsat saldırısı isabet etti: ${ad} bu turun geri kalanında hareket edemez`) }); }
+    } catch (e) { console.warn(e); }
+    return r;
+  };
+}
+if (typeof ozAt === 'function') {
+  const _ozAtB = ozAt;
+  ozAt = function (el) {
+    const ds = el && el.dataset; const c = tpBaglam();
+    if (c && ds && ds.rTur === 'saldiri' && /\(bonus\)/.test(ds.rAd || '') && typeof dm === 'undefined') {
+      const E = ekoAl(c);
+      if ((E.b || 0) >= 1 && !confirm('Bu turun bonus eylemini zaten kullandın. Yine de sap ucu saldırısı yapılsın mı?')) return;
+      E.b = (E.b || 0) + 1; E.serbest = (E.serbest || 0) + 1; E.son = 'Kargı Ustası: sap ucu';
+    }
+    const once = OZ.gecmis[0];
+    const r = _ozAtB.apply(this, arguments);
+    if (OZ._nobetciBekle && OZ.gecmis[0] && OZ.gecmis[0] !== once) { OZ.gecmis[0].nobetci = true; }
+    return r;
+  };
+}
+/* fırsat kartından saldırı: Nöbetçi varsa işaretle */
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-tp-sec="firsat"]'); if (!b) return;
+  const c = tpBaglam(); if (!c) return;
+  OZ._nobetciBekle = tpHunerVar(hesapla(c.ch), 'sentinel'); setTimeout(() => { OZ._nobetciBekle = false; }, 0);
+}, true);
+{ const _hekB = hunerEkHTML; hunerEkHTML = function (c, s, d) {
+  let h = _hekB.apply(this, arguments);
+  const E = ekoAl(c);
+  if (tpHunerVar(s, 'great weapon master') && (s.saldirilar || []).some(a => a.guc === 'bsu')) h += d('sc:bsuBonus', '💪 BSU bonus saldırısı', 'Yakın silahla kritik vurduğunda ya da bir yaratığı 0 CP\'ye düşürdüğünde: bonus eylemle bir yakın silah saldırısı daha (bonus eylemi harcar, bir saldırı hakkı ekler)', false, (E.b || 0) < 1);
+  if (tpHunerVar(s, 'dual wielder')) h += d('sc:ciftSilah', c.ch.ciftSilah === false ? '⚔⚔ Çift Silahlı: kapalı' : '⚔⚔ Çift Silahlı: açık (+1 ZS)', 'İki elde birer yakın silah tutarken ZS +1. Tek silah tutuyorsan kapat.', false, c.ch.ciftSilah !== false);
+  return h;
+}; }
+{ const _scyB = scYap; scYap = function (c, s, id) {
+  if (id === 'bsuBonus') {
+    const E = ekoAl(c); if ((E.b || 0) >= 1 && !confirm('Bu turun bonus eylemini zaten kullandın. Yine de eklensin mi?')) return;
+    E.b = (E.b || 0) + 1; E.serbest = (E.serbest || 0) + 1; E.son = 'BSU bonus saldırısı'; ekoKaydet(c);
+    return ykBitir(c, { ad: '💪 Büyük Silah Ustası: bonus saldırı', toplam: '+1', detay: esc('Bonus eylem harcandı: bir yakın silah saldırısı daha yapabilirsin') });
+  }
+  if (id === 'ciftSilah') { c.ch.ciftSilah = c.ch.ciftSilah === false; c.kaydet(); c.yenile(); ozPanel(); return; }
+  return _scyB.apply(this, arguments);
+}; }
+/* Talihin Akışı: avantaj yalnız sıradaki d20 için */
+{ const _ykTikT = ykTik; ykTik = function (v) { const m0 = OZ.mod; const r = _ykTikT.apply(this, arguments); if (v === 'kullan:talih' && OZ.mod === 'avantaj' && m0 !== 'avantaj') OZ.talihBekle = true; return r; }; }
+if (typeof ozD20 === 'function') {
+  const _ozD20T = ozD20;
+  ozD20 = function () {
+    const r = _ozD20T.apply(this, arguments);
+    if (OZ.talihBekle && OZ.mod === 'avantaj' && typeof dm === 'undefined') { OZ.talihBekle = false; OZ.mod = 'normal'; setTimeout(() => { if (typeof ozPanel === 'function') ozPanel(); }, 0); }
+    return r;
+  };
+}
