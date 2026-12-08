@@ -47,6 +47,13 @@ const esId = () => 'es' + Date.now().toString(36) + Math.random().toString(36).s
 function esAyarOku() { try { return JSON.parse(localStorage.getItem(ES_ANAHTAR)) || {}; } catch (e) { return {}; } }
 function esAyarYaz(a) { try { localStorage.setItem(ES_ANAHTAR, JSON.stringify(a)); } catch (e) { /* yok */ } }
 function esGonder(conn, m) { try { if (conn && conn.open) conn.send(m); } catch (e) { /* kopmuş */ } }
+/* sayfa sürümü (web_guncelle.ps1 betik adreslerine ?v= ekler): DM ile oyuncu farklı sürümdeyse uyar */
+function esSurum() { const s = document.querySelector('script[src*="esitleme.js"]'); const r = /[?&]v=(\d+)/.exec((s && s.getAttribute('src')) || ''); return r ? r[1] : ''; }
+function esSurumKarsilastir(conn, v, ad) {
+  const ben = esSurum(); if (!v || !ben || v === ben) return;
+  if (v > ben) { const t = '⚠ ' + ad + ' daha yeni bir sürüm kullanıyor: DM sayfasını yenileyin (Ctrl+F5), yoksa bazı otomatik kurallar çalışmaz.'; esBildirimGoster(t); if (typeof kayitEkle === 'function') kayitEkle({ kim: 'Sistem', ne: t, detay: '', toplam: '⚠' }); }
+  else esGonder(conn, { t: 'bildirim', metin: '⚠ DM daha yeni bir sürüm kullanıyor: sayfanı yenile (Ctrl+F5).' });
+}
 function esGecerli(m) { return m && typeof m === 'object' && typeof m.t === 'string' && JSON.stringify(m).length < 600000; }
 function esPeerHata(err) {
   const t = err && err.type;
@@ -94,6 +101,7 @@ function esDmKarakter(esIdV) { return dm.karakterler.find(k => k.ch && k.ch.esId
 function esDmMesaj(conn, m) {
   const b = ES.baglantilar.get(conn.peer) || { conn, esId: null };
   ES.baglantilar.set(conn.peer, b);
+  if (m.t === 'surum') { esSurumKarsilastir(conn, String(m.v || ''), String(m.ad || 'Bir oyuncu').slice(0, 60)); return; }
   if ((m.t === 'katil' || m.t === 'ch') && m.ch && typeof m.ch === 'object' && m.ch.esId) {
     const ch = Object.assign(yeniKarakter(), m.ch);
     let k = esDmKarakter(ch.esId);
@@ -186,7 +194,6 @@ function esDmMesaj(conn, m) {
         if (v2) { const s = v2.find(z => z.ad === ad); if (s && s.kurtarma) mk = s.basari ? (s.yari ? Math.floor(x.hasar / 2) : Math.min(999, Math.max(0, +((m.kurtarma || {}).basariHasar) || 0))) : x.hasar; else if (s && !s.vurdu) return; }
         if (!mk) { x.uyg[ad] = 0; return; }
         const h = hedefAdla(ad); if (!h) return;
-        if (h.k && !(v2 && (v2.find(z => z.ad === ad) || {}).kurtarma)) return; // oyuncu karakterine (iyileştirme olabilir) DM elle uygular; kurtarmalı alan hasarı uygulanır
         x.kalan[ad] = hedefHasar(h, mk); x.uyg[ad] = mk; if (x.kalan[ad] === 0 && typeof tpOldurdu === 'function') tpOldurdu(b, ad, x);
       });
       ES.cizBekle = true;
@@ -393,6 +400,7 @@ function esOyuncuMesaj(m) {
 }
 function esOyuncuTik() {
   if (ES.durum !== 'acik' || !ES.conn) return;
+  if (ES._surumConn !== ES.conn) { ES._surumConn = ES.conn; esGonder(ES.conn, { t: 'surum', v: esSurum(), ad: ch.ad || '' }); }
   if (!ch.esId) { ch.esId = esId(); kaydet(); }
   const j = JSON.stringify(ch);
   if (ES.son.ch !== j) { ES.son.ch = j; esGonder(ES.conn, { t: 'ch', ch }); }
