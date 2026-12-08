@@ -3279,3 +3279,36 @@ document.addEventListener('click', e => {
   if (typeof ES !== 'undefined' && ES.conn) esGonder(ES.conn, { t: 'kurtarYeniden', id, toplam: top, detay, neden });
   tpKurtarYaz(K);
 });
+
+/* ======================= cantripler: yuva sormadan yap, karakter seviyesine göre hasar ======================= */
+function tpCantripZar(c) { const s = hesapla(c.ch); const t = (s.siniflar || []).reduce((a, x) => a + x.sv, 0) || +c.ch.seviye || 1; return t >= 17 ? 4 : t >= 11 ? 3 : t >= 5 ? 2 : 1; }
+const tpCantripMi = ad => { const bb = typeof BUYU_BUL !== 'undefined' && BUYU_BUL[ad]; return !!bb && bb.seviye === 0; };
+{ const _oac = ozBuyuAc; ozBuyuAc = function (ad) { if (tpCantripMi(ad)) { ozBuyuYap(ad, 'serbest', 0); return; } return _oac.apply(this, arguments); }; }
+{ const _obe = ozBuyuEtki; ozBuyuEtki = function (ad, sv) {
+  const r = _obe.apply(this, arguments);
+  const c = tpCantripMi(ad) && OZ.baglam && OZ.baglam();
+  if (c && r.zar && ad !== 'Eldritch Blast') { const n = tpCantripZar(c); r.zar = r.zar.replace(/^(\d+)d/, (m, a) => `${+a * n}d`); }
+  return r;
+}; }
+{ const _obh = ozBuyuHasar; ozBuyuHasar = function (c, ad, sv, etk, hdf) {
+  if (ad !== 'Eldritch Blast') return _obh.apply(this, arguments);
+  const s = hesapla(c.ch); const n = tpCantripZar(c);
+  const blok = (s.tumBuyu || []).find(b => (b.cantripler || []).some(x => x.ad === ad)) || s.buyu || {};
+  const atak = (s.saldirilar || []).find(x => x.en === ad); const at = atak && atak.atak != null ? atak.atak : (blok.atak || 0);
+  const agon = ((c.ch.secimler || {}).cagri || []).includes('agonizing') ? s.mod.CHA : 0;
+  const once = OZ.hedefler; OZ.hedefler = hdf.slice();
+  try { for (let i = 1; i <= n; i++) { const el = document.createElement('button'); Object.assign(el.dataset, { r: at, rAd: `⚡ ${ad}${n > 1 ? ` (ışın ${i}/${n})` : ''}`, rTur: 'saldiri', rSald: 'buyu', rHasar: `1d10${agon ? isaret(agon) : ''} güç` }); ozAt(el); } }
+  finally { OZ.hedefler = once; }
+}; }
+{ const _ozAtC = ozAt; ozAt = function (el) {
+  const ad = el && el.dataset && el.dataset.rAd;
+  if (ad && el.dataset.rKz && tpCantripMi(ad)) { ozBuyuYap(ad, 'serbest', 0); return; }
+  return _ozAtC.apply(this, arguments);
+}; }
+{ const _obyC = ozBuyuYap; ozBuyuYap = function (ad, yol, sv) {
+  if (!tpCantripMi(ad)) return _obyC.apply(this, arguments);
+  const r = _obyC.call(this, ad, 'serbest', 0);
+  const g = OZ.gecmis.find(x => String(x.ad).startsWith('⚡ ' + ad) && typeof x.detay === 'string' && x.detay.includes('yuva harcanmadı')); if (g) g.detay = g.detay.replace('yuva harcanmadı', 'cantrip (yuva harcanmaz)');
+  if (typeof ozPanel === 'function') ozPanel();
+  return r;
+}; }

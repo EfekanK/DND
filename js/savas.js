@@ -28,8 +28,8 @@ function svBuyuler(sayfa) {
     if (n && !n.classList.contains('dolu')) return; // hazırlanmamış
     gorulen.add(ad);
     const bb = (typeof BUYU_BUL !== 'undefined' && BUYU_BUL[ad]) || {};
-    const sv = bb.seviye || 1;
-    (gruplar[sv] = gruplar[sv] || []).push(`<button type="button" class="sv-d sv-buyu${b.classList.contains('kons') ? ' aktif' : ''}" data-buyu-yap="${esc(ad)}" title="${esc(ad + ' · ' + sv + '. seviye' + (bb.kons ? ' · konsantrasyon' : '') + ' · tıkla: yuva seç ve yap')}"><span class="sv-ikon">✨</span><span class="sv-ad">${esc(ad)}</span><small>${sv}. sv${bb.kons ? ' · K' : ''}</small></button>`);
+    const sv = bb.seviye >= 0 ? bb.seviye : 1;
+    (gruplar[sv] = gruplar[sv] || []).push(`<button type="button" class="sv-d sv-buyu${b.classList.contains('kons') ? ' aktif' : ''}" data-buyu-yap="${esc(ad)}" title="${esc(ad + ' · ' + (sv ? sv + '. seviye' : 'cantrip') + (bb.kons ? ' · konsantrasyon' : '') + ' · tıkla: yuva seç ve yap')}"><span class="sv-ikon">✨</span><span class="sv-ad">${esc(ad)}</span><small>${sv ? sv + '. sv' : 'cantrip'}${bb.kons ? ' · K' : ''}</small></button>`);
   });
   return gruplar;
 }

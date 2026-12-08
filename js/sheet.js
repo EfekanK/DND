@@ -117,7 +117,7 @@ function sayfaOlustur(ch, s) {
   const buyuSayfasi = (b, ilk) => {
     const satir = (ad, hazir, etiket, not) => {
       const bb = BUYU_BUL[ad] || {};
-      const yap = bb.seviye > 0 ? `<button type="button" class="oyun-only s-byap${oy.kons === ad ? ' kons' : ''}" data-buyu-yap="${e(ad)}" title="Büyüyü yap (yuva harca)">⚡</button>` : '';
+      const yap = bb.seviye >= 0 ? `<button type="button" class="oyun-only s-byap${oy.kons === ad ? ' kons' : ''}" data-buyu-yap="${e(ad)}" title="${bb.seviye > 0 ? 'Büyüyü yap (yuva harca)' : 'Cantrip yap (yuva harcamaz)'}">⚡</button>` : '';
       const isaretler = [bb.ritual ? 'R' : '', bb.kons ? 'K' : ''].filter(Boolean).join(' ');
       return `<li>${yap}${hazir === null ? '' : nokta(hazir)}<span class="s-bad" data-detay="${e(ad)}">${e(ad)}</span>${etiket ? `<em>${e(etiket)}</em>` : ''}${not ? `<em>${e(not)}</em>` : ''}<span class="s-bokul">${bb.okul ? OKUL_AD[bb.okul] : ''}${isaretler ? ' · ' + isaretler : ''}</span></li>`;
     };
