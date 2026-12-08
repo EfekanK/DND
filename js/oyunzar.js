@@ -21,6 +21,7 @@ const DURUM_ACIKLAMA = {
   'Kısıtlanmış': 'Hızı 0; saldırıları ve ÇEV kurtarmaları dezavantajlı, ona yapılan saldırılar avantajlı.',
   'Sersemlemiş': 'Etkisiz, hareket edemez, kekeler. GÜÇ/ÇEV kurtarmaları başarısız; ona saldırılar avantajlı.',
   'Bilinçsiz': 'Etkisiz, yere düşer, çevresinden habersiz. GÜÇ/ÇEV kurtarmaları başarısız; ona saldırılar avantajlı, 5 ft içinden vuruşlar kritik.',
+  'Kaçınıyor': 'Kaçınma (Dodge) eylemi: sıradaki turuna kadar ona yapılan saldırılar dezavantajlı, ÇEV kurtarmaları avantajlı (etkisiz kalırsa geçersiz).',
 };
 const DURUM_ZAR = {
   'Zehirlenmiş': { saldiri: -1, kontrol: -1 },
@@ -29,6 +30,7 @@ const DURUM_ZAR = {
   'Yerde': { saldiri: -1 },
   'Kısıtlanmış': { saldiri: -1, kurtarma: { DEX: -1 } },
   'Görünmez': { saldiri: 1 },
+  'Kaçınıyor': { kurtarma: { DEX: 1 } },
   'Felçli': { oto: ['STR', 'DEX'] },
   'Sersemlemiş': { oto: ['STR', 'DEX'] },
   'Taşlaşmış': { oto: ['STR', 'DEX'] },

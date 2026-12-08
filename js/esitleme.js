@@ -163,6 +163,12 @@ function esDmMesaj(conn, m) {
           s.durumlar = buyuDurumVer(ie, dzL, { buyu: String(m.kurtarma.buyu || '').slice(0, 60), esId: b.esId, kim: x.kim, kz: Math.min(40, +m.kurtarma.kz), yet: String(m.kurtarma.yet), tekrar: !!m.kurtarma.tekrar, kons: !!m.kurtarma.kons });
           if (s.durumlar.length) x.detay += ` · ${s.ad} → ${s.durumlar.join(', ')}`;
         });
+        if (String(m.kurtarma.buyu || '') === 'Kışkırtma') kur.forEach(s => {
+          if (s.basari) return; const ie = dm.ini.liste.find(z => z.ad === s.ad && !z.kid); if (!ie) return;
+          const sirada = dm.ini.liste[dm.ini.sira] === ie;
+          ie.kiskirt = { kim: x.kim, kalan: sirada ? 2 : 1 };
+          x.detay += ` · ${s.ad} kışkırtıldı: ${x.kim} dışındakilere saldırıları dezavantajlı`;
+        });
         if (typeof tpKurtarmaEtki === 'function') tpKurtarmaEtki(String(m.kurtarma.buyu || ''), kur, b.esId, x.kim);
         esGonder(conn, { t: 'isabet', gid: String(m.gid || ''), sonuc: kur.map(s => ({ ad: s.ad, kurtarma: true, basari: s.basari, yari: s.yari, vurdu: !s.basari, durumlar: s.durumlar || [] })) });
         ES.cizBekle = true;

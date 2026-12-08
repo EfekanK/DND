@@ -194,6 +194,7 @@ function buyuDurumKaldir(ie, kayitlar, neden) {
 }
 /* canavarın sırası bitince: "her turunun sonunda" kurtarmayı tekrarla */
 function buyuDurumTurSonu(ie) {
+  if (ie && ie.kiskirt && --ie.kiskirt.kalan <= 0) { kayitEkle({ kim: ie.ad, ne: 'Kışkırtma sona erdi', detay: `${ie.kiskirt.kim} dışındakilere saldırılar artık normal`, toplam: '⏱', oyuncu: true }); delete ie.kiskirt; }
   if (!ie || !(ie.buyuDurum || []).length) return;
   ie.buyuDurum = ie.buyuDurum.filter(z => (ie.durumlar || []).includes(z.d)); // DM elle kaldırdıysa
   const gruplar = {};
@@ -895,7 +896,7 @@ document.addEventListener('click', e => {
       if (a[2] !== null && a[2] !== undefined) {
         const yakin = /yakın/i.test(a[1] || '') || !/menzilli/i.test(a[1] || '');
         const hDz = h ? (h.k ? kDurum(h.k).durumlar : (h.x.durumlar || [])) : [];
-        const de = saldiriDurumModu(x.durumlar || [], hDz, yakin);
+        const de = saldiriDurumModu(x.durumlar || [], hDz, yakin, x, h ? h.ad : '');
         const zm = zarModuBirlestir(dm.zarModu, de);
         const top0 = d20At(a[2], x.ad, a[0] + (h ? ' → ' + h.ad : '') + (de.av.length || de.dez.length ? ` [${[...de.av.map(z => z + ': avantaj'), ...de.dez.map(z => z + ': dezavantaj')].join(', ')}]` : ''), zm); let nat = dm.kayit[0].nat; const sRow = dm.kayit[0];
         const top = top0 + (typeof tpSatirEk === 'function' ? tpSatirEk(x, sRow, 'saldiri') : 0);

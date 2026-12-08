@@ -68,6 +68,7 @@ function svEylemTik(id) {
     const d = ozD20(b, OZ.mod, 'kontrol'); g.toplam = d.toplam; g.detay = esc(d.detay) + ' · Gizlilik (DM, görenlerin Pasif Algısıyla karşılaştırır)';
     g.sinif = d.nat === 20 ? 'nat20' : d.nat === 1 ? 'nat1' : '';
   }
+  if (id === 'kacin') { const o = c.ch.oyun = c.ch.oyun || {}; o.durumlar = [...new Set([...(Array.isArray(o.durumlar) ? o.durumlar : []), 'Kaçınıyor'])]; g.detay += esc(' · sıradaki turuna kadar sana saldırılar otomatik dezavantajlı'); c.kaydet(); }
   if (typeof ekoHarca === 'function') ekoHarca(c, 'e', E[2]);
   ozEkle(g);
   if (c.kayit) c.kayit(g.ad, g);

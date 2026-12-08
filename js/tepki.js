@@ -733,7 +733,7 @@ function tpDmFirsat(yAd, hAd, satir) {
   const hz = h.k ? { k: h.k, ad: h.ad, zs: hesaplaK(h.k).zs } : { x: h.x, ad: h.ad, zs: h.x.zs };
   const a = (y.eylemler || []).find(e => e[2] !== null && e[2] !== undefined && /yakın/i.test(e[1] || '')) || (y.eylemler || []).find(e => e[2] !== null && e[2] !== undefined);
   if (!a) { alert(yAd + ' için saldırı eylemi bulunamadı.'); return; }
-  const de = saldiriDurumModu(ie.durumlar || [], h.k ? kDurum(h.k).durumlar : (h.x.durumlar || []), true);
+  const de = saldiriDurumModu(ie.durumlar || [], h.k ? kDurum(h.k).durumlar : (h.x.durumlar || []), true, ie, h.ad);
   const top0 = d20At(a[2], yAd, `⚡ Fırsat saldırısı: ${a[0]} → ${hz.ad}`, zarModuBirlestir(dm.zarModu, de)); const sRow = dm.kayit[0]; const nat = sRow.nat;
   const top = top0 + tpSatirEk(ie, sRow, 'saldiri');
   const isabet = nat === 20 || (nat !== 1 && top >= (parseInt(hz.zs) || 0));
@@ -2120,7 +2120,10 @@ if (typeof ekoSifirla === 'function') { const _es3 = ekoSifirla; ekoSifirla = fu
 
 /* ======================= DM tarafı otomatikler ======================= */
 /* Pervasız Saldırı: hedef "Pervasız" ise saldırılar avantajlı */
-if (typeof saldiriDurumModu === 'function') { const _sdm = saldiriDurumModu; saldiriDurumModu = function (saldiran, hedef, yakin) { const r = _sdm.apply(this, arguments); if ((hedef || []).includes('Pervasız')) r.av.push('hedef pervasız'); return r; }; }
+if (typeof saldiriDurumModu === 'function') { const _sdm = saldiriDurumModu; saldiriDurumModu = function (saldiran, hedef, yakin, saldiranIe, hedefAd) { const r = _sdm.apply(this, arguments); if ((hedef || []).includes('Pervasız')) r.av.push('hedef pervasız');
+  if ((hedef || []).includes('Kaçınıyor') && !(hedef || []).some(d => /Etkisiz|Felçli|Sersemlemiş|Bilinçsiz|Taşlaşmış/.test(d))) r.dez.push('hedef kaçınıyor');
+  if (saldiranIe && saldiranIe.kiskirt && hedefAd && hedefAd !== saldiranIe.kiskirt.kim) r.dez.push('kışkırtıldı (' + saldiranIe.kiskirt.kim + ')');
+  return r; }; }
 /* Çoklu Saldırı Savunması: aynı saldırgana karşı bu tur ZS +4 */
 if (typeof hedefCoz === 'function' && typeof dm !== 'undefined') {
   const _hc = hedefCoz;
@@ -2231,7 +2234,7 @@ function tpDmYonlendir(yAd, saldiriNe, hAd) {
   const E = (y.eylemler || []).filter(e => e[2] !== null && e[2] !== undefined);
   const a = E.find(e => String(saldiriNe || '').includes(e[0])) || E.find(e => /yakın/i.test(e[1] || '')) || E[0];
   if (!a) return;
-  const de = saldiriDurumModu(ie.durumlar || [], h.k ? kDurum(h.k).durumlar : (h.x.durumlar || []), true);
+  const de = saldiriDurumModu(ie.durumlar || [], h.k ? kDurum(h.k).durumlar : (h.x.durumlar || []), true, ie, h.ad);
   const top0 = d20At(a[2], yAd, `🌊 Akıntıya Direnme: ${a[0]} → ${hz.ad}`, zarModuBirlestir(dm.zarModu, de)); const sRow = dm.kayit[0]; const nat = sRow.nat;
   const top = top0 + tpSatirEk(ie, sRow, 'saldiri');
   const isabet = nat === 20 || (nat !== 1 && top >= (parseInt(hz.zs) || 0));
@@ -2417,6 +2420,7 @@ if (typeof ekoSifirla === 'function') { const _es6 = ekoSifirla; ekoSifirla = fu
   const r = _es6.apply(this, arguments); const E = ekoAl(c); delete E.dk; OZ.dusmanKatili = 0;
   if (yeniTur && c && c.ch) {
     const s = hesapla(c.ch); const o = c.ch.oyun = c.ch.oyun || {};
+    if (Array.isArray(o.durumlar) && o.durumlar.includes('Kaçınıyor')) { o.durumlar = o.durumlar.filter(d => d !== 'Kaçınıyor'); setTimeout(() => { ozEkle({ ad: '🛡 Kaçınma sona erdi', toplam: '⏱', detay: 'Tur başı: sana yapılan saldırılar artık normal' }); c.kaydet(); }, 0); }
     if (s.altVar && s.altVar('fighter', 'champion') && TP_SV(s, 'fighter') >= 18) {
       const hp = o.hp === '' || o.hp == null ? s.hp : +o.hp;
       if (hp > 0 && hp < s.hp / 2) { const n = Math.min(s.hp - hp, 5 + s.mod.CON); o.hp = hp + n; setTimeout(() => { ozEkle({ ad: '💪 Hayatta Kalan', toplam: '+' + n, detay: esc(`Tur başı: CP ${hp} → ${o.hp}`) }); c.kaydet(); }, 0); }
