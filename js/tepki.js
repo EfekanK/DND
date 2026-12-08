@@ -1139,6 +1139,7 @@ function ekoPanelHTML() {
       <span class="eko-k ${kalanFt > 0 ? 'var' : 'yok'}" title="Hareket: haritada jetonu taşıyınca kendiliğinden düşer">👣 <b>${kalanFt}</b>/${hizMax} ft</span>
       <button type="button" class="eko-mini" data-eko="ft-5" title="5 ft yürüdüm">−5</button><button type="button" class="eko-mini" data-eko="ft+5" title="5 ft geri ver">+5</button>
       <button type="button" class="eko-mini" data-eko="atil" title="Atılma (Dash): eylem harcar, hız kadar ek hareket">🏃 Atıl</button>
+      ${ozDurumlar(c.ch).durumlar.includes('Yerde') ? `<button type="button" class="eko-mini" data-eko="kalk" title="Ayağa kalkmak hızının yarısı kadar hareket harcar">🧍 Ayağa kalk (−${Math.floor((s.hiz || 0) / 2)} ft)</button>` : ''}
       ${siram && typeof ES !== 'undefined' && ES.conn ? '<button type="button" class="eko-mini eko-bitir" data-eko="bitir" title="DM’e sıranızın bittiğini bildirir; inisiyatif sıradakine geçer">✔ Sıramı bitir</button>' : ''}
     </div>${(() => { const C = (c.ch.oyun || {}).cephaneSavas || {}; const L = Object.entries(C).filter(([, v]) => v.n > 0); return L.length ? `<div class="eko-cephane">🏹 Harcanan: ${L.map(([k, v]) => `${v.n} ${esc(k)}`).join(', ')} <button type="button" class="eko-mini" data-eko="topla" title="Savaştan sonra harcanan cephanenin yarısı (aşağı yuvarlanır) toplanabilir">Yarısını topla</button><button type="button" class="eko-mini" data-eko="toplaSil" title="Toplamadan sıfırla">✕</button></div>` : ''; })()}</div>`;
 }
@@ -1152,6 +1153,18 @@ document.addEventListener('click', e => {
     if (k === 'atil' && !ekoIzin(c, 'e', 'Atılma')) return;
   }
   if (k === 'bitir') { ekoSiraBitir(); return; }
+  if (k === 'kalk' || k === 'yat') {
+    const o = c.ch.oyun = c.ch.oyun || {}; const dz = Array.isArray(o.durumlar) ? o.durumlar : [];
+    if (k === 'yat') { o.durumlar = [...new Set([...dz, 'Yerde'])]; ozEkle({ ad: '⬇ Yere yattı', toplam: '⬇', detay: 'Yerde: yakın saldırılar sana avantajlı, uzaktan saldırılar dezavantajlı; senin saldırıların dezavantajlı' }); }
+    else {
+      const s = hesapla(c.ch); const yarim = Math.floor((s.hiz || 0) / 2); const kalan = (s.hiz || 0) + (E.ftEk || 0) - (E.ft || 0);
+      if (!(s.hiz > 0)) { ekoUyar('🧍 Hızın 0: ayağa kalkamazsın.'); return; }
+      if (kalan < yarim) { ekoUyar(`🧍 Ayağa kalkmak ${yarim} ft hareket ister, ${Math.max(0, kalan)} ft kaldı.`); return; }
+      E.ft = (E.ft || 0) + yarim; o.durumlar = dz.filter(d => d !== 'Yerde');
+      ozEkle({ ad: '🧍 Ayağa kalktı', toplam: '−' + yarim + ' ft', detay: `Yerde durumu kalktı · ${yarim} ft hareket harcandı` });
+    }
+    c.kaydet(); c.yenile(); ekoKaydet(c); return;
+  }
   if (k === 'topla' || k === 'toplaSil') { cephaneTopla(c, k === 'topla'); return; }
   if (k === 'yeni') ekoSifirla(c, true);
   else if (k === 'e' || k === 'b' || k === 't') { E[k] = (E[k] || 0) + 1; if (k === 'e') E.sk = 0; }

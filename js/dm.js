@@ -253,9 +253,11 @@ function sureKontrol() {
 }
 function iniIlerle() {
   if (!dm.ini.liste.length) return;
+  dotTetikle('son', dm.ini.liste[dm.ini.sira]);
   buyuDurumTurSonu(dm.ini.liste[dm.ini.sira]);
   dm.ini.sira++; if (dm.ini.sira >= dm.ini.liste.length) { dm.ini.sira = 0; dm.ini.tur++; }
   dm.ini.sonHasar = null; sureKontrol();
+  dotTetikle('bas', dm.ini.liste[dm.ini.sira]);
 }
 function siradakiPanel() {
   const x = dm.ini.liste[dm.ini.sira];
@@ -278,12 +280,62 @@ function siradakiPanel() {
     const kalan = su.bitisTur - dm.ini.tur;
     return `<span class="sp-sure">${esc(su.hedefAd)}: <b>${esc(su.durum)}</b> <small>(${kalan > 0 ? kalan + ' tur' : 'bu tur'}, ${esc(su.sahip)} sırasında biter)</small> <button class="sp-sil" data-eylem="sureSil" data-i="${i}" title="Kaldır">✕</button></span>`;
   }).join('');
-  return `${eylem}<div class="sp-durum"><b>Süreli durum:</b> ${hSecim('sd-hedef', '')}
+  const kalkD = x && !x.kid && (x.durumlar || []).includes('Yerde') ? `<div class="sp-satir"><b>${esc(x.ad)} yerde.</b> <button class="dugme kucuk" data-eylem="iniKalk">🧍 Ayağa kalk</button> <small>hızının yarısı kadar hareket harcar</small></div>` : '';
+  return `${kalkD}${eylem}<div class="sp-durum"><b>Süreli durum:</b> ${hSecim('sd-hedef', '')}
       <select id="sd-durum">${DURUMLAR.map(d => `<option>${d}</option>`).join('')}</select>
       <input id="sd-tur" type="number" min="1" max="100" value="1" title="Kaç tur"> tur
       <button class="dugme kucuk" data-eylem="sureEkle">Ekle</button>
       <small>Sıradaki yaratığın (${x ? esc(x.ad) : '—'}) turunda başlar, o kadar tur sonra aynı sırada otomatik kalkar.</small>
-      ${sureler ? `<div class="sp-sureler">${sureler}</div>` : ''}</div>`;
+      ${sureler ? `<div class="sp-sureler">${sureler}</div>` : ''}</div>${dotPanelHTML(hSecim, x)}`;
+}
+/* ---- süreli hasar (zehir, yanma, Searing Smite...): sahibinin turunun başında ya da sonunda otomatik */
+const DOT_HAZIR = {
+  zehir: ['Zehir', '1d6', 'zehir', 'bas', 0, 'CON'],
+  yanma: ['Yanma', '1d6', 'ateş', 'bas', 0, ''],
+  kanama: ['Kanama', '1d4', 'kesme', 'bas', 0, 'CON'],
+  searing: ['Searing Smite', '1d6', 'ateş', 'bas', 0, 'CON'],
+  asit: ["Melf's Acid Arrow", '2d4', 'asit', 'son', 1, ''],
+};
+function dotPanelHTML(hSecim, x) {
+  const L = (dm.ini.dotlar || []).map((d, i) => `<span class="sp-sure">${esc(d.hedefAd)}: <b>${esc(d.ad)} ${esc(d.zar)} ${esc(d.tur)}</b> <small>(${d.zaman === 'bas' ? 'tur başında' : 'tur sonunda'}${d.kalan > 0 ? ', ' + d.kalan + ' kez daha' : ''}${d.yet ? `, KZ ${d.kz} ${YETENEK_KISA[d.yet]} kurtarırsa biter` : ''})</small> <button class="sp-sil" data-eylem="dotSil" data-i="${i}" title="Kaldır">✕</button></span>`).join('');
+  return `<div class="sp-durum"><b>Süreli hasar:</b> ${hSecim('dot-hedef', '')}
+      <select id="dot-hazir"><option value="">— hazır —</option>${Object.entries(DOT_HAZIR).map(([k, v]) => `<option value="${k}">${esc(v[0])}</option>`).join('')}</select>
+      <input id="dot-ad" type="text" placeholder="ad" value="Zehir" style="width:7em">
+      <input id="dot-zar" type="text" value="1d6" style="width:4.5em" title="Hasar zarı">
+      <input id="dot-tur" type="text" value="zehir" style="width:5.5em" title="Hasar türü">
+      <select id="dot-zaman"><option value="bas">tur başında</option><option value="son">tur sonunda</option></select>
+      <input id="dot-n" type="number" min="0" max="100" value="0" style="width:3.5em" title="Kaç kez (0 = kurtarana ya da kaldırılana dek)"> kez
+      <select id="dot-yet"><option value="">kurtarma yok</option>${YETENEKLER.map(y => `<option value="${y}"${y === 'CON' ? ' selected' : ''}>${YETENEK_KISA[y]}</option>`).join('')}</select>
+      KZ <input id="dot-kz" type="number" min="1" max="30" value="13" style="width:3.5em">
+      <button class="dugme kucuk" data-eylem="dotEkle">Ekle</button>
+      <small>Hedefin her turunun başında ya da sonunda kendiliğinden işler. Kurtarma seçiliyse önce kurtarma atılır: başarırsa etki biter, hasar almaz. 0 kez = kurtarana ya da ✕ ile kaldırılana dek.</small>
+      ${L ? `<div class="sp-sureler">${L}</div>` : ''}</div>`;
+}
+document.addEventListener('change', e => {
+  if (!e.target || e.target.id !== 'dot-hazir') return; const v = DOT_HAZIR[e.target.value]; if (!v) return;
+  const f = id => document.getElementById(id);
+  f('dot-ad').value = v[0]; f('dot-zar').value = v[1]; f('dot-tur').value = v[2]; f('dot-zaman').value = v[3]; f('dot-n').value = v[4]; f('dot-yet').value = v[5];
+});
+/* sırası başlayan / biten yaratığın süreli hasarlarını işler */
+function dotTetikle(zaman, ie) {
+  if (!ie || !(dm.ini.dotlar || []).length) return;
+  dm.ini.dotlar = dm.ini.dotlar.filter(d => {
+    if (d.zaman !== zaman) return true;
+    const h = hedefCoz(d.hedef); if (!h) return false;
+    if (h.ad !== ie.ad) return true;
+    if (d.yet && d.kz) {
+      let r;
+      if (h.x) r = canavarKurtarma(h.x, d.yet, d.kz, false);
+      else { const s = hesaplaK(h.k); const z = 1 + Math.floor(Math.random() * 20); const b = (s.kurtarma || {})[d.yet] || 0; r = { toplam: z + b, basari: z + b >= d.kz, detay: `d20[${z}]${b >= 0 ? '+' : ''}${b}`, oto: false }; }
+      if (r.basari) { kayitEkle({ kim: h.ad, ne: `${d.ad}: ${YETENEK_KISA[d.yet]} kurtarması başarılı → etki bitti`, detay: `${r.detay} = ${r.toplam} (KZ ${d.kz})`, toplam: '✓', oyuncu: true }); return false; }
+      kayitEkle({ kim: h.ad, ne: `${d.ad}: ${YETENEK_KISA[d.yet]} kurtarması başarısız`, detay: `${r.detay}${r.oto ? '' : ' = ' + r.toplam} (KZ ${d.kz})`, toplam: '✗', oyuncu: true });
+    }
+    const z = ifadeAt(d.zar); const mk = Math.max(0, z ? z.toplam : 0); const kalan = hedefHasar(h, mk);
+    kayitEkle({ kim: h.ad, ne: `⏱ ${d.ad}: ${mk} ${d.tur} hasarı (${zaman === 'bas' ? 'tur başı' : 'tur sonu'})`, detay: `${z ? z.detay : ''} · kalan CP ${kalan ?? '?'}`, toplam: mk, oyuncu: true });
+    if (d.kalan > 0) { d.kalan--; if (d.kalan === 0) { kayitEkle({ kim: h.ad, ne: `${d.ad} sona erdi`, detay: '', toplam: '⏱', oyuncu: true }); return false; } }
+    return true;
+  });
+  if (typeof ES !== 'undefined') ES.cizBekle = true;
 }
 function iniSirala() { dm.ini.liste.sort((a, b) => b.deger - a.deger || (b.bonus || 0) - (a.bonus || 0)); }
 function iniHTML() {
@@ -961,6 +1013,18 @@ document.addEventListener('click', e => {
       kayitEkle({ kim: h.ad, ne: d + ` (${n} tur)`, detay: `${sahip} sırasında başladı`, toplam: '⏱' });
       break;
     }
+    case 'dotEkle': {
+      const hv = document.getElementById('dot-hedef').value; const h = hedefCoz(hv); if (!h) { alert('Önce bir hedef seçin.'); return; }
+      const f = id => document.getElementById(id).value;
+      const zar = String(f('dot-zar')).trim(); if (!ifadeAt(zar)) { alert('Hasar zarını 1d6 ya da 2d4+1 gibi yazın.'); return; }
+      dm.ini.dotlar = dm.ini.dotlar || [];
+      const d = { hedef: hv, hedefAd: h.ad, ad: String(f('dot-ad') || 'Süreli hasar').slice(0, 40), zar, tur: String(f('dot-tur')).slice(0, 20), zaman: f('dot-zaman') === 'son' ? 'son' : 'bas', kalan: Math.max(0, parseInt(f('dot-n')) || 0), yet: f('dot-yet'), kz: Math.max(1, parseInt(f('dot-kz')) || 10) };
+      dm.ini.dotlar.push(d);
+      kayitEkle({ kim: h.ad, ne: `⏱ ${d.ad}: ${d.zar} ${d.tur} (${d.zaman === 'bas' ? 'her tur başında' : 'her tur sonunda'})`, detay: d.yet ? `KZ ${d.kz} ${YETENEK_KISA[d.yet]} kurtarırsa biter` : (d.kalan ? d.kalan + ' kez' : 'kaldırılana dek'), toplam: '⏱' });
+      break;
+    }
+    case 'iniKalk': { const x = dm.ini.liste[dm.ini.sira]; if (!x) return; x.durumlar = (x.durumlar || []).filter(d => d !== 'Yerde'); kayitEkle({ kim: x.ad, ne: '🧍 Ayağa kalktı', detay: 'hızının yarısı kadar hareket harcandı', toplam: '🧍' }); break; }
+    case 'dotSil': { (dm.ini.dotlar || []).splice(+t.dataset.i, 1); break; }
     case 'sureSil': { const su = (dm.ini.sureler || [])[+t.dataset.i]; if (!su) return; const h = hedefCoz(su.hedef); if (h) hedefDurum(h, su.durum, false); dm.ini.sureler.splice(+t.dataset.i, 1); break; }
     case 'iniOnceki': if (dm.ini.liste.length) { dm.ini.sira--; if (dm.ini.sira < 0) { dm.ini.sira = dm.ini.liste.length - 1; dm.ini.tur = Math.max(1, dm.ini.tur - 1); } } break;
     case 'iniTemizle': { const oz = typeof savasOzeti === 'function' ? savasOzeti() : ''; if (confirm('İnisiyatif listesi temizlensin mi?' + (oz ? ' (Savaş özeti gösterilecek)' : ''))) { dm.ini = { liste: [], sira: 0, tur: 1, sureler: [] }; if (oz) setTimeout(() => modalAc(oz), 60); } break; }
