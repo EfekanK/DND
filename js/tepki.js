@@ -2347,8 +2347,7 @@ if (typeof ozHasarAt === 'function') {
     if (c && b && g && g !== once && OZ.suikast) {
       const s = hesapla(c.ch);
       if (s.altVar && s.altVar('rogue', 'assassin') && TP_SV(s, 'rogue') >= 17 && +g.toplam > 0) {
-        const kz = 8 + s.pb + s.mod.DEX;
-        ozEkle({ ad: `💀 Ölüm Darbesi${b.hedef.length ? ' → ' + b.hedef.join(', ') : ''}`, gid: 'g' + (++OZ.sayac), toplam: '+' + g.toplam, hasar: +g.toplam, hedef: b.hedef.slice(), detay: esc(`Hedef KZ ${kz} DAY kurtarması; başaramazsa ${g.toplam} ek hasar (toplam iki katı)`), kurtarma: { yet: 'CON', kz, yari: false, durumlar: [], buyu: 'Ölüm Darbesi' } });
+        g.detay = (g.detay || '') + `<br><button type="button" class="zp-at" data-olum="${esc(String(b.kaynakGid || g.kaynak || ''))}">💀 Ölüm Darbesi: hasarı iki katına çıkar</button> <small>(önce Sinsi Saldırı gibi ekleri ekleyin)</small>`; ozPanel();
       }
     }
     return r;
@@ -2670,3 +2669,15 @@ if (typeof ozAt === 'function') {
     return;
   }
 }; }
+
+/* Ölüm Darbesi düğmesi: bu saldırının tüm hasarını (ekler dahil) toplar; hedef DAY kurtarmasını başaramazsa bir kez daha uygulanır */
+document.addEventListener('click', e => {
+  const btn = e.target.closest && e.target.closest('[data-olum]'); if (!btn) return;
+  const c = tpBaglam(); if (!c) return; const s = hesapla(c.ch); const kay = btn.dataset.olum;
+  const L = OZ.gecmis.filter(x => x.kaynak === kay && typeof x.hasar === 'number' && x.hasar > 0 && !/Ölüm Darbesi/.test(x.ad));
+  const top = L.reduce((a, x) => a + x.hasar, 0); if (!top) return;
+  const hedef = (L.find(x => (x.hedef || []).length) || {}).hedef || OZ.hedefler.slice(); const kz = 8 + s.pb + s.mod.DEX;
+  OZ.gecmis.forEach(x => { if (x.detay) x.detay = String(x.detay).replace(/<br><button type="button" class="zp-at" data-olum="[^"]*">[^]*?<\/small>/, '<br><span class="zp-kullanildi">Ölüm Darbesi uygulandı ↓</span>'); });
+  const g = { ad: `💀 Ölüm Darbesi${hedef.length ? ' → ' + hedef.join(', ') : ''}`, gid: 'g' + (++OZ.sayac), toplam: '+' + top, hasar: top, hedef: hedef.slice(), detay: esc(`${L.map(x => x.ad.replace(/ → .*/, '') + ' ' + x.hasar).join(' + ')} = ${top} · hedef KZ ${kz} DAY kurtarması; başaramazsa ${top} ek hasar (toplam iki katı)`), kurtarma: { yet: 'CON', kz, yari: false, durumlar: [], buyu: 'Ölüm Darbesi' } };
+  ozEkle(g); if (c.kayit) c.kayit(g.ad, g);
+});
