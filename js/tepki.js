@@ -1936,7 +1936,7 @@ if (typeof ekoSifirla === 'function') { const _es2 = ekoSifirla; ekoSifirla = fu
 /* Yıkım okulu: Büyüyü Biçimlendir — alan büyüsünde müttefikleri çıkar */
 function heykelSor(c, ad, L) {
   const s = hesapla(c.ch); const bb = BUYU_BUL[ad] || {};
-  if (bb.okul !== 'Ev' || !(s.altVar && s.altVar('wizard', 'evocation')) || TP_SV(s, 'wizard') < 2) return L;
+  if (!OZ.heykel || bb.okul !== 'Ev' || !(s.altVar && s.altVar('wizard', 'evocation')) || TP_SV(s, 'wizard') < 2) return L;
   const ben = c.ch.ad || ''; const dost = L.filter(x => x === ben || tpOturumdaMi(x)); if (!dost.length) return L;
   const n = 1 + (bb.seviye || 0); const sec = [...dost.filter(x => x === ben), ...dost.filter(x => x !== ben)].slice(0, n);
   OZ._heykelNot = `🎯 Büyüyü Biçimlendir: ${sec.join(', ')} alandan korundu (hasar almaz)${dost.length > n ? ` · en fazla ${n} kişi korunabildi` : ''}`;
@@ -3171,3 +3171,11 @@ if (typeof tpOldurdu === 'function') { const _toB = tpOldurdu; tpOldurdu = funct
   const o = c.ch.oyun || {}; const kalan = o.canZari === '' || o.canZari == null ? s.toplamSeviye : +o.canZari;
   return _scpC.apply(this, arguments) + d('sc:canZari', `🎲 Can zarı harca <small>${kalan}/${s.toplamSeviye}</small>`, `Kısa dinlenmede: can zarını at + DAY kadar iyileş${tpHunerVar(s, 'durable') ? ' (Dayanıklı: en az 2×DAY)' : ''}`, kalan < 1);
 }; }
+
+/* Büyüyü Biçimlendir: varsayılan kapalı (alandaki herkes hasar alır); açılırsa sen ve müttefiklerin korunur */
+{ const _scpH3 = scPanelHTML; scPanelHTML = function (c, s, d) {
+  let h = _scpH3.apply(this, arguments);
+  if (s.altVar && s.altVar('wizard', 'evocation') && TP_SV(s, 'wizard') >= 2) h += d('sc:heykel', OZ.heykel ? '🎯 Büyüyü Biçimlendir: AÇIK' : '🎯 Büyüyü Biçimlendir: kapalı', 'Açıkken yıkım (evocation) büyülerinin alanındaki sen ve müttefiklerin (1 + büyü seviyesi kadar kişi) hasar almaz. Kapalıyken alandaki herkes kurtarma atar ve hasar alır.', false, !!OZ.heykel);
+  return h;
+}; }
+{ const _scyH3 = scYap; scYap = function (c, s, id) { if (id === 'heykel') { OZ.heykel = !OZ.heykel; ozPanel(); return; } return _scyH3.apply(this, arguments); }; }
