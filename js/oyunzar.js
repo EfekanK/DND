@@ -286,6 +286,7 @@ function ozHasarAt(gid) {
 function ozIsabetIsle(gid, sonuclar) {
   const g = OZ.gecmis.find(x => x.gid === gid); if (!g || !Array.isArray(sonuclar)) return;
   const b = OZ.bekleyen[gid];
+  g.isabetSonuc = sonuclar.map(s => ({ ad: s.ad, vurdu: !!s.vurdu, kurtarma: !!s.kurtarma }));
   const yazi = sonuclar.map(s => s.kurtarma ? `🎯 ${esc(s.ad)}: ${s.basari ? `<b class="zp-iska">kurtardı${s.yari ? ' (yarı hasar)' : ''}</b>` : `<b class="zp-vurdu">kurtaramadı${(s.durumlar || []).length ? ' → ' + s.durumlar.map(esc).join(', ') : ''}</b>`}` : `🎯 ${esc(s.ad)}: ${s.vurdu ? `<b class="zp-vurdu">İSABET${s.kritik ? ' — KRİTİK' : ''}</b>` : '<b class="zp-iska">ISKA</b>'}`).join(' · ');
   g.detay = g.detay.replace(' — DM atıyor…', '');
   if (b && sonuclar.some(s => s.kritik)) { b.kritik = true; g.detay = g.detay.replace('🎲 Hasar at</button>', '🎲 Hasar at (kritik)</button>'); }

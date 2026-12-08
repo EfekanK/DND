@@ -447,7 +447,7 @@ function hesapla(ch) {
     s.manevralar = s.manevraSayi ? (ch.manevralar || []).filter(id => MANEVRALAR[id]).slice(0, s.manevraSayi) : [];
     if (s.manevraSayi) {
       const zr = (s.kaynaklar.find(r => r.id === 'ustunluk' || r.id === 'ustunlukH') || {}).not || 'd8';
-      s.ozellikler.push({ baslik: `Savaş Manevraları (${s.manevralar.length}/${s.manevraSayi} · KZ ${s.manevraKZ} · üstünlük zarı ${zr})`, liste: s.manevralar.length ? s.manevralar.map(id => ({ ad: MANEVRALAR[id].ad, aciklama: MANEVRALAR[id].aciklama })) : [{ ad: 'Henüz seçilmedi', aciklama: `Karakter oluşturucuda Sınıf bölümünden ${s.manevraSayi} manevra seçin.` }] });
+      s.ozellikler.push({ baslik: `Savaş Manevraları (${s.manevralar.length}/${s.manevraSayi} manevra seçili · KZ ${s.manevraKZ} · üstünlük zarı ${zr})`, liste: s.manevralar.length ? s.manevralar.map(id => ({ ad: MANEVRALAR[id].ad, aciklama: MANEVRALAR[id].aciklama })) : [{ ad: 'Henüz seçilmedi', aciklama: `Karakter oluşturucuda Sınıf bölümünden ${s.manevraSayi} manevra seçin.` }] });
     }
   }
   /* ---- sınıf / alt sınıf seçimleri (totem, çağrılar, metabüyü…) */

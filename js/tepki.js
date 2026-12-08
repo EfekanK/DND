@@ -1555,6 +1555,14 @@ document.addEventListener('click', e => {
 function manevraYap(c, s, r, id, hedef, kalanYazi) {
   const M = MANEVRALAR[id]; const kz = s.manevraKZ || 8;
   const hedefGerek = ['kurtarma', 'hasar', 'supur'].includes(M.tur) && id !== 'lunging' && id !== 'feinting';
+  if (hedefGerek) {
+    /* bu manevralar saldırı İSABET ettikten sonra kullanılır: son saldırıya bak */
+    const son = (OZ.gecmis || []).find(x => x.saldiri && typeof x.saldiri.toplam === 'number');
+    const vuranlar = son && son.isabetSonuc ? son.isabetSonuc.filter(s => s.vurdu).map(s => s.ad) : null;
+    if (!son) { if (!confirm(`${M.kisa}: bu manevra silah saldırın İSABET ettikten sonra kullanılır.\nÖnce saldırını yap; isabet ederse manevrayı seç.\n\nYine de şimdi kullanılsın mı?`)) return; }
+    else if (vuranlar && !vuranlar.length) { if (!confirm(`${M.kisa}: son saldırın ISKALADI, bu manevra yalnızca isabet edince kullanılır (üstünlük zarı boşa gider).\n\nYine de kullanılsın mı?`)) return; }
+    else if (!hedef.length && M.tur !== 'supur') hedef = (vuranlar || son.hedef || []).slice(0, 1);
+  }
   if (hedefGerek && !hedef.length && !confirm(`${M.kisa}: hedef seçilmedi. Zar atılsın, hasarı DM elle mi uygulasın?`)) return;
   if (M.tur === 'supur' && hedef.length < 1) { alert('Süpürme: hasar alacak İKİNCİ yaratığı hedef olarak seçin.'); return; }
   if (!ykHarca(c, r)) { alert('Üstünlük zarın kalmadı (kısa dinlenmede yenilenir).'); return; }
