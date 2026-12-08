@@ -733,3 +733,18 @@ span.eko-k { cursor: default; }
   .sv-harita-buyut span { background: rgba(20,18,14,.75); color: #fff; font-size: 12px; border-radius: 6px; padding: 2px 8px; }
   body.onizleme.savas.sv-harita-mini #zar-panel { top: 240px; }
 }
+/* "Sıramı bitirdim" zar panelinde / eylem çubuğunda zaten var: oyun sayfasında alttaki şeritte tekrar gösterme */
+body.onizleme #es-serit [data-es="siraBitti"] { display: none; }
+/* masa kaydı zar panelinde (js/savas.js): alttaki şeritte tekrar gösterme */
+body.onizleme #es-serit [data-es="masa"], body.onizleme #es-serit .es-masa { display: none; }
+.zp-masa { margin: 6px; border: 1px solid #e3d8c3; border-radius: 8px; background: #fbf7ef; }
+.zp-masa summary { cursor: pointer; padding: 5px 8px; font-weight: 600; color: #5a4a37; }
+.zp-masa summary small { font-weight: 400; color: #8a7a63; }
+.zp-masa .es-masa { margin: 0; padding: 0 8px 4px; max-height: calc(40vh / var(--olcek, 1)); }
+.zp-masa .zp-ust { display: flex; justify-content: space-between; gap: 6px; }
+.zp-masa .es-toplam { font-weight: 700; color: #8b1e1e; }
+/* geniş ekran oyun sayfası: sıra, harita ve durumlar zaten üst şeritte / mini haritada */
+@media screen and (min-width: 1200px) {
+  body.onizleme #es-serit [data-es="harita"], body.onizleme #es-serit .es-ini, body.onizleme #es-serit .es-durumlar { display: none; }
+  body.onizleme #es-serit:not(:has([data-es="defter"], .es-oy)) { display: none; }
+}

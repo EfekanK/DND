@@ -849,6 +849,19 @@ html.koyu body.onizleme.savas #hr-oy.mini {
   border: 1px solid hsl(38, 14%, 37.9%);
 }
 }
+html.koyu .zp-masa {
+  border: 1px solid hsl(39, 14.5%, 29.5%);
+  background: hsl(40, 27%, 14.2%);
+}
+html.koyu .zp-masa summary {
+  color: hsl(33, 21.7%, 80.2%);
+}
+html.koyu .zp-masa summary small {
+  color: hsl(35, 14.8%, 72.1%);
+}
+html.koyu .zp-masa .es-toplam {
+  color: hsl(0, 58%, 78.1%);
+}
 
 /* ---- css/dm.css */
 html.koyu body.dm {

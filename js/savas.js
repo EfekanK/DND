@@ -114,7 +114,7 @@ function svGrup(c, s) {
 function svCiz() {
   SV.bekle = 0;
   let bar = document.getElementById('savas-bar');
-  if (!svAcik() || !document.body.classList.contains('onizleme')) { if (bar) bar.innerHTML = ''; svSiraCiz(); return; }
+  if (!svAcik() || !document.body.classList.contains('onizleme')) { if (bar) bar.innerHTML = ''; svSiraCiz(); svHarita(); return; }
   const c = typeof tpBaglam === 'function' && tpBaglam(); const sayfa = document.getElementById('sayfa');
   if (!c || !sayfa) return;
   if (!bar) { bar = document.createElement('div'); bar.id = 'savas-bar'; document.body.appendChild(bar); }
@@ -144,13 +144,11 @@ function svCiz() {
     </div>`;
   const yeni = bar.querySelector('.sv-gruplar'); if (yeni) yeni.scrollLeft = sx;
   document.documentElement.style.setProperty('--sv-bar-h', bar.offsetHeight + 'px');
-  svSiraCiz();
+  svSiraCiz(); svHarita();
 }
 function svPlanla() { if (!svAcik() || SV.bekle) return; SV.bekle = requestAnimationFrame(svCiz); }
 function svAyarla(acik) {
   document.body.classList.toggle('savas', acik);
-  try { localStorage.setItem(SV.anahtar, acik ? '1' : '0'); } catch (e) { /* yok */ }
-  const d = document.getElementById('savas-dugme'); if (d) { d.textContent = acik ? '📄 Sayfa görünümü' : '⚔ Savaş görünümü'; d.classList.toggle('ana', !acik); }
   if (acik) svCiz(); else { const b = document.getElementById('savas-bar'); if (b) b.innerHTML = ''; svSiraCiz(); }
   svHarita();
 }
@@ -196,8 +194,26 @@ if (typeof hrOyAc === 'function' && typeof hrOyKapat === 'function') {
   };
 }
 
+/* ---------- masa kaydı (herkesin atışları) zar panelinin altında */
+function svMasaListe() {
+  const L = (typeof ES !== 'undefined' && ES.masa) || [];
+  return L.map(x => `<li class="${x.nat === 20 ? 'nat20' : x.nat === 1 ? 'nat1' : ''}"><div class="zp-ust"><span><b>${esc(x.kim)}</b> · ${esc(x.ne)}</span><span class="es-toplam">${esc(x.toplam)}</span></div>${x.detay ? `<small>${esc(x.detay)}</small>` : ''}</li>`).join('') || '<li><small>Henüz atış yok.</small></li>';
+}
+function svMasa(p) {
+  p = p || document.getElementById('zar-panel'); if (!p) return;
+  const bagli = typeof ES !== 'undefined' && (ES.durum === 'acik' || (ES.masa || []).length);
+  let d = p.querySelector('.zp-masa');
+  if (!bagli) { if (d) d.remove(); return; }
+  if (!d) {
+    d = document.createElement('details'); d.className = 'zp-masa'; d.open = !!SV.masaAcik;
+    d.addEventListener('toggle', () => { SV.masaAcik = d.open; });
+    p.appendChild(d);
+  }
+  d.innerHTML = `<summary>🎲 Masa kaydı <small>(${(ES.masa || []).length}) · herkesin atışları</small></summary><ul class="es-masa">${svMasaListe()}</ul>`;
+}
+if (typeof esArayuz === 'function') { const _ea = esArayuz; esArayuz = function () { const r = _ea.apply(this, arguments); svMasa(); return r; }; }
 if (typeof esIniYan === 'function') { const _ey = esIniYan; esIniYan = function () { const r = _ey.apply(this, arguments); svSiraCiz(); svHarita(); return r; }; }
-{ const _op = ozPanel; ozPanel = function () { const p = _op.apply(this, arguments); svPlanla(); return p; }; }
+{ const _op = ozPanel; ozPanel = function () { const p = _op.apply(this, arguments); svMasa(p); svPlanla(); return p; }; }
 
 document.addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('[data-sv-eylem]'); if (!t) return;
@@ -212,12 +228,7 @@ document.addEventListener('wheel', e => {
 window.addEventListener('resize', () => { svHarita(); if (svAcik()) { const b = document.getElementById('savas-bar'); if (b) document.documentElement.style.setProperty('--sv-bar-h', b.offsetHeight + 'px'); } });
 
 (function svKur() {
-  const arac = document.getElementById('onizleme-araclar'); if (!arac) return;
-  const d = document.createElement('button');
-  d.type = 'button'; d.className = 'dugme'; d.id = 'savas-dugme';
-  d.title = 'Geniş ekranda oyun düzeni: altta eylem çubuğu, sağda zar kaydı';
-  d.addEventListener('click', () => svAyarla(!svAcik()));
-  arac.insertBefore(d, arac.children[1] || null);
-  let acik = false; try { acik = localStorage.getItem(SV.anahtar) === '1'; } catch (e) { /* yok */ }
-  svAyarla(acik);
+  // ayrı bir "savaş görünümü" düğmesi yok: geniş ekranda (1200 px+) oyun sayfası hep bu düzende açılır
+  try { localStorage.removeItem(SV.anahtar); } catch (e) { /* yok */ }
+  svAyarla(true);
 })();
