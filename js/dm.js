@@ -658,7 +658,8 @@ function karsilasmaHTML() {
     <section class="dm-arac ekle">
       <b>Yaratık ekle:</b> <select id="k-yaratik">${gruplar}</select> <input type="number" id="k-adet" value="1" min="1" max="30" title="Adet">
       <button class="dugme" data-eylem="kEkle">Ekle</button>
-      <button class="dugme" data-eylem="kInidenAl" title="İnisiyatif listesindeki yaratıkları karşılaşmaya al">⚔ İnisiyatiften al</button>
+      <button class="dugme ana" data-eylem="kIniyeEkle"${K.liste.length ? '' : ' disabled'} title="Karşılaşma listesindeki yaratıkları savaşa (inisiyatife) ekler">⚔ Hepsini inisiyatife ekle</button>
+      <button class="dugme" data-eylem="kInidenAl" title="Savaştaki (inisiyatifteki) canavarları karşılaşma listesine kopyalar: zorluğu ve TP'yi hesaplamak için">⇦ Savaştakileri listeye kopyala</button>
       <button class="dugme" data-eylem="kTemizle">Temizle</button>
     </section>
     <table class="ini-tablo"><thead><tr><th>Yaratık</th><th>Zorluk</th><th>TP</th><th>Adet</th><th>Toplam</th><th></th></tr></thead>
@@ -808,9 +809,11 @@ document.addEventListener('click', e => {
     case 'kOto': otoKarsilasma(); break;
     case 'kInidenAl': {
       const say = {};
-      dm.ini.liste.filter(x => x.yad && yaratikBul(x.yad)).forEach(x => (say[x.yad] = (say[x.yad] || 0) + 1));
-      dm.karsilasma.liste = Object.entries(say).map(([yad, adet]) => ({ yad, adet }));
-      if (!dm.karsilasma.liste.length) alert('İnisiyatif listesinde hazır/özel yaratık yok.');
+      dm.ini.liste.filter(x => !x.kid).forEach(x => { const yad = x.yad && yaratikBul(x.yad) ? x.yad : (yaratikBul(String(x.ad).replace(/\s+\d+$/, '')) || {}).ad; if (yad) say[yad] = (say[yad] || 0) + 1; });
+      const L = Object.entries(say).map(([yad, adet]) => ({ yad, adet }));
+      if (!L.length) { alert('İnisiyatif listesinde Yaratıklar listesinden tanınan bir canavar yok, karşılaşma listesi değiştirilmedi.\n\nBu düğme savaştaki canavarları karşılaşma listesine kopyalar. Karşılaşma listesindeki yaratıkları savaşa sokmak için "⚔ Hepsini inisiyatife ekle" düğmesini kullanın.'); break; }
+      if (dm.karsilasma.liste.length && !confirm('Karşılaşma listesi, inisiyatifteki canavarlarla değiştirilsin mi?')) break;
+      dm.karsilasma.liste = L;
       break;
     }
     case 'kIniyeEkle': {
