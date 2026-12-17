@@ -503,10 +503,13 @@ DM PANELİ
     ⚡ FIRSAT SALDIRISI: haritada bir oyuncu canavarın yanından uzaklaşınca kayda "⚔ Fırsat
     saldırısı yap" düğmesi düşer (Geri Çekilme yaptıysa yok sayın); basınca canavarın ilk yakın
     dövüş saldırısı atılır.
-    CANAVAR CANI: "Canavar canını göster" (oturum penceresi ya da Harita sekmesi) açıkken
+    CANAVAR CANI: "Canavar canını göster" (oturum penceresi ya da Savaş Masası > Harita araçları) açıkken
     oyuncular canavarların CP'sini sayı ve çubuk olarak görür; kapalıyken yalnızca sağlam /
     yaralı / ağır yaralı.
-  * Harita sekmesi (🗺): "Harita resmi yükle" ile bir resim seçin (2000 px'e küçültülüp bu
+  * SAVAŞ MASASI (🎯): harita ortada, solda inisiyatif listesi ve sıradaki yaratığın paneli. Listedeki
+    satıra ya da haritadaki jetona tıklayınca o kişi hedef olur (tekrar tıklayınca kalkar). Jeton
+    boyutu, canavar gizleme ve kalıcı alanlar haritanın altındaki "Jetonlar ve alanlar" bölümünde.
+  * Savaş Masası sekmesi (🎯), "Harita araçları": "Harita resmi yükle" ile bir resim seçin (2000 px'e küçültülüp bu
     tarayıcıda saklanır) ya da boş ızgara kullanın. "Kare (px)" ve "Kaydır X / Y" ile ızgarayı
     resimdeki karelere oturtun. İnisiyatifteki her kayıt jeton olur (canavar kırmızı, oyuncu
     mavi, sıradaki sarı halkalı; Büyük yaratık 2×2, Devasa 3×3 kare); inisiyatif boşsa gruptaki

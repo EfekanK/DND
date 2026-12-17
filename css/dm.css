@@ -300,7 +300,9 @@ span.sb-yuva { cursor: default; }
 .masa-alt { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .masa-sp { margin: 0; }
 .masa .hr-duzen { grid-template-columns: 1fr; }
-.masa .hr-yan { display: none; }
+.masa .hr-duzen > .hr-yan { display: none; }
+.masa-yan { max-height: none; margin-top: 8px; }
+.masa-jetonlar { margin-top: 10px; }
 .masa .hr-yer { height: calc(calc(100vh / var(--olcek, 1)) - 150px); }
 .masa-araclar { margin-top: 10px; }
 .masa-araclar .hr-arac { margin: 8px 0 0; }

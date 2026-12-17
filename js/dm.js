@@ -680,6 +680,7 @@ function karsilasmaHTML() {
 /* ------------------------------------------------------------ ÇİZİM */
 function ciz() {
   if (dm.sekme === 'karsilasma') dm.sekme = 'inisiyatif'; // eski kayıtlar: iki sekme birleşti
+  if (dm.sekme === 'harita') dm.sekme = 'masa'; // Harita sekmesi Savaş Masası'na taşındı
   document.querySelectorAll('[data-sekme]').forEach(b => b.classList.toggle('aktif', b.dataset.sekme === dm.sekme));
   const ic = document.getElementById('icerik');
   ic.innerHTML = dm.sekme === 'masa' && typeof masaHTML === 'function' ? masaHTML() : dm.sekme === 'grup' ? grupHTML() : dm.sekme === 'inisiyatif' ? savasHTML() : dm.sekme === 'harita' && typeof haritaDmHTML === 'function' ? haritaDmHTML() : dm.sekme === 'yaratik' ? yaratikHTML() : dm.sekme === 'karsilasma' ? karsilasmaHTML() : dm.sekme === 'araclar' ? araclarHTML() : dm.sekme === 'defter' ? defterHTML() : zarHTML();
@@ -1129,7 +1130,9 @@ function masaHTML() {
   const L = dm.ini.liste; const sec = dm.ini.sonHedef || '';
   const hr = typeof haritaDmHTML === 'function' ? haritaDmHTML() : '<p class="bilgi">Harita yüklenemedi.</p>';
   const i = hr.indexOf('<div class="hr-duzen">');
-  const araclar = i > 0 ? hr.slice(0, i) : ''; const harita = i > 0 ? hr.slice(i) : hr;
+  const araclar = i > 0 ? hr.slice(0, i) : ''; let harita = i > 0 ? hr.slice(i) : hr;
+  const a0 = harita.indexOf('<aside class="hr-yan">'), a1 = harita.lastIndexOf('</aside>'); let yan = '';
+  if (a0 >= 0 && a1 > a0) { yan = harita.slice(a0 + '<aside class="hr-yan">'.length, a1); harita = harita.slice(0, a0) + harita.slice(a1 + '</aside>'.length); }
   const satir = L.map((x, j) => {
     let cp = 0, mx = 0;
     if (x.kid) { const k = kBul(x.kid); if (k) { const s = hesaplaK(k); cp = mevcutHP(k, s); mx = s.hp; } }
@@ -1150,7 +1153,7 @@ function masaHTML() {
       </section>
       ${L.length ? `<section class="dm-arac sp masa-sp">${siradakiPanel()}</section>` : ''}
     </aside>
-    <div class="masa-orta">${harita}<details class="dm-katlanir masa-araclar"${dm.masaAracAcik ? ' open' : ''}><summary>🛠 Harita araçları (resim, ızgara, işaretler)</summary>${araclar}</details></div>
+    <div class="masa-orta">${harita}<details class="dm-katlanir masa-jetonlar"${dm.masaJetonAcik ? ' open' : ''}><summary>👥 Jetonlar ve alanlar (boyut, gizleme, kalıcı alanlar)</summary><div class="hr-yan masa-yan">${yan}</div></details><details class="dm-katlanir masa-araclar"${dm.masaAracAcik ? ' open' : ''}><summary>🛠 Harita araçları (resim, ızgara, işaretler)</summary>${araclar}</details></div>
   </div>`;
 }
 document.addEventListener('click', e => {
@@ -1159,4 +1162,21 @@ document.addEventListener('click', e => {
   const g = e.target.closest && e.target.closest('[data-sekme-git]');
   if (g) { dm.sekme = g.dataset.sekmeGit; ciz(); }
 });
-document.addEventListener('toggle', e => { if (e.target && e.target.classList && e.target.classList.contains('masa-araclar')) dm.masaAracAcik = e.target.open; }, true);
+document.addEventListener('toggle', e => { const c = e.target && e.target.classList; if (!c) return; if (c.contains('masa-araclar')) dm.masaAracAcik = e.target.open; if (c.contains('masa-jetonlar')) dm.masaJetonAcik = e.target.open; }, true);
+/* masada haritadaki jetona tıklayınca hedef seçilir (tekrar tıklayınca kaldırılır) */
+function masaHedefV(ad) {
+  const x = dm.ini.liste.find(z => z.ad === ad);
+  if (x) return x.kid ? 'k:' + x.kid : 'm:' + x.ad;
+  const k = dm.karakterler.find(z => z.ch && z.ch.ad === ad); return k ? 'k:' + k.id : '';
+}
+document.addEventListener('DOMContentLoaded', () => {
+  if (typeof hrDmSec !== 'undefined') hrDmSec.tikla = j => {
+    if (dm.sekme !== 'masa') return; const v = masaHedefV(j.ad); if (!v) return;
+    dm.ini.sonHedef = dm.ini.sonHedef === v ? '' : v; ciz();
+  };
+  if (typeof hrDmVeri === 'function') { const _hdv = hrDmVeri; hrDmVeri = function () {
+    const r = _hdv.apply(this, arguments);
+    if (dm.sekme === 'masa' && dm.ini.sonHedef && r && Array.isArray(r.jetonlar)) r.jetonlar = r.jetonlar.map(j => masaHedefV(j.ad) === dm.ini.sonHedef ? Object.assign({}, j, { hedef: true }) : j);
+    return r;
+  }; }
+});

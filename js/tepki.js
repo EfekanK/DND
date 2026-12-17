@@ -1446,9 +1446,9 @@ function tpDmAlan() {
   const B = dm.ini.spB || {}; const ad = String(B.ad || '').trim(); const A = alanBilgi(ad);
   if (!A) { alert('Bu büyünün alanı tanınmadı.'); return; }
   const x = dm.ini.liste[dm.ini.sira];
-  const masada = dm.sekme === 'masa'; if (!masada) dm.sekme = 'harita'; ciz();
+  const masada = dm.sekme === 'masa'; dm.sekme = 'masa'; ciz();
   setTimeout(() => {
-    if (!HR.dmKok) { alert('Önce Harita sekmesinde bir harita açın.'); return; }
+    if (!HR.dmKok) { alert('Önce Savaş Masası sekmesinde bir harita açın.'); return; }
     const kay = x && (HR.dmKok._d.jetonlar || []).some(j => j.ad === x.ad) ? x.ad : null;
     if (!kay && (A.kendi || A.sekil === 'koni' || A.sekil === 'cizgi')) alert(`${x ? x.ad : 'Sıradaki'} haritada jeton olarak yok; şablon tıkladığınız yere göre çizilecek.`);
     hrSablonBaslat(HR.dmKok, Object.assign({ ad, kaynak: kay, menzil: kay ? mzBuyuMenzil(ad) : null, bitir: (adlar, r) => {
