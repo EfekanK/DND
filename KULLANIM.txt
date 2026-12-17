@@ -92,7 +92,7 @@ ALAN BÜYÜLERİ HARİTADA
   Hasar veren alanlarda (Spirit Guardians, Moonbeam, Cloud of Daggers, Cloudkill...)
   içinde turuna başlayan ya da alana giren yaratık kurtarmasını atar ve hasarı alır
   (turda bir kez). DM de canavarın büyüsünü "alan" düğmesiyle haritada yerleştirir.
-  Haritadaki alanların listesi Harita ve Savaş sekmelerinde, ✕ ile kaldırılır.
+  Haritadaki alanların listesi Savaş Masası'nda (sıradaki yaratık paneli ve "Jetonlar ve alanlar" bölümü), ✕ ile kaldırılır.
   Canavar konsantrasyon büyüsü yapınca hasar aldıkça konsantrasyon kurtarması otomatik
   atılır. DM "↩ Geri çekil" ile canavarın fırsat saldırısı tetiklememesini sağlar
   (Nöbetçi yine saldırabilir); oyuncunun Geri Çekilme'si de otomatik sayılır.
@@ -487,7 +487,7 @@ DM PANELİ
     "⬆ Seviye atlayabilir" rozeti çıkar (seviyeyi oyuncu kendi programında atlar).
   * Üst araçlar: grup inisiyatifi, herkese aynı beceri/kurtarma zarı (ör. Algı), herkese kısa/uzun
     dinlenme, tümünü indir.
-  * Savaş sekmesi (karşılaşma ve inisiyatif tek sayfada): üstteki katlanır "⚖ Karşılaşma
+  * Savaş Masası > "📋 Hazırlık" bölümü (karşılaşma ve inisiyatif): içindeki katlanır "⚖ Karşılaşma
     hazırla" bölümünde karşılaşma kurulur, altında inisiyatif listesi vardır. Canavar/NPC ekleme (CP "2d6" gibi zar olabilir, adet seçilebilir),
     sıralı liste, "Sıradaki" ile tur takibi, canavar CP'si ve not alanı.
     ✨ BÜYÜ: sıradaki yaratığın panelinde büyü adı (İngilizce, listeden), seviye, KZ ve saldırı
@@ -506,9 +506,11 @@ DM PANELİ
     CANAVAR CANI: "Canavar canını göster" (oturum penceresi ya da Savaş Masası > Harita araçları) açıkken
     oyuncular canavarların CP'sini sayı ve çubuk olarak görür; kapalıyken yalnızca sağlam /
     yaralı / ağır yaralı.
-  * SAVAŞ MASASI (🎯): harita ortada, solda inisiyatif listesi ve sıradaki yaratığın paneli. Listedeki
+  * SAVAŞ MASASI (⚔): eski Savaş ve Harita sekmeleri burada birleşti. Harita ortada, solda inisiyatif listesi ve sıradaki yaratığın paneli. Listedeki
     satıra ya da haritadaki jetona tıklayınca o kişi hedef olur (tekrar tıklayınca kalkar). Jeton
     boyutu, canavar gizleme ve kalıcı alanlar haritanın altındaki "Jetonlar ve alanlar" bölümünde.
+    Karşılaşma hazırlama, canavar ekleme ve ayrıntılı inisiyatif tablosu haritanın üstündeki
+    "📋 Hazırlık" bölümünde (liste boşken açık gelir).
   * Savaş Masası sekmesi (🎯), "Harita araçları": "Harita resmi yükle" ile bir resim seçin (2000 px'e küçültülüp bu
     tarayıcıda saklanır) ya da boş ızgara kullanın. "Kare (px)" ve "Kaydır X / Y" ile ızgarayı
     resimdeki karelere oturtun. İnisiyatifteki her kayıt jeton olur (canavar kırmızı, oyuncu
@@ -523,7 +525,7 @@ DM PANELİ
     varsayılan olarak gizli) işareti yalnızca siz görürsünüz. İşaretin üstüne gelince kısa
     kural notu çıkar. JETON BOYUTU: Jetonlar listesinde −/+ ile Minik'ten Muazzam'a kadar
     boyut değişir (Enlarge/Reduce, Polymorph...).
-    TUR KURALLARI: Savaş sekmesindeki "Tur kuralları" (ve oturum panelindeki "Tur kurallarını
+    TUR KURALLARI: Savaş Masası > Hazırlık bölümündeki "Tur kuralları" (ve oturum panelindeki "Tur kurallarını
     uygula") işaretliyken oyuncular sırası gelmeden ya da eylemi / bonusu / hareketi bitince
     saldıramaz, büyü yapamaz, yürüyemez; tepkiler sıra dışında da kullanılabilir. Serbest
     oynamak için işareti kaldırın.
@@ -545,7 +547,7 @@ DM PANELİ
     SÜRELİ DURUM: hedef, durum (Korkmuş, Sersemlemiş...) ve tur sayısı seçip "Ekle". Durum
     hedefe işlenir; o kadar tur sonra, başladığı yaratığın sırası gelince kendiliğinden kalkar
     ve kayda yazılır. Etkin durumlar listede kalan turlarıyla görünür.
-  * Karşılaşma hazırla (Savaş sekmesinin üstü): yaratıkları ve adetlerini seçin; grubun seviyesine göre zorluk
+  * Karşılaşma hazırla (Savaş Masası > Hazırlık): yaratıkları ve adetlerini seçin; grubun seviyesine göre zorluk
     (Kolay / Orta / Zor / Ölümcül) çubukla gösterilir (kalabalık gruplar çarpanla hesaplanır).
     "İnisiyatiften al" ile listedeki canavarlar alınır, "Hepsini inisiyatife ekle" ile savaş
     başlar. "Karşılaşma bitti" yaratıkların TP'sini oyunculara bölüştürür; "Elle TP" ile

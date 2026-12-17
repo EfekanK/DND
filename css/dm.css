@@ -303,6 +303,8 @@ span.sb-yuva { cursor: default; }
 .masa .hr-duzen > .hr-yan { display: none; }
 .masa-yan { max-height: none; margin-top: 8px; }
 .masa-jetonlar { margin-top: 10px; }
+.masa-ayrinti { margin-bottom: 10px; }
+.masa-ayrinti[open] > summary { margin-bottom: 8px; }
 .masa .hr-yer { height: calc(calc(100vh / var(--olcek, 1)) - 150px); }
 .masa-araclar { margin-top: 10px; }
 .masa-araclar .hr-arac { margin: 8px 0 0; }

@@ -377,7 +377,7 @@ function iniHTML() {
       <input id="m-hp" placeholder="CP (ör. 7 veya 2d6)"> <input id="m-zs" type="number" placeholder="ZS"> <input id="m-adet" type="number" value="1" min="1" max="20" title="Adet">
       <button class="dugme" data-eylem="canavarEkle">Ekle ve inisiyatif at</button>
     </section>
-    ${dm.ini.liste.length ? `<section class="dm-arac sp">${siradakiPanel()}</section>` : ''}
+    ${dm.ini.liste.length && !dm._spGizle ? `<section class="dm-arac sp">${siradakiPanel()}</section>` : ''}
     <table class="ini-tablo"><thead><tr><th></th><th>İnis.</th><th>Ad</th><th>ZS</th><th>CP</th><th>Hasar</th><th>Not</th><th></th></tr></thead><tbody>${satirlar || '<tr><td colspan="8" class="dm-bos-hucre">Liste boş. Oyuncuları ekleyip inisiyatif atın veya canavar ekleyin.</td></tr>'}</tbody></table>`;
 }
 
@@ -680,7 +680,7 @@ function karsilasmaHTML() {
 /* ------------------------------------------------------------ ÇİZİM */
 function ciz() {
   if (dm.sekme === 'karsilasma') dm.sekme = 'inisiyatif'; // eski kayıtlar: iki sekme birleşti
-  if (dm.sekme === 'harita') dm.sekme = 'masa'; // Harita sekmesi Savaş Masası'na taşındı
+  if (dm.sekme === 'harita' || dm.sekme === 'inisiyatif') dm.sekme = 'masa'; // Harita ve Savaş sekmeleri Savaş Masası'na taşındı
   document.querySelectorAll('[data-sekme]').forEach(b => b.classList.toggle('aktif', b.dataset.sekme === dm.sekme));
   const ic = document.getElementById('icerik');
   ic.innerHTML = dm.sekme === 'masa' && typeof masaHTML === 'function' ? masaHTML() : dm.sekme === 'grup' ? grupHTML() : dm.sekme === 'inisiyatif' ? savasHTML() : dm.sekme === 'harita' && typeof haritaDmHTML === 'function' ? haritaDmHTML() : dm.sekme === 'yaratik' ? yaratikHTML() : dm.sekme === 'karsilasma' ? karsilasmaHTML() : dm.sekme === 'araclar' ? araclarHTML() : dm.sekme === 'defter' ? defterHTML() : zarHTML();
@@ -1148,12 +1148,12 @@ function masaHTML() {
     <aside class="masa-sol">
       <section class="masa-kutu">
         <div class="masa-ust"><b>⚔ Tur ${dm.ini.tur || 1}</b><span><button class="dugme kucuk" data-eylem="iniOnceki" title="Önceki sıra">◀</button> <button class="dugme ana kucuk" data-eylem="iniSonraki">Sıradaki ▶</button></span></div>
-        ${L.length ? `<ol class="masa-ini">${satir}</ol>` : '<p class="bilgi">İnisiyatif listesi boş. ⚔ Savaş sekmesinden yaratık ekleyip inisiyatif atın.</p>'}
-        <div class="masa-alt"><button class="dugme kucuk" data-eylem="grupIni">⚔ Oyuncu inisiyatifi</button> <button class="dugme kucuk" data-sekme-git="inisiyatif" title="Ayrıntılı tablo, canavar ekleme, karşılaşma">📋 Ayrıntılı liste</button></div>
+        ${L.length ? `<ol class="masa-ini">${satir}</ol>` : '<p class="bilgi">İnisiyatif listesi boş. Ortadaki «📋 Hazırlık» bölümünden yaratık ekleyip inisiyatif atın.</p>'}
+        <div class="masa-alt"><button class="dugme kucuk" data-eylem="grupIni">⚔ Oyuncu inisiyatifi</button> <button class="dugme kucuk" data-masa-ayrinti title="Karşılaşma hazırla, canavar ekle, ayrıntılı tablo">📋 Hazırlık / ayrıntılı liste</button></div>
       </section>
       ${L.length ? `<section class="dm-arac sp masa-sp">${siradakiPanel()}</section>` : ''}
     </aside>
-    <div class="masa-orta">${harita}<details class="dm-katlanir masa-jetonlar"${dm.masaJetonAcik ? ' open' : ''}><summary>👥 Jetonlar ve alanlar (boyut, gizleme, kalıcı alanlar)</summary><div class="hr-yan masa-yan">${yan}</div></details><details class="dm-katlanir masa-araclar"${dm.masaAracAcik ? ' open' : ''}><summary>🛠 Harita araçları (resim, ızgara, işaretler)</summary>${araclar}</details></div>
+    <div class="masa-orta"><details class="dm-katlanir masa-ayrinti" id="masa-ayrinti"${(dm.masaAyrintiAcik ?? !L.length) ? ' open' : ''}><summary>📋 Hazırlık: karşılaşma, canavar ekle, ayrıntılı inisiyatif tablosu</summary>${(() => { dm._spGizle = true; try { return savasHTML(); } finally { dm._spGizle = false; } })()}</details>${harita}<details class="dm-katlanir masa-jetonlar"${dm.masaJetonAcik ? ' open' : ''}><summary>👥 Jetonlar ve alanlar (boyut, gizleme, kalıcı alanlar)</summary><div class="hr-yan masa-yan">${yan}</div></details><details class="dm-katlanir masa-araclar"${dm.masaAracAcik ? ' open' : ''}><summary>🛠 Harita araçları (resim, ızgara, işaretler)</summary>${araclar}</details></div>
   </div>`;
 }
 document.addEventListener('click', e => {
@@ -1162,7 +1162,8 @@ document.addEventListener('click', e => {
   const g = e.target.closest && e.target.closest('[data-sekme-git]');
   if (g) { dm.sekme = g.dataset.sekmeGit; ciz(); }
 });
-document.addEventListener('toggle', e => { const c = e.target && e.target.classList; if (!c) return; if (c.contains('masa-araclar')) dm.masaAracAcik = e.target.open; if (c.contains('masa-jetonlar')) dm.masaJetonAcik = e.target.open; }, true);
+document.addEventListener('toggle', e => { const c = e.target && e.target.classList; if (!c) return; if (c.contains('masa-araclar')) dm.masaAracAcik = e.target.open; if (c.contains('masa-jetonlar')) dm.masaJetonAcik = e.target.open; if (c.contains('masa-ayrinti')) dm.masaAyrintiAcik = e.target.open; }, true);
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-masa-ayrinti]'); if (!b) return; dm.masaAyrintiAcik = true; const d0 = document.getElementById('masa-ayrinti'); if (d0) { d0.open = true; d0.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
 /* masada haritadaki jetona tıklayınca hedef seçilir (tekrar tıklayınca kaldırılır) */
 function masaHedefV(ad) {
   const x = dm.ini.liste.find(z => z.ad === ad);
