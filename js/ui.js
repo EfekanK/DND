@@ -48,7 +48,7 @@ function kutuphaneHTML() {
     let ozet = '';
     try { const c = Object.assign(yeniKarakter(), g.ch), s = hesapla(c); ozet = `${s.alt.ad || s.irk.ad} ${sinifYazi(s)}`; } catch (e) { ozet = '?'; }
     const aktif = g.id === aktifId && !kayitKapali;
-    return `<li class="kt-satir${aktif ? ' aktif' : ''}"><div><b>${esc(g.ch.ad || 'Adsız karakter')}</b><small>${esc(ozet)}${g.guncel ? ' · ' + new Date(g.guncel).toLocaleDateString('tr-TR') : ''}</small></div>
+    return `<li class="kt-satir${aktif ? ' aktif' : ''}">${typeof portreHTML === 'function' ? portreHTML(g.ch) : ''}<div class="kt-bilgi"><b>${esc(g.ch.ad || 'Adsız karakter')}</b><small>${esc(ozet)}${g.guncel ? ' · ' + new Date(g.guncel).toLocaleDateString('tr-TR') : ''}</small></div>
       <div class="kt-dugmeler">${aktif ? '<span class="kt-acik">açık</span>' : `<button type="button" class="dugme ana" data-kt="ac" data-id="${g.id}">Aç</button>`}<button type="button" class="dugme" data-kt="kopya" data-id="${g.id}" title="Kopyasını oluştur">Kopyala</button><button type="button" class="dugme tehlike" data-kt="sil" data-id="${g.id}">Sil</button></div></li>`;
   };
   return `<h3>📚 Karakterlerim</h3><p class="modal-alt">${k.liste.length} karakter bu tarayıcıda kayıtlı. Her değişiklik otomatik kaydedilir.${kayitKapali ? ' <b>Örnek modundasınız: şu an açık karakter kaydedilmiyor.</b>' : ''}</p>

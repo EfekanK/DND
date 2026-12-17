@@ -78,7 +78,7 @@ function kartHTML(k) {
   const saldiri = s.saldirilar.map((a, i) => `<button class="dm-zar" data-eylem="zarSaldiri" data-id="${k.id}" data-i="${i}" title="${esc(a.not)}">${esc(a.ad)} <b>${a.atak !== null && a.atak !== undefined ? isaret(a.atak) : esc(a.kz)}</b> · ${esc(a.hasar)}</button>`).join('');
   return `<article class="dm-kart${hp === 0 ? ' dusmus' : ''}">
     <header class="dm-kart-ust">
-      <div><h3>${esc(ch.ad || 'İsimsiz')}</h3><div class="dm-alt">${esc(s.alt.ad || s.irk.ad)} ${esc(sinifYazi(s))}${ch.oyuncu ? ' · <i>' + esc(ch.oyuncu) + '</i>' : ''}</div></div>
+      ${typeof portreHTML === 'function' ? portreHTML(ch) : ''}<div class="dm-kart-ad"><h3>${esc(ch.ad || 'İsimsiz')}</h3><div class="dm-alt">${esc(s.alt.ad || s.irk.ad)} ${esc(sinifYazi(s))}${ch.oyuncu ? ' · <i>' + esc(ch.oyuncu) + '</i>' : ''}</div></div>
       <div class="dm-kart-dugmeler">
         <button class="dugme kucuk" data-eylem="sayfa" data-id="${k.id}" title="Karakter sayfasını aç">📄</button>
         <button class="dugme kucuk" data-eylem="indir" data-id="${k.id}" title="Güncel JSON'u indir">💾</button>
@@ -386,7 +386,7 @@ function zarHTML() {
   return `<section class="dm-zar-panel">
     <h2>Zar At</h2>
     <div class="dm-zar-satir"><input id="zar-ifade" placeholder="ör. 2d6+3, d20+5, 4d6" value="1d20"><button class="dugme ana" data-eylem="ifadeAt">🎲 At</button></div>
-    <div class="dm-zar-satir">${[4, 6, 8, 10, 12, 20, 100].map(n => `<button class="dugme zar-dugme" data-eylem="hizliZar" data-n="${n}">d${n}</button>`).join('')}</div>
+    <div class="dm-zar-satir">${[4, 6, 8, 10, 12, 20, 100].map(n => `<button class="dugme zar-dugme" data-eylem="hizliZar" data-n="${n}">${typeof zarSekil === 'function' ? zarSekil(n) : ''}<span>d${n}</span></button>`).join('')}</div>
     <p class="bilgi">d20 atışlarında (kurtarma, beceri, saldırı) sağ üstteki mod kullanılır: Normal / Avantaj / Dezavantaj.</p>
   </section>`;
 }

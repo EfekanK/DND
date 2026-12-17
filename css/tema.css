@@ -171,3 +171,70 @@ html.koyu #onizleme-araclar {
 }
 html.koyu #onizleme-araclar .dugme:not(.ana) { background: linear-gradient(180deg, rgba(0, 0, 0, .18), rgba(0, 0, 0, .38)); border-color: rgba(240, 207, 122, .45); color: #f6e7c6; }
 }
+
+/* ================= DÜZEN (iki temada da) ================= */
+@media screen {
+/* numaralı yan menü */
+#adimlar { display: none; }
+@media (min-width: 1300px) {
+  main.duzen { grid-template-columns: 210px minmax(0, 1fr) 320px; max-width: 1660px; }
+  #adimlar { display: block; position: sticky; top: 70px; border-radius: 12px; padding: 12px 10px; background: #fffdf8; border: 1px solid var(--cizgi);
+    max-height: calc(calc(100vh / var(--olcek, 1)) - 90px); overflow: auto; }
+}
+.adim-baslik { font-family: Georgia, serif; font-weight: 700; color: var(--kirmizi); font-size: 16px; padding: 2px 6px 10px; border-bottom: 1px solid var(--cizgi); margin-bottom: 8px; }
+#adimlar ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+#adimlar a { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 8px; color: inherit; text-decoration: none; border: 1px solid transparent; transition: background .15s, border-color .15s; }
+#adimlar a:hover { background: rgba(139, 30, 30, .07); }
+#adimlar a.aktif { background: rgba(245, 196, 81, .22); border-color: #d79b22; font-weight: 700; }
+.adim-no { flex: 0 0 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; border: 1.5px solid currentColor; }
+#adimlar a.aktif .adim-no { background: var(--kirmizi); color: #fff; border-color: var(--kirmizi); }
+.adim-ad { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* portre rozeti */
+.portre { position: relative; flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--portre-renk) 70%, #fff 30%), var(--portre-renk) 60%, color-mix(in srgb, var(--portre-renk) 60%, #000 40%));
+  box-shadow: 0 0 0 2px #d9a441, 0 0 0 3px rgba(0, 0, 0, .5), 0 3px 8px rgba(0, 0, 0, .45); }
+.portre-ikon { font-size: 22px; line-height: 1; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .6)); }
+.portre-harf { position: absolute; right: -4px; bottom: -4px; min-width: 18px; height: 18px; padding: 0 3px; border-radius: 9px; background: #1a120d; color: #f0cf7a;
+  border: 1px solid #d9a441; font-size: 9.5px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; letter-spacing: .02em; }
+
+/* DM grup kartı başlığı */
+.dm-kart-ust { display: flex; align-items: center; gap: 12px; }
+.dm-kart-ad { flex: 1; min-width: 0; }
+.dm-kart-ust .portre { width: 52px; height: 52px; }
+.dm-kart-ust .portre-ikon { font-size: 25px; }
+
+/* Karakterlerim: kart ızgarası */
+.modal-kutu:has(.kt-liste) { max-width: 820px; }
+.kt-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.kt-satir { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "p b" "d d"; align-items: center; gap: 10px 12px; padding: 12px; border-radius: 12px; }
+.kt-satir > .portre { grid-area: p; }
+.kt-satir > .kt-bilgi { grid-area: b; min-width: 0; }
+.kt-satir > .kt-bilgi b { display: block; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kt-satir > .kt-dugmeler { grid-area: d; justify-content: flex-start; }
+.kt-satir.aktif { box-shadow: 0 0 0 1px #d79b22, 0 0 14px rgba(215, 155, 34, .3); }
+
+/* büyük zar düğmeleri (DM Zar sekmesi) */
+.dm-zar-satir:has(.zar-dugme) { display: flex; flex-wrap: wrap; gap: 10px; }
+.zar-dugme { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; min-width: 74px; padding: 10px 8px 8px !important; border-radius: 12px !important; font-weight: 700; }
+.zar-dugme .zar-sekil { width: 46px; height: 46px; }
+.zar-sekil polygon, .zar-sekil rect, .zar-sekil circle { fill: rgba(139, 30, 30, .12); stroke: #8b1e1e; stroke-width: 2.2; stroke-linejoin: round; }
+.zar-sekil .zs-ic { fill: none; stroke-width: 1.4; opacity: .7; }
+.zar-dugme:hover .zar-sekil { transform: rotate(-8deg) scale(1.06); }
+.zar-sekil { transition: transform .2s; }
+}
+
+/* fantastik temada renkler */
+@media screen {
+html.koyu #adimlar { background: linear-gradient(180deg, var(--t-panel), var(--t-panel2)); border: 1px solid var(--t-kenar); box-shadow: var(--t-ic), var(--t-golge); }
+html.koyu .adim-baslik { font-family: var(--t-baslik); color: var(--t-altin-acik); border-color: var(--t-kenar); letter-spacing: .03em; }
+html.koyu #adimlar a { color: #e2d2b6; }
+html.koyu #adimlar a:hover { background: rgba(217, 164, 65, .08); }
+html.koyu #adimlar a.aktif { background: linear-gradient(90deg, rgba(217, 164, 65, .28), rgba(217, 164, 65, .06)); border-color: var(--t-kenar-guclu); color: var(--t-altin-acik); }
+html.koyu .adim-no { color: #c9a86a; }
+html.koyu #adimlar a.aktif .adim-no { background: radial-gradient(circle at 35% 30%, #b02a2a, #5a0f0f); border-color: var(--t-altin); color: var(--t-altin-acik); }
+html.koyu .kt-satir { background: linear-gradient(180deg, #2a1f17, #18110d); border-color: var(--t-kenar); }
+html.koyu .kt-satir.aktif { background: linear-gradient(180deg, #3a2a18, #1f160f); border-color: var(--t-altin); }
+html.koyu .zar-sekil polygon, html.koyu .zar-sekil rect, html.koyu .zar-sekil circle { fill: rgba(217, 164, 65, .12); stroke: var(--t-altin); }
+html.koyu .zar-dugme:hover .zar-sekil polygon, html.koyu .zar-dugme:hover .zar-sekil rect { fill: rgba(217, 164, 65, .25); }
+}
