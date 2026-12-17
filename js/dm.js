@@ -372,7 +372,7 @@ function iniHTML() {
       <label class="es-sec" title="Çevrimiçi oyuncular: sırası gelmeden, eylemi/bonusu/hareketi bitince saldırı, büyü ve yürüme engellenir"><input type="checkbox" data-es-ayar="turKurali"${dm.turKurali !== false ? ' checked' : ''}> Tur kuralları</label>
     </section>
     <section class="dm-arac ekle">
-      <b>Canavar / NPC ekle:</b> <small>(hazır yaratıklar için 🐉 Yaratıklar sekmesi)</small>
+      <b>Canavar / NPC ekle:</b> <small>(listeden seçerseniz değerler dolar; serbest ad da yazabilirsiniz)</small>
       <input id="m-ad" placeholder="Ad (ör. Goblin)"> <input id="m-bonus" type="number" placeholder="İnis. bonusu" value="0">
       <input id="m-hp" placeholder="CP (ör. 7 veya 2d6)"> <input id="m-zs" type="number" placeholder="ZS"> <input id="m-adet" type="number" value="1" min="1" max="20" title="Adet">
       <button class="dugme" data-eylem="canavarEkle">Ekle ve inisiyatif at</button>
@@ -926,12 +926,13 @@ document.addEventListener('click', e => {
       const hpIf = document.getElementById('m-hp').value.trim();
       const zs = document.getElementById('m-zs').value;
       const adet = Math.max(1, Math.min(20, parseInt(document.getElementById('m-adet').value) || 1));
+      const yy = yaratikBul(ad); const ayni = yy ? dm.ini.liste.filter(z => z.yad === yy.ad).length : 0;
       for (let n = 1; n <= adet; n++) {
         const hpR = hpIf ? ifadeAt(hpIf) : null;
         const hp = hpR ? Math.max(1, hpR.toplam) : null;
-        const isim = adet > 1 ? `${ad} ${n}` : ad;
+        const isim = adet > 1 || ayni ? `${ad} ${ayni + n}` : ad;
         const deger = d20At(bonus, isim, 'İnisiyatif', 'normal');
-        dm.ini.liste.push({ ad: isim, deger, bonus, hp, maxhp: hp, zs: zs === '' ? '' : +zs, not: '' });
+        dm.ini.liste.push(Object.assign({ ad: isim, deger, bonus, hp, maxhp: hp, zs: zs === '' ? '' : +zs, not: '' }, yy ? { yad: yy.ad } : {}));
       }
       const sirada = dm.ini.liste[dm.ini.sira];
       iniSirala(); if (sirada) dm.ini.sira = dm.ini.liste.indexOf(sirada);
@@ -1184,52 +1185,76 @@ document.addEventListener('DOMContentLoaded', () => {
     return r;
   }; }
 });
-/* karşılaşma: tek kutuda yaratık arama + seçim (yazdıkça açılan öneri listesi) */
-const KS = { i: 0, L: [] };
+/* tek kutuda yaratık arama + seçim (yazdıkça açılan öneri listesi)
+   k-ara: karşılaşmaya ekle · m-ad: canavar/NPC ekle (seçince inisiyatif, CP, ZS dolar; serbest ad da yazılabilir) */
+const KS = { i: 0, L: [], kutu: null };
+const KS_KUTU = { 'k-ara': 1, 'm-ad': 1 };
 function ksKucuk(t) { return String(t || '').toLocaleLowerCase('tr-TR'); }
 function ksListe(q) {
-  const s = document.getElementById('k-yaratik'); if (!s) return [];
-  const k = ksKucuk(q.trim());
-  return [...s.querySelectorAll('option')].filter(o => !k || ksKucuk(o.textContent).includes(k)).slice(0, 80)
-    .map(o => ({ ad: o.value, bilgi: o.textContent.replace(o.value, '').replace(/^\s*—\s*/, ''), grup: (o.parentElement && o.parentElement.label) || '' }));
+  const k = ksKucuk(q.trim()); const out = [];
+  [['PHB', 'PHB Ek D'], ['SRD', 'Temel canavarlar'], ['Özel', 'Kendi yaratıklarım']].forEach(([kk, grup]) => {
+    tumYaratiklar().filter(y => y.kaynak === kk && (!k || ksKucuk(y.ad).includes(k)))
+      .sort((a, b) => KD_SAYI(a.kd) - KD_SAYI(b.kd) || a.ad.localeCompare(b.ad, 'tr'))
+      .forEach(y => out.push({ ad: y.ad, bilgi: `zorluk ${y.kd}, ${y.xp} TP`, grup }));
+  });
+  return out.slice(0, 80);
 }
-function ksAc() {
-  const g = document.getElementById('k-ara'), d = document.getElementById('k-oneri'); if (!g || !d) return;
-  const q = g.value === dm.kSecili ? '' : g.value; KS.L = ksListe(q); KS.i = Math.min(KS.i, Math.max(0, KS.L.length - 1));
+function ksOneriKutusu(g) {
+  let d = g.parentElement.querySelector(':scope > .k-oneri');
+  if (!d) { d = document.createElement('div'); d.className = 'k-oneri'; d.hidden = true; g.after(d); }
+  if (!g.parentElement.classList.contains('k-secici')) { const s = document.createElement('span'); s.className = 'k-secici'; g.before(s); s.append(g, d); }
+  return d;
+}
+function ksSecili(g) { return g.id === 'k-ara' ? dm.kSecili : g.dataset.ksSecili; }
+function ksAc(g) {
+  g = g || KS.kutu; if (!g) return; KS.kutu = g; const d = ksOneriKutusu(g);
+  const q = g.value === ksSecili(g) ? '' : g.value; KS.L = ksListe(q); KS.i = Math.min(KS.i, Math.max(0, KS.L.length - 1));
   const vurgu = t => { const k = ksKucuk(q.trim()); const i = k ? ksKucuk(t).indexOf(k) : -1; return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + k.length)) + '</mark>' + esc(t.slice(i + k.length)); };
   let grup = '';
-  d.innerHTML = KS.L.length ? KS.L.map((x, i) => { const gb = x.grup !== grup ? `<div class="k-oneri-grup">${esc(grup = x.grup)}</div>` : ''; return `${gb}<div class="k-oneri-s${i === KS.i ? ' aktif' : ''}" data-ks="${i}"><b>${vurgu(x.ad)}</b><small>${esc(x.bilgi)}</small></div>`; }).join('') : '<div class="k-oneri-bos">Sonuç yok</div>';
+  d.innerHTML = KS.L.length ? KS.L.map((x, i) => { const gb = x.grup !== grup ? `<div class="k-oneri-grup">${esc(grup = x.grup)}</div>` : ''; return `${gb}<div class="k-oneri-s${i === KS.i ? ' aktif' : ''}" data-ks="${i}"><b>${vurgu(x.ad)}</b><small>${esc(x.bilgi)}</small></div>`; }).join('')
+    : (g.id === 'm-ad' ? '<div class="k-oneri-bos">Listede yok; bu adla serbest canavar/NPC eklenir.</div>' : '<div class="k-oneri-bos">Sonuç yok</div>');
   d.hidden = false;
   const a = d.querySelector('.aktif'); if (a) a.scrollIntoView({ block: 'nearest' });
 }
-function ksKapat() { const d = document.getElementById('k-oneri'); if (d) d.hidden = true; }
+function ksKapat(g) { g = g || KS.kutu; const d = g && g.parentElement.querySelector(':scope > .k-oneri'); if (d) d.hidden = true; }
 function ksSec(i) {
-  const x = KS.L[i]; if (!x) return false;
-  const s = document.getElementById('k-yaratik'), g = document.getElementById('k-ara');
-  if (s) s.value = x.ad; if (g) g.value = x.ad; dm.kSecili = x.ad; ksKapat(); return true;
+  const x = KS.L[i], g = KS.kutu; if (!x || !g) return false;
+  g.value = x.ad;
+  if (g.id === 'k-ara') { const s = document.getElementById('k-yaratik'); if (s) s.value = x.ad; dm.kSecili = x.ad; }
+  else {
+    g.dataset.ksSecili = x.ad; const y = yaratikBul(x.ad);
+    if (y) {
+      const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
+      set('m-bonus', yMod(y.puan[1])); set('m-hp', y.hp); set('m-zs', y.zs);
+    }
+  }
+  ksKapat(g); return true;
 }
-document.addEventListener('focusin', e => { if (e.target && e.target.id === 'k-ara') { e.target.select(); KS.i = 0; ksAc(); } });
-document.addEventListener('focusout', e => { if (e.target && e.target.id === 'k-ara') setTimeout(ksKapat, 120); });
-document.addEventListener('input', e => { if (e.target && e.target.id === 'k-ara') { KS.i = 0; ksAc(); } });
+document.addEventListener('focusin', e => { const g = e.target; if (g && KS_KUTU[g.id]) { if (g.value) g.select(); KS.i = 0; ksAc(g); } });
+document.addEventListener('focusout', e => { const g = e.target; if (g && KS_KUTU[g.id]) setTimeout(() => ksKapat(g), 120); });
+document.addEventListener('input', e => { const g = e.target; if (g && KS_KUTU[g.id]) { if (g.id === 'm-ad') delete g.dataset.ksSecili; KS.i = 0; ksAc(g); } });
 document.addEventListener('mousedown', e => {
   const r = e.target.closest && e.target.closest('[data-ks]'); if (!r) return;
   e.preventDefault(); ksSec(+r.dataset.ks);
 });
 document.addEventListener('keydown', e => {
-  if (!e.target || e.target.id !== 'k-ara') return;
-  const d = document.getElementById('k-oneri'); const acik = d && !d.hidden;
-  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!acik) { ksAc(); return; } KS.i = Math.max(0, Math.min(KS.L.length - 1, KS.i + (e.key === 'ArrowDown' ? 1 : -1))); ksAc(); return; }
-  if (e.key === 'Escape') { ksKapat(); return; }
+  const g = e.target; if (!g || !KS_KUTU[g.id]) return; KS.kutu = g;
+  const d = g.parentElement.querySelector(':scope > .k-oneri'); const acik = d && !d.hidden;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!acik) { ksAc(g); return; } KS.i = Math.max(0, Math.min(KS.L.length - 1, KS.i + (e.key === 'ArrowDown' ? 1 : -1))); ksAc(g); return; }
+  if (e.key === 'Escape') { ksKapat(g); return; }
   if (e.key === 'Enter') {
     e.preventDefault();
-    if (acik && KS.L.length) { ksSec(KS.i); return; }
-    if (dm.kSecili && e.target.value === dm.kSecili) { const b = document.querySelector('[data-eylem="kEkle"]'); if (b) b.click(); }
+    if (acik && KS.L.length && g.value !== ksSecili(g)) { ksSec(KS.i); return; }
+    ksKapat(g);
+    const b = document.querySelector(g.id === 'k-ara' ? '[data-eylem="kEkle"]' : '[data-eylem="canavarEkle"]');
+    if (b && (g.id !== 'k-ara' || (dm.kSecili && g.value === dm.kSecili))) b.click();
   }
 });
 { const _cizK = ciz; ciz = function () {
-  const a = document.activeElement; const odak = a && a.id === 'k-ara';
+  const a = document.activeElement; const odak = a && KS_KUTU[a.id] ? a.id : null;
   const r = _cizK.apply(this, arguments);
   const s = document.getElementById('k-yaratik'); if (s && dm.kSecili) s.value = dm.kSecili;
-  if (odak) { const g = document.getElementById('k-ara'); if (g) g.focus(); }
+  const m = document.getElementById('m-ad'); if (m) { m.setAttribute('autocomplete', 'off'); m.placeholder = '🔍 Ad yaz ya da yaratık ara (ör. gob)'; ksOneriKutusu(m); }
+  if (odak) { const g = document.getElementById(odak); if (g) { g.focus(); ksKapat(g); } }
   return r;
 }; }
