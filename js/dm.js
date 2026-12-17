@@ -682,10 +682,10 @@ function ciz() {
   if (dm.sekme === 'karsilasma') dm.sekme = 'inisiyatif'; // eski kayıtlar: iki sekme birleşti
   document.querySelectorAll('[data-sekme]').forEach(b => b.classList.toggle('aktif', b.dataset.sekme === dm.sekme));
   const ic = document.getElementById('icerik');
-  ic.innerHTML = dm.sekme === 'grup' ? grupHTML() : dm.sekme === 'inisiyatif' ? savasHTML() : dm.sekme === 'harita' && typeof haritaDmHTML === 'function' ? haritaDmHTML() : dm.sekme === 'yaratik' ? yaratikHTML() : dm.sekme === 'karsilasma' ? karsilasmaHTML() : dm.sekme === 'araclar' ? araclarHTML() : dm.sekme === 'defter' ? defterHTML() : zarHTML();
+  ic.innerHTML = dm.sekme === 'masa' && typeof masaHTML === 'function' ? masaHTML() : dm.sekme === 'grup' ? grupHTML() : dm.sekme === 'inisiyatif' ? savasHTML() : dm.sekme === 'harita' && typeof haritaDmHTML === 'function' ? haritaDmHTML() : dm.sekme === 'yaratik' ? yaratikHTML() : dm.sekme === 'karsilasma' ? karsilasmaHTML() : dm.sekme === 'araclar' ? araclarHTML() : dm.sekme === 'defter' ? defterHTML() : zarHTML();
   kayitCiz();
   dmKaydet();
-  if (dm.sekme === 'harita' && typeof haritaDmSonra === 'function') haritaDmSonra();
+  if ((dm.sekme === 'harita' || dm.sekme === 'masa') && typeof haritaDmSonra === 'function') haritaDmSonra();
 }
 function kayitCiz() {
   document.getElementById('zar-kaydi').innerHTML = `<div class="dm-mod">${['normal', 'avantaj', 'dezavantaj'].map(m => `<button class="dm-mod-d${dm.zarModu === m ? ' aktif' : ''}" data-eylem="mod" data-m="${m}">${m[0].toUpperCase() + m.slice(1)}</button>`).join('')}</div>
@@ -823,7 +823,7 @@ document.addEventListener('click', e => {
         }
       });
       iniSirala(); if (sirada) dm.ini.sira = dm.ini.liste.indexOf(sirada);
-      dm.sekme = 'inisiyatif';
+      if (dm.sekme !== 'masa') dm.sekme = 'inisiyatif';
       break;
     }
     case 'tpDagit': {
@@ -915,7 +915,7 @@ document.addEventListener('click', e => {
       });
       break;
     }
-    case 'grupIni': grupIni(); if (dm.sekme !== 'inisiyatif') dm.sekme = 'inisiyatif'; break;
+    case 'grupIni': grupIni(); if (dm.sekme !== 'inisiyatif' && dm.sekme !== 'masa') dm.sekme = 'inisiyatif'; break;
     case 'canavarEkle': {
       const ad = document.getElementById('m-ad').value.trim() || 'Canavar';
       const bonus = parseInt(document.getElementById('m-bonus').value) || 0;
@@ -1123,3 +1123,40 @@ ozBagla(() => {
     buyuYapildi: kons => { k.kons = kons; },
   };
 });
+
+/* ------------------------------------------------------------ SAVAŞ MASASI: harita + inisiyatif + sıradaki tek ekranda */
+function masaHTML() {
+  const L = dm.ini.liste; const sec = dm.ini.sonHedef || '';
+  const hr = typeof haritaDmHTML === 'function' ? haritaDmHTML() : '<p class="bilgi">Harita yüklenemedi.</p>';
+  const i = hr.indexOf('<div class="hr-duzen">');
+  const araclar = i > 0 ? hr.slice(0, i) : ''; const harita = i > 0 ? hr.slice(i) : hr;
+  const satir = L.map((x, j) => {
+    let cp = 0, mx = 0;
+    if (x.kid) { const k = kBul(x.kid); if (k) { const s = hesaplaK(k); cp = mevcutHP(k, s); mx = s.hp; } }
+    else { cp = +x.hp || 0; mx = +x.maxhp || 0; }
+    const yuzde = mx ? Math.max(0, Math.min(100, cp / mx * 100)) : 0;
+    const v = x.kid ? 'k:' + x.kid : 'm:' + x.ad;
+    return `<li class="masa-ini-s${j === dm.ini.sira ? ' sirada' : ''}${x.kid ? ' oyuncu' : ' canavar'}${!x.kid && x.hp === 0 ? ' olu' : ''}${v === sec ? ' hedef' : ''}" data-masa-hedef="${esc(v)}" title="${esc(x.ad)} · tıkla: hedef olarak seç">
+      <span class="masa-ini-d">${x.deger ?? ''}</span>
+      <span class="masa-ini-ad"><span>${j === dm.ini.sira ? '▶ ' : ''}${esc(x.ad)}</span><i class="masa-cp"><b style="width:${yuzde}%"></b></i></span>
+      <small>${mx ? `${cp}/${mx}` : ''}</small></li>`;
+  }).join('');
+  return `<div class="masa">
+    <aside class="masa-sol">
+      <section class="masa-kutu">
+        <div class="masa-ust"><b>⚔ Tur ${dm.ini.tur || 1}</b><span><button class="dugme kucuk" data-eylem="iniOnceki" title="Önceki sıra">◀</button> <button class="dugme ana kucuk" data-eylem="iniSonraki">Sıradaki ▶</button></span></div>
+        ${L.length ? `<ol class="masa-ini">${satir}</ol>` : '<p class="bilgi">İnisiyatif listesi boş. ⚔ Savaş sekmesinden yaratık ekleyip inisiyatif atın.</p>'}
+        <div class="masa-alt"><button class="dugme kucuk" data-eylem="grupIni">⚔ Oyuncu inisiyatifi</button> <button class="dugme kucuk" data-sekme-git="inisiyatif" title="Ayrıntılı tablo, canavar ekleme, karşılaşma">📋 Ayrıntılı liste</button></div>
+      </section>
+      ${L.length ? `<section class="dm-arac sp masa-sp">${siradakiPanel()}</section>` : ''}
+    </aside>
+    <div class="masa-orta">${harita}<details class="dm-katlanir masa-araclar"${dm.masaAracAcik ? ' open' : ''}><summary>🛠 Harita araçları (resim, ızgara, işaretler)</summary>${araclar}</details></div>
+  </div>`;
+}
+document.addEventListener('click', e => {
+  const h = e.target.closest && e.target.closest('[data-masa-hedef]');
+  if (h) { const v = h.dataset.masaHedef; dm.ini.sonHedef = dm.ini.sonHedef === v ? '' : v; ciz(); return; }
+  const g = e.target.closest && e.target.closest('[data-sekme-git]');
+  if (g) { dm.sekme = g.dataset.sekmeGit; ciz(); }
+});
+document.addEventListener('toggle', e => { if (e.target && e.target.classList && e.target.classList.contains('masa-araclar')) dm.masaAracAcik = e.target.open; }, true);

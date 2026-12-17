@@ -838,7 +838,7 @@ function tpYBuyuSec(t) {
   dm.ini.spB = Object.assign({}, dm.ini.spB || {}, { ad: t.dataset.ad, sv: '', kz: B.kz != null ? String(B.kz) : (dm.ini.spB || {}).kz, atak: B.atak != null ? String(B.atak) : (dm.ini.spB || {}).atak });
   if (i >= 0 && i !== dm.ini.sira && !confirm(`${t.dataset.kim} şu an sırada değil. Sırayı ona getirip büyüyü hazırlayayım mı?`)) return;
   if (i >= 0) dm.ini.sira = i;
-  dm.sekme = 'inisiyatif'; const md = document.getElementById('modal'); if (md) md.hidden = true;
+  if (dm.sekme !== 'masa') dm.sekme = 'inisiyatif'; const md = document.getElementById('modal'); if (md) md.hidden = true;
 }
 function tpYYuva(t) {
   const ie = dm.ini.liste.find(z => z.ad === t.dataset.kim && !z.kid); if (!ie) return;
@@ -1446,7 +1446,7 @@ function tpDmAlan() {
   const B = dm.ini.spB || {}; const ad = String(B.ad || '').trim(); const A = alanBilgi(ad);
   if (!A) { alert('Bu büyünün alanı tanınmadı.'); return; }
   const x = dm.ini.liste[dm.ini.sira];
-  dm.sekme = 'harita'; ciz();
+  const masada = dm.sekme === 'masa'; if (!masada) dm.sekme = 'harita'; ciz();
   setTimeout(() => {
     if (!HR.dmKok) { alert('Önce Harita sekmesinde bir harita açın.'); return; }
     const kay = x && (HR.dmKok._d.jetonlar || []).some(j => j.ad === x.ad) ? x.ad : null;
@@ -1455,8 +1455,8 @@ function tpDmAlan() {
       const mn = kay ? mzBuyuMenzil(ad) : null;
       if (mn && r && r.merkezFt > mn) alert(`Not: ${ad} menzili ${mn} ft, seçilen yer ${r.merkezFt} ft uzakta.`);
       dm.ini.spB = Object.assign({}, dm.ini.spB || {}, { alan: adlar, alanAd: ad, alanHucre: r && r.hucreler ? { hucreler: r.hucreler, takip: r.takip, ft: r.ft } : null });
-      dm.sekme = 'inisiyatif'; dmKaydet(); ciz();
-    }, iptal: () => { dm.sekme = 'inisiyatif'; ciz(); } }, A));
+      dm.sekme = masada ? 'masa' : 'inisiyatif'; dmKaydet(); ciz();
+    }, iptal: () => { dm.sekme = masada ? 'masa' : 'inisiyatif'; ciz(); } }, A));
   }, 80);
 }
 

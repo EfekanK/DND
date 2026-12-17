@@ -34,8 +34,8 @@ function adimMenuKur() {
   if (!nav) { nav = document.createElement('nav'); nav.id = 'adimlar'; nav.setAttribute('aria-label', 'Bölümler'); duzen.insertBefore(nav, duzen.firstChild); }
   const bolumler = [...form.querySelectorAll('.kart')].filter(k => k.querySelector('h2'));
   const imza = bolumler.map(k => k.querySelector('h2').textContent).join('|');
-  if (nav.dataset.imza !== imza) {
-    nav.dataset.imza = imza;
+  if (nav.dataset.bolumler !== imza) {
+    nav.dataset.bolumler = imza;
     nav.innerHTML = `<div class="adim-baslik">⚔ Karakter Oluştur</div><ol>${bolumler.map((k, i) => {
       const h = k.querySelector('h2'); const no = (h.querySelector('span') || {}).textContent || String(i + 1);
       const ad = h.textContent.replace(no, '').trim();

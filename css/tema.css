@@ -238,3 +238,14 @@ html.koyu .kt-satir.aktif { background: linear-gradient(180deg, #3a2a18, #1f160f
 html.koyu .zar-sekil polygon, html.koyu .zar-sekil rect, html.koyu .zar-sekil circle { fill: rgba(217, 164, 65, .12); stroke: var(--t-altin); }
 html.koyu .zar-dugme:hover .zar-sekil polygon, html.koyu .zar-dugme:hover .zar-sekil rect { fill: rgba(217, 164, 65, .25); }
 }
+@media screen {
+html.koyu .masa-kutu { background: linear-gradient(180deg, var(--t-panel), var(--t-panel2)); border: 1px solid var(--t-kenar); box-shadow: var(--t-ic), var(--t-golge); border-radius: 12px; }
+html.koyu .masa-ust b { font-family: var(--t-baslik); color: var(--t-altin-acik); letter-spacing: .03em; }
+html.koyu .masa-ini-s { background: linear-gradient(180deg, #2a1f17, #18110d); border-color: rgba(201, 150, 62, .28); color: var(--t-yazi); }
+html.koyu .masa-ini-s:hover { border-color: var(--t-kenar-guclu); }
+html.koyu .masa-ini-s.sirada { background: linear-gradient(90deg, rgba(217, 164, 65, .3), rgba(217, 164, 65, .06)); border-color: var(--t-altin); box-shadow: 0 0 0 1px var(--t-altin), 0 0 12px rgba(217, 164, 65, .3); color: var(--t-altin-acik); }
+html.koyu .masa-ini-s.hedef { border-color: #e05a4a; box-shadow: 0 0 0 1px #e05a4a, 0 0 12px rgba(224, 90, 74, .35); }
+html.koyu .masa-ini-d { color: var(--t-altin-acik); font-family: var(--t-baslik); }
+html.koyu .masa-ini-s small { color: var(--t-soluk); }
+html.koyu .masa-cp { background: rgba(0, 0, 0, .45); }
+}

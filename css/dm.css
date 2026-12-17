@@ -277,3 +277,31 @@ span.sb-yuva { cursor: default; }
 .oz-bar { background: #eee3cf; border-radius: 4px; height: 10px; overflow: hidden; }
 .oz-bar span { display: block; height: 100%; background: #8b1e1e; }
 .oz-satir b { text-align: right; }
+
+/* ---- Savaş Masası: inisiyatif + sıradaki solda, harita ortada */
+.masa { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 12px; align-items: start; }
+.masa-sol { position: sticky; top: 10px; display: flex; flex-direction: column; gap: 10px; max-height: calc(calc(100vh / var(--olcek, 1)) - 20px); overflow: auto; }
+.masa-kutu { background: #fffdf8; border: 1px solid #d8cbb3; border-radius: 10px; padding: 10px; }
+.masa-ust { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.masa-ust b { font-size: 15px; }
+.masa-ini { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.masa-ini-s { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid #e3d8c3; border-radius: 8px; cursor: pointer; background: #fff; }
+.masa-ini-s:hover { border-color: #b9a98c; }
+.masa-ini-s.sirada { border-color: #d79b22; background: #fff4d6; box-shadow: 0 0 0 1px #d79b22; font-weight: 700; }
+.masa-ini-s.hedef { border-color: #c0392b; box-shadow: 0 0 0 1px #c0392b; }
+.masa-ini-s.olu { opacity: .5; text-decoration: line-through; }
+.masa-ini-d { font-weight: 800; text-align: center; font-size: 15px; }
+.masa-ini-ad { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.masa-ini-ad > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.masa-ini-s small { font-size: 11px; color: #7a6a55; white-space: nowrap; }
+.masa-cp { display: block; height: 5px; border-radius: 3px; background: rgba(0, 0, 0, .15); overflow: hidden; }
+.masa-cp b { display: block; height: 100%; background: linear-gradient(90deg, #2e7d32, #6abf4b); }
+.masa-ini-s.canavar .masa-cp b { background: linear-gradient(90deg, #8b1e1e, #d9534f); }
+.masa-alt { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.masa-sp { margin: 0; }
+.masa .hr-duzen { grid-template-columns: 1fr; }
+.masa .hr-yan { display: none; }
+.masa .hr-yer { height: calc(calc(100vh / var(--olcek, 1)) - 150px); }
+.masa-araclar { margin-top: 10px; }
+.masa-araclar .hr-arac { margin: 8px 0 0; }
+@media (max-width: 1100px) { .masa { grid-template-columns: 1fr; } .masa-sol { position: static; max-height: none; } }
