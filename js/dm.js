@@ -656,7 +656,7 @@ function karsilasmaHTML() {
       ${K.otoNot ? `<div class="k-oto-not">${K.otoNot}</div>` : ''}
     </section>
     <section class="dm-arac ekle">
-      <b>Yaratık ekle:</b> <select id="k-yaratik">${gruplar}</select> <input type="number" id="k-adet" value="1" min="1" max="30" title="Adet">
+      <b>Yaratık ekle:</b> <input type="search" id="k-ara" class="k-ara" placeholder="🔍 Ara (ör. gob, ejder)" autocomplete="off" title="Adında yazdığınız harfler geçen yaratıklar listelenir"> <select id="k-yaratik">${gruplar}</select> <small id="k-ara-sayi" class="k-ara-sayi"></small> <input type="number" id="k-adet" value="1" min="1" max="30" title="Adet">
       <button class="dugme" data-eylem="kEkle">Ekle</button>
       <button class="dugme ana" data-eylem="kIniyeEkle"${K.liste.length ? '' : ' disabled'} title="Karşılaşma listesindeki yaratıkları savaşa (inisiyatife) ekler">⚔ Hepsini inisiyatife ekle</button>
       <button class="dugme" data-eylem="kInidenAl" title="Savaştaki (inisiyatifteki) canavarları karşılaşma listesine kopyalar: zorluğu ve TP'yi hesaplamak için">⇦ Savaştakileri listeye kopyala</button>
@@ -1184,3 +1184,27 @@ document.addEventListener('DOMContentLoaded', () => {
     return r;
   }; }
 });
+
+/* karşılaşma: yaratık listesinde arama (adında yazılan harfler geçenler kalır) */
+function kAraUygula() {
+  const g = document.getElementById('k-ara'), s = document.getElementById('k-yaratik'); if (!g || !s) return;
+  const kucuk = t => String(t || '').toLocaleLowerCase('tr-TR');
+  const q = kucuk(g.value.trim()); let ilk = null, n = 0;
+  s.querySelectorAll('option').forEach(o => { const ok = !q || kucuk(o.textContent).includes(q) || kucuk(o.value).includes(q); o.hidden = !ok; o.disabled = !ok; if (ok) { n++; if (!ilk) ilk = o; } });
+  s.querySelectorAll('optgroup').forEach(og => { og.hidden = ![...og.children].some(o => !o.hidden); });
+  const secili = s.selectedOptions[0]; if (ilk && (!secili || secili.hidden)) s.value = ilk.value;
+  const say = document.getElementById('k-ara-sayi'); if (say) say.textContent = q ? (n ? `${n} sonuç` : 'sonuç yok') : '';
+  dm.kAra = g.value;
+}
+document.addEventListener('input', e => { if (e.target && e.target.id === 'k-ara') kAraUygula(); });
+document.addEventListener('keydown', e => {
+  if (!e.target || e.target.id !== 'k-ara' || e.key !== 'Enter') return;
+  e.preventDefault(); const b = document.querySelector('[data-eylem="kEkle"]'); if (b) b.click();
+});
+{ const _cizK = ciz; ciz = function () {
+  const a = document.activeElement; const odak = a && a.id === 'k-ara' ? [a.selectionStart, a.selectionEnd] : null; const sec = (document.getElementById('k-yaratik') || {}).value;
+  const r = _cizK.apply(this, arguments);
+  const g = document.getElementById('k-ara'); if (g && dm.kAra) { g.value = dm.kAra; const s = document.getElementById('k-yaratik'); if (s && sec) s.value = sec; kAraUygula(); }
+  if (g && odak) { g.focus(); try { g.setSelectionRange(odak[0], odak[1]); } catch (e) {} }
+  return r;
+}; }

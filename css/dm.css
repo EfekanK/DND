@@ -309,3 +309,5 @@ span.sb-yuva { cursor: default; }
 .masa-araclar { margin-top: 10px; }
 .masa-araclar .hr-arac { margin: 8px 0 0; }
 @media (max-width: 1100px) { .masa { grid-template-columns: 1fr; } .masa-sol { position: static; max-height: none; } }
+.k-ara { width: 190px !important; }
+.k-ara-sayi { color: #7a6a55; }
