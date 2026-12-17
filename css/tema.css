@@ -1,0 +1,173 @@
+/* ================= FANTASTİK TEMA (koyu temanın üstüne; elle yazıldı) =================
+   Koyu kahve zemin, bordo şerit ve sekmeler, altın kenarlı paneller, serif başlıklar.
+   Yalnızca ekranda; yazdırma/PDF etkilenmez. */
+@media screen {
+html.koyu {
+  --t-zemin: #110c09; --t-panel: #1f1712; --t-panel2: #17110d; --t-panel3: #2a1f17;
+  --t-kenar: rgba(201, 150, 62, .30); --t-kenar-guclu: rgba(217, 164, 65, .6);
+  --t-altin: #d9a441; --t-altin-acik: #f0cf7a; --t-bordo: #6e1414; --t-bordo2: #9b2323;
+  --t-yazi: #ecdfc8; --t-soluk: #a8957a;
+  --t-baslik: 'Cinzel', 'Trajan Pro', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+  --t-golge: 0 6px 22px rgba(0, 0, 0, .5);
+  --t-ic: inset 0 1px 0 rgba(255, 224, 160, .06);
+  scrollbar-color: #5a4329 #140e0b;
+}
+html.koyu ::selection { background: rgba(217, 164, 65, .35); color: #fff; }
+html.koyu ::-webkit-scrollbar { width: 10px; height: 10px; }
+html.koyu ::-webkit-scrollbar-track { background: #140e0b; }
+html.koyu ::-webkit-scrollbar-thumb { background: #4a3622; border-radius: 6px; border: 2px solid #140e0b; }
+html.koyu ::-webkit-scrollbar-thumb:hover { background: #6b4e2e; }
+
+/* ---- zemin */
+html.koyu body, html.koyu body.dm {
+  color: var(--t-yazi);
+  background: radial-gradient(ellipse 120% 70% at 50% -10%, #3a2417 0%, #1a110c 45%, var(--t-zemin) 100%) fixed, var(--t-zemin);
+}
+
+/* ---- üst şerit */
+html.koyu .ust-serit {
+  background: linear-gradient(180deg, #7d1a1a 0%, #5a1010 55%, #3e0b0b 100%);
+  border-bottom: 1px solid var(--t-kenar-guclu);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .5), 0 8px 24px rgba(0, 0, 0, .45), inset 0 -1px 0 rgba(255, 210, 120, .15);
+}
+html.koyu .logo { font-family: var(--t-baslik); color: var(--t-altin-acik); letter-spacing: .04em; text-shadow: 0 1px 0 #000, 0 0 14px rgba(240, 207, 122, .25); }
+html.koyu .logo small { color: #e6cfa1; opacity: .75; letter-spacing: .02em; }
+html.koyu .ust-serit .dugme, html.koyu .ust-serit a.dugme, html.koyu .ust-serit select {
+  background: linear-gradient(180deg, rgba(0, 0, 0, .18), rgba(0, 0, 0, .38));
+  border: 1px solid rgba(240, 207, 122, .45); color: #f6e7c6;
+}
+html.koyu .ust-serit .dugme:hover { border-color: var(--t-altin-acik); box-shadow: 0 0 10px rgba(240, 207, 122, .3); background: rgba(0, 0, 0, .35); }
+html.koyu .ust-serit .dugme.ana { background: linear-gradient(180deg, #f0c865, #c18c2e); color: #2a1906; border-color: #8a6420; }
+
+/* ---- paneller */
+html.koyu .kart, html.koyu #ozet, html.koyu .modal-kutu, html.koyu .es-kutu, html.koyu .bs-kutu,
+html.koyu body.onizleme #zar-panel, html.koyu body.onizleme.savas #savas-bar, html.koyu body.onizleme.savas #sv-grup-yan,
+html.koyu #zar-kaydi, html.koyu .dm-arac, html.koyu .dm-kart, html.koyu .dm-bos, html.koyu .dm-zar-panel,
+html.koyu .y-sol, html.koyu .y-ozel, html.koyu .k-ozet, html.koyu .ar-kutu, html.koyu .df-liste, html.koyu .df-duzen,
+html.koyu .df-bos, html.koyu .dm-katlanir, html.koyu .hr-arac, html.koyu .hr-yan, html.koyu .tp-kart, html.koyu #es-ini-yan, html.koyu #es-serit {
+  background: linear-gradient(180deg, var(--t-panel) 0%, var(--t-panel2) 100%);
+  border: 1px solid var(--t-kenar);
+  box-shadow: var(--t-ic), var(--t-golge);
+  color: var(--t-yazi);
+}
+html.koyu .kart, html.koyu .dm-kart, html.koyu #ozet, html.koyu #zar-kaydi { border-radius: 12px; }
+html.koyu .dm-kart { border-top: 3px solid var(--t-bordo2); }
+html.koyu .modal-kutu, html.koyu .es-kutu { border: 1px solid var(--t-kenar-guclu); box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), 0 20px 60px rgba(0, 0, 0, .7), 0 0 30px rgba(217, 164, 65, .08); }
+html.koyu #modal { background: rgba(8, 5, 3, .72); backdrop-filter: blur(3px); }
+
+/* ---- başlıklar */
+html.koyu .kart h2, html.koyu .modal-kutu h3, html.koyu .es-kutu h3, html.koyu #zar-kaydi h3, html.koyu .dm-kart h3,
+html.koyu .dm-baslik, html.koyu h2, html.koyu h3 {
+  font-family: var(--t-baslik); color: var(--t-altin-acik); letter-spacing: .03em; text-shadow: 0 1px 0 #000;
+}
+html.koyu .kart h2 { border-bottom: 1px solid var(--t-kenar); padding-bottom: 8px; }
+html.koyu .kart h2 span {
+  background: radial-gradient(circle at 35% 30%, #a52a2a, #5a0f0f); color: var(--t-altin-acik);
+  box-shadow: 0 0 0 1px var(--t-kenar-guclu), 0 2px 6px rgba(0, 0, 0, .5); font-family: var(--t-baslik);
+}
+html.koyu .alan .etiket, html.koyu .sv-baslik, html.koyu .yetenek-tablo th:first-child { color: #c9a86a; }
+html.koyu .alan small, html.koyu .bilgi { color: var(--t-soluk); }
+
+/* ---- düğmeler */
+html.koyu .dugme, html.koyu .zp-at, html.koyu .sv-d, html.koyu .zp-chip {
+  background: linear-gradient(180deg, #2c2018 0%, #1c140f 100%);
+  border: 1px solid rgba(201, 150, 62, .42); color: var(--t-yazi);
+  box-shadow: var(--t-ic); transition: border-color .15s, box-shadow .15s, transform .05s;
+}
+html.koyu .dugme:hover, html.koyu .zp-at:hover, html.koyu .sv-d:hover, html.koyu .zp-chip:hover {
+  border-color: var(--t-altin); box-shadow: var(--t-ic), 0 0 10px rgba(217, 164, 65, .28); background: linear-gradient(180deg, #34261c, #21170f);
+}
+html.koyu .dugme:active, html.koyu .sv-d:active { transform: translateY(1px); }
+html.koyu .dugme.ana, html.koyu .zp-at.ana {
+  background: linear-gradient(180deg, #f0c865 0%, #c18c2e 100%); color: #2a1906; border-color: #8a6420; font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 2px 8px rgba(0, 0, 0, .4);
+}
+html.koyu .dugme.ana:hover, html.koyu .zp-at.ana:hover { background: linear-gradient(180deg, #f7d77f, #cf9a38); box-shadow: 0 0 14px rgba(240, 200, 101, .45); }
+html.koyu .dugme.kirmizi { background: linear-gradient(180deg, #a52a2a, #6e1414); border-color: #c9505055; color: #ffe9d6; }
+html.koyu .dugme.yesil { background: linear-gradient(180deg, #3f8a43, #255a28); border-color: #6fbf6f55; color: #eaffea; }
+html.koyu .dugme:disabled, html.koyu .sv-d:disabled { opacity: .45; box-shadow: none; }
+
+/* ---- form alanları */
+html.koyu input[type=text], html.koyu input[type=number], html.koyu input[type=search], html.koyu input:not([type]),
+html.koyu select, html.koyu textarea {
+  background: #120d0a; color: var(--t-yazi); border: 1px solid rgba(201, 150, 62, .32); border-radius: 7px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, .5);
+}
+html.koyu input:focus, html.koyu select:focus, html.koyu textarea:focus {
+  outline: none; border-color: var(--t-altin); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .5), 0 0 0 2px rgba(217, 164, 65, .22);
+}
+html.koyu input[type=checkbox], html.koyu input[type=radio] { accent-color: var(--t-altin); }
+
+/* ---- DM sekmeleri */
+html.koyu .sekme {
+  background: linear-gradient(180deg, rgba(0, 0, 0, .15), rgba(0, 0, 0, .35)); border: 1px solid rgba(240, 207, 122, .32);
+  color: #f0dfb8; border-radius: 8px 8px 0 0; font-family: var(--t-baslik); letter-spacing: .03em;
+}
+html.koyu .sekme:hover { border-color: var(--t-altin-acik); color: #fff3d0; }
+html.koyu .sekme.aktif {
+  background: linear-gradient(180deg, #b02a2a 0%, #6e1414 100%); color: #ffe7a8; border-color: var(--t-altin);
+  box-shadow: inset 0 1px 0 rgba(255, 220, 150, .25), 0 0 12px rgba(217, 164, 65, .25);
+}
+
+/* ---- tablolar ve listeler */
+html.koyu table th { color: #d8b878; }
+html.koyu .yetenek-tablo th, html.koyu .yetenek-tablo td, html.koyu .ini-tablo td, html.koyu .ini-tablo th { border-color: rgba(201, 150, 62, .16); }
+html.koyu .ini-tablo { background: transparent; }
+html.koyu .dm-kayit li { border-color: rgba(201, 150, 62, .14); }
+html.koyu .dm-kayit-alt strong { color: var(--t-altin-acik); font-family: var(--t-baslik); }
+html.koyu .dm-kayit li.nat20 { background: rgba(60, 140, 60, .16); }
+html.koyu .dm-kayit li.nat1 { background: rgba(170, 40, 30, .18); }
+
+/* ---- oyun: sıra şeridi, kartlar, zar paneli, savaş çubuğu */
+html.koyu body.onizleme.savas #sv-sira {
+  background: linear-gradient(180deg, #2a1d15, #1a120d); border-bottom: 1px solid var(--t-kenar-guclu);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .5);
+}
+html.koyu .sv-sira-bas b { font-family: var(--t-baslik); color: var(--t-altin-acik); }
+html.koyu .sv-kart, html.koyu .sv-uye {
+  background: linear-gradient(180deg, #2a1f17, #18110d); border: 1px solid rgba(201, 150, 62, .35); border-radius: 10px;
+  box-shadow: var(--t-ic), 0 3px 10px rgba(0, 0, 0, .45);
+}
+html.koyu .sv-kart.sirada { border-color: var(--t-altin); box-shadow: 0 0 0 1px var(--t-altin), 0 0 16px rgba(217, 164, 65, .4); }
+html.koyu .sv-kart.hedefte { border-color: #e05a4a; box-shadow: 0 0 0 1px #e05a4a, 0 0 14px rgba(224, 90, 74, .4); }
+html.koyu .sv-grup { background: rgba(0, 0, 0, .22); border: 1px solid rgba(201, 150, 62, .22); border-radius: 10px; }
+html.koyu .sv-baslik { font-family: var(--t-baslik); letter-spacing: .06em; }
+html.koyu body.onizleme #zar-panel { border-radius: 12px; }
+
+/* ---- karakter kağıdı (oyun sayfası) ekranda koyu parşömen */
+html.koyu body.onizleme .sayfa {
+  background: radial-gradient(ellipse at 50% 0%, #2a1e16 0%, #1a130e 70%); color: var(--t-yazi);
+  border: 1px solid var(--t-kenar); box-shadow: 0 0 0 1px #000, 0 14px 40px rgba(0, 0, 0, .65);
+}
+html.koyu body.onizleme .s-kutu { background: rgba(0, 0, 0, .25); border-color: rgba(201, 150, 62, .45); }
+
+/* ---- bağlantılar ve küçük ayrıntılar */
+html.koyu a { color: var(--t-altin-acik); }
+html.koyu a:hover { color: #ffe3a0; }
+html.koyu hr { border: 0; border-top: 1px solid var(--t-kenar); }
+html.koyu details > summary { cursor: pointer; }
+html.koyu .bilgi-d, html.koyu .esya-cip, html.koyu details.mc, html.koyu details.be, html.koyu .yuk {
+  background: rgba(0, 0, 0, .22); border-color: rgba(201, 150, 62, .28);
+}
+}
+/* eski koyu temada pembe kalan başlıklar → altın */
+@media screen {
+html.koyu .ozet-ad, html.koyu .s-marka, html.koyu .s-yetenek-ad, html.koyu .s-kutu-ad, html.koyu .s-ozgrup h3, html.koyu .s-bbaslik b,
+html.koyu .s-bkart-ust b, html.koyu .s-ybas b, html.koyu .silah-grup h4, html.koyu summary, html.koyu .sa h3 b, html.koyu .sa h4,
+html.koyu .zp-toplam, html.koyu .es-ini-yan-ust b, html.koyu .sv-kim b, html.koyu .bs-kutu h3, html.koyu .bs-baslik, html.koyu .bs-kat,
+html.koyu .dm-zarlar summary, html.koyu .dm-bos h3, html.koyu .dm-zar-panel h2, html.koyu .stat-blok h3, html.koyu .stat-blok h4,
+html.koyu .sp-baslik, html.koyu .df-onizleme h4, html.koyu .dm-katlanir > summary, html.koyu .dm-baslik, html.koyu .y-ozel summary,
+html.koyu .yetenek-tablo .mod, html.koyu .ozet-yetenek span {
+  color: var(--t-altin-acik);
+}
+html.koyu .ozet-ad, html.koyu .dm-bos h3, html.koyu .stat-blok h3, html.koyu .dm-zar-panel h2, html.koyu .bs-kutu h3, html.koyu .s-marka { font-family: var(--t-baslik); letter-spacing: .03em; }
+html.koyu .zp-toplam { font-family: var(--t-baslik); text-shadow: 0 0 10px rgba(240, 207, 122, .3); }
+html.koyu .stat-blok { border-color: var(--t-kenar-guclu); }
+}
+@media screen {
+html.koyu #onizleme-araclar {
+  background: linear-gradient(180deg, #5e1212 0%, #3a0c0c 100%);
+  border-bottom: 1px solid var(--t-kenar-guclu); box-shadow: 0 6px 20px rgba(0, 0, 0, .5); color: #e9d6b0;
+}
+html.koyu #onizleme-araclar .dugme:not(.ana) { background: linear-gradient(180deg, rgba(0, 0, 0, .18), rgba(0, 0, 0, .38)); border-color: rgba(240, 207, 122, .45); color: #f6e7c6; }
+}

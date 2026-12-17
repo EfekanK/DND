@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>D&amp;D 5e Karakter Oluşturucu</title>
 <link rel="icon" type="image/png" href="img/simge.png">
-<link rel="stylesheet" href="css/app.css?v=202612090227">
-<link rel="stylesheet" href="css/koyu.css?v=202612090227">
+<link rel="stylesheet" href="css/app.css?v=202612180030">
+<link rel="stylesheet" href="css/koyu.css?v=202612180030">
+<link rel="stylesheet" href="css/tema.css?v=202612180030">
 <script>
 /* Tema: açık / koyu (seçim tarayıcıda saklanır; sayfa açılmadan uygulanır, beyaz parlama olmaz) */
 (function () {
-  var ANAHTAR = 'dnd_tema';
-  function oku() { try { return localStorage.getItem(ANAHTAR) === 'koyu'; } catch (e) { return false; } }
+  var ANAHTAR = 'dnd_tema2';
+  function oku() { try { return localStorage.getItem(ANAHTAR) !== 'acik'; } catch (e) { return true; } }
   function uygula(k) {
     document.documentElement.classList.toggle('koyu', k);
     var d = document.getElementById('tema-dugme');
@@ -123,27 +124,27 @@
 </div>
 <div id="sayfa"></div>
 <div id="modal" hidden><div class="modal-kutu"><button type="button" class="modal-kapat" data-eylem="kapat" aria-label="Kapat">×</button><div id="modal-icerik"></div></div></div>
-<script src="js/data.js?v=202612090227"></script>
-<script src="js/spells.js?v=202612090227"></script>
-<script src="js/spelldesc_a.js?v=202612090227"></script>
-<script src="js/spelldesc_b.js?v=202612090227"></script>
-<script src="js/spelldesc_c.js?v=202612090227"></script>
-<script src="js/spelldesc_d.js?v=202612090227"></script>
-<script src="js/personality.js?v=202612090227"></script>
-<script src="js/esyalar.js?v=202612090227"></script>
-<script src="js/baslangic.js?v=202612090227"></script>
-<script src="js/kaynaklar.js?v=202612090227"></script>
-<script src="js/ekkurallar.js?v=202612090227"></script>
-<script src="js/yaratiklar.js?v=202612090227"></script>
-<script src="js/engine.js?v=202612090227"></script>
-<script src="js/sheet.js?v=202612090227"></script>
-<script src="js/oyunzar.js?v=202612090227"></script>
-<script src="js/yedek.js?v=202612090227"></script>
-<script src="js/ui.js?v=202612090227"></script>
-<script src="js/harita.js?v=202612090227"></script>
-<script src="js/lib/peerjs.min.js?v=202612090227"></script>
-<script src="js/esitleme.js?v=202612090227"></script>
-<script src="js/tepki.js?v=202612090227"></script>
-<script src="js/savas.js?v=202612090227"></script>
+<script src="js/data.js?v=202612180030"></script>
+<script src="js/spells.js?v=202612180030"></script>
+<script src="js/spelldesc_a.js?v=202612180030"></script>
+<script src="js/spelldesc_b.js?v=202612180030"></script>
+<script src="js/spelldesc_c.js?v=202612180030"></script>
+<script src="js/spelldesc_d.js?v=202612180030"></script>
+<script src="js/personality.js?v=202612180030"></script>
+<script src="js/esyalar.js?v=202612180030"></script>
+<script src="js/baslangic.js?v=202612180030"></script>
+<script src="js/kaynaklar.js?v=202612180030"></script>
+<script src="js/ekkurallar.js?v=202612180030"></script>
+<script src="js/yaratiklar.js?v=202612180030"></script>
+<script src="js/engine.js?v=202612180030"></script>
+<script src="js/sheet.js?v=202612180030"></script>
+<script src="js/oyunzar.js?v=202612180030"></script>
+<script src="js/yedek.js?v=202612180030"></script>
+<script src="js/ui.js?v=202612180030"></script>
+<script src="js/harita.js?v=202612180030"></script>
+<script src="js/lib/peerjs.min.js?v=202612180030"></script>
+<script src="js/esitleme.js?v=202612180030"></script>
+<script src="js/tepki.js?v=202612180030"></script>
+<script src="js/savas.js?v=202612180030"></script>
 </body>
 </html>
