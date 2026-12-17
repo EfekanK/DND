@@ -309,5 +309,12 @@ span.sb-yuva { cursor: default; }
 .masa-araclar { margin-top: 10px; }
 .masa-araclar .hr-arac { margin: 8px 0 0; }
 @media (max-width: 1100px) { .masa { grid-template-columns: 1fr; } .masa-sol { position: static; max-height: none; } }
-.k-ara { width: 190px !important; }
-.k-ara-sayi { color: #7a6a55; }
+.k-secici { position: relative; display: inline-block; }
+.dm-arac.ekle input.k-ara, .k-ara { width: 320px !important; }
+.k-oneri { position: absolute; left: 0; top: calc(100% + 4px); z-index: 30; width: 420px; max-height: 340px; overflow: auto; background: #fffdf8; border: 1px solid #c9b48f; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.35); padding: 4px; }
+.k-oneri-grup { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #8b1e1e; padding: 6px 8px 2px; }
+.k-oneri-s { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 6px 8px; border-radius: 7px; cursor: pointer; }
+.k-oneri-s small { color: #7a6a55; white-space: nowrap; }
+.k-oneri-s:hover, .k-oneri-s.aktif { background: #f3e3bd; }
+.k-oneri-s mark { background: #f5c451; color: inherit; border-radius: 3px; padding: 0 1px; }
+.k-oneri-bos { padding: 8px; color: #7a6a55; }

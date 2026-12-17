@@ -249,3 +249,11 @@ html.koyu .masa-ini-d { color: var(--t-altin-acik); font-family: var(--t-baslik)
 html.koyu .masa-ini-s small { color: var(--t-soluk); }
 html.koyu .masa-cp { background: rgba(0, 0, 0, .45); }
 }
+@media screen {
+html.koyu .k-oneri { background: linear-gradient(180deg, #241a13, #16100c); border: 1px solid var(--t-kenar-guclu); box-shadow: 0 14px 40px rgba(0, 0, 0, .7); }
+html.koyu .k-oneri-grup { color: var(--t-altin); font-family: var(--t-baslik); }
+html.koyu .k-oneri-s { color: var(--t-yazi); }
+html.koyu .k-oneri-s small, html.koyu .k-oneri-bos { color: var(--t-soluk); }
+html.koyu .k-oneri-s:hover, html.koyu .k-oneri-s.aktif { background: linear-gradient(90deg, rgba(217, 164, 65, .28), rgba(217, 164, 65, .06)); }
+html.koyu .k-oneri-s mark { background: rgba(217, 164, 65, .45); color: #fff3d0; }
+}

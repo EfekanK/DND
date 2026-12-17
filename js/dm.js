@@ -656,7 +656,7 @@ function karsilasmaHTML() {
       ${K.otoNot ? `<div class="k-oto-not">${K.otoNot}</div>` : ''}
     </section>
     <section class="dm-arac ekle">
-      <b>Yaratık ekle:</b> <input type="search" id="k-ara" class="k-ara" placeholder="🔍 Ara (ör. gob, ejder)" autocomplete="off" title="Adında yazdığınız harfler geçen yaratıklar listelenir"> <select id="k-yaratik">${gruplar}</select> <small id="k-ara-sayi" class="k-ara-sayi"></small> <input type="number" id="k-adet" value="1" min="1" max="30" title="Adet">
+      <b>Yaratık ekle:</b> <span class="k-secici"><input type="text" id="k-ara" class="k-ara" placeholder="🔍 Yaratık ara ve seç (ör. gob, ejder)" autocomplete="off" spellcheck="false" value="${esc(dm.kSecili || '')}" title="Yazdıkça adında o harfler geçen yaratıklar listelenir; ok tuşları + Enter ya da tıklayarak seçin"><div class="k-oneri" id="k-oneri" hidden></div><select id="k-yaratik" hidden>${gruplar}</select></span> <input type="number" id="k-adet" value="1" min="1" max="30" title="Adet">
       <button class="dugme" data-eylem="kEkle">Ekle</button>
       <button class="dugme ana" data-eylem="kIniyeEkle"${K.liste.length ? '' : ' disabled'} title="Karşılaşma listesindeki yaratıkları savaşa (inisiyatife) ekler">⚔ Hepsini inisiyatife ekle</button>
       <button class="dugme" data-eylem="kInidenAl" title="Savaştaki (inisiyatifteki) canavarları karşılaşma listesine kopyalar: zorluğu ve TP'yi hesaplamak için">⇦ Savaştakileri listeye kopyala</button>
@@ -1184,27 +1184,52 @@ document.addEventListener('DOMContentLoaded', () => {
     return r;
   }; }
 });
-
-/* karşılaşma: yaratık listesinde arama (adında yazılan harfler geçenler kalır) */
-function kAraUygula() {
-  const g = document.getElementById('k-ara'), s = document.getElementById('k-yaratik'); if (!g || !s) return;
-  const kucuk = t => String(t || '').toLocaleLowerCase('tr-TR');
-  const q = kucuk(g.value.trim()); let ilk = null, n = 0;
-  s.querySelectorAll('option').forEach(o => { const ok = !q || kucuk(o.textContent).includes(q) || kucuk(o.value).includes(q); o.hidden = !ok; o.disabled = !ok; if (ok) { n++; if (!ilk) ilk = o; } });
-  s.querySelectorAll('optgroup').forEach(og => { og.hidden = ![...og.children].some(o => !o.hidden); });
-  const secili = s.selectedOptions[0]; if (ilk && (!secili || secili.hidden)) s.value = ilk.value;
-  const say = document.getElementById('k-ara-sayi'); if (say) say.textContent = q ? (n ? `${n} sonuç` : 'sonuç yok') : '';
-  dm.kAra = g.value;
+/* karşılaşma: tek kutuda yaratık arama + seçim (yazdıkça açılan öneri listesi) */
+const KS = { i: 0, L: [] };
+function ksKucuk(t) { return String(t || '').toLocaleLowerCase('tr-TR'); }
+function ksListe(q) {
+  const s = document.getElementById('k-yaratik'); if (!s) return [];
+  const k = ksKucuk(q.trim());
+  return [...s.querySelectorAll('option')].filter(o => !k || ksKucuk(o.textContent).includes(k)).slice(0, 80)
+    .map(o => ({ ad: o.value, bilgi: o.textContent.replace(o.value, '').replace(/^\s*—\s*/, ''), grup: (o.parentElement && o.parentElement.label) || '' }));
 }
-document.addEventListener('input', e => { if (e.target && e.target.id === 'k-ara') kAraUygula(); });
+function ksAc() {
+  const g = document.getElementById('k-ara'), d = document.getElementById('k-oneri'); if (!g || !d) return;
+  const q = g.value === dm.kSecili ? '' : g.value; KS.L = ksListe(q); KS.i = Math.min(KS.i, Math.max(0, KS.L.length - 1));
+  const vurgu = t => { const k = ksKucuk(q.trim()); const i = k ? ksKucuk(t).indexOf(k) : -1; return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + k.length)) + '</mark>' + esc(t.slice(i + k.length)); };
+  let grup = '';
+  d.innerHTML = KS.L.length ? KS.L.map((x, i) => { const gb = x.grup !== grup ? `<div class="k-oneri-grup">${esc(grup = x.grup)}</div>` : ''; return `${gb}<div class="k-oneri-s${i === KS.i ? ' aktif' : ''}" data-ks="${i}"><b>${vurgu(x.ad)}</b><small>${esc(x.bilgi)}</small></div>`; }).join('') : '<div class="k-oneri-bos">Sonuç yok</div>';
+  d.hidden = false;
+  const a = d.querySelector('.aktif'); if (a) a.scrollIntoView({ block: 'nearest' });
+}
+function ksKapat() { const d = document.getElementById('k-oneri'); if (d) d.hidden = true; }
+function ksSec(i) {
+  const x = KS.L[i]; if (!x) return false;
+  const s = document.getElementById('k-yaratik'), g = document.getElementById('k-ara');
+  if (s) s.value = x.ad; if (g) g.value = x.ad; dm.kSecili = x.ad; ksKapat(); return true;
+}
+document.addEventListener('focusin', e => { if (e.target && e.target.id === 'k-ara') { e.target.select(); KS.i = 0; ksAc(); } });
+document.addEventListener('focusout', e => { if (e.target && e.target.id === 'k-ara') setTimeout(ksKapat, 120); });
+document.addEventListener('input', e => { if (e.target && e.target.id === 'k-ara') { KS.i = 0; ksAc(); } });
+document.addEventListener('mousedown', e => {
+  const r = e.target.closest && e.target.closest('[data-ks]'); if (!r) return;
+  e.preventDefault(); ksSec(+r.dataset.ks);
+});
 document.addEventListener('keydown', e => {
-  if (!e.target || e.target.id !== 'k-ara' || e.key !== 'Enter') return;
-  e.preventDefault(); const b = document.querySelector('[data-eylem="kEkle"]'); if (b) b.click();
+  if (!e.target || e.target.id !== 'k-ara') return;
+  const d = document.getElementById('k-oneri'); const acik = d && !d.hidden;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!acik) { ksAc(); return; } KS.i = Math.max(0, Math.min(KS.L.length - 1, KS.i + (e.key === 'ArrowDown' ? 1 : -1))); ksAc(); return; }
+  if (e.key === 'Escape') { ksKapat(); return; }
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    if (acik && KS.L.length) { ksSec(KS.i); return; }
+    if (dm.kSecili && e.target.value === dm.kSecili) { const b = document.querySelector('[data-eylem="kEkle"]'); if (b) b.click(); }
+  }
 });
 { const _cizK = ciz; ciz = function () {
-  const a = document.activeElement; const odak = a && a.id === 'k-ara' ? [a.selectionStart, a.selectionEnd] : null; const sec = (document.getElementById('k-yaratik') || {}).value;
+  const a = document.activeElement; const odak = a && a.id === 'k-ara';
   const r = _cizK.apply(this, arguments);
-  const g = document.getElementById('k-ara'); if (g && dm.kAra) { g.value = dm.kAra; const s = document.getElementById('k-yaratik'); if (s && sec) s.value = sec; kAraUygula(); }
-  if (g && odak) { g.focus(); try { g.setSelectionRange(odak[0], odak[1]); } catch (e) {} }
+  const s = document.getElementById('k-yaratik'); if (s && dm.kSecili) s.value = dm.kSecili;
+  if (odak) { const g = document.getElementById('k-ara'); if (g) g.focus(); }
   return r;
 }; }
