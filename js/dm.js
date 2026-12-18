@@ -1261,3 +1261,16 @@ document.addEventListener('keydown', e => {
   if (odak) { const g = document.getElementById(odak); if (g) { g.focus(); ksKapat(g); } }
   return r;
 }; }
+
+/* 0 CP = Bilinçsiz (oyunzar.js bilincsizEsitle); 0 CP'deyken kritik isabet iki ölüm kurtarması başarısızlığı sayılır */
+{ const _kDurumB = kDurum; kDurum = function (k) { const o = _kDurumB.apply(this, arguments); return bilincsizEsitle(o); }; }
+let HASAR_KRITIK_ZAMAN = 0;
+{ const _hasarAtB = hasarAt; hasarAt = function (ifade, kritik) { HASAR_KRITIK_ZAMAN = kritik ? Date.now() : 0; return _hasarAtB.apply(this, arguments); }; }
+{ const _hpDegistirB = hpDegistir; hpDegistir = function (k, miktar, tur) {
+  const o = k.ch.oyun = k.ch.oyun || {}; const once = mevcutHP(k, hesaplaK(k)); const fOnce = o.olumF || 0;
+  const r = _hpDegistirB.apply(this, arguments);
+  if (tur === 'hasar' && once === 0 && miktar > 0 && HASAR_KRITIK_ZAMAN && Date.now() - HASAR_KRITIK_ZAMAN < 3000 && (o.olumF || 0) > fOnce) o.olumF = Math.min(3, (o.olumF || 0) + 1);
+  if (tur === 'hasar' && once === 0 && miktar > 0) kayitEkle({ kim: k.ch.ad, ne: (o.olumF || 0) >= 3 ? '☠ 0 CP\'deyken hasar aldı — öldü (3 başarısızlık)' : `0 CP'deyken hasar aldı: ölüm kurtarması başarısızlığı (${o.olumF || 0}/3)`, detay: '', toplam: '☠' });
+  HASAR_KRITIK_ZAMAN = 0; bilincsizEsitle(o);
+  return r;
+}; }

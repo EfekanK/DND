@@ -104,6 +104,7 @@ function tpDmCevap(b, m) {
     const kalan = tpUygula(P, h, mk);
     const verilen = !basari ? (P.durumlar || []).slice() : [];
     verilen.forEach(d => hedefDurum(h, d, true));
+    if (typeof tpOyTekrarIsle === 'function') tpOyTekrarIsle(P, h, basari, verilen);
     // Bane gibi kurtarmalı zar etkileri
     if (!basari && TP_BUFF[P.buyu] && TP_BUFF[P.buyu].kurtarmali && tpEtkiEkle(h, P.buyu, 'dm', P.kim)) verilen.push(`${P.buyu} (zarlarına −${TP_BUFF[P.buyu].zar})`);
     const sonucYazi = `${basari ? 'kurtardı' : 'kurtaramadı'}${mk ? ` · ${mk} hasar${kac ? ' (Kaçınma)' : ''}` : (P.hasar ? ' · hasar yok' + (kac ? ' (Kaçınma)' : '') : '')}${verilen.length ? ' · ' + verilen.join(', ') : ''}`;
@@ -143,10 +144,11 @@ function tpDmCevap(b, m) {
   if (m.secim === 'shield') {
     // saldırıya karşı: ZS +5 ile ıskalıyorsa hasar geri; Magic Missile'e karşı: hasar yok
     if (P.tur === 'saldiri' && P.nat !== 20 && P.toplam < P.zs + 5) {
-      hedefIyiles(h, P.hasar);
+      hedefIyiles(h, P.hasar); tpZsEkle(h, 'Shield', 5);
       kayitEkle({ kim: h.ad, ne: `🛡 Shield → ${P.kim} ıskaladı (${P.toplam} < ZS ${P.zs + 5})`, detay: `${P.hasar} hasar geri alındı · ZS bir sonraki sırasına kadar +5`, toplam: '🛡', oyuncu: true });
       delete TP.bekleyen[m.id]; tpSonuc(b, m.id, `🛡 Shield: saldırı ıskaladı, ${P.hasar} hasar geri alındı.`);
     } else if (P.tur === 'tehdit' && P.buyu === 'Magic Missile') {
+      tpZsEkle(h, 'Shield', 5);
       if (P.satir) { P.satir.ne = P.satir.ne.replace(/⏳.*$/, '🛡 Shield ile etkisiz'); if (P.hid) P.satir.uyg = { [h.ad]: 0 }; }
       kayitEkle({ kim: h.ad, ne: '🛡 Shield → Magic Missile etkisiz', detay: '', toplam: '🛡', oyuncu: true });
       delete TP.bekleyen[m.id]; tpSonuc(b, m.id, '🛡 Shield: füzeler etkisiz.');
@@ -251,6 +253,7 @@ function tpDmBuyu() {
         if (!c.basari && T && T.kurtarmali && tpEtkiEkle(h, ad, 'dm', kim)) ver.push(ad);
         kayitEkle({ kim: h.ad, ne: `${tpYet(etk.yet)} kurtarması (KZ ${kz}) → ${c.basari ? 'kurtardı' : 'kurtaramadı'}${mk ? ` · ${mk} hasar` : ''}${ver.length ? ' · ' + ver.join(', ') : ''}`, detay: `${c.detay}${mk ? ` · kalan CP ${kalan ?? '?'}` : ''}`, toplam: c.toplam, nat: c.nat });
       } else if (r) kayitEkle({ kim, ne: `${ad} → ${h.ad}: KZ ${kz} ${tpYet(etk.yet)} (oyuncu bağlı değil)`, detay: r.detay + ' — kurtarmaya göre uygulayın', toplam: r.toplam, hid: tpHid(), hedef: [h.ad], hasar: r.toplam });
+      else kayitEkle({ kim, ne: `${ad} → ${h.ad}: KZ ${kz} ${tpYet(etk.yet)} kurtarması (oyuncu bağlı değil)`, detay: etk.durumlar.length ? `kurtaramazsa ${etk.durumlar.join(', ')} — oyuncu zarı atsın, durumu karttan ekleyin` : 'oyuncu zarı atsın, sonucu elle uygulayın', toplam: '⏳' });
       return;
     }
     if (saldiri) {
@@ -395,7 +398,7 @@ function tpCiz() {
       govde = `<div class="tp-satir">${ne}</div>`;
     }
     const sec = c && s ? tpSecenekler(k, c, s) : [];
-    const baslik = k.tur === 'saldiri' ? `⚔ <b>${esc(v.kim)}</b> sana saldırdı: ${esc(v.buyu ? '✨ ' + v.buyu : v.ne)}` : `✨ <b>${esc(v.kim)}</b> sana ${v.buyu ? `<b>${esc(v.buyu)}</b>${v.seviye ? ` (${+v.seviye}. sv)` : ''} büyüsünü yaptı!` : `<b>${esc(v.ne)}</b> yaptı!`} Ne yapacaksın?`;
+    const baslik = k.tur !== 'saldiri' && /^🔁/.test(v.ne || '') && !v.buyu ? `🔁 <b>${esc(String(v.ne).replace(/^🔁\s*/, ''))}</b>: turunun sonunda tekrar kurtarma.` : k.tur === 'saldiri' ? `⚔ <b>${esc(v.kim)}</b> sana saldırdı: ${esc(v.buyu ? '✨ ' + v.buyu : v.ne)}` : `✨ <b>${esc(v.kim)}</b> sana ${v.buyu ? `<b>${esc(v.buyu)}</b>${v.seviye ? ` (${+v.seviye}. sv)` : ''} büyüsünü yaptı!` : `<b>${esc(v.ne)}</b> yaptı!`} Ne yapacaksın?`;
     return `<div class="tp-kart${k.tur === 'saldiri' ? (v.isabet ? ' vurdu' : ' iska') : ' tehdit'}${k.bitti ? ' bitti' : ''}" data-tp="${esc(k.id)}">
       <div class="tp-ust">${baslik}<button type="button" class="tp-kapat" data-tp-sec="kapat" title="Kapat">×</button></div>${govde}
       ${k.sonuc ? `<div class="tp-sonuc">${esc(k.sonuc)}</div>` : ''}
@@ -977,6 +980,14 @@ function ykTik(v) {
   else if (a === 'manevra' && alt && typeof MANEVRALAR !== 'undefined' && MANEVRALAR[alt]) { manevraYap(c, s, r, alt, hedef, kalanYazi); return; }
   else if (a === 'manevra') {
     if (!ykHarca(c, r)) return yok(); const z = ozIfade(/^d/.test(r.not) ? '1' + r.not : r.not);
+    { /* son saldırı bu hedeflere ıskaladıysa zar ek hasar olarak gitmesin */
+      const son = (OZ.gecmis || []).find(x => x.saldiri && typeof x.saldiri.toplam === 'number');
+      const vuran = son && son.isabetSonuc ? son.isabetSonuc.filter(v => v.vurdu).map(v => v.ad) : null;
+      if (vuran && hedef.length && !hedef.some(h => vuran.includes(h))) {
+        g = { ad: '⚔ Üstünlük zarı', toplam: z.toplam, detay: esc(`${z.detay} · son saldırı ıskaladı: hasar uygulanmadı (manevraya göre atışa ekleyin)${kalanYazi()}`) };
+        return ykBitir(c, g);
+      }
+    }
     g = { ad: '⚔ Üstünlük zarı' + (hedef.length ? ' → ' + hedef.join(', ') : ''), toplam: z.toplam, detay: esc(`${z.detay}${hedef.length ? ' · ek hasar DM\'e gitti' : ' · manevraya göre hasara / atışa ekleyin'}${kalanYazi()}`) };
     if (hedef.length) Object.assign(g, { hasar: z.toplam, hedef, gid: 'yk' + Date.now().toString(36) });
   }
@@ -1142,7 +1153,7 @@ function ekoPanelHTML() {
       <span class="eko-k ${kalanFt > 0 ? 'var' : 'yok'}" title="Hareket: haritada jetonu taşıyınca kendiliğinden düşer">👣 <b>${kalanFt}</b>/${hizMax} ft</span>
       <button type="button" class="eko-mini" data-eko="ft-5" title="5 ft yürüdüm">−5</button><button type="button" class="eko-mini" data-eko="ft+5" title="5 ft geri ver">+5</button>
       <button type="button" class="eko-mini" data-eko="atil" title="Atılma (Dash): eylem harcar, hız kadar ek hareket">🏃 Atıl</button>
-      ${ozDurumlar(c.ch).durumlar.includes('Yerde') ? `<button type="button" class="eko-mini" data-eko="kalk" title="Ayağa kalkmak hızının yarısı kadar hareket harcar">🧍 Ayağa kalk (−${Math.floor((s.hiz || 0) / 2)} ft)</button>` : ''}
+      ${ozDurumlar(c.ch).durumlar.includes('Yerde') && !(typeof tpEtkisizMi === 'function' && tpEtkisizMi(c)) ? `<button type="button" class="eko-mini" data-eko="kalk" title="Ayağa kalkmak hızının yarısı kadar hareket harcar">🧍 Ayağa kalk (−${Math.floor((s.hiz || 0) / 2)} ft)</button>` : ''}
       ${siram && typeof ES !== 'undefined' && ES.conn ? '<button type="button" class="eko-mini eko-bitir" data-eko="bitir" title="DM’e sıranızın bittiğini bildirir; inisiyatif sıradakine geçer">✔ Sıramı bitir</button>' : ''}
     </div>${(() => { const C = (c.ch.oyun || {}).cephaneSavas || {}; const L = Object.entries(C).filter(([, v]) => v.n > 0); return L.length ? `<div class="eko-cephane">🏹 Harcanan: ${L.map(([k, v]) => `${v.n} ${esc(k)}`).join(', ')} <button type="button" class="eko-mini" data-eko="topla" title="Savaştan sonra harcanan cephanenin yarısı (aşağı yuvarlanır) toplanabilir">Yarısını topla</button><button type="button" class="eko-mini" data-eko="toplaSil" title="Toplamadan sıfırla">✕</button></div>` : ''; })()}</div>`;
 }
@@ -2486,7 +2497,7 @@ function tpBuyuIyiles(c, ad, sv) {
   const T = TP_SIFA[ad]; const bb = BUYU_BUL[ad] || {}; if (!T) return;
   const s = hesapla(c.ch); const blok = s.buyu || (s.ekBuyu || [])[0] || {};
   const fark = Math.max(0, (sv || bb.seviye) - (bb.seviye || 1));
-  const n = T.n + (T.yukZar === 0 ? 0 : fark);
+  const n = T.zar ? T.n + (T.yukZar === 0 ? 0 : fark) : 0;
   let ek = (T.mod ? (s.mod[blok.yetenek] || 0) : 0) + (T.sabit || 0) + (T.yukSabit || 0) * fark;
   // Yaşam Alanı rahibi: Yaşamın Müridi (+2 + büyü seviyesi)
   const murid = s.altVar && s.altVar('cleric', 'life') && !T.yasamYok ? 2 + (sv || bb.seviye) : 0;
@@ -3352,4 +3363,136 @@ const TP_TEHDIT_EK = '~k';
 { const _esGonderT = esGonder; esGonder = function (conn, m) {
   if (m && typeof m.id === 'string' && m.id.endsWith(TP_TEHDIT_EK) && /^tp/.test(m.t || '')) m = Object.assign({}, m, { id: m.id.slice(0, -TP_TEHDIT_EK.length) });
   return _esGonderT.call(this, conn, m);
+}; }
+
+/* DM büyü satırı: iyileştirme büyüleri ve kurtarmasız "CP eşikli" büyüler (Power Word Kill/Stun, Sleep, Color Spray) */
+function tpDmHedefHP(h) { return h.k ? mevcutHP(h.k, hesaplaK(h.k)) : (h.x.hp ?? Infinity); }
+{ const _tpDmBuyuO = tpDmBuyu; tpDmBuyu = function () {
+  const x = dm.ini.liste[dm.ini.sira]; const B = dm.ini.spB || {};
+  const ad = String(B.ad || '').trim(); const bb = BUYU_BUL[ad];
+  const OZEL = ['Power Word Kill', 'Power Word Stun', 'Sleep', 'Color Spray'];
+  if (!bb || !(TP_SIFA[ad] || OZEL.includes(ad))) return _tpDmBuyuO.apply(this, arguments);
+  const sv = Math.max(bb.seviye, +B.sv || bb.seviye); const fark = Math.max(0, sv - (bb.seviye || 1));
+  let hedefler;
+  if ((B.alan || []).length && B.alanAd === ad) hedefler = B.alan.map(a => hedefAdla(a)).filter(Boolean);
+  else if (B.hepsi) hedefler = dm.karakterler.filter(k => tpBaglanti(k)).map(k => ({ k, ad: k.ch.ad }));
+  else { const hv = (document.getElementById('sp-hedef') || {}).value || ''; dm.ini.sonHedef = hv; const h = hedefCoz(hv); hedefler = h ? [h] : []; }
+  if (!hedefler.length) { alert(B.hepsi ? 'Bağlı oyuncu yok.' : 'Önce hedef seçin.'); return; }
+  const kim = x ? x.ad : 'DM'; const y = x && yaratikBul(x.yad);
+  const yuvaNot = tpYaratikYuvaHarca(x, ad, bb.seviye ? sv : 0);
+  kayitEkle({ kim, ne: `✨ ${ad}${sv > bb.seviye ? ` (${sv}. sv)` : ''} → ${hedefler.map(h => h.ad).join(', ')}`, detay: yuvaNot || '', toplam: '✨' });
+  if (TP_SIFA[ad]) {
+    const T = TP_SIFA[ad];
+    // büyü yeteneği bilinmiyor: yaratığın ZEK/BİL/KAR değiştiricilerinin en yükseği
+    const mod = T.mod && y ? Math.max(0, ...[3, 4, 5].map(i => yMod(y.puan[i] || 10))) : 0;
+    const n = T.zar ? T.n + (T.yukZar === 0 ? 0 : fark) : 0; const ek = mod + (T.sabit || 0) + (T.yukSabit || 0) * fark;
+    const ifade = n ? `${n}d${T.zar}${ek ? '+' + ek : ''}` : String(ek);
+    hedefler.slice(0, T.max || 1).forEach(h => {
+      const z = ifadeAt(ifade); const m = Math.max(0, z ? z.toplam : 0); const once = tpDmHedefHP(h);
+      if (h.k) hpDegistir(h.k, m, 'iyiles'); else hedefIyiles(h, m);
+      kayitEkle({ kim: h.ad, ne: `💚 ${ad}: +${m} CP`, detay: `${z ? z.detay : ifade} · CP ${once} → ${tpDmHedefHP(h)}`, toplam: m });
+    });
+    return;
+  }
+  if (ad === 'Power Word Kill' || ad === 'Power Word Stun') {
+    const esik = ad === 'Power Word Kill' ? 100 : 150;
+    hedefler.forEach(h => {
+      const hp = tpDmHedefHP(h);
+      if (hp > esik) { kayitEkle({ kim: h.ad, ne: `${ad}: etkisiz (CP ${hp} > ${esik})`, detay: '', toplam: '✗' }); return; }
+      if (ad === 'Power Word Kill') {
+        if (h.k) { const o = h.k.ch.oyun = h.k.ch.oyun || {}; o.hp = 0; o.olumF = 3; } else h.x.hp = 0;
+        kayitEkle({ kim: h.ad, ne: '☠ Power Word Kill: öldü', detay: `CP ${hp} ≤ 100`, toplam: '☠' });
+      } else {
+        if (h.k && tpTehdit(h, { kim, ne: ad, buyu: ad, seviye: sv, tur: 'oto', hasar: 0, durumlar: ['Sersemlemiş'] })) return;
+        hedefDurum(h, 'Sersemlemiş', true);
+        kayitEkle({ kim: h.ad, ne: 'Power Word Stun: Sersemlemiş', detay: `CP ${hp} ≤ 150 · her turun sonunda DAY kurtarması (KZ ${+B.kz || 13}) ile kurtulur`, toplam: '💫' });
+      }
+    });
+    return;
+  }
+  // Sleep / Color Spray: zar havuzu, en düşük CP'liden başlayarak
+  const sl = ad === 'Sleep';
+  const havuzZ = ifadeAt(sl ? `${5 + 2 * fark}d8` : `${6 + 2 * fark}d10`); let havuz = havuzZ ? havuzZ.toplam : 0;
+  const durum = sl ? 'Bilinçsiz' : 'Kör'; const etkilenen = [];
+  hedefler.map(h => ({ h, hp: tpDmHedefHP(h) })).sort((a, b) => a.hp - b.hp).forEach(({ h, hp }) => {
+    if (hp <= 0 || hp > havuz) return;
+    havuz -= hp; hedefDurum(h, durum, true); etkilenen.push(h.ad);
+  });
+  kayitEkle({ kim, ne: `${ad}: ${etkilenen.length ? etkilenen.join(', ') + ' → ' + durum : 'kimse etkilenmedi'}`, detay: `havuz ${havuzZ ? havuzZ.detay : '?'} (en düşük CP'den başlayarak)${sl ? ' · hasar alırsa ya da biri eylemle uyandırırsa uyanır' : ' · bir sonraki turunun sonuna kadar'}`, toplam: havuzZ ? havuzZ.toplam : '' });
+}; }
+
+/* Shield gibi geçici ZS bonusu: hedef oyuncunun bir sonraki sırası başlayınca kalkar (iniIlerle) */
+function tpZsEkle(h, ad, ek) {
+  if (!h || !h.k) return; const o = h.k.ch.oyun = h.k.ch.oyun || {};
+  o.zsEk = (Array.isArray(o.zsEk) ? o.zsEk : []).filter(e => e.ad !== ad).concat([{ ad, ek, sira: true }]);
+}
+if (typeof iniIlerle === 'function') { const _iniIlerleZ = iniIlerle; iniIlerle = function () {
+  const r = _iniIlerleZ.apply(this, arguments);
+  const x = dm.ini.liste[dm.ini.sira]; const k = x && x.kid && kBul(x.kid);
+  if (k && k.ch.oyun && Array.isArray(k.ch.oyun.zsEk) && k.ch.oyun.zsEk.some(e => e.sira)) {
+    const biten = k.ch.oyun.zsEk.filter(e => e.sira).map(e => e.ad);
+    k.ch.oyun.zsEk = k.ch.oyun.zsEk.filter(e => !e.sira);
+    kayitEkle({ kim: k.ch.ad, ne: `${biten.join(', ')} sona erdi (sıra başı)`, detay: `ZS ${hesaplaK(k).zs}`, toplam: '⏱' });
+  }
+  return r;
+}; }
+
+/* Etkisiz (Bilinçsiz, Sersemlemiş, Felçli, Taşlaşmış, Etkisiz) ya da 0 CP'deki karakter tepki kullanamaz */
+const TP_ETKISIZ = ['Etkisiz', 'Bilinçsiz', 'Sersemlemiş', 'Felçli', 'Taşlaşmış'];
+function tpEtkisizMi(c) {
+  if (!c || !c.ch) return false; const o = c.ch.oyun || {};
+  if (typeof o.hp === 'number' && o.hp <= 0) return true;
+  const d = typeof ozDurumlar === 'function' ? ozDurumlar(c.ch).durumlar || [] : o.durumlar || [];
+  return d.some(x => TP_ETKISIZ.includes(x));
+}
+{ const _tpSecenekE = tpSecenekler; tpSecenekler = function (k, c, s) {
+  const L = _tpSecenekE.apply(this, arguments);
+  if (!Array.isArray(L) || !L.length || !tpEtkisizMi(c)) return L;
+  const tepki = a => ['shield', 'parry', 'riposte', 'duellocu', 'tekinsiz', 'firsat', 'devKatili', 'akinti', 'kesici', 'saptir'].includes(a) || /^(karsi|rebuke):/.test(a);
+  const kalan = L.filter(x => !tepki(x[0]));
+  if (kalan.length === 1 && kalan[0][0] === 'tamam') return [];
+  return kalan;
+}; }
+
+/* 0 CP'de: savaş çubuğunun başında ölüm kurtarması durumu ve düğmesi */
+{ const _ekoPanelO = ekoPanelHTML; ekoPanelHTML = function () {
+  const h = _ekoPanelO.apply(this, arguments);
+  const c = tpBaglam(); if (!c || !h) return h;
+  const o = c.ch.oyun || {}; if (!(typeof o.hp === 'number' && o.hp <= 0)) return h;
+  const B = o.olumB || 0, F = o.olumF || 0; const nokta = (n, k) => '●'.repeat(n) + '○'.repeat(Math.max(0, 3 - n));
+  let ic;
+  if (F >= 3) ic = '<b>☠ Karakterin öldü.</b> <small>Yalnızca diriltme büyüsü (ör. Revivify) geri getirebilir.</small>';
+  else if (B >= 3) ic = '<b>🛌 Dengede (stabil)</b> <small>bilinçsiz; 1d4 saat sonra 1 CP ile uyanır ya da iyileştirilince kalkar.</small>';
+  else ic = `<b>💀 0 CP · bilinçsiz</b> <small>başarı ${nokta(B)} · başarısızlık ${nokta(F)}</small> <button type="button" class="dugme kucuk ana" data-r="0" data-r-ad="Ölüm kurtarması" data-r-olum data-r-tur="kurtarma" title="Sıranın başında d20: 10+ başarı, doğal 20: 1 CP ile uyanırsın, doğal 1: iki başarısızlık">🎲 Ölüm kurtarması at</button>`;
+  return `<div class="eko-uyari eko-olum">${ic}</div>` + h;
+}; }
+
+/* Oyuncuya "her turunun sonunda kurtarma tekrarı" olan büyü (Hold Person vb.): durum kalıcı kalmasın */
+function tpOyTekrarIsle(P, h, basari, verilen) {
+  if (!h || !h.k || typeof dm === 'undefined') return;
+  const ie = (dm.ini.liste || []).find(z => z.kid === h.k.id); if (!ie) return;
+  if (P.oyTekrar) { // bu bir tur sonu tekrar kurtarmasıydı
+    if (basari) {
+      (P.oyTekrar.durumlar || []).forEach(d => hedefDurum(h, d, false));
+      ie.oyTekrar = (ie.oyTekrar || []).filter(z => z.buyu !== P.oyTekrar.buyu);
+      kayitEkle({ kim: h.ad, ne: `${P.oyTekrar.buyu} etkisinden kurtuldu`, detay: (P.oyTekrar.durumlar || []).join(', ') + ' kalktı', toplam: '✓', oyuncu: true });
+    }
+    return;
+  }
+  if (basari || !verilen.length || !P.buyu || typeof ozBuyuEtki !== 'function') return;
+  const etk = ozBuyuEtki(P.buyu, P.seviye || 0); if (!etk || !etk.tekrar) return;
+  ie.oyTekrar = (ie.oyTekrar || []).filter(z => z.buyu !== P.buyu).concat([{ buyu: P.buyu, yet: P.yet, kz: P.kz, durumlar: verilen.slice(), kim: P.kim }]);
+}
+if (typeof iniIlerle === 'function' && typeof dm !== 'undefined') { const _iniIlerleT = iniIlerle; iniIlerle = function () {
+  const ie = dm.ini.liste[dm.ini.sira]; const k = ie && ie.kid && kBul(ie.kid);
+  if (k && (ie.oyTekrar || []).length) {
+    const dur = kDurum(k).durumlar || [];
+    ie.oyTekrar = ie.oyTekrar.filter(z => z.durumlar.some(d => dur.includes(d))); // DM elle kaldırdıysa
+    ie.oyTekrar.forEach(z => {
+      const h = { k, ad: k.ch.ad, zs: hesaplaK(k).zs };
+      const gitti = tpTehdit(h, { kim: z.kim, ne: `🔁 ${z.buyu}`, buyu: '', seviye: 0, tur: 'kurtarma', yet: z.yet, kz: z.kz, hasar: 0, durumlar: [], oyTekrar: z });
+      if (!gitti) kayitEkle({ kim: k.ch.ad, ne: `🔁 ${z.buyu}: tur sonu ${tpYet(z.yet)} kurtarması (KZ ${z.kz})`, detay: `oyuncu bağlı değil — oyuncu zarı atsın; başarırsa ${z.durumlar.join(', ')} kaldırın`, toplam: '⏳' });
+    });
+  }
+  return _iniIlerleT.apply(this, arguments);
 }; }

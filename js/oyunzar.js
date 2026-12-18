@@ -392,7 +392,7 @@ function ozAt(el) {
     }
     if (el.dataset.rOlum !== undefined) {
       const o = c.ch.oyun = c.ch.oyun || {};
-      if (d.nat === 20) { o.hp = 1; o.olumB = 0; o.olumF = 0; sonuc.detay += ' → 1 CP ile ayağa kalktı!'; }
+      if (d.nat === 20) { o.hp = 1; o.olumB = 0; o.olumF = 0; sonuc.detay += ' → 1 CP ile bilinci yerine geldi (hâlâ yerde)!'; }
       else if (d.nat === 1) { o.olumF = Math.min(3, (o.olumF || 0) + 2); sonuc.detay += ' → iki başarısızlık'; }
       else if (d.nat >= 10) { o.olumB = Math.min(3, (o.olumB || 0) + 1); sonuc.detay += ' → başarı' + (o.olumB >= 3 ? ' (dengede, bilinçsiz)' : ''); }
       else { o.olumF = Math.min(3, (o.olumF || 0) + 1); sonuc.detay += ' → başarısızlık' + (o.olumF >= 3 ? ' (öldü)' : ''); }
@@ -667,3 +667,27 @@ function ozBagla(baglam) {
   }, true);
   ozPanel();
 }
+
+/* 0 CP = Bilinçsiz (kural): GÜÇ/ÇEV kurtarmaları otomatik başarısız, saldırılar avantajlı, 5 ft'ten isabet kritik.
+   0 CP'ye düşünce Bilinçsiz + Yerde kendiliğinden eklenir; iyileşince (CP > 0) yalnızca otomatik eklenen Bilinçsiz kalkar
+   (Yerde kalır: kalkmak için hareketin yarısı harcanır). */
+function bilincsizEsitle(o) {
+  if (!o) return o;
+  if (!Array.isArray(o.durumlar)) o.durumlar = [];
+  const sifir = o.hp !== undefined && o.hp !== null && o.hp !== '' && +o.hp <= 0;
+  if (sifir) {
+    if (!o.durumlar.includes('Bilinçsiz')) { o.durumlar.push('Bilinçsiz'); o.bilincsizOto = 1; if (!o.durumlar.includes('Yerde')) o.durumlar.push('Yerde'); }
+  } else if (o.bilincsizOto) {
+    o.durumlar = o.durumlar.filter(d => d !== 'Bilinçsiz'); delete o.bilincsizOto;
+  }
+  return o;
+}
+{ const _ozDurumlarB = ozDurumlar; ozDurumlar = function (ch) { if (ch && ch.oyun) bilincsizEsitle(ch.oyun); return _ozDurumlarB.apply(this, arguments); }; }
+
+/* geçici ZS bonusları (ör. Shield +5, oyuncunun bir sonraki sırasına kadar): ch.oyun.zsEk = [{ ad, ek, sira }] */
+{ const _hesaplaZ = hesapla; hesapla = function (ch) {
+  const s = _hesaplaZ.apply(this, arguments);
+  const L = ch && ch.oyun && Array.isArray(ch.oyun.zsEk) ? ch.oyun.zsEk : [];
+  L.forEach(e => { if (+e.ek) { s.zs += +e.ek; s.zsAciklama = (s.zsAciklama || '') + `, ${e.ad} +${e.ek}`; } });
+  return s;
+}; }
