@@ -308,7 +308,17 @@ span.sb-yuva { cursor: default; }
 .masa .hr-yer { height: calc(calc(100vh / var(--olcek, 1)) - 150px); }
 .masa-araclar { margin-top: 10px; }
 .masa-araclar .hr-arac { margin: 8px 0 0; }
-@media (max-width: 1100px) { .masa { grid-template-columns: 1fr; } .masa-sol { position: static; max-height: none; } }
+@media (max-width: 1100px) {
+  /* dar ekran: sıra listesi → harita → sıradaki yaratık paneli (harita uzun panelin altında kaybolmasın) */
+  .masa { display: flex; flex-direction: column; align-items: stretch; }
+  .masa-sol { display: contents; }
+  .masa-sol > :first-child { order: 0; }
+  .masa-orta { order: 1; min-width: 0; }
+  .masa-sol > :not(:first-child) { order: 2; }
+  .masa .hr-yer { height: max(360px, calc(calc(100vh / var(--olcek, 1)) - 260px)); }
+  .masa-ini { flex-direction: row; flex-wrap: wrap; }
+  .masa-ini-s { flex: 1 1 200px; }
+}
 .k-secici { position: relative; display: inline-block; }
 .dm-arac.ekle input.k-ara, .k-ara { width: 320px !important; }
 .k-oneri { position: absolute; left: 0; top: calc(100% + 4px); z-index: 30; width: 420px; max-height: 340px; overflow: auto; background: #fffdf8; border: 1px solid #c9b48f; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.35); padding: 4px; }

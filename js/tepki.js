@@ -25,7 +25,8 @@ function tpBaglanti(k) {
   for (const b of ES.baglantilar.values()) if (b.esId === e && b.conn && b.conn.open) return b;
   return null;
 }
-function tpId() { return 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+let TP_SAYAC = 0;
+function tpId() { return 't' + Date.now().toString(36) + (++TP_SAYAC).toString(36) + Math.random().toString(36).slice(2, 6); }
 function tpHid() { return 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
 /* canavar saldırısı çözüldü → oyuncuya kart (isabet/ıska, hasar, tepki seçenekleri) */
@@ -3311,4 +3312,44 @@ const tpCantripMi = ad => { const bb = typeof BUYU_BUL !== 'undefined' && BUYU_B
   const g = OZ.gecmis.find(x => String(x.ad).startsWith('⚡ ' + ad) && typeof x.detay === 'string' && x.detay.includes('yuva harcanmadı')); if (g) g.detay = g.detay.replace('yuva harcanmadı', 'cantrip (yuva harcanmaz)');
   if (typeof ozPanel === 'function') ozPanel();
   return r;
+}; }
+
+/* sonuçlanan tepki kartları (kurtardın / kurtaramadın, ıska, tamamlanan tepki) birkaç saniye sonra kendiliğinden kapanır;
+   hâlâ bir seçenek (ör. İlhamla yeniden at) varsa kart açık kalır */
+{ const _tpCiz = tpCiz; tpCiz = function () {
+  const r = _tpCiz.apply(this, arguments);
+  (TP.kartlar || []).forEach(k => {
+    if (!k.bitti || k.kapali || k._otoKapat) return;
+    k._otoKapat = setTimeout(() => {
+      k._otoKapat = null; if (!k.bitti || k.kapali) return;
+      const c = tpBaglam(); let L = [];
+      try { L = c ? tpSecenekler(k, c, hesapla(c.ch)) : []; } catch (e) { L = []; }
+      if (L.length) return; // seçenek var: oyuncu kapatsın
+      k.kapali = true; tpCiz();
+    }, 8000);
+  });
+  return r;
+}; }
+
+/* aynı saldırının hem isabet kartı hem kurtarma kartı (ör. Dev Kurt ısırığı + yere düşürme) aynı id ile gelir.
+   Oyuncu tarafında kurtarma kartı ayrı bir yerel id alır; DM'e giden cevaplarda id geri çevrilir,
+   DM'den gelen sonuç da cevap bekleyen karta yazılır. */
+const TP_TEHDIT_EK = '~k';
+{ const _tpOyMesajI = tpOyMesaj; tpOyMesaj = function (m) {
+  if (m && m.t === 'tpTehdit' && (TP.kartlar || []).some(k => k.id === m.id && k.tur === 'saldiri')) {
+    const r = _tpOyMesajI.call(this, Object.assign({}, m, { id: m.id + TP_TEHDIT_EK }));
+    const k = TP.kartlar.find(z => z.id === m.id + TP_TEHDIT_EK); if (k) k.dmId = m.id;
+    return r;
+  }
+  if (m && m.t === 'tpSonuc') {
+    const yerel = (TP.kartlar || []).find(z => z.id === m.id + TP_TEHDIT_EK);
+    const asil = (TP.kartlar || []).find(z => z.id === m.id);
+    // sonucu, DM'e cevap göndermiş olan karta yaz (kurtarma kartı cevap verdiyse ona)
+    if (yerel && yerel.gonderildi && !(asil && asil.gonderildi)) return _tpOyMesajI.call(this, Object.assign({}, m, { id: yerel.id }));
+  }
+  return _tpOyMesajI.apply(this, arguments);
+}; }
+{ const _esGonderT = esGonder; esGonder = function (conn, m) {
+  if (m && typeof m.id === 'string' && m.id.endsWith(TP_TEHDIT_EK) && /^tp/.test(m.t || '')) m = Object.assign({}, m, { id: m.id.slice(0, -TP_TEHDIT_EK.length) });
+  return _esGonderT.call(this, conn, m);
 }; }
