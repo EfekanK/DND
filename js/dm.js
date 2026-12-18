@@ -713,7 +713,7 @@ function uzunDinlenmeK(k) {
   o.hp = s.hp; o.gecici = ''; o.olumB = 0; o.olumF = 0; o.yuva = {}; o.pakt = 0; o.kons = '';
   o.canZari = Math.min(s.toplamSeviye, (o.canZari ?? s.toplamSeviye) + Math.max(1, Math.floor(s.toplamSeviye / 2)));
   k.kons = false;
-  { const od = kDurum(k); if (od.yorgunluk) od.yorgunluk--; }
+  { const od = kDurum(k); if (od.yorgunluk) od.yorgunluk--; od.durumlar = (od.durumlar || []).filter(d => d !== 'Yerde' && d !== 'Bilinçsiz'); delete od.bilincsizOto; delete od.zsEk; }
   kaynakYenile(k.ch, s, 'uzun');
 }
 function kisaDinlenmeK(k) {

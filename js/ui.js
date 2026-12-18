@@ -879,6 +879,7 @@ function uzunDinlenme() {
   const s = hesapla(ch);
   const o = ch.oyun = ch.oyun || {};
   o.hp = s.hp; o.gecici = ''; o.olumB = 0; o.olumF = 0; o.yuva = {}; o.pakt = 0; o.kons = '';
+  o.durumlar = (o.durumlar || []).filter(d => d !== 'Yerde' && d !== 'Bilinçsiz'); delete o.bilincsizOto; delete o.zsEk;
   const kalan = o.canZari ?? s.toplamSeviye;
   o.canZari = Math.min(s.toplamSeviye, kalan + Math.max(1, Math.floor(s.toplamSeviye / 2)));
   kaynakYenile(ch, s, 'uzun');

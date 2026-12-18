@@ -3480,15 +3480,15 @@ function tpOyTekrarIsle(P, h, basari, verilen) {
     return;
   }
   if (basari || !verilen.length || !P.buyu || typeof ozBuyuEtki !== 'function') return;
-  const etk = ozBuyuEtki(P.buyu, P.seviye || 0); if (!etk || !etk.tekrar) return;
-  ie.oyTekrar = (ie.oyTekrar || []).filter(z => z.buyu !== P.buyu).concat([{ buyu: P.buyu, yet: P.yet, kz: P.kz, durumlar: verilen.slice(), kim: P.kim }]);
+  const etk = ozBuyuEtki(P.buyu, P.seviye || 0); if (!etk || (!etk.tekrar && !etk.kons)) return;
+  ie.oyTekrar = (ie.oyTekrar || []).filter(z => z.buyu !== P.buyu).concat([{ buyu: P.buyu, yet: P.yet, kz: P.kz, durumlar: verilen.slice(), kim: P.kim, tekrar: !!etk.tekrar, kons: !!etk.kons }]);
 }
 if (typeof iniIlerle === 'function' && typeof dm !== 'undefined') { const _iniIlerleT = iniIlerle; iniIlerle = function () {
   const ie = dm.ini.liste[dm.ini.sira]; const k = ie && ie.kid && kBul(ie.kid);
   if (k && (ie.oyTekrar || []).length) {
     const dur = kDurum(k).durumlar || [];
     ie.oyTekrar = ie.oyTekrar.filter(z => z.durumlar.some(d => dur.includes(d))); // DM elle kaldırdıysa
-    ie.oyTekrar.forEach(z => {
+    ie.oyTekrar.filter(z => z.tekrar !== false).forEach(z => {
       const h = { k, ad: k.ch.ad, zs: hesaplaK(k).zs };
       const gitti = tpTehdit(h, { kim: z.kim, ne: `🔁 ${z.buyu}`, buyu: '', seviye: 0, tur: 'kurtarma', yet: z.yet, kz: z.kz, hasar: 0, durumlar: [], oyTekrar: z });
       if (!gitti) kayitEkle({ kim: k.ch.ad, ne: `🔁 ${z.buyu}: tur sonu ${tpYet(z.yet)} kurtarması (KZ ${z.kz})`, detay: `oyuncu bağlı değil — oyuncu zarı atsın; başarırsa ${z.durumlar.join(', ')} kaldırın`, toplam: '⏳' });
@@ -3496,3 +3496,33 @@ if (typeof iniIlerle === 'function' && typeof dm !== 'undefined') { const _iniIl
   }
   return _iniIlerleT.apply(this, arguments);
 }; }
+
+/* Yaratığın konsantrasyonu bitince (düştü, bozuldu, yeni büyü, listeden çıktı) oyunculara verdiği durumları kaldır */
+let TP_KONS_KONTROL = false;
+function tpYaratikKonsKontrol() {
+  if (TP_KONS_KONTROL || typeof dm === 'undefined' || !dm.ini || !Array.isArray(dm.ini.liste)) return;
+  TP_KONS_KONTROL = true;
+  try {
+    dm.ini.liste.forEach(ie => {
+      if (!ie.kid || !(ie.oyTekrar || []).some(z => z.kons)) return;
+      const k = kBul(ie.kid); if (!k) return;
+      const biten = ie.oyTekrar.filter(z => {
+        if (!z.kons) return false;
+        const x = dm.ini.liste.find(y => !y.kid && y.ad === z.kim);
+        if (!x) return !!z.goruldu || false; // büyücü bir oyuncu/DM değilse dokunma
+        if (x.kons === z.buyu && !(typeof x.hp === 'number' && x.hp <= 0)) { z.goruldu = true; return false; }
+        return true;
+      });
+      if (!biten.length) return;
+      const h = { k, ad: k.ch.ad, zs: hesaplaK(k).zs };
+      biten.forEach(z => {
+        z.durumlar.forEach(d => hedefDurum(h, d, false));
+        kayitEkle({ kim: k.ch.ad, ne: `${z.buyu} etkisi bitti (${z.kim} konsantrasyonu sona erdi)`, detay: z.durumlar.join(', ') + ' kalktı', toplam: '⏱', oyuncu: true });
+      });
+      ie.oyTekrar = ie.oyTekrar.filter(z => !biten.includes(z));
+      if (typeof ES !== 'undefined') ES.cizBekle = true;
+    });
+  } catch (e) { console.warn('kons', e); } finally { TP_KONS_KONTROL = false; }
+}
+if (typeof dm !== 'undefined' && typeof ciz === 'function') { const _cizK = ciz; ciz = function () { tpYaratikKonsKontrol(); return _cizK.apply(this, arguments); }; }
+if (typeof hedefHasar === 'function' && typeof dm !== 'undefined') { const _hhK = hedefHasar; hedefHasar = function () { const r = _hhK.apply(this, arguments); tpYaratikKonsKontrol(); return r; }; }
