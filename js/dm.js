@@ -1188,14 +1188,15 @@ document.addEventListener('DOMContentLoaded', () => {
 /* tek kutuda yaratık arama + seçim (yazdıkça açılan öneri listesi)
    k-ara: karşılaşmaya ekle · m-ad: canavar/NPC ekle (seçince inisiyatif, CP, ZS dolar; serbest ad da yazılabilir) */
 const KS = { i: 0, L: [], kutu: null };
-const KS_KUTU = { 'k-ara': 1, 'm-ad': 1 };
+const KS_KUTU = { 'k-ara': 1, 'm-ad': 1, 'y-ara': 1 };
 function ksKucuk(t) { return String(t || '').toLocaleLowerCase('tr-TR'); }
-function ksListe(q) {
-  const k = ksKucuk(q.trim()); const out = [];
+function ksListe(q, g) {
+  const k = ksKucuk(q.trim()); const out = []; const kaynak = g && g.id === 'y-ara' ? dm.yaratikKaynak : '';
   [['PHB', 'PHB Ek D'], ['SRD', 'Temel canavarlar'], ['Özel', 'Kendi yaratıklarım']].forEach(([kk, grup]) => {
-    tumYaratiklar().filter(y => y.kaynak === kk && (!k || ksKucuk(y.ad).includes(k)))
+    if (kaynak && kaynak !== kk) return;
+    tumYaratiklar().filter(y => y.kaynak === kk && (!k || ksKucuk(y.ad + ' ' + (y.en || '')).includes(k)))
       .sort((a, b) => KD_SAYI(a.kd) - KD_SAYI(b.kd) || a.ad.localeCompare(b.ad, 'tr'))
-      .forEach(y => out.push({ ad: y.ad, bilgi: `zorluk ${y.kd}, ${y.xp} TP`, grup }));
+      .forEach(y => out.push({ ad: y.ad, bilgi: `${y.en && ksKucuk(y.en).includes(k) && !ksKucuk(y.ad).includes(k) ? y.en + ' · ' : ''}zorluk ${y.kd}, ${y.xp} TP`, grup }));
   });
   return out.slice(0, 80);
 }
@@ -1205,10 +1206,10 @@ function ksOneriKutusu(g) {
   if (!g.parentElement.classList.contains('k-secici')) { const s = document.createElement('span'); s.className = 'k-secici'; g.before(s); s.append(g, d); }
   return d;
 }
-function ksSecili(g) { return g.id === 'k-ara' ? dm.kSecili : g.dataset.ksSecili; }
+function ksSecili(g) { return g.id === 'k-ara' ? dm.kSecili : g.id === 'y-ara' ? undefined : g.dataset.ksSecili; }
 function ksAc(g) {
   g = g || KS.kutu; if (!g) return; KS.kutu = g; const d = ksOneriKutusu(g);
-  const q = g.value === ksSecili(g) ? '' : g.value; KS.L = ksListe(q); KS.i = Math.min(KS.i, Math.max(0, KS.L.length - 1));
+  const q = g.value === ksSecili(g) ? '' : g.value; KS.L = ksListe(q, g); KS.i = Math.min(KS.i, Math.max(0, KS.L.length - 1));
   const vurgu = t => { const k = ksKucuk(q.trim()); const i = k ? ksKucuk(t).indexOf(k) : -1; return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + k.length)) + '</mark>' + esc(t.slice(i + k.length)); };
   let grup = '';
   d.innerHTML = KS.L.length ? KS.L.map((x, i) => { const gb = x.grup !== grup ? `<div class="k-oneri-grup">${esc(grup = x.grup)}</div>` : ''; return `${gb}<div class="k-oneri-s${i === KS.i ? ' aktif' : ''}" data-ks="${i}"><b>${vurgu(x.ad)}</b><small>${esc(x.bilgi)}</small></div>`; }).join('')
@@ -1219,6 +1220,7 @@ function ksAc(g) {
 function ksKapat(g) { g = g || KS.kutu; const d = g && g.parentElement.querySelector(':scope > .k-oneri'); if (d) d.hidden = true; }
 function ksSec(i) {
   const x = KS.L[i], g = KS.kutu; if (!x || !g) return false;
+  if (g.id === 'y-ara') { ksKapat(g); dm.secYaratik = x.ad; dm.yaratikAra = ''; g.blur(); ciz(); const a = document.querySelector('#y-liste .y-satir.aktif'); if (a) a.scrollIntoView({ block: 'center' }); return true; }
   g.value = x.ad;
   if (g.id === 'k-ara') { const s = document.getElementById('k-yaratik'); if (s) s.value = x.ad; dm.kSecili = x.ad; }
   else {
@@ -1230,7 +1232,7 @@ function ksSec(i) {
   }
   ksKapat(g); return true;
 }
-document.addEventListener('focusin', e => { const g = e.target; if (g && KS_KUTU[g.id]) { if (g.value) g.select(); KS.i = 0; ksAc(g); } });
+document.addEventListener('focusin', e => { const g = e.target; if (g && KS_KUTU[g.id]) { if (g.value && g.id !== 'y-ara') g.select(); KS.i = 0; ksAc(g); } });
 document.addEventListener('focusout', e => { const g = e.target; if (g && KS_KUTU[g.id]) setTimeout(() => ksKapat(g), 120); });
 document.addEventListener('input', e => { const g = e.target; if (g && KS_KUTU[g.id]) { if (g.id === 'm-ad') delete g.dataset.ksSecili; KS.i = 0; ksAc(g); } });
 document.addEventListener('mousedown', e => {
@@ -1245,7 +1247,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Enter') {
     e.preventDefault();
     if (acik && KS.L.length && g.value !== ksSecili(g)) { ksSec(KS.i); return; }
-    ksKapat(g);
+    ksKapat(g); if (g.id === 'y-ara') { if (KS.L.length) ksSec(KS.i); return; }
     const b = document.querySelector(g.id === 'k-ara' ? '[data-eylem="kEkle"]' : '[data-eylem="canavarEkle"]');
     if (b && (g.id !== 'k-ara' || (dm.kSecili && g.value === dm.kSecili))) b.click();
   }
@@ -1254,6 +1256,7 @@ document.addEventListener('keydown', e => {
   const a = document.activeElement; const odak = a && KS_KUTU[a.id] ? a.id : null;
   const r = _cizK.apply(this, arguments);
   const s = document.getElementById('k-yaratik'); if (s && dm.kSecili) s.value = dm.kSecili;
+  const ya = document.getElementById('y-ara'); if (ya) { ya.setAttribute('autocomplete', 'off'); ya.placeholder = '🔍 Ara ve seç (ör. kurt, goblin, wolf)'; ksOneriKutusu(ya); }
   const m = document.getElementById('m-ad'); if (m) { m.setAttribute('autocomplete', 'off'); m.placeholder = '🔍 Ad yaz ya da yaratık ara (ör. gob)'; ksOneriKutusu(m); }
   if (odak) { const g = document.getElementById(odak); if (g) { g.focus(); ksKapat(g); } }
   return r;

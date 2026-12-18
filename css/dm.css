@@ -318,3 +318,6 @@ span.sb-yuva { cursor: default; }
 .k-oneri-s:hover, .k-oneri-s.aktif { background: #f3e3bd; }
 .k-oneri-s mark { background: #f5c451; color: inherit; border-radius: 3px; padding: 0 1px; }
 .k-oneri-bos { padding: 8px; color: #7a6a55; }
+.y-sol .k-secici { display: block; }
+.y-sol .k-secici input { width: 100%; box-sizing: border-box; }
+.y-sol .k-oneri { width: 100%; min-width: 300px; }
