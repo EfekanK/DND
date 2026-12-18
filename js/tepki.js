@@ -249,7 +249,7 @@ function tpDmBuyu() {
         const c = canavarKurtarma(h.x, etk.yet, kz, true);
         const mk = c.basari ? (etk.yari && r ? Math.floor(r.toplam / 2) : 0) : (r ? r.toplam : 0);
         const kalan = mk ? hedefHasar(h, mk) : h.x.hp;
-        const ver = !c.basari && etk.durumlar.length ? buyuDurumVer(h.x, etk.durumlar, { buyu: ad, esId: 'dm', yet: etk.yet, kz, tekrar: etk.tekrar, kons: etk.kons }) : [];
+        const ver = !c.basari && etk.durumlar.length ? buyuDurumVer(h.x, etk.durumlar, { buyu: ad, esId: 'dm', kim, yet: etk.yet, kz, tekrar: etk.tekrar, kons: etk.kons }) : [];
         if (!c.basari && T && T.kurtarmali && tpEtkiEkle(h, ad, 'dm', kim)) ver.push(ad);
         kayitEkle({ kim: h.ad, ne: `${tpYet(etk.yet)} kurtarması (KZ ${kz}) → ${c.basari ? 'kurtardı' : 'kurtaramadı'}${mk ? ` · ${mk} hasar` : ''}${ver.length ? ' · ' + ver.join(', ') : ''}`, detay: `${c.detay}${mk ? ` · kalan CP ${kalan ?? '?'}` : ''}`, toplam: c.toplam, nat: c.nat });
       } else if (r) kayitEkle({ kim, ne: `${ad} → ${h.ad}: KZ ${kz} ${tpYet(etk.yet)} (oyuncu bağlı değil)`, detay: r.detay + ' — kurtarmaya göre uygulayın', toplam: r.toplam, hid: tpHid(), hedef: [h.ad], hasar: r.toplam });
@@ -3522,6 +3522,7 @@ function tpYaratikKonsKontrol() {
       ie.oyTekrar = ie.oyTekrar.filter(z => !biten.includes(z));
       if (typeof ES !== 'undefined') ES.cizBekle = true;
     });
+    if (typeof buyuDurumKonsKontrol === 'function' && buyuDurumKonsKontrol()) { if (typeof ES !== 'undefined') ES.cizBekle = true; }
   } catch (e) { console.warn('kons', e); } finally { TP_KONS_KONTROL = false; }
 }
 if (typeof dm !== 'undefined' && typeof ciz === 'function') { const _cizK = ciz; ciz = function () { tpYaratikKonsKontrol(); return _cizK.apply(this, arguments); }; }

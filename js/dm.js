@@ -213,6 +213,12 @@ function buyuDurumKonsKontrol() {
     if (ie.buyuDurum) ie.buyuDurum = ie.buyuDurum.filter(z => (ie.durumlar || []).includes(z.d));
     const L = (ie.buyuDurum || []).filter(z => z.kons);
     const bitti = L.filter(z => {
+      if (z.esId === 'dm') { // büyüyü bir yaratık yaptı: onun konsantrasyonuna bak
+        const y = z.kim && dm.ini.liste.find(v => !v.kid && v.ad === z.kim);
+        if (!z.kim) return false;
+        if (y && y.kons === z.buyu && !(typeof y.hp === 'number' && y.hp <= 0)) { z.goruldu = true; return false; }
+        return !!z.goruldu; // görülmüş konsantrasyon bitti ya da büyücü listeden çıktı
+      }
       const k = dm.karakterler.find(x => x.ch && x.ch.esId === z.esId);
       const kons = k ? ((k.ch.oyun || {}).kons || '') : '';
       if (kons === z.buyu) { z.goruldu = true; return false; }

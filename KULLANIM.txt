@@ -282,6 +282,12 @@ OYUN SAYFASI (OYUN SIRASINDA)
       sonucun altındaki "🎲 Hasar at" ile hasar zarı atılır (doğal 20'de hasar zarları iki katı,
       doğal 1 ıska). Sonuç sağ alttaki zar panelinde görünür; panelin üstünden Normal / Avantaj /
       Dezavantaj seçilir. Ölüm kurtarmaları kutusundaki "🎲 At" sonucu dairelere işler.
+    * 0 CP: karakter kendiliğinden Bilinçsiz ve Yerde olur. Savaş panelinin başında "💀 0 CP"
+      kutusu başarı/başarısızlık dairelerini ve "🎲 Ölüm kurtarması at" düğmesini gösterir
+      (doğal 20: 1 CP ile uyanırsınız, hâlâ yerdesiniz). 0 CP'de hasar almak bir başarısızlık,
+      kritik vuruş iki başarısızlık sayılır; 3 başarısızlıkta karakter ölür. İyileşince
+      daireler sıfırlanır ve Bilinçsiz kalkar. Bilinçsiz, Sersemlemiş, Felçli ya da Etkisiz
+      karakter tepki (Shield vb.) kullanamaz.
     * BÜYÜ YAPMA: büyü sayfasında her büyünün yanındaki ⚡ düğmesi hangi yuvayla yapılacağını
       sorar (daha yüksek yuva, pakt yuvası, ritüel ya da yuvasız) ve yuvayı kendisi harcar.
       Konsantrasyon büyüsünde "◉ Konsantrasyon" CP kutusunda görünür; hasar alınca panel
@@ -408,7 +414,8 @@ TELEFONDA KULLANIM
       Canavar jetonuna tıklamak onu hedef seçer. Boş alanı sürükleyin: kayar; tekerlek: yakınlaştırır.
     * SİZE SALDIRI GELİNCE ekranın üstünde kart çıkar: önce saldırı zarı ve ZS'nize karşı
       sonucu (İSABET / ISKA), ardından hasar ve kalan CP'niz. İsabette uygun tepkiler düğme
-      olarak çıkar: 🛡 Shield (ZS +5 yetiyorsa, yuva harcar, hasar geri alınır), 🔥 Hellish
+      olarak çıkar: 🛡 Shield (ZS +5 yetiyorsa, yuva harcar, hasar geri alınır; +5 bir sonraki
+      sıranıza kadar sonraki saldırılarda da geçerlidir), 🔥 Hellish
       Rebuke (saldıran canavara, kurtarmasını DM paneli atar), 🤸 Tekinsiz Kaçınma (hasar
       yarıya iner), 🤺 Savunmacı Düellocu (ZS + uzmanlık bonusu), 🛡 Parry (Savaş Ustası:
       üstünlük zarı + ÇEV kadar hasar azalır), 🎵 Savaş İlhamı (Valor ozanından aldığınız
@@ -457,6 +464,10 @@ TELEFONDA KULLANIM
       kurtarmayı tekrarlar" yazan büyülerde canavarın sırası bitince DM paneli kurtarmayı
       yeniden atar, başarırsa durum kalkar. Konsantrasyon büyülerinde büyücünün konsantrasyonu
       bitince (◉ düğmesi, başka konsantrasyon büyüsü, kurtarma başarısızlığı) durum kalkar.
+      Canavar büyüsüyle OYUNCUYA verilen durumlarda da aynısı geçerli: "her turunun sonunda"
+      büyülerde oyuncunun sırası bitince ekranına yeni kurtarma kartı gelir, başarırsa durum
+      kalkar; büyüyü yapan canavarın konsantrasyonu bitince (düşmesi, hasarla bozulması, yeni
+      konsantrasyon büyüsü ya da listeden çıkması) durum oyuncudan ve diğer canavarlardan kalkar.
       "Kör veya sağır" gibi seçimli büyülerde ilk seçenek verilir; DM değiştirebilir. Seçenekli
       ya da karmaşık büyülerde (Eyebite, Divine Word, Prismatic Spray...) durumu DM verir.
     * Oyun sayfasında "Kısa dinlenme" / "Uzun dinlenme" yapınca DM'e bildirim gider ve
@@ -483,7 +494,8 @@ DM PANELİ
     gelince açıklama), yorgunluk, konsantrasyon, büyü KZ/saldırı ve tıklanabilir büyü yuvaları.
     Kurtarma, yetenek, saldırı (hasar zarıyla) ve beceri düğmelerine basınca zar atılır.
     📄 tam karakter sayfasını açar, 💾 güncel JSON'u oyuncuya geri vermek için indirir,
-    ☕ kısa, 🌙 uzun dinlenme yaptırır. Kartta sınıf kaynakları ve TP görünür; TP yeten oyuncuda
+    ☕ kısa, 🌙 uzun dinlenme yaptırır (uzun dinlenme CP'yi, yuvaları ve ölüm dairelerini
+    sıfırlar, Yerde / Bilinçsiz durumlarını kaldırır; süreli durumlar DM'de kalır). Kartta sınıf kaynakları ve TP görünür; TP yeten oyuncuda
     "⬆ Seviye atlayabilir" rozeti çıkar (seviyeyi oyuncu kendi programında atlar).
   * Üst araçlar: grup inisiyatifi, herkese aynı beceri/kurtarma zarı (ör. Algı), herkese kısa/uzun
     dinlenme, tümünü indir.
