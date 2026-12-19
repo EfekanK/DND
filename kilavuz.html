@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kullanım Kılavuzu — D&amp;D 5e Karakter Oluşturucu</title>
+<link rel="icon" type="image/png" href="img/simge.png">
+<script>
+(function () {
+  var A = 'dnd_tema2';
+  function oku() { try { return localStorage.getItem(A) !== 'acik'; } catch (e) { return true; } }
+  function uygula(k) { document.documentElement.classList.toggle('koyu', k); var d = document.getElementById('tema-dugme'); if (d) d.textContent = k ? '☀' : '🌙'; }
+  uygula(oku());
+  window.temaDegistir = function () { var k = !document.documentElement.classList.contains('koyu'); try { localStorage.setItem(A, k ? 'koyu' : 'acik'); } catch (e) {} uygula(k); };
+  document.addEventListener('DOMContentLoaded', function () { uygula(oku()); });
+})();
+</script>
+<style>
+:root { --zemin: #f6f1e7; --kart: #fffdf8; --yazi: #2a2118; --soluk: #6b5d4c; --cizgi: #d9cbb3; --vurgu: #8b1e1e; --vurgu2: #b8860b; --ipucu: #eef6ea; --ipucuc: #5c8a4a; --dikkat: #fff4e5; --dikkatc: #c27c0e; --kod: #efe6d6; }
+html.koyu { --zemin: #17140f; --kart: #221d16; --yazi: #ece3d4; --soluk: #a99a85; --cizgi: #3d3427; --vurgu: #e0675a; --vurgu2: #e3b23c; --ipucu: #1d2a1a; --ipucuc: #7fb56a; --dikkat: #2d2414; --dikkatc: #e3a43c; --kod: #2e271d; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--zemin); color: var(--yazi); font: 16px/1.65 system-ui, "Segoe UI", Roboto, sans-serif; }
+header { position: sticky; top: 0; z-index: 5; background: var(--kart); border-bottom: 1px solid var(--cizgi); padding: 10px 18px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+header .logo { font-weight: 700; font-size: 18px; margin-right: auto; }
+header .logo small { display: block; font-weight: 400; font-size: 12px; color: var(--soluk); }
+header a, header button { font: inherit; font-size: 14px; color: var(--yazi); background: transparent; border: 1px solid var(--cizgi); border-radius: 8px; padding: 6px 12px; text-decoration: none; cursor: pointer; }
+header a:hover, header button:hover { border-color: var(--vurgu); }
+#ara { font: inherit; font-size: 14px; padding: 6px 10px; border: 1px solid var(--cizgi); border-radius: 8px; background: var(--zemin); color: var(--yazi); width: 230px; }
+.duzen { display: flex; max-width: 1240px; margin: 0 auto; gap: 24px; padding: 20px 18px 60px; }
+nav#sekmeler { flex: 0 0 230px; position: sticky; top: 76px; align-self: flex-start; display: flex; flex-direction: column; gap: 4px; }
+nav#sekmeler button { text-align: left; font: inherit; font-size: 15px; padding: 9px 12px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--yazi); cursor: pointer; }
+nav#sekmeler button:hover { background: var(--kart); border-color: var(--cizgi); }
+nav#sekmeler button.secili { background: var(--kart); border-color: var(--vurgu); color: var(--vurgu); font-weight: 600; }
+nav#sekmeler .grup { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--soluk); margin: 12px 12px 2px; }
+main { flex: 1; min-width: 0; }
+section.sayfa { display: none; background: var(--kart); border: 1px solid var(--cizgi); border-radius: 12px; padding: 22px 30px 30px; }
+section.sayfa.secili { display: block; }
+h1 { font-size: 26px; margin: 0 0 6px; color: var(--vurgu); }
+.giris { color: var(--soluk); margin: 0 0 18px; }
+h2 { font-size: 19px; margin: 28px 0 8px; padding-top: 14px; border-top: 1px solid var(--cizgi); }
+h2:first-of-type { border-top: 0; padding-top: 0; }
+h3 { font-size: 16px; margin: 18px 0 4px; }
+ol, ul { padding-left: 24px; margin: 6px 0 10px; }
+li { margin: 3px 0; }
+b.d { background: var(--kod); border: 1px solid var(--cizgi); border-radius: 6px; padding: 0 6px; font-weight: 600; white-space: nowrap; }
+.ipucu, .dikkat { border-left: 4px solid var(--ipucuc); background: var(--ipucu); padding: 10px 14px; border-radius: 6px; margin: 12px 0; }
+.dikkat { border-color: var(--dikkatc); background: var(--dikkat); }
+.ipucu::before { content: "💡 İpucu: "; font-weight: 700; }
+.dikkat::before { content: "⚠ Dikkat: "; font-weight: 700; }
+.kartlar { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin: 14px 0; }
+.kartlar a { display: block; border: 1px solid var(--cizgi); border-radius: 10px; padding: 12px 14px; text-decoration: none; color: var(--yazi); background: var(--zemin); }
+.kartlar a:hover { border-color: var(--vurgu); }
+.kartlar a b { display: block; color: var(--vurgu); margin-bottom: 2px; }
+table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 15px; }
+th, td { border: 1px solid var(--cizgi); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: var(--zemin); }
+a { color: var(--vurgu); }
+.bulunamadi { display: none; padding: 20px; color: var(--soluk); }
+mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
+.ust-don { display: inline-block; margin-top: 24px; font-size: 14px; }
+@media (max-width: 860px) {
+  .duzen { flex-direction: column; padding: 12px 10px 40px; }
+  nav#sekmeler { position: static; flex: none; flex-direction: row; flex-wrap: wrap; }
+  nav#sekmeler .grup { display: none; }
+  nav#sekmeler button { font-size: 14px; padding: 6px 10px; border-color: var(--cizgi); }
+  section.sayfa { padding: 16px 16px 24px; }
+  #ara { width: 100%; order: 5; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">❓ Kullanım Kılavuzu <small>D&amp;D 5e (2014) Karakter Oluşturucu ve DM Paneli</small></div>
+  <input id="ara" type="search" placeholder="🔍 Kılavuzda ara (ör. ölüm, harita, Shield)" aria-label="Kılavuzda ara">
+  <a href="index.html">⚔ Karakter Oluşturucu</a>
+  <a href="dm.html" id="dm-bag">🛡 DM Paneli</a>
+  <button type="button" id="tema-dugme" onclick="temaDegistir()" title="Tema değiştir">🌙</button>
+</header>
+
+<div class="duzen">
+<nav id="sekmeler" aria-label="Kılavuz bölümleri">
+  <div class="grup">Başlarken</div>
+  <button data-s="baslangic">🏁 Başlangıç</button>
+  <div class="grup">Oyuncu</div>
+  <button data-s="olusturma">🧙 Karakter oluşturma</button>
+  <button data-s="sayfa">📜 Oyun sayfası ve zarlar</button>
+  <button data-s="buyuler">✨ Büyüler</button>
+  <button data-s="savas">⚔ Savaşta oynamak</button>
+  <button data-s="cevrimici">🌐 Çevrimiçi oturuma katılmak</button>
+  <button data-s="kayit">💾 Seviye, kayıt ve PDF</button>
+  <div class="grup">DM (oyun yöneticisi)</div>
+  <button data-s="dm">🛡 DM Paneli ve oturum</button>
+  <button data-s="masa">🗺 Savaş Masası ve harita</button>
+  <button data-s="araclar">🐉 Yaratıklar, araçlar, kampanya</button>
+  <div class="grup">Yardım</div>
+  <button data-s="sss">🛠 Sorun giderme ve SSS</button>
+</nav>
+
+<main>
+<div class="bulunamadi" id="bulunamadi">Aramanızla eşleşen bölüm bulunamadı.</div>
+
+<!-- ============================ BAŞLANGIÇ ============================ -->
+<section class="sayfa" id="baslangic">
+  <h1>🏁 Başlangıç</h1>
+  <p class="giris">Bu site, Dungeons &amp; Dragons 5. sürüm (2014 kuralları) için Türkçe bir karakter oluşturucu ve oyun yöneticisi (DM) panelidir. Kurulum, üyelik ya da ücret yoktur; tarayıcıda açmanız yeterli.</p>
+
+  <h2>Neler yapabilirsiniz?</h2>
+  <div class="kartlar">
+    <a href="#olusturma"><b>🧙 Karakter oluşturun</b>Irk, sınıf, yetenek puanları, ekipman ve büyüleri adım adım seçin; hesaplamalar kendiliğinden yapılır.</a>
+    <a href="#sayfa"><b>📜 Oyun sırasında kullanın</b>Karakter sayfasına tıklayarak zar atın, CP'nizi, büyü yuvalarınızı ve eşyalarınızı takip edin.</a>
+    <a href="#cevrimici"><b>🌐 Uzaktan birlikte oynayın</b>DM'in oda koduyla bağlanın; saldırılar, büyüler ve hasar herkese anında işlenir.</a>
+    <a href="#dm"><b>🛡 Oyunu yönetin</b>DM Paneli'yle grubu, inisiyatifi, canavarları, haritayı ve kampanya notlarını tek yerde yönetin.</a>
+    <a href="#kayit"><b>⬇ PDF alın</b>Karakterinizi A4 karakter sayfası olarak yazdırın ya da PDF kaydedin.</a>
+    <a href="#sss"><b>🛠 Takıldınız mı?</b>Sık sorulan sorular ve sorun çözümleri.</a>
+  </div>
+
+  <h2>İlk 5 dakika: hızlı başlangıç</h2>
+  <ol>
+    <li>Siteyi açın: <b>https://efekank.github.io/DND/</b>. Açılan sayfa <b>Karakter Oluşturucu</b>dur.</li>
+    <li>Nasıl göründüğünü görmek için üstteki <b class="d">Örnek karakter</b> düğmesine basın. 3. seviye bir elf büyücü yüklenir; kendi karakteriniz silinmez, listeye yeni bir karakter eklenir.</li>
+    <li>Kendi karakteriniz için <b class="d">Yeni</b>'ye basın ve formu yukarıdan aşağıya doldurun (ayrıntılar <a href="#olusturma">Karakter oluşturma</a> sekmesinde).</li>
+    <li>Sağdaki özet paneli ZS, CP, inisiyatif gibi değerleri anında gösterir. Mavi <b>📝 Seçilmeyenler</b> kutusu henüz yapmadığınız seçimleri listeler; hepsi bitince yeşil onay çıkar.</li>
+    <li><b class="d">🎲 Oyun sayfası / önizle</b> ile oyun sırasında kullanacağınız karakter sayfasına geçin.</li>
+  </ol>
+  <div class="ipucu">Her değişiklik kendiliğinden kaydedilir; "Kaydet" düğmesi aramanıza gerek yok.</div>
+
+  <h2>Verileriniz nerede saklanır?</h2>
+  <p>Karakterleriniz ve DM verileriniz <b>yalnızca sizin tarayıcınızda</b> saklanır; hiçbir sunucuya yüklenmez. Bunun iki sonucu vardır:</p>
+  <ul>
+    <li>Başka bir bilgisayarda ya da tarayıcıda karakteriniz görünmez. Taşımak için <b class="d">Dışa aktar (.json)</b> ile dosya alıp diğer cihazda <b class="d">İçe aktar</b> ile yükleyin.</li>
+    <li>Tarayıcı verilerini (çerezler ve site verileri) silerseniz karakterler de silinir. Bundan önce <b>📚 Karakterlerim → 💾 Tüm verileri yedekle</b> ile yedek alın (bkz. <a href="#kayit">Seviye, kayıt ve PDF</a>).</li>
+  </ul>
+
+  <h2>Uygulama gibi kullanmak</h2>
+  <ul>
+    <li><b>Bilgisayarda:</b> Chrome, Edge ya da Brave menüsünden <i>"Uygulama olarak yükle"</i> / <i>"Kısayol oluştur"</i> seçin. Site, masaüstü simgesiyle kendi penceresinde açılır.</li>
+    <li><b>Telefonda:</b> Tarayıcı menüsünden <i>"Ana ekrana ekle"</i>. Form ve paneller tek sütuna iner, oyun sayfası ekrana sığacak biçimde gösterilir.</li>
+  </ul>
+
+  <h2>Görünüm ayarları</h2>
+  <ul>
+    <li><b class="d">🌙</b> / <b class="d">☀</b> düğmesi koyu ve açık tema arasında geçiş yapar. Seçim hem Karakter Oluşturucu'da hem DM Paneli'nde geçerlidir. PDF her zaman açık renkli çıkar.</li>
+    <li><b class="d">🔍</b> seçicisi yazı ve düğme boyutunu ayarlar. <i>Otomatik</i> ekran genişliğine göre büyütür; 2K/4K ekranlarda küçük kalırsa %125–%150 seçin. <kbd>Ctrl</kbd> + <kbd>+</kbd> / <kbd>-</kbd> de çalışır.</li>
+  </ul>
+
+  <h2>Kısaltmalar</h2>
+  <table>
+    <tr><th>Kısaltma</th><th>Anlamı</th></tr>
+    <tr><td>CP</td><td>Can puanı (hit points)</td></tr>
+    <tr><td>ZS</td><td>Zırh sınıfı (armor class)</td></tr>
+    <tr><td>KZ</td><td>Kurtarma zorluğu (saving throw DC)</td></tr>
+    <tr><td>TP</td><td>Tecrübe puanı (XP)</td></tr>
+    <tr><td>GÜÇ, ÇEV, DAY, ZEK, BİL, KAR</td><td>Güç, Çeviklik, Dayanıklılık, Zekâ, Bilgelik, Karizma</td></tr>
+    <tr><td>DM</td><td>Oyun yöneticisi (Dungeon Master)</td></tr>
+    <tr><td>sv</td><td>Büyü seviyesi (ör. "2. sv yuva")</td></tr>
+  </table>
+</section>
+
+<!-- ============================ KARAKTER OLUŞTURMA ============================ -->
+<section class="sayfa" id="olusturma">
+  <h1>🧙 Karakter oluşturma</h1>
+  <p class="giris">Form, kitaptaki karakter oluşturma sırasını izler. Yukarıdan aşağıya doldurmanız yeterli; sağdaki özet paneli her seçimde yeniden hesaplanır.</p>
+
+  <h2>1. Temel bilgiler</h2>
+  <ol>
+    <li>Karakter adını, oyuncu adınızı ve hizalanımı yazın.</li>
+    <li>Başlangıç seviyesini seçin (DM'iniz söylemediyse 1). Seviye 1'den büyükse ilgili tüm özellikler, CP ve büyü yuvaları kendiliğinden eklenir.</li>
+    <li>TP (tecrübe puanı) alanını isterseniz doldurun; seviye atlamaya yeterse uyarı çıkar.</li>
+  </ol>
+
+  <h2>2. Irk</h2>
+  <p>Irkı ve varsa alt ırkı seçin (ör. Elf → Yüksek Elf). Yetenek artışları, hız, görüş, diller, yeterlilikler ve ırk büyüleri kendiliğinden işlenir. Seçmeniz gereken ek dil ya da beceri varsa açılır listeler çıkar.</p>
+
+  <h2>3. Sınıf ve alt sınıf</h2>
+  <ol>
+    <li>Sınıfı seçin. Can zarı, kurtarma yeterlilikleri ve sınıf özellikleri listelenir.</li>
+    <li>Alt sınıf seviyesine geldiyseniz (çoğu sınıfta 3, bazılarında 1 ya da 2) alt sınıfı seçin.</li>
+    <li>Seviyenize göre ek seçimler belirir: savaş stili, Savaş Ustası manevraları, Gizemli Çağrılar, Metabüyü, Pakt Armağanı, Gözde Düşman, Totem ve benzerleri. Her birinin adına tıklayınca kısa açıklaması açılır.</li>
+    <li>Beceri yeterliliklerinizi işaretleyin. Uzmanlık (expertise) hakkınız varsa ayrıca seçin.</li>
+  </ol>
+  <div class="ipucu">"Sınıf özellikleri" listesinde bir özelliğin adına tıklarsanız ne işe yaradığı kısaca açılır.</div>
+
+  <h3>Çok sınıf (multiclass)</h3>
+  <p>Sınıf bölümündeki <b>"Çok sınıf"</b> kutusundan ikinci (üçüncü...) bir sınıf ekleyin; her sınıfın seviyesi ve alt sınıfı ayrı seçilir. Ön koşul sağlanmazsa (ör. GÜÇ ya da ÇEV 13) uyarı çıkar. Büyü yuvaları ortak havuzdan hesaplanır, her büyücü sınıfın ayrı büyü bölümü olur.</p>
+
+  <h2>4. Yetenek puanları</h2>
+  <table>
+    <tr><th>Yöntem</th><th>Nasıl çalışır</th></tr>
+    <tr><td>Puan satın alma</td><td>27 puanınız var; her yeteneği 8–15 arasında artırın, kalan puan gösterilir.</td></tr>
+    <tr><td>Standart dizi</td><td>15, 14, 13, 12, 10, 8 değerlerini yeteneklere dağıtın.</td></tr>
+    <tr><td>4d6 zar</td><td>Zar atılır (en düşük zar atılır), çıkan değerleri istediğiniz yeteneğe yerleştirin.</td></tr>
+    <tr><td>Elle</td><td>DM'inizin verdiği değerleri doğrudan yazın.</td></tr>
+  </table>
+  <p>Irk artışları ve Yetenek Puanı Artışları (ASI) üzerine eklenir; son değerler ve değiştiriciler özette görünür.</p>
+
+  <h2>5. Arka plan, beceriler, dil</h2>
+  <p>Arka planı seçin (ya da "özel" arka plan oluşturun). Beceri, alet ve dil yeterlilikleri eklenir. Çakışan bir beceri varsa yerine başka bir beceri seçmeniz istenir.</p>
+
+  <h2>6. Ekipman</h2>
+  <h3>A) Başlangıç ekipmanı</h3>
+  <ol>
+    <li>Sınıfınızın ekipmanı "a) … veya b) …" seçenekleriyle listelenir. Her satırda bir seçenek işaretleyin.</li>
+    <li>"Bir savaş silahı" gibi seçeneklerde açılır listeden silahı seçin.</li>
+    <li><b class="d">Seçilenleri envantere ekle</b>'ye basın: silahlar silah listesine, zırh ve kalkan kuşanılanlara, diğerleri eşya listesine girer.</li>
+    <li>İsterseniz ekipman yerine <b class="d">Yerine altın al</b> ile başlangıç altınını zarla atın.</li>
+  </ol>
+  <h3>B) Alışveriş</h3>
+  <p>"Eşya satın al" listesinde tüm silah, zırh ve eşyalar fiyatlarıyla bulunur. Arama kutusuyla süzün, <b class="d">Al</b>'a basın: fiyat kesenizden düşer, para üstü verilir, eşya eklenir.</p>
+  <h3>Büyülü eşyalar, yük, yoldaşlar</h3>
+  <ul>
+    <li><b>✨ Büyülü eşyalar:</b> katalogdan +1/+2/+3 silah ve zırh, yüzükler, değnekler... seçin ya da özel eşya tanımlayın. Bonuslar saldırı, hasar ve ZS'ye eklenir. Bağlanma (attunement) isteyen eşyalar "bağlı" işaretliyse çalışır (en fazla 3).</li>
+    <li><b>Yük:</b> taşınan ağırlık toplanır (paralar dahil), kapasite GÜÇ × 15 lb. İsterseniz "Ayrıntılı yük kuralı"nı açın.</li>
+    <li><b>🐾 Yoldaşlar:</b> familiar, hayvan yoldaş, binek, Vahşi Biçim ya da çağrılan yaratık ekleyin. Oyun sayfasında ayrı bir "Yoldaşlar" sayfası çıkar.</li>
+  </ul>
+  <div class="ipucu">Bir eşyanın adına tıklayınca fiyatı, ağırlığı, özellikleri ve kısa açıklaması açılır.</div>
+
+  <h2>7. Büyüler</h2>
+  <ol>
+    <li>Büyü yapan bir sınıfsanız büyü bölümü açılır. Bilinen ya da hazırlanabilecek cantrip ve büyü sayısı yazılır.</li>
+    <li>Büyülerin yanındaki kutuları işaretleyin. Bir büyünün adına tıklarsanız yapılış süresi, menzil, bileşenler, süre ve kısa açıklama açılır.</li>
+    <li>Fazla ya da eksik seçim yaparsanız özet panelindeki "Kontrol edin" kutusunda uyarı görürsünüz.</li>
+  </ol>
+
+  <h2>8. Hünerler (feat)</h2>
+  <p>Yetenek Puanı Artışı yerine hüner seçerseniz "Hünerler" alanından ekleyin. Alert, Tough, Mobile, Resilient, Lucky, Great Weapon Master, Sharpshooter, War Caster gibi hünerlerin etkisi kendiliğinden uygulanır. Skilled, Weapon Master, Magic Initiate, Ritual Caster gibi seçimli hünerlerde açılır listeler çıkar.</p>
+
+  <h2>9. Kişilik</h2>
+  <p>Her arka plan için özellik, ideal, bağ ve kusur tabloları vardır. <b class="d">🎲 at</b> ile rastgele seçin ya da "Tablodan seç" listesinden tıklayın; metni dilediğiniz gibi düzenleyin.</p>
+
+  <h2>Bitirdiğinizde</h2>
+  <ul>
+    <li>Sağdaki <b>📝 Seçilmeyenler</b> kutusu yeşil onaya döndüyse karakter hazırdır.</li>
+    <li><b class="d">🎲 Oyun sayfası / önizle</b> ile karakter sayfasına geçin ya da <b class="d">⬇ PDF olarak kaydet</b> ile çıktı alın.</li>
+  </ul>
+</section>
+
+<!-- ============================ OYUN SAYFASI ============================ -->
+<section class="sayfa" id="sayfa">
+  <h1>📜 Oyun sayfası ve zarlar</h1>
+  <p class="giris">Oyun sayfası, masada (ya da çevrimiçi) oynarken kullandığınız canlı karakter sayfasıdır. Neredeyse her şeye tıklayarak zar atabilirsiniz.</p>
+
+  <h2>Oyun sayfasını açmak</h2>
+  <ol>
+    <li>Üstteki <b class="d">🎲 Oyun sayfası / önizle</b>'ye basın.</li>
+    <li>Geniş ekranda (1200 px ve üstü) oyun düzeni açılır: ortada karakter sayfası, sağda zar paneli, altta eylem çubuğu.</li>
+    <li>Forma dönmek için aynı düğmeye tekrar basın.</li>
+  </ol>
+
+  <h2>Tıkla, zar at</h2>
+  <ul>
+    <li><b>Yetenek, kurtarma, beceri, inisiyatif:</b> değerin üstüne tıklayın; d20 + bonus atılır, sonuç sağdaki zar panelinde görünür.</li>
+    <li><b>Saldırı:</b> silah satırına tıklayın. Önce yalnızca isabet zarı atılır. İsabet ettiyse sonucun altındaki <b class="d">🎲 Hasar at</b>'a basın. Doğal 20'de hasar zarları iki katı atılır.</li>
+    <li><b>Avantaj / dezavantaj:</b> zar panelinin üstündeki <b class="d">Normal</b> / <b class="d">Avantaj</b> / <b class="d">Dezavantaj</b> düğmelerinden seçin.</li>
+    <li><b>Serbest zar:</b> panelde d4…d100 düğmeleri vardır; ya da kutuya "2d6+3", "8d6" yazıp Enter'a basın.</li>
+  </ul>
+
+  <h2>CP, hasar ve iyileşme</h2>
+  <ol>
+    <li>CP kutusunun altındaki alana miktarı yazın.</li>
+    <li><b class="d">− Hasar</b> ya da <b class="d">+ İyileş</b>'e basın. Hasar önce geçici CP'den düşer.</li>
+  </ol>
+  <p>Çevrimiçi oturumda DM'in verdiği hasar ve iyileştirme sayfanıza kendiliğinden işlenir.</p>
+
+  <h2>Daireler ve sayaçlar</h2>
+  <ul>
+    <li>Büyü yuvası, ölüm kurtarması, ilham ve sınıf kaynağı (Öfke, Ki, Ozan İlhamı, İlahi Kanal...) dairelerine tıklayarak işaretleyin.</li>
+    <li>Eşya listesinin altından yeni eşya ekleyin, × ile silin. "−1" sarf malzemesinin adedini azaltır; iksirlerdeki <b class="d">🧪 İç</b> iksiri içip CP'nize ekler.</li>
+    <li>Menzilli silahla saldırınca uygun cephane kendiliğinden azalır.</li>
+  </ul>
+
+  <h2>Zar panelinin bölümleri</h2>
+  <table>
+    <tr><th>Bölüm</th><th>Ne işe yarar</th></tr>
+    <tr><td>⚔ Eylem · ➕ Bonus · ↩ Tepki · 👣 Hareket</td><td>Bu turda neleri harcadığınızı gösterir. Saldırı ve büyüler uygun hakkı kendisi düşer. Kutuya tıklayarak elle harcayın, sağ tıkla geri alın; <b class="d">↺ Yeni tur</b> hepsini yeniler.</td></tr>
+    <tr><td>⚡ Sınıf yetenekleri</td><td>Öfke, İkinci Soluk, Ki, Nefes Silahı, manevralar, İlahi Kanal gibi yetenekleri tek tıkla kullanırsınız; hak kendiliğinden düşer.</td></tr>
+    <tr><td>🎖 Hünerler</td><td>Şanslı, Great Weapon Master / Sharpshooter (−5/+10 aç-kapa) gibi hüner düğmeleri.</td></tr>
+    <tr><td>Durum</td><td>Zehirlenmiş, Kör, Korkmuş, Yerde gibi durumları ve yorgunluk seviyesini ekleyin; atışlar avantaj/dezavantajı kendisi uygular ve nedenini yazar.</td></tr>
+    <tr><td>Ek hasar anahtarları</td><td>Öfkeli, Hex, Hunter's Mark gibi anahtarlar açıkken her isabetli saldırıya ek zar kendiliğinden eklenir. Sinsi Saldırı ve İlahi Darbe, saldırı sonucunun altında "isabet ettiyse" düğmesi olarak çıkar.</td></tr>
+    <tr><td>Masa kaydı</td><td>Çevrimiçi oturumda herkesin atışları panelin en altında görünür.</td></tr>
+  </table>
+
+  <h2>İlham ile yeniden atmak</h2>
+  <p>İlham daireniz doluysa d20 sonuçlarının altında <b class="d">✨ İlhamla yeniden at</b> çıkar. Basınca ilham harcanır, önceki sonuç geri alınır ve aynı atış yeniden yapılır. DM'in büyüsüne karşı kurtarmada ve konsantrasyon kontrolünde de kullanılabilir.</p>
+
+  <h2>Açıklamalar</h2>
+  <p>Zar geçmişinde altı noktalı çizgili adlar tıklanabilir: büyü, özellik, hüner, yaratık eylemi ya da kural (Fırsat saldırısı, Konsantrasyon, Ölüm kurtarması...) adına tıklayınca kısa açıklaması açılır.</p>
+
+  <h2>Dinlenme</h2>
+  <ul>
+    <li><b class="d">Kısa dinlenme</b>: pakt yuvalarını ve kısa dinlenmede yenilenen kaynakları doldurur. <b class="d">🎲 Can zarı harca</b> ile can zarı atıp iyileşirsiniz.</li>
+    <li><b class="d">Uzun dinlenme</b>: CP'yi, tüm büyü yuvalarını ve kaynakları yeniler, ölüm dairelerini sıfırlar, Yerde/Bilinçsiz durumlarını kaldırır, can zarlarının yarısını geri verir.</li>
+  </ul>
+  <p>Çevrimiçi oturumdaysanız dinlenme DM'e bildirilir.</p>
+
+  <h2>Hazırlanan büyüleri değiştirmek</h2>
+  <p>Büyücü, Ruhban, Druid ve Paladin büyü sayfasında <b class="d">📖 Hazırlanan büyüleri değiştir</b> düğmesini kullanır. Uzun dinlenmeden sonra listeden işaretleyin; sayaç kaç büyü hazırlayabileceğinizi gösterir.</p>
+
+  <h2>Vahşi Biçim (Druid)</h2>
+  <p>Zar panelinde <b class="d">🐾 Vahşi Biçim…</b> ile hayvanı seçin. Biçimdeyken ZS ve saldırılar hayvanınki olur, hasar önce biçimin CP'sinden düşer. <b class="d">↩ Normal hâline dön</b> ile çıkın.</p>
+</section>
+
+<!-- ============================ BÜYÜLER ============================ -->
+<section class="sayfa" id="buyuler">
+  <h1>✨ Büyüler</h1>
+  <p class="giris">Büyü yapmak, yuvaları harcamak, hasar zarlarını atmak ve hedeflere uygulamak tek düğmeyle yapılır.</p>
+
+  <h2>Büyü yapmak</h2>
+  <ol>
+    <li>Oyun sayfasındaki büyü listesinde büyünün yanındaki <b class="d">⚡</b>'ye (ya da eylem çubuğundaki büyüye) basın.</li>
+    <li>Açılan pencerede hangi yuvayla yapacağınızı seçin: kendi seviyesi, daha yüksek seviye, pakt yuvası, ritüel ya da "yuva harcamadan".</li>
+    <li>Yuva kendiliğinden harcanır. Yüksek seviyede yapılan büyülerde ek zarlar kendiliğinden eklenir.</li>
+  </ol>
+  <div class="ipucu">Çevrimiçi oturumdaysanız büyüyü yapmadan önce inisiyatif şeridinden hedefi seçin; sonuç DM'e hedefle birlikte gider.</div>
+
+  <h2>Büyü türlerine göre ne olur?</h2>
+  <table>
+    <tr><th>Büyü türü</th><th>Örnek</th><th>Ne olur</th></tr>
+    <tr><td>Saldırı zarlı</td><td>Fire Bolt, Guiding Bolt, Scorching Ray</td><td>İsabet zarı kendiliğinden atılır; isabetse <b class="d">🎲 Hasar at</b>. Scorching Ray her ışın için ayrı zar atar.</td></tr>
+    <tr><td>Kurtarmalı</td><td>Fireball, Sacred Flame, Hold Person</td><td>Canavarların kurtarmasını DM paneli atar ve sonucu size döner ("Goblin 1: kurtardı"). Sonra hasarı atarsınız; kurtaran yarı hasar alır.</td></tr>
+    <tr><td>Otomatik isabet</td><td>Magic Missile</td><td>Dartları hedeflere dağıttığınız bir pencere açılır (ör. 2 dart Goblin 1'e, 1 dart Goblin 2'ye).</td></tr>
+    <tr><td>İyileştirme</td><td>Cure Wounds, Healing Word, Heal</td><td>"Kime?" diye sorar; kendinizse CP'nize, başka oyuncuysa onun CP'sine eklenir.</td></tr>
+    <tr><td>Güçlendirme</td><td>Bless</td><td>"Kimlere?" penceresi açılır; seçilenlerin saldırı ve kurtarma zarlarına +1d4 eklenir.</td></tr>
+    <tr><td>Zayıflatma</td><td>Bane</td><td>Kurtaramayan canavarların zarlarından 1d4 düşülür.</td></tr>
+    <tr><td>Alan</td><td>Fireball, Burning Hands, Lightning Bolt</td><td>Haritada şablonu yerleştirmeniz istenir; içinde kalanlar hedef olur (aşağıya bakın).</td></tr>
+    <tr><td>Sonradan hasar veren</td><td>Spirit Guardians, Moonbeam, Searing Smite</td><td>"Süreli hasar" olarak DM'in listesine girer; etki tetiklendikçe hasar uygulanır.</td></tr>
+  </table>
+
+  <h2>Alan büyüsünü haritada yerleştirmek</h2>
+  <ol>
+    <li>Alanlı büyüyü yapın; "Alanı haritada yerleştireyim mi?" sorusuna Tamam deyin.</li>
+    <li>Harita açılır ve şekil (daire, küp, koni, çizgi) imleci izler; içinde kalan jetonlar turuncu yanar.</li>
+    <li>Yeri seçip tıklayın; içindekiler hedef olur ve büyü yapılır. Vazgeçmek için Esc.</li>
+  </ol>
+  <p>Kendiniz alandaysanız uyarılırsınız. Süreli alanlar (Moonbeam, Spirit Guardians...) haritada simgeyle kalır ve içinde turuna başlayan ya da giren yaratık hasar alır.</p>
+
+  <h2>Konsantrasyon</h2>
+  <ul>
+    <li>Konsantrasyon büyüsü yapınca CP kutusunda <b>◉ Konsantrasyon</b> görünür. Yeni bir konsantrasyon büyüsü eskisini bitirir; program sizi uyarır.</li>
+    <li>Hasar alınca ekranınıza kart gelir: "KZ x DAY kurtarması". KZ 10 ya da hasarın yarısıdır (hangisi büyükse). Tek tıkla atın; başarısızsanız büyü ve verdiği etkiler sona erer.</li>
+    <li>CP 0'a düşerseniz konsantrasyon kendiliğinden biter.</li>
+  </ul>
+
+  <h2>Büyüye karşı tepkiler</h2>
+  <ul>
+    <li><b>🛡 Shield:</b> size saldırı isabet edince kartta çıkar (ZS +5 yetiyorsa). Saldırı ıskalar, hasar geri alınır; +5 bir sonraki sıranıza kadar sonraki saldırılarda da geçerlidir. Magic Missile'i de tamamen engeller.</li>
+    <li><b>✨ Counterspell:</b> size yönelik bir büyü gelince kartta çıkar (boş 3.+ yuvanız varsa). Yuva büyünün seviyesinden düşükse kontrol zarı atılır.</li>
+    <li><b>🔥 Hellish Rebuke:</b> size hasar veren canavara karşılık verir.</li>
+  </ul>
+  <div class="dikkat">Bilinçsiz, sersemlemiş, felçli ya da etkisiz bir karakter tepki kullanamaz; o durumda bu düğmeler çıkmaz.</div>
+
+  <h2>Büyü açıklamalarını okumak</h2>
+  <p>Formdaki ve oyun sayfasındaki her büyünün adına tıklayınca yapılış süresi, menzil, bileşenler, süre ve kısa açıklama açılır. PDF'e seçtiğiniz büyülerin açıklama sayfası da eklenir.</p>
+</section>
+
+<!-- ============================ SAVAŞ ============================ -->
+<section class="sayfa" id="savas">
+  <h1>⚔ Savaşta oynamak</h1>
+  <p class="giris">Çevrimiçi oturumda savaş sıra tabanlı yürür. Program sıranızı, eylemlerinizi, menzili ve kuralları sizin yerinize takip eder.</p>
+
+  <h2>Sıranız gelince</h2>
+  <ol>
+    <li>Ekranda <b>"🔔 Sıra sende!"</b> yazar ve sekme başlığında 🔔 belirir. Zar panelinin üstü yeşil <b>"▶ Sıra sizde"</b> olur; eylem, bonus, tepki ve hareket yenilenir.</li>
+    <li>Hedefinizi seçin: üstteki inisiyatif şeridinde ya da haritada canavarın adına/jetonuna tıklayın (🎯). Birden çok hedef seçilebilir; tekrar tıklamak bırakır.</li>
+    <li>Gerekirse haritada jetonunuzu sürükleyerek yürüyün; kalan hareket ft olarak görünür.</li>
+    <li>Saldırın ya da büyü yapın (aşağıya bakın).</li>
+    <li>İşiniz bitince <b class="d">✔ Sıramı bitir</b>'e basın; sıra bir sonrakine geçer.</li>
+  </ol>
+  <div class="ipucu">Eylem ve bonus eyleminiz bitince program "sıranı bitireyim mi?" diye sorar.</div>
+
+  <h2>Saldırı nasıl işler?</h2>
+  <ol>
+    <li>Hedefi seçip saldırı satırına basın. DM paneli canavarın ZS'sine bakar ve size yalnızca <b>İSABET</b> ya da <b>ISKA</b> döner (canavarın ZS'si gizli kalır).</li>
+    <li>İsabetse <b class="d">🎲 Hasar at</b>'a basın; hasar canavarın canından kendiliğinden düşer.</li>
+    <li>Hedef Kör, Yerde, Felçli gibi bir durumdaysa avantaj/dezavantaj kendiliğinden uygulanır ve nedeni yazılır.</li>
+    <li>Ek Saldırı'nız varsa panel "1 saldırı daha" der; ikinci saldırıyı aynı şekilde yapın.</li>
+  </ol>
+  <div class="dikkat">Hedef seçmeden saldırırsanız hasar canavara düşmez; DM'in elle uygulaması gerekir.</div>
+
+  <h2>Menzil ve hareket kuralları</h2>
+  <ul>
+    <li>Haritada jetonlar varsa menzil dışındaki hedefe saldıramaz ve büyü yapamazsınız (yakın dövüş 5 ft, uzun erimli silah 10 ft, dokunma büyüleri 5 ft).</li>
+    <li>Menzilli silahta uzun menzile dezavantaj kendiliğinden eklenir. Fırlatılabilir silahla (hançer, cirit) uzaktaki hedefe saldırınca "fırlatıyor musun?" diye sorulur.</li>
+    <li>Kalan hareketinizden uzağa jeton bırakamazsınız. <b class="d">🏃 Atıl</b> hızınız kadar ek hareket verir.</li>
+    <li>Yerdeyseniz <b class="d">🧍 Ayağa kalk</b> hızınızın yarısını harcar.</li>
+    <li>Sıranız değilken yalnızca tepki kullanabilirsiniz (DM tur kurallarını kapatmadıysa).</li>
+  </ul>
+
+  <h2>Size saldırı gelince</h2>
+  <p>Ekranın üstünde bir kart çıkar: önce saldırı zarı ve ZS'nize göre sonucu, ardından hasar ve kalan CP'niz. Uygun tepkileriniz düğme olarak çıkar:</p>
+  <ul>
+    <li><b>🛡 Shield</b> (büyücü), <b>🛡 Parry</b> ve <b>⚔ Riposte</b> (Savaş Ustası), <b>🤸 Tekinsiz Kaçınma</b> (haydut), <b>🤺 Savunmacı Düellocu</b>, <b>🎵 Savaş İlhamı</b>, <b>Ok Saptırma</b> (keşiş) ve diğerleri.</li>
+    <li>Bir tepki kullanınca ↩ Tepki hakkınız düşer; bir sonraki sıranıza kadar başka tepki kullanamazsınız.</li>
+  </ul>
+
+  <h2>Kurtarma zarı istenince</h2>
+  <p>DM büyü ya da kurtarmalı etki yapınca kart "Ne yapacaksın?" diye sorar. <b class="d">🎲 … kurtarması at</b>'a basın; durumlarınız ve seçili avantaj işlenir. Sonuç DM'e gider, hasar ve durum (Felçli, Yerde...) kendiliğinden uygulanır.</p>
+  <p><b>Her tur tekrarlanan etkiler:</b> Hold Person gibi "her turunun sonunda kurtarmayı tekrarlar" büyülerinde sıranız bitince yeni bir kurtarma kartı gelir; başarırsanız durum kalkar. Büyüyü yapan canavarın konsantrasyonu bozulur ya da canavar düşerse durum kendiliğinden kalkar.</p>
+
+  <h2>Fırsat saldırısı</h2>
+  <p>Haritada bir canavar yanınızdaki kareden uzaklaşırsa <b>⚡ Fırsat saldırısı</b> kartı çıkar; yakın dövüş silahınızı seçin, saldırı her zamanki gibi yapılır. Siz canavarın yanından uzaklaşırsanız DM'e fırsat saldırısı hakkı düşer; bunu önlemek için önce Geri Çekil (Disengage) yapın.</p>
+
+  <h2>0 CP: bilinçsizlik ve ölüm kurtarmaları</h2>
+  <ol>
+    <li>CP'niz 0'a düşünce karakter kendiliğinden <b>Bilinçsiz</b> ve <b>Yerde</b> olur.</li>
+    <li>Savaş panelinin başında <b>"💀 0 CP"</b> kutusu çıkar: başarı ve başarısızlık daireleri ile <b class="d">🎲 Ölüm kurtarması at</b> düğmesi.</li>
+    <li>Sıranız gelince bu düğmeye basın: 10 ve üstü başarı, altı başarısızlık. Doğal 1 iki başarısızlık sayılır, doğal 20 ile 1 CP'ye döner ve uyanırsınız (hâlâ yerdesiniz).</li>
+    <li>3 başarı: dengedesiniz (bilinçsiz ama ölmüyorsunuz). 3 başarısızlık: karakter ölür.</li>
+    <li>0 CP'deyken hasar almak 1 başarısızlık, yakından kritik vuruş 2 başarısızlık sayılır.</li>
+    <li>Biri sizi iyileştirirse daireler sıfırlanır ve Bilinçsiz kalkar.</li>
+  </ol>
+
+  <h2>Sınıfa özel savaş araçları</h2>
+  <table>
+    <tr><th>Sınıf / özellik</th><th>Nasıl kullanılır</th></tr>
+    <tr><td>Barbar — Öfke</td><td>⚡ Sınıf yetenekleri → 😠 Öfkelen. Hasar bonusu ve direnç kendiliğinden uygulanır; 10 tur sonra biter.</td></tr>
+    <tr><td>Savaş Ustası — manevralar</td><td>Zar panelinde manevra düğmeleri çıkar. Ayak Çelme / Korkutma / İtme: isabetten sonra basın, DM hedefin kurtarmasını atar. Hassas Saldırı: ıskalanan saldırıdan sonra basın, zar saldırıya eklenir ve isabet yeniden hesaplanır.</td></tr>
+    <tr><td>Haydut — Sinsi Saldırı</td><td>İsabet sonrası "isabet ettiyse" düğmesi. Avantaj ya da yanında müttefik yoksa program uyarır. Kurnaz Eylem bonus düğmeleri hazırdır.</td></tr>
+    <tr><td>Paladin — İlahi Darbe</td><td>İsabet sonrası yuva seviyesini seçip ekleyin; yuva kendiliğinden harcanır.</td></tr>
+    <tr><td>Keşiş — Ki</td><td>Darbe Yağmuru, Sabırlı Savunma, Rüzgâr Adımı; Sersemletici Darbe hedefe DAY kurtarması attırır.</td></tr>
+    <tr><td>Ozan — İlham</td><td>"🎵 Ozan İlhamı ver…" ile oyuncuyu seçin; o oyuncunun panelinde "kullan" düğmesi çıkar.</td></tr>
+    <tr><td>Ejderdoğan — Nefes Silahı</td><td>Hedefleri seçip basın; hasar ve kurtarma DM'e gider.</td></tr>
+    <tr><td>Rahip / Paladin — İlahi Kanal</td><td>Alt sınıfa göre seçenekler (Ölümsüzleri Kovma, Yaşamı Koru...) düğme olarak çıkar.</td></tr>
+  </table>
+
+  <h2>Savaş bitince</h2>
+  <p>Panelde <b class="d">Yarısını topla</b> harcanan okların/cıvataların yarısını envanterinize geri koyar. DM TP dağıtınca sayfanıza işlenir; yeterse seviye atlayabilirsiniz.</p>
+</section>
+
+<!-- ============================ ÇEVRİMİÇİ ============================ -->
+<section class="sayfa" id="cevrimici">
+  <h1>🌐 Çevrimiçi oturuma katılmak</h1>
+  <p class="giris">Uzaktan oynarken DM'in odasına bağlanırsınız. Hesap gerekmez; bağlantı tarayıcılar arasında doğrudan kurulur.</p>
+
+  <h2>Odaya bağlanmak (oyuncu)</h2>
+  <ol>
+    <li>Karakter Oluşturucu'da oynayacağınız karakteri açın (📚 Karakterlerim'den seçebilirsiniz).</li>
+    <li>Üstteki <b class="d">🌐 Oturuma katıl</b>'a basın.</li>
+    <li>DM'in verdiği 6 karakterlik <b>oda kodunu</b> yazın ve <b class="d">Bağlan</b>'a basın.</li>
+    <li>Bağlanınca karakteriniz DM'in paneline kendiliğinden eklenir. Düğme "🌐 Bağlı" olur.</li>
+    <li>Oyun sayfasına geçin (<b class="d">🎲 Oyun sayfası / önizle</b>); savaş araçları burada çıkar.</li>
+  </ol>
+  <div class="ipucu">Sayfayı yenilerseniz ya da internet koparsa program aynı odaya kendisi yeniden bağlanır. Çıkmak için "Oturumdan ayrıl".</div>
+
+  <h2>Ekranda ne görürsünüz?</h2>
+  <ul>
+    <li><b>İnisiyatif şeridi:</b> sıra, inisiyatif değerleri, canavarların durumu (sağlam / yaralı / ağır yaralı; DM izin verdiyse CP çubuğu) ve size verilen durumlar. Sırası gelen kart altın çerçevelidir.</li>
+    <li><b>Grup:</b> eylem çubuğunun başında diğer oyuncuların CP'si ve durumları.</li>
+    <li><b>🗺 Harita:</b> DM paylaşınca sağ üstte mini harita çıkar; tıklayınca büyür. Kendi jetonunuzu (mavi halka) sürükleyin, canavar jetonuna tıklayıp hedef seçin. Esc ya da "▾ Küçült" ile köşeye döner.</li>
+    <li><b>Masa kaydı:</b> zar panelinin en altında herkesin atışları.</li>
+    <li><b>📖 Bildiklerimiz:</b> DM'in paylaştığı yerler, kişiler, görevler ve notlar.</li>
+  </ul>
+
+  <h2>Neler kendiliğinden eşitlenir?</h2>
+  <table>
+    <tr><th>Sizden DM'e</th><th>DM'den size</th></tr>
+    <tr><td>CP, harcanan yuva ve kaynaklar, konsantrasyon, seviye ve ekipman değişiklikleri, zar atışları, dinlenmeler</td><td>Aldığınız hasar ve iyileştirme, durumlar (Zehirlenmiş, Felçli...), yorgunluk, canavar saldırıları, verilen eşya, para ve TP, sorular/oylamalar</td></tr>
+  </table>
+
+  <h2>DM soru sorarsa</h2>
+  <p>Şeritte seçenek düğmeleri çıkar (ör. "Kısa dinlenme yapalım mı? Evet / Hayır"). Yanıtınızı sonradan değiştirebilirsiniz.</p>
+
+  <h2>Bağlantı notları</h2>
+  <ul>
+    <li>İnternet bağlantısı gerekir. Karakter verileri yalnızca odadakilerle paylaşılır.</li>
+    <li>Bazı okul/iş ağları bu tür doğrudan bağlantıları engeller; bağlanamazsanız telefondan paylaşılan internet gibi başka bir ağ deneyin.</li>
+    <li>DM'in paneli oturum boyunca açık kalmalıdır; DM sayfayı yenilerse oda aynı kodla yeniden açılır.</li>
+  </ul>
+</section>
+
+<!-- ============================ KAYIT ============================ -->
+<section class="sayfa" id="kayit">
+  <h1>💾 Seviye, kayıt ve PDF</h1>
+
+  <h2>Seviye atlamak</h2>
+  <ol>
+    <li>Üstteki <b class="d">⬆ Seviye atla</b>'ya basın (TP yetince sağ paneldeki uyarıdan da açılır).</li>
+    <li>Çok sınıflıysanız hangi sınıfta seviye atlayacağınızı (ya da yeni sınıfı) seçin.</li>
+    <li>CP artışını seçin: ortalama ya da zar.</li>
+    <li>Alt sınıf seviyesindeyseniz alt sınıfı, Yetenek Puanı Artışı seviyesindeyseniz +2 / +1+1 ya da hüneri seçin.</li>
+    <li>Yeni özellikler, uzmanlık bonusu, kaynak ve yuva değişiklikleri listelenir; onaylayın.</li>
+    <li>Yeni büyüleri ve uzmanlık seçimlerini formdan yapın; eksikler "📝 Seçilmeyenler" kutusunda görünür.</li>
+  </ol>
+  <p>TP eşikleri: 300, 900, 2.700, 6.500, 14.000, 23.000, 34.000, 48.000, 64.000, 85.000...</p>
+
+  <h2>Birden çok karakter: 📚 Karakterlerim</h2>
+  <ul>
+    <li>İstediğiniz kadar karakter saklayabilirsiniz. Pencerede: <b>Aç</b> (o karaktere geç), <b>Kopyala</b>, <b>Sil</b>, <b>Yeni</b>, <b>Örnek</b>, <b>Dosyadan ekle</b>.</li>
+    <li>"Yeni" ve "Örnek karakter" açık karakteri silmez; listeye yeni bir karakter ekler.</li>
+  </ul>
+
+  <h2>Karakteri başka cihaza / kişiye vermek</h2>
+  <ol>
+    <li><b class="d">Dışa aktar (.json)</b>'a basın; karakter dosyası indirilir.</li>
+    <li>Dosyayı diğer cihaza gönderin (e-posta, Discord, USB...).</li>
+    <li>Orada <b class="d">İçe aktar</b> ile dosyayı seçin.</li>
+  </ol>
+
+  <h2>Tam yedek almak</h2>
+  <ol>
+    <li><b class="d">📚 Karakterlerim</b> penceresinde <b class="d">💾 Tüm verileri yedekle</b>'ye basın. Bütün karakterler ve DM verileri tek bir .json dosyasına kaydedilir.</li>
+    <li>Geri yüklemek için aynı pencerede <b class="d">📂 Yedekten geri yükle</b>'yi seçin.</li>
+  </ol>
+  <div class="dikkat">Geri yükleme, o tarayıcıdaki mevcut verilerin yerini alır. Tarayıcı verilerini silmeden ya da bilgisayar değiştirmeden önce mutlaka yedek alın.</div>
+
+  <h2>PDF almak / yazdırmak</h2>
+  <ol>
+    <li><b class="d">⬇ PDF olarak kaydet</b>'e basın; yazdırma penceresi açılır.</li>
+    <li>Hedef: <b>"PDF olarak kaydet"</b> (ya da "Microsoft Print to PDF").</li>
+    <li>Kâğıt: <b>A4</b>; kenar boşlukları: Yok ya da Varsayılan.</li>
+    <li>"Diğer ayarlar"dan <b>"Arka plan grafikleri"</b>ni açın.</li>
+    <li>Kaydet'e basın.</li>
+  </ol>
+  <p>PDF'e seçilen büyülerin ve ekipmanın açıklama sayfaları da eklenir; istemezseniz Büyüler ve Ekipman bölümlerindeki kutucuklarla kapatın.</p>
+</section>
+
+<!-- ============================ DM ============================ -->
+<section class="sayfa" id="dm">
+  <h1>🛡 DM Paneli ve oturum</h1>
+  <p class="giris">DM Paneli, oyun yöneticisinin grubu, savaşı, canavarları ve kampanyayı yönettiği ayrı sayfadır: <b>https://efekank.github.io/DND/dm.html</b> (Karakter Oluşturucu'daki <b>🛡 DM Paneli</b> düğmesi).</p>
+
+  <h2>Oyuncuları panele eklemek</h2>
+  <table>
+    <tr><th>Yöntem</th><th>Ne zaman</th><th>Nasıl</th></tr>
+    <tr><td>🌐 Çevrimiçi oturum</td><td>Uzaktan oyun (önerilen)</td><td>Oturumu başlatın, oyuncular oda koduyla bağlansın; karakterleri kendiliğinden eklenir ve canlı eşitlenir.</td></tr>
+    <tr><td>📂 Oyuncu JSON'larını yükle</td><td>Masada, internetsiz</td><td>Oyuncuların "Dışa aktar (.json)" dosyalarını seçin ya da panele sürükleyin.</td></tr>
+    <tr><td>📚 Kayıtlı karakterlerden ekle</td><td>Aynı bilgisayar</td><td>Bu tarayıcıda oluşturulan karakterleri doğrudan ekler.</td></tr>
+  </table>
+
+  <h2>Çevrimiçi oturumu başlatmak</h2>
+  <ol>
+    <li>Üstteki <b class="d">🌐 Çevrimiçi oturum</b>'a basın, sonra <b class="d">Oturumu başlat</b>.</li>
+    <li>Çıkan 6 karakterlik <b>oda kodunu</b> oyunculara verin (Discord, WhatsApp...).</li>
+    <li>Bağlanan her oyuncu panelde görünür; düğme "Oda XXXXXX · n oyuncu" olur.</li>
+    <li>Oturum penceresinden ayarlar: kendi zar atışlarınızı gösterme, canavar canını gösterme, tur kurallarını uygulama, otomatik hasar uygulama.</li>
+    <li>Bitince <b class="d">Oturumu kapat</b>.</li>
+  </ol>
+  <div class="dikkat">Oda sizin tarayıcınızda çalışır; oturum boyunca DM Paneli'ni açık tutun. Sayfayı yenilerseniz oda aynı kodla yeniden açılır ve oyuncular birkaç saniyede geri bağlanır.</div>
+
+  <h3>Oturum penceresindeki diğer araçlar</h3>
+  <ul>
+    <li><b>🗳 Soru / oylama:</b> soruyu ve virgülle ayrılmış seçenekleri yazın; yanıtlar canlı sayılır, "Bitir" sonucu kayda yazar.</li>
+    <li><b>Otomatik hasar:</b> açıkken oyuncunun hedefli hasarı canavara kendiliğinden uygulanır. Kayıtta "✓ Goblin 1 −7" görünür; <b>½</b> yarıya indirir, <b>↶</b> geri alır.</li>
+  </ul>
+
+  <h2>👥 Grup sekmesi</h2>
+  <p>Her karakter için bir kart: ZS, inisiyatif, hız, pasif algı/sezgi/araştırma, CP çubuğu, durumlar, yorgunluk, konsantrasyon, büyü KZ'si ve yuvaları, sınıf kaynakları, TP.</p>
+  <ul>
+    <li><b>CP:</b> miktarı yazıp hasar / iyileş / geçici CP. 0 CP'de ölüm kurtarması daireleri ve zar düğmesi çıkar.</li>
+    <li><b>Durum ekle:</b> Kör, Zehirlenmiş, Korkmuş... üzerine gelince açıklaması görünür.</li>
+    <li><b>Zarlar:</b> kurtarma, yetenek, saldırı ve beceri düğmelerine basınca o karakter adına zar atılır.</li>
+    <li><b>İlham ☆:</b> tıklayınca oyuncuya ilham verilir (★).</li>
+    <li><b>📄</b> tam karakter sayfası, <b>💾</b> güncel JSON'u indirir, <b>☕ / 🌙</b> kısa / uzun dinlenme yaptırır.</li>
+    <li>TP yeten oyuncuda "⬆ Seviye atlayabilir" rozeti çıkar; seviyeyi oyuncu kendi sayfasında atlar.</li>
+  </ul>
+  <p><b>Üst araçlar:</b> ⚔ Grup inisiyatifi at, herkese aynı zar (ör. Algı ya da DAY kurtarması), herkese kısa / uzun dinlenme, 💾 Tümünü indir.</p>
+
+  <h2>🎲 Zar sekmesi ve zar kaydı</h2>
+  <p>"2d6+3" gibi ifadeler ve d4–d100 düğmeleri. Sağdaki kayıt tüm atışları gösterir; Normal / Avantaj / Dezavantaj modu sizin d20 atışlarınıza uygulanır. Kayıttaki altı çizili adlara tıklayınca açıklama açılır.</p>
+
+  <h2>Oyun sonunda</h2>
+  <p>Çevrimiçi oturumda oyuncuların sayfası zaten günceldir. JSON ile oynadıysanız her kartın <b>💾</b> düğmesiyle güncel hâli (CP, yuvalar, eşyalar) indirip oyuncuya geri verin.</p>
+</section>
+
+<!-- ============================ SAVAŞ MASASI ============================ -->
+<section class="sayfa" id="masa">
+  <h1>🗺 Savaş Masası ve harita</h1>
+  <p class="giris">DM Paneli'ndeki <b>⚔ Savaş Masası</b> sekmesi savaşın tamamını tek ekranda toplar: solda inisiyatif ve sıradaki yaratık, ortada harita, üstte hazırlık bölümü.</p>
+
+  <h2>Savaşa hazırlık (📋 Hazırlık)</h2>
+  <ol>
+    <li>Savaş Masası'nın üstündeki <b>📋 Hazırlık</b> bölümünü açın (liste boşken açık gelir).</li>
+    <li><b>⚖ Karşılaşma hazırla:</b> grubun sayısı ve seviyesi oyunculardan kendiliğinden alınır. "🔍 Yaratık ara ve seç" kutusuna yazın (ör. "gob", "ejder"), adet girip ekleyin. Zorluk çubuğu Kolay / Orta / Zor / Ölümcül gösterir.</li>
+    <li>İsterseniz <b>🎲 Otomatik karşılaşma</b>: zorluk ve tür (goblinoidler, ölümsüzler, ejderhalar...) seçip "Oluştur". "Grubun durumunu hesaba kat" açıksa yıpranmış gruba zorluk düşürülür.</li>
+    <li><b class="d">⚔ Hepsini inisiyatife ekle</b> ile canavarlar inisiyatife girer ve zarları atılır.</li>
+    <li><b class="d">⚔ Oyuncu inisiyatifi</b> (ya da Grup sekmesinde "Grup inisiyatifi at") oyuncuların inisiyatifini atar.</li>
+  </ol>
+  <p>Tek tek eklemek için "Canavar / NPC ekle" kutusuna adı yazın: listeden seçince bonus, CP ve ZS dolar; CP "2d6" gibi zar da olabilir.</p>
+
+  <h2>Tur yönetimi</h2>
+  <ul>
+    <li><b class="d">Sıradaki ▶</b> sırayı ilerletir; tur sayısı üstte görünür. Oyuncu "Sıramı bitir"e basınca sıra kendiliğinden ilerler.</li>
+    <li>Listedeki satıra ya da haritadaki jetona tıklamak o kişiyi hedef seçer.</li>
+    <li>Bless, Bane, Hold Person gibi etkilerin süresi tur tur azalır; dolunca kalkar ve kayda "⏱ … sona erdi" düşer.</li>
+    <li><b>Süreli durum:</b> hedef, durum ve tur sayısı seçip "Ekle"; süre dolunca kendiliğinden kalkar.</li>
+    <li><b>Tur kuralları</b> işaretliyken oyuncular sırası gelmeden ya da hakları bitince saldıramaz / yürüyemez. Serbest oynamak için işareti kaldırın.</li>
+  </ul>
+
+  <h2>Sıradaki yaratığı oynatmak</h2>
+  <ol>
+    <li>Sıra bir canavara gelince paneli eylemlerini düğme olarak gösterir (🎲 Pala, 🎲 Kısa yay...).</li>
+    <li>"Hedef" listesinden hedefi seçin (ya da haritada jetona tıklayın).</li>
+    <li>Eyleme basın: isabet zarı hedefin ZS'siyle karşılaştırılır, isabetse hasar atılır ve oyuncunun CP'sinden (ya da canavarın canından) düşülür. Avantaj / dezavantaj ve kritikler (ör. bilinçsiz hedefe yakından) kendiliğinden hesaplanır.</li>
+    <li>Hedef bağlı bir oyuncuysa ekranına saldırı kartı gider; Shield gibi tepkiler kullanabilir.</li>
+    <li>Kurtarma isteyen eylemlerde oyuncuya kurtarma kartı gider; canavar hedeflerin kurtarmasını panel kendisi atar.</li>
+  </ol>
+
+  <h3>Canavara büyü yaptırmak</h3>
+  <ol>
+    <li>Büyü bilen yaratıklarda panelde büyü düğmeleri ve kalan yuvalar görünür; birine basınca ad, KZ ve saldırı bonusu dolar. Diğer yaratıklarda "✨ Büyü" kutusuna İngilizce adı yazın (ör. Fireball).</li>
+    <li>Hedef seçin ya da <b>"tüm oyuncular"</b> kutusunu işaretleyin.</li>
+    <li>Alanlı büyülerde <b class="d">📐 Alanla hedefle</b> ile haritada alanı yerleştirin; içindekiler hedef olur.</li>
+    <li><b class="d">✨ Yap</b>: oyunculara kurtarma kartı gider, canavar hedeflerin kurtarması atılır; hasar ve durumlar uygulanır, yuva harcanır.</li>
+  </ol>
+  <p>İyileştirme büyüleri (Cure Wounds...) hedefi iyileştirir. Power Word Kill / Stun, Sleep ve Color Spray kendi kurallarıyla işlenir. Canavar konsantrasyondaysa hasar aldıkça konsantrasyon kurtarması kendiliğinden atılır; konsantrasyonu biterse verdiği durumlar herkesten kalkar.</p>
+
+  <h3>Fırsat saldırısı ve geri çekilme</h3>
+  <p>Haritada bir oyuncu canavarın yanından uzaklaşınca kayda <b>"⚔ Fırsat saldırısı yap"</b> düğmesi düşer; basınca canavarın ilk yakın dövüş saldırısı atılır. Canavarınız geri çekilecekse önce <b class="d">↩ Geri çekil</b>'e basın.</p>
+
+  <h2>Harita</h2>
+  <ol>
+    <li>"Harita araçları"ndan <b class="d">Harita resmi yükle</b> ile bir resim seçin ya da boş ızgarayı kullanın.</li>
+    <li>"Kare (px)" ve "Kaydır X / Y" ile ızgarayı resimdeki karelere oturtun (her kare 5 ft).</li>
+    <li>İnisiyatifteki herkes jeton olur: canavar kırmızı, oyuncu mavi, sıradaki sarı halkalı. Büyük yaratıklar 2×2, Devasa 3×3 kare kaplar.</li>
+    <li>Jetonları sürükleyin; mesafe ft olarak görünür. 👁 / 🚫 ile bir canavarı oyunculardan gizleyin.</li>
+    <li><b>"Oyunculara göster"</b> açıkken harita oturumdaki herkese gider; oyuncular yalnızca kendi jetonlarını taşıyabilir.</li>
+  </ol>
+  <h3>Yer işaretleri</h3>
+  <p>"Yer işareti" çubuğundan bir tür seçin (🛢 Yağ, 🔥 Alev, 🧊 Buz, 💧 Su, 🪨 Zorlu arazi, 🌑 Karanlık, 🌫 Sis, 💡 Işık, 🕸 Ağ, ☠ Zehirli bulut, ⚠ Tuzak) ve kareleri sürükleyerek boyayın. "🧽 Sil" siler, "✋ Bitti" jeton taşımaya döner. "gizli" işaretlileri (tuzaklar varsayılan) yalnızca siz görürsünüz.</p>
+  <h3>Jetonlar ve alanlar</h3>
+  <p>Haritanın altındaki bölümde jeton boyutunu −/+ ile değiştirin (Enlarge/Reduce, Polymorph...) ve haritadaki büyü alanlarını ✕ ile kaldırın.</p>
+
+  <h2>Savaş bitince</h2>
+  <ul>
+    <li>İnisiyatifte <b class="d">Temizle</b>: savaş özeti açılır (kaç tur sürdü, kim ne kadar hasar verdi/aldı, yenilen düşmanların TP'si).</li>
+    <li><b class="d">⭐ Herkese … TP ver</b> TP'yi oyunculara eşit böler. "Elle TP" ile görev ödülü ekleyin.</li>
+    <li><b class="d">⇦ Savaştakileri listeye kopyala</b> inisiyatifteki canavarları tekrar kullanmak üzere karşılaşma listesine alır.</li>
+  </ul>
+</section>
+
+<!-- ============================ YARATIKLAR / ARAÇLAR / KAMPANYA ============================ -->
+<section class="sayfa" id="araclar">
+  <h1>🐉 Yaratıklar, araçlar, kampanya</h1>
+
+  <h2>🐉 Yaratıklar sekmesi</h2>
+  <ul>
+    <li>100 hazır istatistik bloğu: familiar, binek ve Vahşi Biçim hayvanlarından goblin, ork, trol, dev, vampir, golem ve ejderhalara kadar (zorluk 0–15).</li>
+    <li>Üstteki arama kutusuna Türkçe ya da İngilizce ad yazın; kaynak filtresi kullanılabilir.</li>
+    <li>Blokta yetenek ve kurtarma zarlarına, saldırı düğmelerine (isabet + hasar) basarak zar atın; büyü adlarına tıklayınca açıklama açılır.</li>
+    <li><b class="d">Ekle ve inisiyatif at</b>: istenen adette (CP ortalama ya da zarla) inisiyatife ekler.</li>
+    <li><b class="d">Kendi yaratığını ekle</b> ile özel yaratık kaydedin; otomatik karşılaşmada "Kendi yaratıklarım" türüyle de kullanılır.</li>
+  </ul>
+
+  <h2>📜 Araçlar sekmesi</h2>
+  <h3>Ganimet</h3>
+  <ol>
+    <li>Zorluk aralığı (KD 0–4 … 17+) ve tür (bireysel / hazine istifi) seçip <b class="d">Üret</b>.</li>
+    <li>Para, değerli taş/sanat eşyası ve büyülü eşyalar çıkar.</li>
+    <li><b class="d">Gruba eşit böl</b> paraları oyuncuların kesesine ekler; eşyanın yanındaki <b class="d">Ver</b> seçili karaktere verir. Çevrimiçi oturumda oyuncuya bildirim gider.</li>
+  </ol>
+  <h3>NPC üretici</h3>
+  <p>Irk ve cinsiyet seçip (ya da rastgele) <b class="d">🎲 NPC</b>: ad, meslek, görünüş, kişilik, konuşma tarzı, istek, sır ve tavır. "10 isim" hızlı isim listesi, "🍺 Han adı" han adı üretir. "📖 Deftere kaydet" NPC'yi kampanya defterine ekler.</p>
+  <h3>Oturum günlüğü</h3>
+  <p>Notlarınızı tarih ve oturum numarasıyla kaydedin. Ganimet ve NPC'ler "Günlüğe ekle" ile, kritikler ve önemli olaylar "Zar kaydından özet" ile eklenir. "+ Yeni oturum" numarayı artırır, "⬇ .txt indir" günlüğü dosya olarak verir.</p>
+
+  <h2>📖 Kampanya defteri</h2>
+  <ul>
+    <li>Kayıt türleri: yerler, NPC'ler, görevler (aktif / tamamlandı / başarısız / beklemede), fraksiyonlar, eşyalar ve notlar.</li>
+    <li>Her kaydın gizli bir <b>DM notu</b> ve bir <b>"oyuncuların bildiği"</b> metni vardır.</li>
+    <li>Metinde <b>[[Ad]]</b> yazınca o kayda bağlantı olur (kayıt yoksa tıklayınca oluşturulur); "Bu kayda bağlananlar" ters bağlantıları gösterir.</li>
+    <li><b>"Oyuncularla paylaş"</b> işaretli kayıtlar oyunculara "📖 Bildiklerimiz" olarak gider; DM notu gitmez.</li>
+    <li>Arama, türe göre filtre ve .txt dışa aktarma vardır.</li>
+  </ul>
+</section>
+
+<!-- ============================ SSS ============================ -->
+<section class="sayfa" id="sss">
+  <h1>🛠 Sorun giderme ve SSS</h1>
+
+  <h2>Karakterim kayboldu</h2>
+  <ul>
+    <li>Aynı tarayıcıda ve aynı adreste misiniz? Veriler tarayıcıya ve site adresine bağlıdır; başka tarayıcıda, gizli pencerede ya da başka bilgisayarda görünmez.</li>
+    <li><b>📚 Karakterlerim</b> penceresine bakın; açık olan karakter değişmiş olabilir.</li>
+    <li>Tarayıcı verileri silindiyse yalnızca yedekten (.json) geri gelir. Düzenli olarak <b>💾 Tüm verileri yedekle</b> kullanın.</li>
+  </ul>
+
+  <h2>Oturuma bağlanamıyorum</h2>
+  <ol>
+    <li>Oda kodunu doğru yazdığınızdan emin olun (6 karakter).</li>
+    <li>DM'in paneli açık ve oturum başlatılmış olmalı.</li>
+    <li>Sayfayı yenileyin; program son odaya kendisi bağlanmayı dener.</li>
+    <li>Okul/iş ağındaysanız başka bir ağ deneyin (ör. telefondan paylaşılan internet).</li>
+    <li>Tarayıcınızı güncelleyin (Chrome, Edge, Firefox, Brave'in güncel sürümleri).</li>
+  </ol>
+
+  <h2>"Sıra sende değil" diyor, saldıramıyorum</h2>
+  <p>DM tur kurallarını açmıştır: sıranız gelmeden yalnızca tepki kullanılır. Sıranızdaysanız eylem/bonus hakkınız bitmiş olabilir (zar panelinin üstüne bakın). Yanlışlık varsa DM'den düzeltmesini isteyin.</p>
+
+  <h2>"Menzil dışı" diyor</h2>
+  <p>Haritada jetonunuz hedefe yeterince yakın değil. Önce jetonunuzu sürükleyerek yaklaşın (yakın dövüş için bitişik kare = 5 ft).</p>
+
+  <h2>Hasarım canavara düşmedi</h2>
+  <p>Saldırmadan önce hedef seçmemiş olabilirsiniz (inisiyatif şeridinde ada ya da haritada jetona tıklayın). DM kayıttan elle uygulayabilir.</p>
+
+  <h2>Yazılar çok küçük / büyük</h2>
+  <p>Üst şeritteki <b>🔍</b> seçicisinden boyutu ayarlayın ya da <kbd>Ctrl</kbd> + <kbd>+</kbd> / <kbd>-</kbd> kullanın.</p>
+
+  <h2>PDF'te renkler / arka plan çıkmıyor</h2>
+  <p>Yazdırma penceresinde "Diğer ayarlar" → <b>"Arka plan grafikleri"</b>ni açın ve kâğıdı A4 seçin.</p>
+
+  <h2>Sayfa açılmıyor ya da "Sayfa yüklenemedi" kutusu çıkıyor</h2>
+  <ul>
+    <li>Sayfayı <kbd>Ctrl</kbd> + <kbd>F5</kbd> ile tamamen yenileyin (yeni sürüm yüklenmiş olabilir).</li>
+    <li>Tarayıcınızı güncelleyin.</li>
+    <li>Kırmızı kutu çıkıyorsa ekran görüntüsünü geliştiriciye gönderin; kutuda sorunun nedeni yazar.</li>
+  </ul>
+
+  <h2>İnternetsiz kullanabilir miyim?</h2>
+  <p>Evet: DM'inizden programın zip paketini isteyin. Zip'i klasöre çıkarıp <b>Baslat.cmd</b> (Windows) ya da <b>bash Baslat.sh</b> (Linux) ile açın; ayrıntılar paketteki KULLANIM.txt dosyasındadır. Çevrimiçi oturum için yine internet gerekir.</p>
+
+  <h2>Kurallar ve metinler hakkında</h2>
+  <p>Program Oyuncu El Kitabı'ndaki 9 ırkı, 12 sınıfı ve tüm alt sınıfları (1–20. seviye), 13 arka planı ve yaklaşık 360 büyüyü kapsar. Özellik ve büyü açıklamaları kendi kısa özetlerimizdir; tam kural metni için kitaba bakın. Listede olmayan hünerler isim olarak yazılır; etkilerini notlara ekleyin.</p>
+</section>
+
+<a href="#" class="ust-don" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">↑ Başa dön</a>
+</main>
+</div>
+
+<script>
+(function () {
+  var butonlar = [].slice.call(document.querySelectorAll('#sekmeler button'));
+  var sayfalar = [].slice.call(document.querySelectorAll('section.sayfa'));
+  var ara = document.getElementById('ara');
+  function ac(id, kaydir) {
+    if (!document.getElementById(id)) id = 'baslangic';
+    sayfalar.forEach(function (s) { s.classList.toggle('secili', s.id === id); });
+    butonlar.forEach(function (b) { b.classList.toggle('secili', b.dataset.s === id); });
+    document.getElementById('bulunamadi').style.display = 'none';
+    if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
+    if (kaydir !== false) window.scrollTo(0, 0);
+  }
+  butonlar.forEach(function (b) { b.addEventListener('click', function () { if (ara.value) { ara.value = ''; temizle(); } ac(b.dataset.s); }); });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href^="#"]'); if (!a || a.classList.contains('ust-don')) return;
+    var id = a.getAttribute('href').slice(1); if (!document.getElementById(id)) return;
+    e.preventDefault(); if (ara.value) { ara.value = ''; temizle(); } ac(id);
+  });
+  window.addEventListener('hashchange', function () { ac(location.hash.slice(1)); });
+
+  /* arama: eşleşen bölümleri göster, kelimeyi vurgula */
+  function temizle() {
+    [].slice.call(document.querySelectorAll('mark')).forEach(function (m) { m.replaceWith(document.createTextNode(m.textContent)); });
+    sayfalar.forEach(function (s) { s.normalize(); });
+    butonlar.forEach(function (b) { b.style.display = ''; });
+  }
+  function kucuk(t) { return t.toLocaleLowerCase('tr'); }
+  function vurgula(kok, q) {
+    var y = document.createTreeWalker(kok, NodeFilter.SHOW_TEXT, null), L = [], n;
+    while ((n = y.nextNode())) if (kucuk(n.nodeValue).indexOf(q) >= 0) L.push(n);
+    L.forEach(function (n) {
+      var t = n.nodeValue, k = kucuk(t), i = 0, j, f = document.createDocumentFragment();
+      while ((j = k.indexOf(q, i)) >= 0) { f.appendChild(document.createTextNode(t.slice(i, j))); var m = document.createElement('mark'); m.textContent = t.slice(j, j + q.length); f.appendChild(m); i = j + q.length; }
+      f.appendChild(document.createTextNode(t.slice(i))); n.replaceWith(f);
+    });
+  }
+  var zm;
+  ara.addEventListener('input', function () {
+    clearTimeout(zm); zm = setTimeout(function () {
+      temizle(); var q = kucuk(ara.value.trim());
+      if (q.length < 2) { ac((location.hash || '#baslangic').slice(1), false); return; }
+      var bulunan = [];
+      sayfalar.forEach(function (s) { var var_ = kucuk(s.textContent).indexOf(q) >= 0; s.classList.toggle('secili', var_); if (var_) { bulunan.push(s.id); vurgula(s, q); } });
+      butonlar.forEach(function (b) { b.classList.remove('secili'); b.style.display = bulunan.indexOf(b.dataset.s) >= 0 ? '' : 'none'; });
+      document.getElementById('bulunamadi').style.display = bulunan.length ? 'none' : 'block';
+    }, 200);
+  });
+  ac((location.hash || '#baslangic').slice(1), false);
+})();
+</script>
+</body>
+</html>
