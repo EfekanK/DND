@@ -498,7 +498,7 @@ function esArayuz() {
     d.classList.toggle('bagli', ES.durum === 'acik'); d.classList.toggle('hatali', ES.durum === 'hata');
   });
   const p = document.getElementById('es-panel');
-  if (p && !p.hidden && !ES.panelDefter) { const ae = document.activeElement; const ac = ae && p.contains(ae) && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA'); if (!ac) p.querySelector('.es-ic').innerHTML = esPanelHTML(); }
+  if (p && !p.hidden && !ES.panelDefter && !ES.panelNot) { const ae = document.activeElement; const ac = ae && p.contains(ae) && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA'); if (!ac) p.querySelector('.es-ic').innerHTML = esPanelHTML(); }
   if (!ES.dmMi) esOyuncuSerit();
 }
 function esOyuncuSerit() {

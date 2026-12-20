@@ -529,3 +529,33 @@ html.koyu .sh-yonet { border-color: var(--t-kenar); }
 .cs-serit { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 30; background: rgba(15,30,40,.92); color: #e1f5fe; border: 1px solid #4fc3f7; border-radius: 999px; padding: 5px 8px 5px 14px; font-size: 13px; display: flex; gap: 8px; align-items: center; white-space: nowrap; }
 .cs-serit button { background: none; border: 0; color: #e1f5fe; font-size: 16px; cursor: pointer; }
 }
+
+/* ================= OYUNCU NOT DEFTERİ ================= */
+@media screen {
+#es-panel.on-panel .es-kutu { width: min(860px, 96vw); max-width: none; }
+.on-ust { display: flex; gap: 6px; margin: 6px 0; }
+.on-ust input { flex: 1; min-width: 0; padding: 6px 10px; border-radius: 8px; border: 1px solid #5a4a30; background: #111; color: #eee; font: inherit; }
+.on-govde { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 8px; }
+.on-govde.acik { grid-template-columns: minmax(200px, 280px) 1fr; }
+.on-liste { display: grid; gap: 5px; align-content: start; max-height: 58vh; overflow: auto; }
+.on-kart { text-align: left; display: grid; gap: 2px; padding: 7px 9px; border-radius: 8px; border: 1px solid rgba(201,162,39,.25); background: rgba(255,255,255,.04); color: inherit; font: inherit; cursor: pointer; }
+.on-kart:hover { border-color: #c9a227; }
+.on-kart.secili { border-color: #c9a227; background: rgba(201,162,39,.14); }
+.on-kb { font-weight: 700; }
+.on-kart small { opacity: .7; font-size: 11.5px; }
+.on-ozet { font-size: 12.5px; opacity: .8; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.on-duzen { display: grid; gap: 6px; }
+.on-satir { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.on-duzen input[type=text] { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; }
+.on-duzen input[type=text], .on-duzen select, .on-duzen textarea { padding: 6px 9px; border-radius: 8px; border: 1px solid #5a4a30; background: #111; color: #eee; font: inherit; }
+.on-duzen textarea { width: 100%; box-sizing: border-box; resize: vertical; line-height: 1.5; min-height: 180px; }
+.on-alt { gap: 14px; font-size: 13px; } .on-alt .tehlike { margin-left: auto; }
+.on-geri { display: none; margin-bottom: 6px; }
+.on-alt2 { margin-top: 10px; text-align: right; }
+@media (max-width: 640px) { .on-govde.acik { grid-template-columns: 1fr; } .on-govde.acik .on-liste { display: none; } .on-geri { display: inline-block; } }
+.df-oynot { margin: 8px 0; padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(79,195,247,.4); background: rgba(79,195,247,.06); }
+.df-oynot summary { cursor: pointer; font-weight: 700; }
+.df-oynot-k h4 { margin: 10px 0 4px; }
+.df-oynot-n { padding: 6px 8px; margin: 4px 0; border-radius: 8px; background: rgba(255,255,255,.04); font-size: 13px; display: grid; gap: 4px; }
+.df-oynot-n button { justify-self: start; }
+}
