@@ -473,3 +473,30 @@ html.koyu .sh-yonet { border-color: var(--t-kenar); }
 .zn-icerik textarea:focus, .zo-liste textarea:focus { border-color: #c9a227 !important; background: rgba(0,0,0,.18) !important; outline: none; }
 .zo-liste li > span:nth-child(2) { display: flex; }
 }
+
+/* ================= GANİMET DAĞIT ================= */
+@media screen {
+.modal-kutu.gn-modal { max-width: 620px; }
+.gn-kutu h2 { margin: 0 0 6px; } .gn-kutu h3 { margin: 12px 0 6px; font-size: 15px; }
+.gn-para { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.gn-para label { display: grid; gap: 2px; font-size: 12px; text-align: center; }
+.gn-para input { width: 100%; text-align: center; }
+.gn-pay { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 8px 0 2px; font-size: 13px; align-items: center; }
+.gn-pay > span { opacity: .8; }
+.gn-esya { list-style: none; padding: 0; margin: 0 0 6px; display: grid; gap: 4px; max-height: 240px; overflow: auto; }
+.gn-esya li { display: flex; gap: 6px; align-items: center; }
+.gn-esya li input { flex: 1; min-width: 0; }
+.gn-son { margin-top: 10px; }
+@media (max-width: 560px) { .gn-para { grid-template-columns: repeat(3, 1fr); } .gn-esya li { flex-wrap: wrap; } }
+}
+
+/* ================= BİLDİKLERİMİZ SÜZGECİ ================= */
+@media screen {
+.es-df-filtre { position: sticky; top: -1px; z-index: 2; background: inherit; padding: 6px 0 8px; margin-bottom: 4px; border-bottom: 1px solid rgba(201,162,39,.25); background: #1d1813; }
+.es-df-filtre input { width: 100%; box-sizing: border-box; padding: 6px 10px; border-radius: 8px; border: 1px solid #5a4a30; background: #111; color: #eee; font: inherit; }
+.es-df-cipler { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.es-df-cip { border: 1px solid #5a4a30; background: rgba(255,255,255,.04); color: inherit; border-radius: 999px; padding: 3px 9px; font: inherit; font-size: 12.5px; cursor: pointer; }
+.es-df-cip small { opacity: .7; margin-left: 2px; }
+.es-df-cip.secili { background: #c9a227; color: #1d1813; border-color: #c9a227; font-weight: 700; }
+.es-df-cip:hover:not(.secili) { border-color: #c9a227; }
+}

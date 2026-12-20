@@ -119,7 +119,7 @@ if (typeof haritaOyMesaj === 'function') {
     if (m.t === 'gorsel') {
       if (m.id && grGecerli(m.veri)) {
         GR.depo[String(m.id)] = m.veri; hrOyYenile();
-        if (typeof esDefterHTML === 'function' && ES.panelDefter) { const ic = document.querySelector('#es-panel .es-ic'); if (ic) ic.innerHTML = esDefterHTML(); }
+        if (typeof esDfListeYenile === 'function' && ES.panelDefter) esDfListeYenile();
       }
       return;
     }

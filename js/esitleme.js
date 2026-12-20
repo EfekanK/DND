@@ -398,7 +398,7 @@ function esOyuncuMesaj(m) {
   else if (m.t === 'bildirim' && m.metin) { esBildirimGoster(String(m.metin).slice(0, 300)); ES.masa.unshift({ kim: 'DM', ne: String(m.metin).slice(0, 300), detay: '', toplam: '' }); ES.masa = ES.masa.slice(0, 40); esArayuz(); }
   else if (m.t === 'oy' && m.id && Array.isArray(m.secenekler)) { ES.oyO = { id: String(m.id), soru: String(m.soru || '').slice(0, 200), secenekler: m.secenekler.map(x => String(x).slice(0, 40)).slice(0, 6), secim: '' }; esBildirimGoster('🗳 DM soruyor: ' + ES.oyO.soru); esArayuz(); }
   else if (m.t === 'oyBitti') { if (ES.oyO && ES.oyO.id === m.id) ES.oyO = null; esArayuz(); }
-  else if (m.t === 'defter' && Array.isArray(m.liste)) { const once = (ES.defter || []).length; ES.defter = m.liste.slice(0, 300).map(x => ({ tur: String(x.tur || 'not'), ad: String(x.ad || '').slice(0, 120), acik: String(x.acik || '').slice(0, 4000), durum: String(x.durum || ''), g: /^g[0-9a-z]{4,30}$/.test(x.g || '') ? x.g : '' })); if (ES.defter.length > once && once) esBildirimGoster('📖 Bildiklerimiz güncellendi'); esArayuz(); const p = document.getElementById('es-panel'); if (p && !p.hidden && ES.panelDefter) p.querySelector('.es-ic').innerHTML = esDefterHTML(); }
+  else if (m.t === 'defter' && Array.isArray(m.liste)) { const once = (ES.defter || []).length; ES.defter = m.liste.slice(0, 300).map(x => ({ tur: String(x.tur || 'not'), ad: String(x.ad || '').slice(0, 120), acik: String(x.acik || '').slice(0, 4000), durum: String(x.durum || ''), g: /^g[0-9a-z]{4,30}$/.test(x.g || '') ? x.g : '' })); if (ES.defter.length > once && once) esBildirimGoster('📖 Bildiklerimiz güncellendi'); esArayuz(); const p = document.getElementById('es-panel'); if (p && !p.hidden && ES.panelDefter) { const ae = document.activeElement; if (ae && ae.matches && ae.matches('[data-es-dfara]')) esDfListeYenile(); else p.querySelector('.es-ic').innerHTML = esDefterHTML(); } }
   else if (m.t === 'kapandi') { esAyarYaz({ kod: ES.kod, aktif: false }); esKapat(); ES.hata = 'DM oturumu kapattı.'; ES.ini = null; ES.grup = null; ES.harita = null; if (typeof hrOyKapat === 'function') hrOyKapat(); esArayuz(); }
 }
 function esOyuncuTik() {
@@ -526,10 +526,20 @@ function esOyuncuSerit() {
 function esDefterHTML() {
   const TUR = { yer: '🏰 Yerler', npc: '🧑 Kişiler', gorev: '📜 Görevler', fraksiyon: '⚑ Fraksiyonlar', esya: '💎 Eşyalar', not: '📝 Notlar' };
   const DUR = { aktif: 'aktif', tamam: 'tamamlandı', basarisiz: 'başarısız', beklemede: 'beklemede' };
-  const L = ES.defter || [];
+  const F = ES.dfF = ES.dfF || { tur: '', ara: '' };
+  const T = (ES.defter || []);
+  const ara = (F.ara || '').toLocaleLowerCase('tr-TR').trim();
+  const L = T.filter(y => (!F.tur || (F.tur === 'aktif' ? y.tur === 'gorev' && y.durum === 'aktif' : y.tur === F.tur)) && (!ara || (y.ad + ' ' + y.acik).toLocaleLowerCase('tr-TR').includes(ara)));
   const bol = Object.entries(TUR).map(([k, v]) => { const x = L.filter(y => y.tur === k); return x.length ? `<h4>${v}</h4>${x.map(y => `<div class="es-df"><b>${esc(y.ad)}</b>${y.durum ? ` <small class="df-durum ${esc(y.durum)}">${esc(DUR[y.durum] || y.durum)}</small>` : ''}${y.g ? (GR.depo[y.g] ? `<img class="es-df-gorsel" src="${GR.depo[y.g]}" alt="">` : (grIste(y.g), '<span class="es-df-gorsel bos">🖼</span>')) : ''}<div>${esc(y.acik).replace(/\[\[([^\]]{1,80})\]\]/g, '<b>$1</b>').replace(/\n/g, '<br>')}</div></div>`).join('')}` : ''; }).join('');
-  return `<h3>📖 Bildiklerimiz</h3><p class="es-not">DM'in sizinle paylaştığı kampanya bilgileri. DM güncelledikçe burası da güncellenir.</p>${bol || '<p>Henüz paylaşılan bilgi yok.</p>'}`;
+  if (ES.dfSadeceListe) return bol || (T.length ? '<p class="es-not">Bu filtreye uyan kayıt yok.</p>' : '<p>Henüz paylaşılan bilgi yok.</p>');
+  const say = k => k === 'aktif' ? T.filter(y => y.tur === 'gorev' && y.durum === 'aktif').length : k ? T.filter(y => y.tur === k).length : T.length;
+  const cip = (k, ad) => { const n = say(k); return n || !k ? `<button type="button" class="es-df-cip${F.tur === k ? ' secili' : ''}" data-es-dft="${k}">${ad} <small>${n}</small></button>` : ''; };
+  return `<h3>📖 Bildiklerimiz</h3><p class="es-not">DM'in sizinle paylaştığı kampanya bilgileri. DM güncelledikçe burası da güncellenir.</p>${T.length ? `<div class="es-df-filtre"><input type="search" data-es-dfara value="${esc(F.ara || '')}" placeholder="🔍 Ara: ad ya da bilgi…" aria-label="Bildiklerimizde ara"><div class="es-df-cipler">${cip('', 'Hepsi')}${cip('aktif', '⏳ Açık görevler')}${Object.entries(TUR).map(([k, v]) => cip(k, v)).join('')}</div></div>` : ''}<div class="es-df-liste">${bol || (T.length ? '<p class="es-not">Bu filtreye uyan kayıt yok.</p>' : '<p>Henüz paylaşılan bilgi yok.</p>')}</div>`;
 }
+/* Bildiklerimiz: arama ve tür süzgeci (yalnızca liste yenilenir, yazarken odak kaybolmaz) */
+function esDfListeYenile() { const l = document.querySelector('#es-panel .es-df-liste'); if (!l) return; ES.dfSadeceListe = true; try { l.innerHTML = esDefterHTML(); } finally { ES.dfSadeceListe = false; } }
+document.addEventListener('input', e => { if (!e.target.matches || !e.target.matches('[data-es-dfara]')) return; ES.dfF = ES.dfF || { tur: '', ara: '' }; ES.dfF.ara = e.target.value; esDfListeYenile(); });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-es-dft]'); if (!b) return; ES.dfF = ES.dfF || { tur: '', ara: '' }; ES.dfF.tur = b.dataset.esDft; document.querySelectorAll('#es-panel [data-es-dft]').forEach(x => x.classList.toggle('secili', x === b)); esDfListeYenile(); });
 function esPanelAc() {
   let p = document.getElementById('es-panel');
   if (!p) {
