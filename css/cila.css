@@ -1,0 +1,132 @@
+/* ================= CİLA: üst menü düzeni + açık tema güzelleştirmesi =================
+   En son yüklenir. Açık tema kuralları :where() ile yazıldı (özgüllük düşük kalsın,
+   .es-dugme.bagli gibi durum renkleri ezilmesin). Yalnızca ekranda; PDF etkilenmez. */
+@media screen {
+:root {
+  --c-bordo: #8b1e1e; --c-altin: #b8862b; --c-altin-a: #f2d48a; --c-kenar: #dccdb0;
+  --c-golge: 0 1px 2px rgba(70, 45, 20, .07), 0 8px 22px rgba(70, 45, 20, .08);
+  --c-baslik: 'Cinzel', 'Trajan Pro', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+}
+
+/* ---------- üst şerit düzeni (iki temada da) */
+/* 1. satır: logo ... DM/Kılavuz/tema/boyut   2. satır: işlem grupları ya da DM sekmeleri */
+.ust-serit { gap: 8px; padding: 8px 20px 10px; justify-content: flex-start; }
+.ust-serit .logo { white-space: nowrap; order: 0; }
+.ust-serit:has(> #araclar, > #sekmeler) > nav { display: contents; }
+.ust-serit:has(> #araclar, > #sekmeler)::after { content: ''; order: 2; flex-basis: 100%; height: 0; }
+#araclar > .ag-sag, #sekmeler > .ag-sag { order: 1; margin-left: auto; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+#araclar > .ag, #sekmeler > .sekme { order: 3; }
+#araclar > .es-dugme, #sekmeler > .es-dugme { order: 4; }
+#sekmeler > .sekme { margin-bottom: -10px; padding-bottom: 9px; }
+.ag { display: inline-flex; }
+.ag > .dugme { border-radius: 0; margin-left: -1px; }
+.ag > .dugme:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+.ag > .dugme:last-child { border-radius: 0 8px 8px 0; }
+.ag > .dugme:only-child { border-radius: 8px; }
+.ag > .dugme:hover, .ag > .dugme:focus-visible { position: relative; z-index: 1; }
+a.dugme { text-decoration: none; display: inline-flex; align-items: center; }
+.dugme { border-radius: 8px; transition: background-color .15s, border-color .15s, box-shadow .15s, transform .05s; }
+.dugme:focus-visible, .sekme:focus-visible, #adimlar a:focus-visible { outline: 2px solid var(--c-altin-a); outline-offset: 2px; }
+.sekme { transition: background-color .15s, border-color .15s, color .15s; }
+@media (max-width: 760px) {
+  .ust-serit { padding: 8px 10px; }
+  .ust-serit .logo { white-space: normal; flex: 1 1 100%; font-size: 18px; }
+  .ust-serit .logo small { display: none; }
+  #araclar > .ag-sag, #sekmeler > .ag-sag { margin-left: 0; }
+  .ag { flex-wrap: wrap; }
+  #sekmeler > .sekme { margin-bottom: 0; padding-bottom: 5px; border-radius: 8px; }
+}
+
+/* ---------- AÇIK TEMA */
+:where(html:not(.koyu)) { scrollbar-color: #c9b48f #efe7d6; }
+:where(html:not(.koyu)) ::selection { background: rgba(184, 134, 43, .28); }
+:where(html:not(.koyu)) body,
+:where(html:not(.koyu)) body.dm {
+  background: radial-gradient(ellipse 120% 60% at 50% -10%, #fdf9ef 0%, #efe6d4 55%, #e7dcc6 100%) fixed, #ece3d1;
+}
+
+/* üst şerit */
+:where(html:not(.koyu)) .ust-serit {
+  background: linear-gradient(180deg, #9c2424 0%, #7c1919 55%, #5f1111 100%);
+  border-bottom: 1px solid #c9963e;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .12), 0 8px 22px rgba(60, 20, 10, .22), inset 0 -1px 0 rgba(255, 215, 130, .2);
+}
+:where(html:not(.koyu)) .logo { font-family: var(--c-baslik); color: #f6dc9a; letter-spacing: .03em; text-shadow: 0 1px 0 rgba(0, 0, 0, .45); }
+:where(html:not(.koyu)) .logo small { color: #f3dfb8; }
+:where(html:not(.koyu)) .ust-serit .dugme {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .04));
+  border: 1px solid rgba(246, 220, 154, .5); color: #fff6e2; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12);
+}
+:where(html:not(.koyu)) .ust-serit .dugme:hover { background: rgba(255, 255, 255, .22); border-color: #f6dc9a; }
+:where(html:not(.koyu)) .ust-serit .dugme.ana {
+  background: linear-gradient(180deg, #f6d27a 0%, #d39d36 100%); color: #2a1906; border-color: #8a6420; font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 2px 6px rgba(0, 0, 0, .25);
+}
+:where(html:not(.koyu)) .ust-serit .dugme.ana:hover { background: linear-gradient(180deg, #fadd92, #dca847); }
+:where(html:not(.koyu)) .ust-serit .es-dugme.bagli { background: linear-gradient(180deg, #4d9a51, #2f6d33); border-color: #9be09d; color: #f0fff0; }
+:where(html:not(.koyu)) .ust-serit .olcek-sec { color: #f6dc9a; }
+:where(html:not(.koyu)) .ust-serit .olcek-sec select { background: rgba(0, 0, 0, .18); color: #fff6e2; border-color: rgba(246, 220, 154, .5); }
+:where(html:not(.koyu)) .ust-serit .olcek-sec select option { color: #2b2118; background: #fffdf8; }
+
+/* DM sekmeleri */
+:where(html:not(.koyu)) .sekme {
+  font-family: var(--c-baslik); letter-spacing: .02em; border-radius: 8px 8px 0 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .03)); border: 1px solid rgba(246, 220, 154, .45); color: #fbeacb;
+}
+:where(html:not(.koyu)) .sekme:hover { border-color: #f6dc9a; color: #fff; background: rgba(255, 255, 255, .2); }
+:where(html:not(.koyu)) .sekme.aktif { background: linear-gradient(180deg, #fffdf6, #f6eedc); color: var(--c-bordo); border-color: #f2d48a; box-shadow: 0 -2px 10px rgba(0, 0, 0, .12); }
+
+/* paneller */
+:where(html:not(.koyu)) :is(.kart, #ozet, #adimlar, #zar-kaydi, .dm-kart, .dm-arac, .masa-kutu, .modal-kutu, .es-kutu, .dm-zar-panel, .df-liste, .df-duzen, .y-sol, .k-ozet, .ar-kutu, .dm-katlanir, .tp-kart) {
+  background: linear-gradient(180deg, #fffdf7 0%, #fbf5e8 100%);
+  border-color: var(--c-kenar); box-shadow: var(--c-golge);
+}
+:where(html:not(.koyu)) :is(.kart, #ozet, #adimlar, #zar-kaydi, .dm-kart, .masa-kutu) { border-radius: 12px; }
+:where(html:not(.koyu)) .dm-kart { border-top: 3px solid var(--c-bordo); }
+:where(html:not(.koyu)) .dm-bos { background: rgba(255, 253, 247, .7); border-radius: 12px; }
+:where(html:not(.koyu)) .modal-kutu { box-shadow: 0 20px 60px rgba(40, 20, 5, .35), 0 0 0 1px rgba(184, 134, 43, .25); }
+:where(html:not(.koyu)) #modal { backdrop-filter: blur(3px); }
+
+/* başlıklar */
+:where(html:not(.koyu)) :is(.kart h2, .adim-baslik, .ozet-ad, #zar-kaydi h3, .dm-baslik, .dm-bos h3, .modal-kutu h3, .masa-ust b, .stat-blok h3) {
+  font-family: var(--c-baslik); letter-spacing: .02em;
+}
+:where(html:not(.koyu)) .kart h2 { border-bottom: 1px solid #eadcc0; padding-bottom: 8px; }
+:where(html:not(.koyu)) .kart h2 span {
+  background: radial-gradient(circle at 35% 30%, #b03030, #6a1212); color: #f6dc9a; font-family: var(--c-baslik);
+  box-shadow: 0 0 0 1px #c9963e, 0 2px 5px rgba(90, 20, 10, .3);
+}
+:where(html:not(.koyu)) .alan .etiket { color: #7a5f3c; }
+
+/* düğmeler (gövde) */
+:where(html:not(.koyu)) .dugme {
+  background: linear-gradient(180deg, #fffdf8 0%, #f3ead8 100%); border-color: #cbb991;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 1px 2px rgba(70, 45, 20, .08);
+}
+:where(html:not(.koyu)) .dugme:hover { border-color: var(--c-altin); background: linear-gradient(180deg, #fffaf0, #efe2c8); }
+:where(html:not(.koyu)) .dugme:active { transform: translateY(1px); }
+:where(html:not(.koyu)) .dugme.ana {
+  background: linear-gradient(180deg, #f6d27a 0%, #d39d36 100%); border-color: #a87a24; color: #2a1906; font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 1px 3px rgba(90, 60, 10, .2);
+}
+:where(html:not(.koyu)) .dugme.ana:hover { background: linear-gradient(180deg, #fadd92, #dca847); }
+:where(html:not(.koyu)) .dugme:disabled { opacity: .5; box-shadow: none; }
+
+/* form alanları */
+:where(html:not(.koyu)) :is(input[type=text], input[type=number], input[type=search], input:not([type]), select, textarea) {
+  border-color: #d3c2a0; border-radius: 7px; background-color: #fffefb; box-shadow: inset 0 1px 2px rgba(70, 45, 20, .06);
+}
+:where(html:not(.koyu)) :is(input, select, textarea):focus { outline: none; border-color: var(--c-altin); box-shadow: inset 0 1px 2px rgba(70, 45, 20, .06), 0 0 0 3px rgba(184, 134, 43, .2); }
+:where(html:not(.koyu)) :is(input[type=checkbox], input[type=radio]) { accent-color: var(--c-bordo); }
+
+/* özet kutuları */
+:where(html:not(.koyu)) :is(.ozet-kutular div, .ozet-yetenek div) { background: linear-gradient(180deg, #fffdf6, #f5ecda); border-color: #dfcfae; box-shadow: inset 0 1px 0 #fff; }
+:where(html:not(.koyu)) details { border-radius: 8px; border-color: #e6d8bc; }
+:where(html:not(.koyu)) summary:hover { color: #a52a2a; }
+}
+
+/* ---------- KOYU TEMA ufak ekler */
+@media screen {
+html.koyu .ag > .dugme.ana { position: relative; z-index: 1; }
+html.koyu .ust-serit .es-dugme.bagli { background: linear-gradient(180deg, #3f8a43, #255a28); border-color: #8fd08f; color: #eaffea; }
+}
