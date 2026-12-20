@@ -227,7 +227,7 @@ function zoPanel() {
   return `<div class="hx-p-bas"><b>🏰 Zindan odaları</b><button type="button" data-hx="kapat" title="Kapat">×</button></div>
     <ol class="zo-liste">${L.map((x, i) => {
       const acik = (Z.oda[i] || []).some(n => S.has(n));
-      return `<li class="${x.eklendi ? 'eklendi' : ''}"><b>${i ? i : 'G'}</b><span>${esc(x.metin || '')}</span><span class="zo-d">
+      return `<li class="${x.eklendi ? 'eklendi' : ''}"><b>${i ? i : 'G'}</b><span><textarea data-zo-not="${i}" rows="1" maxlength="600" placeholder="Not yazın…" aria-label="${i ? 'Oda ' + i : 'Giriş'} notu">${esc(x.metin || '')}</textarea></span><span class="zo-d">
         ${H.sis ? `<button type="button" class="dugme kucuk" data-zo="ac" data-i="${i}" title="${acik ? 'Odayı sisle' : 'Odayı oyunculara aç'}">${acik ? '🌑' : '👁'}</button>` : ''}
         ${x.yaratik && x.yaratik.length ? `<button type="button" class="dugme kucuk${x.eklendi ? '' : ' ana'}" data-zo="ekle" data-i="${i}" title="Bu odanın yaratıklarını inisiyatife ekle ve odaya yerleştir">⚔${x.eklendi ? ' ✓' : ' Ekle'}</button>` : ''}</span></li>`;
     }).join('')}</ol>
@@ -334,6 +334,15 @@ function osGurultu(ctx, tur) {
   }
   const src = ctx.createBufferSource(); src.buffer = b; src.loop = true; return src;
 }
+/* yankı: üretilmiş dürtü tepkisiyle konvolüsyon (sn, sönüm, ıslak) */
+function osYanki(c, sn, sonum, islak) {
+  const n = Math.floor(c.sampleRate * sn); const b = c.createBuffer(2, n, c.sampleRate);
+  for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, sonum); }
+  const v = c.createConvolver(); v.buffer = b; const g = c.createGain(); g.gain.value = islak; v.connect(g);
+  const giris = c.createGain(); giris.connect(v); giris._cikis = g; giris.connect = (h) => g.connect(h); giris.disconnect = () => { try { g.disconnect(); v.disconnect(); } catch (e) { /* yok */ } };
+  return giris;
+}
+function osPan(c, x) { if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, x)); return p; } return c.createGain(); }
 function osDurdur() {
   OS.zaman.forEach(clearTimeout); OS.zaman = [];
   OS.dugum.forEach(n => { try { n.stop && n.stop(); } catch (e) { /* zaten */ } try { n.disconnect(); } catch (e) { /* yok */ } });
@@ -362,15 +371,90 @@ function osBaslat(tur) {
     kaynak('beyaz', [['bandpass', 900, 0.5]], 0.015);
     tekrar(() => tik(1500 + Math.random() * 4000, 0.02 + Math.random() * 0.05, 0.25 + Math.random() * 0.3), 40, 400);
   } else if (tur === 'zindan') {
-    [55, 82.4].forEach((f, i) => { const o = c.createOscillator(); o.frequency.value = f; const g = c.createGain(); g.gain.value = 0.035 - i * 0.012; o.connect(g); g.connect(ana); o.start(); D.push(o, g); lfo(g.gain, 0.05 + i * 0.03, 0.012); });
-    kaynak('kahve', [['lowpass', 200]], 0.2);
-    const gec = c.createDelay(1); gec.delayTime.value = 0.32; const geri = c.createGain(); geri.gain.value = 0.45; gec.connect(geri); geri.connect(gec); gec.connect(ana); D.push(gec, geri);
-    tekrar(() => { const o = c.createOscillator(); const g = c.createGain(); const t0 = c.currentTime; const f = 900 + Math.random() * 900; o.frequency.setValueAtTime(f, t0); o.frequency.exponentialRampToValueAtTime(f * 0.55, t0 + 0.12); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.18, t0 + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.18); o.connect(g); g.connect(ana); g.connect(gec); o.start(t0); o.stop(t0 + 0.25); }, 900, 4500);
+    /* mağara: uzun yankı, derin uğultu, tünel rüzgârı, yankılı damlalar, uzak zincir / taş / hırıltı */
+    const yk = osYanki(c, 3.6, 2.4, 0.55); yk.connect(ana); D.push(yk);
+    const ug = kaynak('kahve', [['lowpass', 110]], 0.42); lfo(ug.gain, 0.04, 0.12);
+    const rz = kaynak('pembe', [['bandpass', 260, 2.2]], 0.05); lfo(rz.gain, 0.06, 0.045);
+    const rz2 = kaynak('pembe', [['bandpass', 520, 5]], 0.018); lfo(rz2.gain, 0.09, 0.016);
+    const damla = (gec) => {
+      const t0 = c.currentTime + (gec || 0); const f = 1100 + Math.random() * 1500;
+      const o = c.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(f * 0.55, t0); o.frequency.exponentialRampToValueAtTime(f, t0 + 0.035);
+      const g = c.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.16, t0 + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
+      const p = osPan(c, Math.random() * 1.6 - 0.8); o.connect(g); g.connect(p); p.connect(ana); p.connect(yk); o.start(t0); o.stop(t0 + 0.2);
+    };
+    tekrar(() => { damla(); if (Math.random() < 0.35) damla(0.4 + Math.random() * 0.5); }, 1400, 5200);
+    tekrar(() => { // uzak zincir
+      const t0 = c.currentTime; const p = osPan(c, Math.random() * 1.4 - 0.7); const n = 2 + Math.floor(Math.random() * 4);
+      for (let k = 0; k < n; k++) [523, 1187, 1789, 2471, 3320].forEach((f, i) => { const o = c.createOscillator(); o.frequency.value = f * (0.97 + Math.random() * 0.06); const g = c.createGain(); const t = t0 + k * (0.09 + Math.random() * 0.12); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.018 / (i + 1), t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35); o.connect(g); g.connect(p); o.start(t); o.stop(t + 0.4); });
+      p.connect(yk); p.connect(ana);
+    }, 16000, 42000);
+    tekrar(() => { // düşen çakıl
+      const t0 = c.currentTime; const p = osPan(c, Math.random() * 1.6 - 0.8); p.connect(yk);
+      for (let k = 0; k < 3 + Math.floor(Math.random() * 4); k++) { const s = osGurultu(c, 'beyaz'); const b = c.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = 600 + Math.random() * 1400; b.Q.value = 3; const g = c.createGain(); const t = t0 + k * (0.06 + Math.random() * 0.18); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12 / (k + 1), t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07); s.connect(b); b.connect(g); g.connect(p); s.start(t, Math.random() * 2); s.stop(t + 0.1); }
+    }, 14000, 38000);
+    tekrar(() => { // çok uzaktan bir hırıltı
+      const t0 = c.currentTime; const o = c.createOscillator(); o.type = 'sawtooth'; const f = 55 + Math.random() * 25; o.frequency.setValueAtTime(f, t0); o.frequency.linearRampToValueAtTime(f * 1.25, t0 + 0.9); o.frequency.linearRampToValueAtTime(f * 0.8, t0 + 2.6);
+      const b = c.createBiquadFilter(); b.type = 'lowpass'; b.frequency.value = 260; const g = c.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.05, t0 + 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.8);
+      const p = osPan(c, Math.random() < 0.5 ? -0.7 : 0.7); o.connect(b); b.connect(g); g.connect(p); p.connect(yk); o.start(t0); o.stop(t0 + 3);
+    }, 45000, 110000);
   } else if (tur === 'meyhane') {
-    for (let i = 0; i < 4; i++) { const g = kaynak('pembe', [['bandpass', 350 + i * 180, 4]], 0.12); lfo(g.gain, 2.5 + i * 1.3, 0.1); }
-    kaynak('kahve', [['lowpass', 400]], 0.08);
-    tekrar(() => ton(2400 + Math.random() * 1600, 2300 + Math.random() * 1500, 0.35, 0.05, 'triangle'), 1500, 6000);
-    tekrar(() => tik(300, 0.25, 0.25, 'lowpass'), 2500, 9000);
+    /* meyhane: oda yankısı, konuşma uğultusu (sesli harf biçimli sesler), kadeh, kahkaha, şömine ve lavta ezgisi */
+    const yk = osYanki(c, 1.3, 3, 0.35); yk.connect(ana); D.push(yk);
+    kaynak('pembe', [['lowpass', 700]], 0.1);
+    kaynak('kahve', [['lowpass', 250]], 0.22);
+    const SESLI = [[730, 1090], [270, 2290], [300, 870], [530, 1840], [660, 1720], [490, 1350], [400, 2000]];
+    const ses = (i) => {
+      const o = c.createOscillator(); o.type = 'sawtooth'; const taban = i % 3 === 0 ? 210 + Math.random() * 40 : 105 + Math.random() * 35; o.frequency.value = taban;
+      const f1 = c.createBiquadFilter(); f1.type = 'bandpass'; f1.Q.value = 7; const f2 = c.createBiquadFilter(); f2.type = 'bandpass'; f2.Q.value = 9;
+      const g1 = c.createGain(), g2 = c.createGain(); g1.gain.value = 1; g2.gain.value = 0.45; const ag = c.createGain(); ag.gain.value = 0.0001;
+      const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200;
+      const p = osPan(c, Math.random() * 1.8 - 0.9); const uz = 0.25 + Math.random() * 0.5;
+      o.connect(f1); o.connect(f2); f1.connect(g1); f2.connect(g2); g1.connect(ag); g2.connect(ag); ag.connect(lp); lp.connect(p); p.connect(ana); p.connect(yk); o.start();
+      D.push(o, f1, f2, g1, g2, ag, lp, p);
+      const cumle = () => {
+        if (OS.tur !== tur) return; let t = c.currentTime + 0.05; const hece = 3 + Math.floor(Math.random() * 9);
+        for (let h = 0; h < hece; h++) {
+          const v = SESLI[Math.floor(Math.random() * SESLI.length)]; const d = 0.09 + Math.random() * 0.16;
+          f1.frequency.setTargetAtTime(v[0], t, 0.02); f2.frequency.setTargetAtTime(v[1], t, 0.02);
+          o.frequency.setTargetAtTime(taban * (0.9 + Math.random() * 0.3) * (h === hece - 1 ? 0.85 : 1), t, 0.04);
+          ag.gain.setTargetAtTime(0.05 * uz * (0.6 + Math.random() * 0.6), t, 0.015); ag.gain.setTargetAtTime(0.0001, t + d * 0.8, 0.02);
+          t += d + (Math.random() < 0.2 ? 0.12 : 0.02);
+        }
+        OS.zaman.push(setTimeout(cumle, (t - c.currentTime) * 1000 + 300 + Math.random() * 2600));
+      };
+      OS.zaman.push(setTimeout(cumle, Math.random() * 1500));
+    };
+    for (let i = 0; i < 7; i++) ses(i);
+    const kadeh = (gec) => { const t0 = c.currentTime + (gec || 0); const p = osPan(c, Math.random() * 1.6 - 0.8); p.connect(ana); p.connect(yk); [2637, 4123, 5310, 6810].forEach((f, i) => { const o = c.createOscillator(); o.frequency.value = f * (0.98 + Math.random() * 0.04); const g = c.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.035 / (i + 1), t0 + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.4 - i * 0.06); o.connect(g); g.connect(p); o.start(t0); o.stop(t0 + 0.45); }); };
+    tekrar(() => { kadeh(); if (Math.random() < 0.5) kadeh(0.08 + Math.random() * 0.1); }, 2500, 9000);
+    tekrar(() => { // kahkaha
+      const t0 = c.currentTime; const o = c.createOscillator(); o.type = 'sawtooth'; const f = 180 + Math.random() * 90; const f1 = c.createBiquadFilter(); f1.type = 'bandpass'; f1.frequency.value = 750; f1.Q.value = 5; const f2 = c.createBiquadFilter(); f2.type = 'bandpass'; f2.frequency.value = 1250; f2.Q.value = 6;
+      const g = c.createGain(); g.gain.value = 0.0001; const p = osPan(c, Math.random() * 1.6 - 0.8); o.connect(f1); o.connect(f2); f1.connect(g); f2.connect(g); g.connect(p); p.connect(ana); p.connect(yk);
+      const n = 4 + Math.floor(Math.random() * 4); for (let h = 0; h < n; h++) { const t = t0 + h * 0.16; o.frequency.setValueAtTime(f * (1.15 - h * 0.04), t); g.gain.setTargetAtTime(0.03 * (1 - h / (n + 2)), t, 0.01); g.gain.setTargetAtTime(0.0001, t + 0.08, 0.02); }
+      o.start(t0); o.stop(t0 + n * 0.16 + 0.3);
+    }, 9000, 26000);
+    tekrar(() => tik(1800 + Math.random() * 3000, 0.02 + Math.random() * 0.04, 0.08 + Math.random() * 0.08), 200, 1400); // şömine
+    tekrar(() => tik(180, 0.18, 0.18, 'lowpass'), 6000, 16000); // masaya konan kupa / tahta
+    /* lavta ezgisi: D dorian, tel çekme sesi */
+    const muz = c.createGain(); muz.gain.value = 1.1; muz.connect(ana); muz.connect(yk); D.push(muz);
+    const tel = (f, t, uzun, kaz) => { const o = c.createOscillator(), o2 = c.createOscillator(); o.type = 'triangle'; o2.type = 'sawtooth'; o.frequency.value = f; o2.frequency.value = f * 1.003; const b = c.createBiquadFilter(); b.type = 'lowpass'; b.frequency.setValueAtTime(f * 6, t); b.frequency.exponentialRampToValueAtTime(f * 1.5, t + uzun); const g = c.createGain(); const g2 = c.createGain(); g2.gain.value = 0.25; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(kaz, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + uzun); o.connect(b); o2.connect(g2); g2.connect(b); b.connect(g); g.connect(muz); o.start(t); o2.start(t); o.stop(t + uzun + 0.05); o2.stop(t + uzun + 0.05); };
+    const DIZI = [293.66, 329.63, 349.23, 392, 440, 493.88, 523.25, 587.33, 659.25];
+    const sekiz = 0.27; let sonra = c.currentTime + 0.5, der = 4, olcu = 0;
+    const KALIP = [[1, 1, 1, 1, 1, 1, 1, 1], [2, 0, 1, 1, 2, 0, 1, 1], [1, 1, 2, 0, 1, 1, 2, 0], [3, 0, 0, 1, 2, 0, 1, 1]];
+    const bar = () => {
+      if (OS.tur !== tur) return;
+      while (sonra < c.currentTime + 1.5) {
+        const sus = olcu % 24 >= 20; // ara sıra çalgıcı soluklanır
+        if (!sus) {
+          const k = KALIP[Math.floor(Math.random() * KALIP.length)];
+          k.forEach((s, i) => { if (!s) return; der = Math.max(0, Math.min(DIZI.length - 1, der + [-2, -1, -1, 0, 1, 1, 2][Math.floor(Math.random() * 7)])); if (olcu % 4 === 3 && i >= 6) der = 0; tel(DIZI[der], sonra + i * sekiz, s * sekiz + 0.5, 0.05); });
+          tel(olcu % 2 ? 110 : 146.83, sonra, sekiz * 4 + 0.4, 0.05); tel(olcu % 2 ? 146.83 : 110, sonra + sekiz * 4, sekiz * 4 + 0.4, 0.04);
+        }
+        sonra += sekiz * 8; olcu++;
+      }
+      OS.zaman.push(setTimeout(bar, 500));
+    };
+    bar();
   } else if (tur === 'orman') {
     const g = kaynak('pembe', [['bandpass', 800, 0.7]], 0.12); lfo(g.gain, 0.06, 0.08);
     tekrar(() => { const f = 2500 + Math.random() * 2500; const n = 1 + Math.floor(Math.random() * 4); for (let i = 0; i < n; i++) OS.zaman.push(setTimeout(() => ton(f, f * (0.7 + Math.random() * 0.6), 0.12, 0.06), i * 160)); }, 1200, 5000);

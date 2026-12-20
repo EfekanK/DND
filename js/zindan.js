@@ -289,7 +289,7 @@ function znPanelHTML() {
       <label class="zn-k"><input type="checkbox" data-zn-not${dm.zindanNot !== false ? ' checked' : ''}> Oda içeriğini Kampanya defterine not olarak yaz</label>
       <label class="zn-k"><input type="checkbox" data-zn-sis${dm.zindanSis !== false ? ' checked' : ''}> Savaş sisiyle başla (oyuncular yalnızca girdikleri odaları görür)</label>
       <div class="zn-dugmeler"><button type="button" class="dugme" data-zn-eylem="uret">🎲 ${Z ? 'Yeniden üret' : 'Zindan üret'}</button><button type="button" class="dugme ana" data-zn-eylem="uygula"${Z ? '' : ' disabled'}>✔ Haritaya uygula</button></div></div>
-      <div class="zn-onizleme">${Z ? `<img src="${Z.cizim.veri}" alt="Zindan önizlemesi"><small>${Z.odalar.length} oda · ${Z.kapilar.length} kapı · ${Z.W}×${Z.H} kare (${Z.W * 5}×${Z.H * 5} ft) · tohum ${Z.tohum}. <b>G</b> giriş odası, sayılar oda numarası (haritada yalnızca DM görür; isterseniz oyunculara açabilirsiniz).${Z.gizliKapi.length || Z.tuzaklar.length ? ` Sarı kesikli kare: gizli kapı (${Z.gizliKapi.length}), ⚠: koridor tuzağı (${Z.tuzaklar.length}); oyunculara görünmezler.` : ''}</small>${Z.icerik && Z.icerik.length ? `<ol class="zn-icerik">${Z.icerik.map((x, i) => `<li><b>${i ? i : 'G'}</b> ${esc(x.metin)}</li>`).join('')}</ol>` : ''}` : '<p class="bilgi">Seçenekleri ayarlayıp <b>Zindan üret</b> düğmesine basın. Beğenmezseniz yeniden üretin; beğendiğinizi haritaya uygulayın.</p>'}</div></div>`;
+      <div class="zn-onizleme">${Z ? `<img src="${Z.cizim.veri}" alt="Zindan önizlemesi"><small>${Z.odalar.length} oda · ${Z.kapilar.length} kapı · ${Z.W}×${Z.H} kare (${Z.W * 5}×${Z.H * 5} ft) · tohum ${Z.tohum}. <b>G</b> giriş odası, sayılar oda numarası (haritada yalnızca DM görür; isterseniz oyunculara açabilirsiniz).${Z.gizliKapi.length || Z.tuzaklar.length ? ` Sarı kesikli kare: gizli kapı (${Z.gizliKapi.length}), ⚠: koridor tuzağı (${Z.tuzaklar.length}); oyunculara görünmezler.` : ''}</small><p class="zn-not-ipucu">✎ Oda notlarına tıklayıp kendi notunuzu yazabilir ya da değiştirebilirsiniz; haritaya uygulayınca bunlar kullanılır.</p><ol class="zn-icerik">${Z.odalar.map((o, i) => { const x = (Z.icerik || [])[i]; return `<li><b>${i ? i : 'G'}</b><textarea data-zn-not="${i}" rows="1" maxlength="600" placeholder="${i ? 'Oda ' + i : 'Giriş'} için not yazın…" aria-label="${i ? 'Oda ' + i : 'Giriş'} notu">${esc((x && x.metin) || '')}</textarea></li>`; }).join('')}</ol>` : '<p class="bilgi">Seçenekleri ayarlayıp <b>Zindan üret</b> düğmesine basın. Beğenmezseniz yeniden üretin; beğendiğinizi haritaya uygulayın.</p>'}</div></div>`;
 }
 function znAc() { modalAc(znPanelHTML()); const k = document.querySelector('#modal .modal-kutu'); if (k) k.classList.add('zn-modal'); }
 function znYenile() { const ic = document.getElementById('modal-icerik'); if (ic && document.querySelector('.zn-duzen')) ic.innerHTML = znPanelHTML(); }
@@ -360,3 +360,19 @@ document.addEventListener('click', e => {
   if (a) { if (a.dataset.znEylem === 'uret') znUretVeCiz(); else znUygula(); }
 });
 document.addEventListener('change', e => { if (typeof dm === 'undefined' || !e.target.matches) return; if (e.target.matches('[data-zn-yer]')) { dm.zindanYerlestir = e.target.checked; dmKaydet(); } if (e.target.matches('[data-zn-sis]')) { dm.zindanSis = e.target.checked; dmKaydet(); } if (e.target.matches('[data-zn-not]')) { dm.zindanNot = e.target.checked; dmKaydet(); } });
+
+/* DM oda notlarını düzenler: üretici önizlemesi (henüz uygulanmamış) ve haritadaki Zindan odaları paneli */
+function znNotBoy(t) { t.style.height = 'auto'; t.style.height = Math.min(160, t.scrollHeight + 2) + 'px'; }
+document.addEventListener('input', e => {
+  const t = e.target; if (!t.matches) return;
+  if (t.matches('[data-zn-not]')) {
+    const Z = ZN.son; if (!Z) return; const i = +t.dataset.znNot; Z.icerik = Z.icerik || [];
+    while (Z.icerik.length <= i) Z.icerik.push({ tur: Z.icerik.length ? 'bos' : 'giris', metin: '' });
+    Z.icerik[i].metin = t.value; znNotBoy(t);
+  } else if (t.matches('[data-zo-not]') && typeof dm !== 'undefined') {
+    const H = hrDm(); const x = H.zindan && H.zindan.icerik && H.zindan.icerik[+t.dataset.zoNot]; if (!x) return;
+    x.metin = t.value; znNotBoy(t); clearTimeout(znNotBoy._z); znNotBoy._z = setTimeout(dmKaydet, 400);
+  }
+});
+document.addEventListener('focusin', e => { if (e.target.matches && e.target.matches('[data-zn-not], [data-zo-not]')) znNotBoy(e.target); });
+new MutationObserver(() => document.querySelectorAll('[data-zn-not], [data-zo-not]').forEach(t => { if (!t._boy) { t._boy = 1; znNotBoy(t); } })).observe(document.body, { childList: true, subtree: true });
