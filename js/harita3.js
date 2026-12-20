@@ -18,7 +18,19 @@ function hsOpak(H) {
   return n => { const x = n % 1000, y = (n - x) / 1000; return x >= Z.W || y >= Z.H || Z.g[y * Z.W + x] === '0' || gk.has(n); };
 }
 function hsHat(H) { return H.gorusModu === 'hat'; }
-function hsLOS(x0, y0, R, opak, out) {
+/* DM'in çizdiği duvarlar ve kapalı kapılar (kare köşesi koordinatlarında doğru parçaları) */
+function hsKesisir(p1x, p1y, p2x, p2y, q1x, q1y, q2x, q2y) {
+  const o = (ax, ay, bx, by, cx, cy) => Math.sign((bx - ax) * (cy - ay) - (by - ay) * (cx - ax));
+  const a = o(p1x, p1y, p2x, p2y, q1x, q1y), b = o(p1x, p1y, p2x, p2y, q2x, q2y), c = o(q1x, q1y, q2x, q2y, p1x, p1y), d = o(q1x, q1y, q2x, q2y, p2x, p2y);
+  if (a === 0 && b === 0) return false;
+  return a !== b && c !== d;
+}
+function hsKesici(H, x0, y0, R) {
+  const L = (H.duvarlar || []).filter(d => !(d.k && d.a) && Math.max(d.x1, d.x2) >= x0 - R && Math.min(d.x1, d.x2) <= x0 + R + 1 && Math.max(d.y1, d.y2) >= y0 - R && Math.min(d.y1, d.y2) <= y0 + R + 1);
+  if (!L.length) return null;
+  return (ax, ay, bx, by) => L.some(d => hsKesisir(ax, ay, bx, by, d.x1, d.y1, d.x2, d.y2));
+}
+function hsLOS(x0, y0, R, opak, out, kes) {
   const R2 = R * R + R;
   for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
     if (dx * dx + dy * dy > R2) continue;
@@ -29,6 +41,7 @@ function hsLOS(x0, y0, R, opak, out) {
       if (cx === X && cy === Y) break; if (cx === x0 && cy === y0) continue;
       if (opak(cy * 1000 + cx)) { ok = false; break; }
     }
+    if (ok && kes && kes(x0 + 0.5, y0 + 0.5, X + 0.5, Y + 0.5)) ok = false;
     if (ok) out.add(Y * 1000 + X);
   }
   return out;
@@ -53,15 +66,16 @@ function hsGorusHesap(H) {
   const J = hrDmJetonlar().filter(j => j.oyuncu);
   const isiklar = (H.esyalar || []).filter(x => HS_ISIK[x.t]);
   const gk = (H.isaretler || []).filter(m => m.t === 'gkapi' && m.gizli).map(m => m.x + ',' + m.y).join(';');
-  const anahtar = [H.resimId, H.isikFt, H.zaman && H.zaman.dk, J.map(j => j.ad + ':' + j.x + ',' + j.y).join(';'), isiklar.map(x => x.t + x.x + ',' + x.y).join(';'), gk].join('|');
+  const anahtar = [H.resimId, H.isikFt, H.duvarSurum || 0, H.zaman && H.zaman.dk, J.map(j => j.ad + ':' + j.x + ',' + j.y).join(';'), isiklar.map(x => x.t + x.x + ',' + x.y).join(';'), gk].join('|');
   if (HS.gorA === anahtar && HS.gor) return HS.gor;
   const opak = hsOpak(H); const V = new Set();
-  const isikli = new Set(); isiklar.forEach(x => hsLOS(x.x, x.y, HS_ISIK[x.t], opak, isikli));
+  const isikli = new Set(); isiklar.forEach(x => hsLOS(x.x, x.y, HS_ISIK[x.t], opak, isikli, hsKesici(H, x.x, x.y, HS_ISIK[x.t])));
   J.forEach(j => {
     const b = j.boy || 1;
     for (let a = 0; a < b; a++) for (let c = 0; c < b; c++) {
-      hsLOS(j.x + a, j.y + c, hsYaricap(H, j), opak, V);
-      if (isikli.size) { const uzak = hsLOS(j.x + a, j.y + c, 24, opak, new Set()); uzak.forEach(n => { if (isikli.has(n)) V.add(n); }); }
+      const R0 = hsYaricap(H, j);
+      hsLOS(j.x + a, j.y + c, R0, opak, V, hsKesici(H, j.x + a, j.y + c, R0));
+      if (isikli.size) { const uzak = hsLOS(j.x + a, j.y + c, 24, opak, new Set(), hsKesici(H, j.x + a, j.y + c, 24)); uzak.forEach(n => { if (isikli.has(n)) V.add(n); }); }
     }
   });
   HS.gor = V; HS.gorA = anahtar; return V;
@@ -99,8 +113,7 @@ function hsGorunen(H, x, y) {
     }
     sinir(L); return C;
   }
-  for (let a = -6; a <= 6; a++) for (let b = -6; b <= 6; b++) if (a * a + b * b <= 40 && x + a >= 0 && y + b >= 0) C.add((y + b) * 1000 + x + a);
-  return C;
+  return hsLOS(x, y, 6, hsOpak(H), C, hsKesici(H, x, y, 6));
 }
 function hsAc(H, C) { const S = hsSet(H); let d = false; C.forEach(n => { if (!S.has(n)) { S.add(n); d = true; } }); if (d) hsYaz(H, S); return d; }
 function hsKapat(H, C) { const S = hsSet(H); let d = false; C.forEach(n => { if (S.delete(n)) d = true; }); if (d) hsYaz(H, S); return d; }

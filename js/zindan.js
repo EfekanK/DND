@@ -326,7 +326,7 @@ function znUygula() {
     H.zindan.defter = df.id;
   }
   H.sisA = []; H.sis = dm.zindanSis !== false;
-  try { localStorage.setItem(HR_RESIM_ANAHTAR, JSON.stringify({ id, veri: yalin.veri })); } catch (e) { alert('Zindan resmi tarayıcı belleğine sığmadı: bu oturumda kullanılabilir ama sayfa yenilenince yeniden üretmeniz gerekir.'); }
+  try { hrResimSakla(id, yalin.veri); } catch (e) { alert('Zindan resmi tarayıcı belleğine sığmadı: bu oturumda kullanılabilir ama sayfa yenilenince yeniden üretmeniz gerekir.'); }
   if (dm.zindanYerlestir !== false) {
     H.konum = {}; const J = hrDmJetonlar(); H.konum = {};
     const dolu = new Set();

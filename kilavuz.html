@@ -229,7 +229,7 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
   <p>Yetenek Puanı Artışı yerine hüner seçerseniz "Hünerler" alanından ekleyin. Alert, Tough, Mobile, Resilient, Lucky, Great Weapon Master, Sharpshooter, War Caster gibi hünerlerin etkisi kendiliğinden uygulanır. Skilled, Weapon Master, Magic Initiate, Ritual Caster gibi seçimli hünerlerde açılır listeler çıkar.</p>
 
   <h2>9. Kişilik ve karakter görseli</h2>
-  <p><b>🖼 Görsel yükle</b> ile karakterinizin resmini seçin (kare olarak kırpılır). Görsel; haritadaki jetonunuzda, sağdaki özette, DM panelinde ve Karakterlerim listesinde görünür. <b>Kaldır</b> ile silebilirsiniz.</p>
+  <p><b>🖼 Görsel yükle</b> ile karakterinizin resmini seçin. Açılan <b>jeton düzenleyicide</b> resmi sürükleyerek kaydırın, fare tekerleği ya da kaydırıcıyla yakınlaştırın; daire içindeki kısım jetonda görünür, sonra <b>✔ Kaydet</b>. Görsel; haritadaki jetonunuzda, sağdaki özette, DM panelinde ve Karakterlerim listesinde görünür. <b>Kaldır</b> ile silebilirsiniz.</p>
   <p>Her arka plan için özellik, ideal, bağ ve kusur tabloları vardır. <b class="d">🎲 at</b> ile rastgele seçin ya da "Tablodan seç" listesinden tıklayın; metni dilediğiniz gibi düzenleyin.</p>
 
   <h2>Bitirdiğinizde</h2>
@@ -464,6 +464,9 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
   <h2>DM soru sorarsa</h2>
   <p>Şeritte seçenek düğmeleri çıkar (ör. "Kısa dinlenme yapalım mı? Evet / Hayır"). Yanıtınızı sonradan değiştirebilirsiniz.</p>
 
+  <h2>Jeton görselinizi haritadan seçmek</h2>
+  <p>Büyük haritada sol araç çubuğundaki <b class="d">🖼</b> düğmesine basın, resmi seçin ve jeton düzenleyicide ayarlayın. Jetonunuz hemen değişir; DM ve diğer oyuncular da görür.</p>
+
   <h2>Haritada çizim yapmak</h2>
   <p>Büyük haritada (sol kenardaki araç çubuğu):</p>
   <ol>
@@ -668,6 +671,14 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
   <p><b>Gizli kapı ve koridor tuzağı</b>: bazı kapılar resimde duvar gibi çizilir (önizlemede sarı kesikli kare), koridorlara gizli ⚠ tuzaklar konur. Bunları yalnızca siz görürsünüz; işaretin üzerine gelince ZK ve etkisi yazar. Oyuncular bulunca Yer işareti satırındaki <b>👁 Göster / gizle</b> aracıyla işaretin üstünü sürükleyin: işaret oyunculara görünür, bulunan gizli kapı artık görüşü kesmez.</p>
   <p><b>🏰 Zindan odaları paneli</b> (sol araç çubuğu): her odanın içeriği yazar. <b>⚔ Ekle</b> o odanın yaratıklarını inisiyatife (zar kaydına düşmeden) ekler ve odaya yerleştirir; 👁 / 🌑 odayı oyunculara açar ya da sisler.</p>
   <p><b>G</b> ve <b>1, 2, 3…</b> oda numaralarıdır (G = giriş). Bunları yalnızca siz görürsünüz; oyunculara göstermek isterseniz 🌫 panelinde "Oda numaralarını oyunculara göster"i işaretleyin.</p>
+  <h3>🧱 Duvar ve kapı çizmek (kendi haritalarınız için)</h3>
+  <ol>
+    <li>Sol araç çubuğunda <b class="d">🧱</b>'ya basın; <b>🧱 Duvar çiz</b> seçili gelir.</li>
+    <li>Haritadaki duvar çizgisinin üstünde kare köşesinden köşesine sürükleyin; uçlar köşelere yapışır. Art arda çizerek duvarları bağlayın.</li>
+    <li><b>🚪 Kapı çiz</b> ile kapı parçası çizin. ✋ modunda kapıya tıklayınca açılır (yeşil kesikli) ya da kapanır (kahverengi).</li>
+    <li><b>✂ Sil</b> ile tıkladığınız duvarı siler, <b>Tümünü sil</b> hepsini kaldırır.</li>
+    <li>Duvarların işe yaraması için 🌫 panelinde savaş sisini açıp Görüş: <b>Görüş hattı</b> seçin. Duvarlar ve kapalı kapılar görüşü keser. Duvarları yalnızca siz görürsünüz.</li>
+  </ol>
   <h3>🌫 Savaş sisi</h3>
   <ol>
     <li>Sol araç çubuğunda <b class="d">🌫</b>'ya basın, "Savaş sisi açık"ı işaretleyin (zindan üreticide "Savaş sisiyle başla" işaretliyse kendiliğinden açılır).</li>
@@ -683,7 +694,9 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
   <ul>
     <li>"Jetonlar ve alanlar" listesinde yaratığın yanındaki <b class="d">🖼</b> ile görsel seçin; aynı türdeki tüm jetonlarda (ör. bütün Goblinler) görünür.</li>
     <li>Kampanya defterindeki bir NPC'ye görsel eklerseniz, aynı adla inisiyatife giren yaratığın jetonu da o görseli kullanır.</li>
-    <li>Oyuncuların kendi karakter görselleri jetonlarında kendiliğinden görünür.</li>
+    <li>Oyuncuların kendi karakter görselleri jetonlarında kendiliğinden görünür. Görseli olmayan oyuncu jetonuna (ör. JSON'dan yüklediğiniz karakter) listedeki 🖼 ile siz görsel koyabilirsiniz; oyuncu kendi görselini yüklerse onunki kullanılır.</li>
+    <li>Kare görsel seçerken jeton düzenleyici açılır: sürükleyerek kaydırın, tekerlekle yakınlaştırın.</li>
+    <li>Görseller, sahneler ve harita resimleri tarayıcının geniş deposunda (IndexedDB) durur; eski 5 MB sınırı yoktur. Tam yedek alırken hepsi yedeğe girer.</li>
   </ul>
   <h3>Jetonlar ve alanlar</h3>
   <p>Haritanın altındaki bölümde jeton boyutunu −/+ ile değiştirin (Enlarge/Reduce, Polymorph...) ve haritadaki büyü alanlarını ✕ ile kaldırın.</p>

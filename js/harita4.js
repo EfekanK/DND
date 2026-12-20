@@ -23,8 +23,8 @@ function shYukle(s) {
   const h = shKopya(s.h);
   dm.harita = Object.keys(h).length ? h : null; const H = hrDm();
   const v = s.g && GR.depo[s.g];
-  if (v) { HR.resim = v; HR.resimId = H.resimId || ('s' + s.g); H.resimId = HR.resimId; try { localStorage.setItem(HR_RESIM_ANAHTAR, JSON.stringify({ id: HR.resimId, veri: v })); } catch (e) { /* sığmadı: oturumda kalır */ } }
-  else { HR.resim = ''; HR.resimId = ''; Object.assign(H, { resimId: '', gen: 0, yuk: 0 }); try { localStorage.removeItem(HR_RESIM_ANAHTAR); } catch (e) { /* yok */ } }
+  if (v) { HR.resim = v; HR.resimId = H.resimId || ('s' + s.g); H.resimId = HR.resimId; try { hrResimSakla(HR.resimId, v); } catch (e) { /* sığmadı: oturumda kalır */ } }
+  else { HR.resim = ''; HR.resimId = ''; Object.assign(H, { resimId: '', gen: 0, yuk: 0 }); try { hrResimSilDepo(); } catch (e) { /* yok */ } }
   dm.sahneAktif = s.id;
   if (HR.dmKok) HR.dmKok._g = null;
   if (typeof HX !== 'undefined') HX.secEsya = null;
@@ -62,7 +62,7 @@ document.addEventListener('click', e => {
   if (a === 'kaydetYeni') { const inp = document.getElementById('sh-ad'); const ad = (inp && inp.value.trim()) || `Sahne ${L.length + 1}`; shYeni(ad); grKaydet(); dmKaydet(); kayitEkle({ kim: 'DM', ne: '🗺 Sahne kaydedildi', detay: ad, toplam: '💾' }); shYenile(); ciz(); }
   else if (a === 'guncelle' && s) { shKaydet(s); dmKaydet(); shYenile(); }
   else if (a === 'gec' && s) { if (!shGecmedenKaydet()) return; shYukle(s); dmKaydet(); kayitEkle({ kim: 'DM', ne: '🗺 Sahne değişti', detay: s.ad, toplam: '▶' }); document.getElementById('modal').hidden = true; ciz(); }
-  else if (a === 'bos') { if (!shGecmedenKaydet()) return; dm.harita = null; dm.sahneAktif = ''; HR.resim = ''; HR.resimId = ''; try { localStorage.removeItem(HR_RESIM_ANAHTAR); } catch (er) { /* yok */ } if (HR.dmKok) HR.dmKok._g = null; if (typeof HS !== 'undefined') { HS.sonKonum = ''; HS.gorA = ''; } hrDm(); dmKaydet(); document.getElementById('modal').hidden = true; ciz(); }
+  else if (a === 'bos') { if (!shGecmedenKaydet()) return; dm.harita = null; dm.sahneAktif = ''; HR.resim = ''; HR.resimId = ''; try { hrResimSilDepo(); } catch (er) { /* yok */ } if (HR.dmKok) HR.dmKok._g = null; if (typeof HS !== 'undefined') { HS.sonKonum = ''; HS.gorA = ''; } hrDm(); dmKaydet(); document.getElementById('modal').hidden = true; ciz(); }
   else if (a === 'ad' && s) { const ad = prompt('Sahnenin yeni adı:', s.ad); if (ad && ad.trim()) { s.ad = ad.trim().slice(0, 60); dmKaydet(); shYenile(); ciz(); } }
   else if (a === 'sil' && s) { if (confirm(`"${s.ad}" sahnesi silinsin mi? (Şu an açık haritaya dokunulmaz.)`)) { dm.sahneler = L.filter(x => x !== s); if (dm.sahneAktif === s.id) dm.sahneAktif = ''; dmKaydet(); if (typeof grTemizle === 'function') grTemizle(); shYenile(); ciz(); } }
 });
@@ -346,3 +346,129 @@ if (typeof hrGuncelle === 'function') {
   };
   document.addEventListener('click', e => { if (HR.oyKok && e.target.closest && e.target.closest('[data-hrz="0"]') && HR.oyKok.contains(e.target)) HR.oyKok._serbest = true; }, true);
 }
+
+/* ======================= duvar ve kapı çizme (DM) =======================
+   H.duvarlar = [{ id, x1, y1, x2, y2, k: kapı mı, a: açık mı }] — kare köşesi koordinatlarında.
+   Oyunculara gönderilmez; yalnızca görüş hattı ve sis hesabında kullanılır. */
+function dvDm() { const H = hrDm(); H.duvarlar = Array.isArray(H.duvarlar) ? H.duvarlar : []; return H; }
+function dvDegisti(H) { H.duvarSurum = (H.duvarSurum || 0) + 1; if (typeof HS !== 'undefined') HS.gorA = ''; dmKaydet(); hrDmYenile(); }
+function dvUzaklik(px, py, d) {
+  const dx = d.x2 - d.x1, dy = d.y2 - d.y1; const L = dx * dx + dy * dy;
+  const t = L ? Math.max(0, Math.min(1, ((px - d.x1) * dx + (py - d.y1) * dy) / L)) : 0;
+  return Math.hypot(px - (d.x1 + t * dx), py - (d.y1 + t * dy));
+}
+function dvYakin(H, px, py, sinir, sadeceKapi) {
+  let en = null, ed = sinir;
+  H.duvarlar.forEach(d => { if (sadeceKapi && !d.k) return; const u = dvUzaklik(px, py, d); if (u < ed) { ed = u; en = d; } });
+  return en;
+}
+if (typeof hrKokOlustur === 'function') {
+  const _k4 = hrKokOlustur;
+  hrKokOlustur = function () {
+    const k = _k4.apply(this, arguments);
+    k.querySelector('.hr-jetonlar').insertAdjacentHTML('beforebegin', '<svg class="hr-duvar" xmlns="http://www.w3.org/2000/svg"></svg>');
+    return k;
+  };
+}
+function dvCiz(k) {
+  const sv = k.querySelector('.hr-duvar'); if (!sv) return;
+  const dmMi = hxDmMi(k);
+  const d = k._d; if (!dmMi || !d) { if (sv._h) { sv._h = ''; sv.innerHTML = ''; } return; }
+  const H = dvDm(); const h = Math.max(10, +d.hucre || 50), ox = +d.ox || 0, oy = +d.oy || 0;
+  const [W, Hh] = hrSahneBoyut(d);
+  const arac = !!(k._mod && k._mod.startsWith('dv'));
+  const html = H.duvarlar.map(s => {
+    const x1 = ox + s.x1 * h, y1 = oy + s.y1 * h, x2 = ox + s.x2 * h, y2 = oy + s.y2 * h;
+    const sinif = s.k ? (s.a ? 'kapi acik' : 'kapi') : 'duvar';
+    return `<line class="${sinif}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><title>${s.k ? (s.a ? 'Açık kapı (✋ ile tıkla: kapat)' : 'Kapalı kapı (✋ ile tıkla: aç)') : 'Duvar'}</title></line>`;
+  }).join('') + (arac ? H.duvarlar.flatMap(s => [[s.x1, s.y1], [s.x2, s.y2]]).map(([x, y]) => `<circle cx="${ox + x * h}" cy="${oy + y * h}" r="${Math.max(3, h * 0.08)}"/>`).join('') : '');
+  const anahtar = W + 'x' + Hh + h + ':' + html + (arac ? 'a' : '');
+  if (sv._h !== anahtar) { sv._h = anahtar; sv.setAttribute('width', W); sv.setAttribute('height', Hh); sv.setAttribute('viewBox', `0 0 ${W} ${Hh}`); sv.innerHTML = html; }
+  sv.classList.toggle('arac', arac);
+  sv.style.setProperty('--dvk', Math.max(3, h * 0.12) + 'px');
+  k.classList.toggle('dv-boya', arac);
+}
+if (typeof hxCiz === 'function') {
+  const _x5 = hxCiz;
+  hxCiz = function (k) { const r = _x5.apply(this, arguments); try { dvCiz(k); const p = k.querySelector('.hx-panel'); if (hxDmMi(k) && !p.hidden && p.dataset.tur === 'dv') { const y = dvPanel(k); if (p._h !== y) { p._h = y; p.innerHTML = y; } } } catch (e) { console.error(e); } return r; };
+}
+if (typeof hxAracHTML === 'function') {
+  const _a5 = hxAracHTML;
+  hxAracHTML = function (k, dmMi) {
+    const h = _a5.apply(this, arguments); if (!dmMi) return h;
+    return h.replace('<button type="button" data-hx="temizle"', `<button type="button" class="${k._mod && k._mod.startsWith('dv') ? 'aktif' : ''}" data-dv="panel" title="Duvar ve kapı çiz (görüş hattı bunlara uyar)">🧱</button><button type="button" data-hx="temizle"`);
+  };
+}
+function dvPanel(k) {
+  const H = dvDm(); const m = k._mod;
+  const mod = (v, a, t) => `<button type="button" class="dugme kucuk${m === v ? ' ana' : ''}" data-dv-mod="${v}" title="${t}">${a}</button>`;
+  const kapi = H.duvarlar.filter(d => d.k).length;
+  return `<div class="hx-p-bas"><b>🧱 Duvar ve kapı</b><button type="button" data-hx="kapat" title="Kapat">×</button></div>
+    <div class="hx-p-sat">${mod('dvDuvar', '🧱 Duvar çiz', 'Kare köşesinden köşesine sürükleyin')}${mod('dvKapi', '🚪 Kapı çiz', 'Kapı parçası çizin; ✋ modunda tıklayınca açılıp kapanır')}${mod('dvSil', '✂ Sil', 'Silmek için duvara / kapıya tıklayın')}</div>
+    <div class="hx-p-sat"><small>${H.duvarlar.length - kapi} duvar · ${kapi} kapı</small>${H.duvarlar.length ? '<button type="button" class="dugme kucuk" data-dv="temizle">Tümünü sil</button>' : ''}</div>
+    <p class="hx-p-not">Duvarı haritadaki duvar çizgisinin üstüne, kare köşesinden köşesine sürükleyerek çizin; uçlar köşelere yapışır, art arda çizerek bağlayın. Görüş hattı (🌫 panelinde) çizdiğiniz duvarların arkasını göstermez. Kapalı kapı görüşü keser; ✋ modunda kapıya tıklayınca açılır ya da kapanır. Duvarları yalnızca siz görürsünüz.</p>
+    ${H.gorusModu === 'hat' && H.sis ? '' : '<p class="hx-p-not"><b>Not:</b> Duvarların işe yaraması için 🌫 panelinde savaş sisini açıp Görüş: "Görüş hattı" seçin.</p>'}`;
+}
+document.addEventListener('click', e => {
+  if (typeof dm === 'undefined' || !HR.dmKok || !HR.dmKok.contains(e.target)) return;
+  const t = e.target.closest('[data-dv],[data-dv-mod]'); if (!t) return;
+  const k = HR.dmKok; const p = k.querySelector('.hx-panel'); const H = dvDm();
+  if (t.dataset.dvMod) { k._mod = k._mod === t.dataset.dvMod ? '' : t.dataset.dvMod; if (HR.arac) HR.arac = null; if (typeof HX !== 'undefined') HX.secEsya = null; }
+  else if (t.dataset.dv === 'panel') { if (!p.hidden && p.dataset.tur === 'dv') { p.hidden = true; if (k._mod && k._mod.startsWith('dv')) k._mod = ''; } else { p.dataset.tur = 'dv'; p.hidden = false; if (!(k._mod && k._mod.startsWith('dv'))) k._mod = 'dvDuvar'; } }
+  else if (t.dataset.dv === 'temizle') { if (confirm(`Tüm duvar ve kapılar (${H.duvarlar.length}) silinsin mi?`)) { H.duvarlar = []; dvDegisti(H); } }
+  p._h = ''; if (!p.hidden && p.dataset.tur === 'dv') { p._h = dvPanel(k); p.innerHTML = p._h; }
+  hxCiz(k);
+});
+if (typeof hxBas === 'function') {
+  const _b5 = hxBas;
+  hxBas = function (k, e) {
+    if (!hxDmMi(k) || !k._g || !k._d) return _b5.apply(this, arguments);
+    const m = k._mod || '';
+    if (e.target.closest && e.target.closest('.hx-arac, .hx-panel, .hv-rozet, .hr-zoom, .hr-esya-arac')) return _b5.apply(this, arguments);
+    const d = k._d, h = Math.max(10, +d.hucre || 50), ox = +d.ox || 0, oy = +d.oy || 0;
+    const nokta = ev => { const [px, py] = hrSahneNokta(k, ev); return [(px - ox) / h, (py - oy) / h]; };
+    const H = dvDm();
+    if (!m) {
+      if (e.target.closest && e.target.closest('.hr-jeton, .hr-esya')) return _b5.apply(this, arguments);
+      if (HR.arac) return _b5.apply(this, arguments);
+      const [gx, gy] = nokta(e); const kp = dvYakin(H, gx, gy, 0.3, true);
+      if (kp) { e.preventDefault(); kp.a = !kp.a; kayitEkle({ kim: 'DM', ne: kp.a ? '🚪 Kapı açıldı' : '🚪 Kapı kapandı', detay: '', toplam: '🚪' }); dvDegisti(H); return true; }
+      return _b5.apply(this, arguments);
+    }
+    if (!m.startsWith('dv')) return _b5.apply(this, arguments);
+    if (e.pointerType === 'mouse' && e.button !== 0) return true;
+    e.preventDefault();
+    if (m === 'dvSil') { const [gx, gy] = nokta(e); const s = dvYakin(H, gx, gy, 0.4, false); if (s) { H.duvarlar = H.duvarlar.filter(x => x !== s); dvDegisti(H); } return true; }
+    const yapis = ([x, y]) => [Math.round(x), Math.round(y)];
+    const [x1, y1] = yapis(nokta(e)); let x2 = x1, y2 = y1;
+    const sv = k.querySelector('.hr-duvar');
+    const on = document.createElementNS('http://www.w3.org/2000/svg', 'line'); on.setAttribute('class', 'on ' + (m === 'dvKapi' ? 'kapi' : 'duvar'));
+    const guncelle = () => { on.setAttribute('x1', ox + x1 * h); on.setAttribute('y1', oy + y1 * h); on.setAttribute('x2', ox + x2 * h); on.setAttribute('y2', oy + y2 * h); };
+    guncelle(); sv.appendChild(on);
+    const hareket = ev => { [x2, y2] = yapis(nokta(ev)); guncelle(); };
+    const son = () => {
+      window.removeEventListener('pointermove', hareket); window.removeEventListener('pointerup', son); window.removeEventListener('pointercancel', son);
+      on.remove();
+      if (x1 === x2 && y1 === y2) return;
+      if (H.duvarlar.length >= 2000) { alert('En fazla 2000 duvar parçası çizilebilir.'); return; }
+      H.duvarlar.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), x1, y1, x2, y2, k: m === 'dvKapi', a: false });
+      dvDegisti(H);
+    };
+    window.addEventListener('pointermove', hareket); window.addEventListener('pointerup', son); window.addEventListener('pointercancel', son);
+    return true;
+  };
+}
+
+/* oyuncu: haritadan kendi jeton görselini seç */
+if (typeof hxAracHTML === 'function') {
+  const _a6 = hxAracHTML;
+  hxAracHTML = function (k, dmMi) {
+    const h = _a6.apply(this, arguments); if (dmMi || typeof ch === 'undefined') return h;
+    return h.replace('<button type="button" data-hx="temizle"', `<button type="button" data-jg-oy title="Jeton görselimi seç / ayarla">🖼</button><button type="button" data-hx="temizle"`);
+  };
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-jg-oy]'); if (!b || typeof ch === 'undefined' || typeof dm !== 'undefined') return;
+  if (ch.gorsel && !confirm('Jeton görselinizi değiştirmek için Tamam\'a basın. (Kaldırmak için karakter formundaki Kişilik bölümünü kullanın.)')) return;
+  grSec(256, true).then(v => { if (!v) return; ch.gorsel = v; kaydet(); try { ciz(); } catch (er) { /* yok */ } hrOyYenile(); });
+});

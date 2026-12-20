@@ -22,11 +22,11 @@ function kutuphaneYaz(k) { try { localStorage.setItem(KUTUPHANE_ANAHTAR, JSON.st
 function kutuphaneId() { return 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
 /* ---------- tam yedek */
-function tamYedekAl() {
-  const veriler = {};
+async function tamYedekAl() {
+  const veriler = typeof dpYedekVeri === 'function' ? await dpYedekVeri().catch(() => ({})) : {};
   for (let i = 0; i < localStorage.length; i++) {
     const a = localStorage.key(i);
-    if (a && a.startsWith('dnd5e-')) veriler[a] = localStorage.getItem(a);
+    if (a && a.startsWith('dnd5e-') && !(a in veriler)) veriler[a] = localStorage.getItem(a);
   }
   if (!veriler[KUTUPHANE_ANAHTAR]) veriler[KUTUPHANE_ANAHTAR] = JSON.stringify(kutuphaneOku());
   const k = JSON.parse(veriler[KUTUPHANE_ANAHTAR]);
@@ -43,8 +43,13 @@ function tamYedekYukle(obj) {
   if (!tamYedekMi(obj)) { alert('Bu dosya bir tam yedek değil.'); return false; }
   const o = obj.ozet || {};
   if (!confirm(`Yedek (${(obj.tarih || '').slice(0, 10)}): ${o.karakter ?? '?'} karakter${o.dm ? ' + DM paneli verileri' : ''}.\nBu tarayıcıdaki mevcut karakterler ve DM verileri bu yedekle DEĞİŞTİRİLECEK. Devam edilsin mi?`)) return false;
+  const buyuk = ['dnd5e-gorseller-v1', 'dnd5e-harita-resim-v1'];
+  const depoVar = typeof DP !== 'undefined' && DP.var;
   Object.keys(localStorage).filter(a => a.startsWith('dnd5e-') && a !== 'dnd5e-zarmodu').forEach(a => localStorage.removeItem(a));
-  Object.entries(obj.veriler).forEach(([a, v]) => { if (a.startsWith('dnd5e-') && typeof v === 'string') localStorage.setItem(a, v); });
+  try {
+    Object.entries(obj.veriler).forEach(([a, v]) => { if (a.startsWith('dnd5e-') && typeof v === 'string' && !(depoVar && buyuk.includes(a))) localStorage.setItem(a, v); });
+  } catch (e) { alert('Yedeğin bir kısmı tarayıcı belleğine sığmadı: ' + e.message); }
+  if (depoVar) { dpYedektenYaz(obj.veriler).then(() => location.reload(), e => { alert('Görseller geri yüklenemedi: ' + e.message); location.reload(); }); return false; }
   return true;
 }
 /* Dosya seçtirip tam yedeği yükler; başarılıysa sayfayı yeniler */

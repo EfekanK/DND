@@ -55,8 +55,8 @@ function hxYeniId() { return Date.now().toString(36) + (HX.cizimNo++).toString(3
 function hxKok(ad) { return String(ad || '').replace(/\s*\d+$/, '').trim(); }
 /* DM: jetonun görseli (oyuncu portresi; yaratık türü ya da defterdeki aynı adlı kişi) */
 function hxDmResim(x, k) {
-  if (k) return grGecerli(k.ch.gorsel) ? k.ch.gorsel : '';
   const H = dm.harita || {}; const G = H.jetonGorsel || {};
+  if (k) { if (grGecerli(k.ch.gorsel)) return k.ch.gorsel; const o = G['oy:' + (k.ch.ad || '')]; return (o && GR.depo[o]) || ''; }
   const id = G[x.yad || ''] || G[hxKok(x.ad)] || G[x.ad];
   if (id && GR.depo[id]) return GR.depo[id];
   if (typeof dfAdBul === 'function') { const d = dfAdBul(x.ad) || dfAdBul(hxKok(x.ad)); if (d && d.gorsel && GR.depo[d.gorsel]) return GR.depo[d.gorsel]; }
@@ -128,6 +128,7 @@ if (typeof haritaOyMesaj === 'function') {
 }
 /* oyuncu: jetonun görseli */
 function hxOyResim(j) {
+  if (j.esId && typeof ch !== 'undefined' && j.esId === ch.esId && grGecerli(ch.gorsel)) return ch.gorsel;
   if (!j.g) return '';
   if (typeof ch !== 'undefined' && ch.gorsel && grId(ch.gorsel) === j.g) return ch.gorsel;
   if (GR.depo[j.g]) return GR.depo[j.g];
@@ -421,9 +422,9 @@ function hvKare(t) {
 
 /* ---------- DM: jeton / NPC görseli ---------- */
 function hxGorselDugme(j) {
-  if (j.oyuncu) return '';
-  const H = hxDm(); const anahtar = j.yad || hxKok(j.ad); const var_ = !!(H.jetonGorsel[anahtar] && GR.depo[H.jetonGorsel[anahtar]]);
-  return `<button type="button" class="dugme kucuk${var_ ? ' gr-var' : ''}" data-hx-jg="${esc(anahtar)}" title="${var_ ? 'Görseli değiştir / kaldır' : 'Görsel ekle'} (aynı türdeki tüm jetonlarda görünür: ${esc(anahtar)})">🖼</button>`;
+  const H = hxDm(); const anahtar = j.oyuncu ? 'oy:' + j.ad : (j.yad || hxKok(j.ad));
+  if (j.oyuncu) { const k = dm.karakterler.find(z => z.ch && z.ch.ad === j.ad); if (k && grGecerli(k.ch.gorsel)) return '<button type="button" class="dugme kucuk gr-var" disabled title="Oyuncu kendi görselini yükledi (karakter formunda ya da haritadaki 🖼 ile değiştirir)">🖼</button>'; } const var_ = !!(H.jetonGorsel[anahtar] && GR.depo[H.jetonGorsel[anahtar]]);
+  return `<button type="button" class="dugme kucuk${var_ ? ' gr-var' : ''}" data-hx-jg="${esc(anahtar)}" title="${var_ ? 'Görseli değiştir / kaldır' : 'Görsel ekle'} ${j.oyuncu ? '(oyuncu kendi görselini yüklemediyse bu kullanılır)' : `(aynı türdeki tüm jetonlarda görünür: ${esc(anahtar)})`}">🖼</button>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-hx-jg]'); if (!b || typeof dm === 'undefined') return;

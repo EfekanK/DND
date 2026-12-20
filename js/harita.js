@@ -259,7 +259,7 @@ function hrResimYukle(f) {
       const veri = c.toDataURL('image/jpeg', 0.82); const id = Date.now().toString(36);
       const H = hrDm();
       HR.resim = veri; HR.resimId = id; Object.assign(H, { resimId: id, gen: c.width, yuk: c.height, ox: 0, oy: 0 });
-      try { localStorage.setItem(HR_RESIM_ANAHTAR, JSON.stringify({ id, veri })); }
+      try { hrResimSakla(id, veri); }
       catch (e) { alert('Resim tarayıcı belleğine sığmadı: bu oturumda kullanılabilir ama sayfa yenilenince yeniden yüklemeniz gerekir.'); }
       if (HR.dmKok) HR.dmKok._g = null;
       dmKaydet(); ciz();
@@ -310,7 +310,7 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-hr]'); if (!t || typeof dm === 'undefined') return;
   const H = hrDm();
   if (t.dataset.hr === 'dagit') { if (confirm('Tüm jetonlar sol üste yeniden dizilsin mi?')) { H.konum = {}; dmKaydet(); ciz(); } }
-  else if (t.dataset.hr === 'kaldir') { if (confirm('Harita resmi kaldırılsın mı? (Jetonlar ve ızgara kalır.)')) { Object.assign(H, { resimId: '', gen: 0, yuk: 0, ox: 0, oy: 0 }); HR.resim = ''; HR.resimId = ''; try { localStorage.removeItem(HR_RESIM_ANAHTAR); } catch (er) { /* yok */ } if (HR.dmKok) HR.dmKok._g = null; dmKaydet(); ciz(); } }
+  else if (t.dataset.hr === 'kaldir') { if (confirm('Harita resmi kaldırılsın mı? (Jetonlar ve ızgara kalır.)')) { Object.assign(H, { resimId: '', gen: 0, yuk: 0, ox: 0, oy: 0 }); HR.resim = ''; HR.resimId = ''; try { hrResimSilDepo(); } catch (er) { /* yok */ } if (HR.dmKok) HR.dmKok._g = null; dmKaydet(); ciz(); } }
   else if (t.dataset.hr === 'arac') { HR.arac = t.dataset.arac || null; ciz(); }
   else if (t.dataset.hr === 'gizliBoya') { HR.gizliBoya = t.checked; }
   else if (t.dataset.hr === 'isaretTemizle') { if (confirm('Haritadaki tüm yer işaretleri kaldırılsın mı?')) { H.isaretler = []; dmKaydet(); ciz(); } }
