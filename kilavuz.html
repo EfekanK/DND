@@ -228,7 +228,8 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
   <h2>8. Hünerler (feat)</h2>
   <p>Yetenek Puanı Artışı yerine hüner seçerseniz "Hünerler" alanından ekleyin. Alert, Tough, Mobile, Resilient, Lucky, Great Weapon Master, Sharpshooter, War Caster gibi hünerlerin etkisi kendiliğinden uygulanır. Skilled, Weapon Master, Magic Initiate, Ritual Caster gibi seçimli hünerlerde açılır listeler çıkar.</p>
 
-  <h2>9. Kişilik</h2>
+  <h2>9. Kişilik ve karakter görseli</h2>
+  <p><b>🖼 Görsel yükle</b> ile karakterinizin resmini seçin (kare olarak kırpılır). Görsel; haritadaki jetonunuzda, sağdaki özette, DM panelinde ve Karakterlerim listesinde görünür. <b>Kaldır</b> ile silebilirsiniz.</p>
   <p>Her arka plan için özellik, ideal, bağ ve kusur tabloları vardır. <b class="d">🎲 at</b> ile rastgele seçin ya da "Tablodan seç" listesinden tıklayın; metni dilediğiniz gibi düzenleyin.</p>
 
   <h2>Bitirdiğinizde</h2>
@@ -463,6 +464,16 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
   <h2>DM soru sorarsa</h2>
   <p>Şeritte seçenek düğmeleri çıkar (ör. "Kısa dinlenme yapalım mı? Evet / Hayır"). Yanıtınızı sonradan değiştirebilirsiniz.</p>
 
+  <h2>Haritada çizim yapmak</h2>
+  <p>Büyük haritada (sol kenardaki araç çubuğu):</p>
+  <ol>
+    <li><b class="d">✏️</b> kalemi seçin; <b>renk</b> dairesine ve <b>kalınlık</b> noktasına basarak rengi ve kalınlığı değiştirin.</li>
+    <li>Haritada basılı tutup çizin. Çizgi DM'e ve diğer oyunculara da görünür (ör. "buradan gidelim" okları).</li>
+    <li><b class="d">🧽</b> silgiyle kendi çizgilerinizin üstünden geçerek silin; <b class="d">🗑</b> tüm kendi çizimlerinizi siler.</li>
+    <li><b class="d">✋</b> ile jeton taşıma moduna dönün (Esc de olur).</li>
+  </ol>
+  <p>Haritanın üstündeki rozet oyun içi <b>günü, saati ve havayı</b> gösterir (ör. 🌙 Gün 3 · 22:00 · 🌧 Yağmur). Rozetin üzerine gelince kural notu görünür.</p>
+
   <h2>Bağlantı notları</h2>
   <ul>
     <li>İnternet bağlantısı gerekir. Karakter verileri yalnızca odadakilerle paylaşılır.</li>
@@ -620,6 +631,35 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
   </ol>
   <h3>Yer işaretleri</h3>
   <p>"Yer işareti" çubuğundan bir tür seçin (🛢 Yağ, 🔥 Alev, 🧊 Buz, 💧 Su, 🪨 Zorlu arazi, 🌑 Karanlık, 🌫 Sis, 💡 Işık, 🕸 Ağ, ☠ Zehirli bulut, ⚠ Tuzak) ve kareleri sürükleyerek boyayın. "🧽 Sil" siler, "✋ Bitti" jeton taşımaya döner. "gizli" işaretlileri (tuzaklar varsayılan) yalnızca siz görürsünüz.</p>
+  <h3>🕰 Tarih, saat ve hava durumu</h3>
+  <ol>
+    <li>Haritanın üstündeki rozete (ör. "☀ Gün 1 · 10:00 · ☀ Açık") tıklayın.</li>
+    <li>Günü ve saati yazın ya da <b>+10 dk / +1 saat / +8 saat / +1 gün</b> ile ilerletin; <b>Şafak / Öğle / Akşam / Gece</b> düğmeleri saati doğrudan ayarlar.</li>
+    <li>Havayı seçin: Açık, Bulutlu, Yağmur, Sağanak/fırtına (şimşekli), Kar, Tipi, Sis, Kuvvetli rüzgâr. Haritada canlı efekt çıkar; her havanın kısa kural notu panelde yazar.</li>
+    <li>"Gece / alacakaranlıkta haritayı karart" açıksa harita saate göre kararır.</li>
+  </ol>
+  <p>Oyuncular aynı saati, havayı ve efekti kendi haritalarında görür.</p>
+  <h3>📦 Eşya yerleştirmek</h3>
+  <ol>
+    <li>Sol araç çubuğunda <b class="d">📦</b>'ye basın; açılan listeden eşyayı seçin (kutu, hazine, fıçı, çadır, kamp ateşi, yatak, kapı, merdiven, ağaç, kaya, araba...).</li>
+    <li>Haritada kareye tıklayın; art arda birden çok koyabilirsiniz.</li>
+    <li><b class="d">✋</b> moduna dönüp eşyaya tıklayın: <b>− / +</b> boyut, <b>⟳</b> 90° döndür, <b>👁 / 🚫</b> oyunculardan gizle, <b>🗑</b> sil (ya da Delete). Köşedeki mavi tutamağı sürükleyerek istediğiniz boyuta getirin; eşyayı sürükleyerek taşıyın.</li>
+  </ol>
+  <h3>✏️ Serbest çizim</h3>
+  <p>Aynı araç çubuğunda kalem, silgi, renk ve kalınlık vardır. DM'in silgisi ve 🗑 düğmesi oyuncuların çizimlerini de siler.</p>
+  <h3>🏰 Rastgele zindan üretici</h3>
+  <ol>
+    <li>Harita araçlarında <b class="d">🏰 Rastgele zindan</b>'a basın.</li>
+    <li>Seçenekleri ayarlayın: boyut, oda sayısı, oda boyutu, koridor uzunluğu ve genişliği, düzen (düz / çatallı / dengeli / kıvrımlı), kapı yoğunluğu, oda şekli (kare / düzensiz / yuvarlak, birden çok seçilebilir) ve pürüzlülük (ağırda mağara gibi olur).</li>
+    <li><b class="d">🎲 Zindan üret</b>: önizleme çıkar. Beğenmezseniz yeniden üretin.</li>
+    <li><b class="d">✔ Haritaya uygula</b>: zindan harita resmi olur. İşaretliyse oyuncular giriş odasına (<b>G</b>), yaratıklar diğer odalara yerleştirilir.</li>
+  </ol>
+  <h3>🖼 Yaratık ve NPC görselleri</h3>
+  <ul>
+    <li>"Jetonlar ve alanlar" listesinde yaratığın yanındaki <b class="d">🖼</b> ile görsel seçin; aynı türdeki tüm jetonlarda (ör. bütün Goblinler) görünür.</li>
+    <li>Kampanya defterindeki bir NPC'ye görsel eklerseniz, aynı adla inisiyatife giren yaratığın jetonu da o görseli kullanır.</li>
+    <li>Oyuncuların kendi karakter görselleri jetonlarında kendiliğinden görünür.</li>
+  </ul>
   <h3>Jetonlar ve alanlar</h3>
   <p>Haritanın altındaki bölümde jeton boyutunu −/+ ile değiştirin (Enlarge/Reduce, Polymorph...) ve haritadaki büyü alanlarını ✕ ile kaldırın.</p>
 
@@ -657,6 +697,7 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
   <p>Notlarınızı tarih ve oturum numarasıyla kaydedin. Ganimet ve NPC'ler "Günlüğe ekle" ile, kritikler ve önemli olaylar "Zar kaydından özet" ile eklenir. "+ Yeni oturum" numarayı artırır, "⬇ .txt indir" günlüğü dosya olarak verir.</p>
 
   <h2>📖 Kampanya defteri</h2>
+  <p>Her kayda <b>🖼 Görsel ekle</b> ile resim koyabilirsiniz: NPC portresi, şehir, bölge haritası, eşya... Kayıt "Oyuncularla paylaş" işaretliyse görsel de oyunculara "📖 Bildiklerimiz" içinde gider.</p>
   <ul>
     <li>Kayıt türleri: yerler, NPC'ler, görevler (aktif / tamamlandı / başarısız / beklemede), fraksiyonlar, eşyalar ve notlar.</li>
     <li>Her kaydın gizli bir <b>DM notu</b> ve bir <b>"oyuncuların bildiği"</b> metni vardır.</li>

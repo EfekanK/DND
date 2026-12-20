@@ -9,6 +9,8 @@ const PORTRE_SINIF = {
 function portreHTML(ch, ek = '') {
   const s = PORTRE_SINIF[(ch && ch.sinif) || ''] || ['🎲', '#5a4329'];
   const harf = String((ch && ch.ad) || '?').trim().split(/\s+/).slice(0, 2).map(x => x[0] || '').join('').toLocaleUpperCase('tr-TR');
+  const g = ch && typeof grGecerli === 'function' && grGecerli(ch.gorsel) ? ch.gorsel : '';
+  if (g) return `<span class="portre resimli${ek ? ' ' + ek : ''}" style="--portre-renk:${s[1]};background-image:url(${g})" title="${esc((ch && ch.ad) || '')}" aria-hidden="true"><span class="portre-harf">${s[0]}</span></span>`;
   return `<span class="portre${ek ? ' ' + ek : ''}" style="--portre-renk:${s[1]}" title="${esc((ch && ch.ad) || '')}" aria-hidden="true"><span class="portre-ikon">${s[0]}</span><span class="portre-harf">${esc(harf)}</span></span>`;
 }
 

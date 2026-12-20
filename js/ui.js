@@ -272,6 +272,7 @@ function formOlustur(s) {
   h.push(`<section class="kart"><h2><span>${s.buyu && !s.buyu.sadeceIrk ? 8 : 7}</span> Kişilik ve Görünüm</h2><div class="izgara">
     </div>
     <p class="bilgi">${esc(s.ap.ad)} arka planına göre örnek tablolar: <b>🎲</b> ile zar atın ya da listeden bir maddeye tıklayın (kişilik özelliği için genelde 2, diğerleri için 1 seçilir). Metni dilediğiniz gibi düzenleyebilirsiniz.</p>
+    ${typeof gorselAlaniHTML === 'function' ? gorselAlaniHTML() : ''}
     <div class="kisilik-izgara">${KISILIK_ALANLARI.map(a => kisilikAlani(a, s)).join('')}</div>
     <div class="izgara">
     ${alan('Yaş', metin('yas'))}${alan('Boy', metin('boy'))}${alan('Kilo', metin('kilo'))}
@@ -465,7 +466,7 @@ function buyuBolumu(s, bEk) {
 function ozetOlustur(s) {
   const b = s.buyu;
   let eksikL = []; try { eksikL = typeof eksikSecimler === 'function' ? eksikSecimler(ch, s) : []; } catch (e) { console.warn('eksikSecimler', e); }
-  return `<div class="ozet-baslik"><div class="ozet-ad">${esc(ch.ad || 'İsimsiz kahraman')}</div>
+  return `<div class="ozet-baslik">${ch.gorsel && typeof portreHTML === 'function' ? portreHTML(ch, 'ozet-portre') : ''}<div class="ozet-ad">${esc(ch.ad || 'İsimsiz kahraman')}</div>
     <div>${esc(s.alt.ad || s.irk.ad)} ${esc(sinifYazi(s))}</div></div>
     <div class="ozet-kutular">
       <div><small>ZS</small><b>${s.zs}</b></div><div><small>CP</small><b>${ch.oyun && ch.oyun.hp !== undefined && ch.oyun.hp !== '' ? ch.oyun.hp + '/' : ''}${s.hp}</b></div>

@@ -44,6 +44,9 @@ function defterHTML() {
         <input data-df="ad" value="${esc(sec.ad)}" placeholder="Ad">
         ${sec.tur === 'gorev' ? `<select data-df="durum">${Object.entries(GOREV_DURUM).map(([k, v]) => `<option value="${k}"${sec.durum === k ? ' selected' : ''}>${v}</option>`).join('')}</select>` : ''}
         <button class="dugme kucuk tehlike" data-df-eylem="sil" title="Kaydı sil">✕</button></div>
+      <div class="df-gorsel">${sec.gorsel && typeof grAl === 'function' && grAl(sec.gorsel) ? `<img src="${grAl(sec.gorsel)}" alt="">` : '<span class="df-gorsel-bos">🖼</span>'}
+        <div><b>Görsel</b> <small>(NPC portresi, şehir, harita, eşya…)${sec.tur === 'npc' ? ' · Bu adla inisiyatife eklenen yaratığın jetonunda da görünür.' : ''}${sec.paylas ? ' · Paylaşımlı: oyuncular da görür.' : ''}</small><br>
+        <button type="button" class="dugme kucuk" data-df-eylem="gorsel">🖼 ${sec.gorsel ? 'Değiştir' : 'Görsel ekle'}</button>${sec.gorsel ? ' <button type="button" class="dugme kucuk" data-df-eylem="gorselSil">Kaldır</button>' : ''}</div></div>
       <label class="df-etiket">DM notu (gizli)</label>
       <textarea data-df="metin" rows="7" placeholder="Sırlar, istatistikler, planlar… [[Başka Kayıt]] ile bağlantı verin.">${esc(sec.metin)}</textarea>
       <label class="df-etiket"><input type="checkbox" data-df="paylas"${sec.paylas ? ' checked' : ''}> Oyuncularla paylaş — oyuncuların bildiği:</label>
@@ -69,7 +72,7 @@ function dfListeYenile() {
 
 /* oyunculara giden görünüm */
 function defterOyuncu() {
-  return dfListe().filter(x => x.paylas && (x.acik || '').trim()).map(x => ({ tur: x.tur, ad: x.ad, acik: x.acik, durum: x.tur === 'gorev' ? x.durum : '' }));
+  return dfListe().filter(x => x.paylas && (x.acik || '').trim()).map(x => ({ tur: x.tur, ad: x.ad, acik: x.acik, durum: x.tur === 'gorev' ? x.durum : '', g: x.gorsel && typeof hxPaylas === 'function' && grAl(x.gorsel) ? hxPaylas(grAl(x.gorsel)) : '' }));
 }
 
 document.addEventListener('click', e => {
@@ -84,6 +87,8 @@ document.addEventListener('click', e => {
   if (!ey) return;
   const g = dm.defterGorunum = dm.defterGorunum || {};
   if (ey.dataset.dfEylem === 'yeni') { const x = dfYeni(g.tur || 'not'); g.sec = x.id; ciz(); setTimeout(() => { const i = document.querySelector('[data-df="ad"]'); if (i) { i.focus(); i.select(); } }, 0); }
+  if (ey.dataset.dfEylem === 'gorsel') { const x = dfBul(g.sec); if (x && typeof grSec === 'function') { const kare = x.tur === 'npc'; grSec(kare ? 320 : 900, kare).then(v => { if (!v) return; const id = grEkle(v); if (id) { x.gorsel = id; x.guncel = Date.now(); dmKaydet(); grTemizle(); ciz(); } }); } return; }
+  if (ey.dataset.dfEylem === 'gorselSil') { const x = dfBul(g.sec); if (x && confirm('Görsel kaldırılsın mı?')) { delete x.gorsel; dmKaydet(); grTemizle(); ciz(); } return; }
   if (ey.dataset.dfEylem === 'sil') { const x = dfBul(g.sec); if (x && confirm(`"${x.ad}" silinsin mi?`)) { dm.defter = dfListe().filter(y => y !== x); g.sec = ''; ciz(); } }
   if (ey.dataset.dfEylem === 'indir') {
     const metin = Object.entries(DEFTER_TUR).map(([k, v]) => { const L = dfListe().filter(x => x.tur === k); return L.length ? `== ${v.replace(/^\S+\s/, '')} ==\n` + L.map(x => `* ${x.ad}${x.durum ? ' [' + (GOREV_DURUM[x.durum] || x.durum) + ']' : ''}\n${x.metin ? '  DM: ' + x.metin.replace(/\n/g, '\n  ') + '\n' : ''}${x.acik ? '  Oyuncular: ' + x.acik.replace(/\n/g, '\n  ') + '\n' : ''}`).join('\n') : ''; }).filter(Boolean).join('\n');
