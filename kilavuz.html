@@ -584,11 +584,21 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
 <!-- ============================ SAVAŞ MASASI ============================ -->
 <section class="sayfa" id="masa">
   <h1>🗺 Savaş Masası ve harita</h1>
-  <p class="giris">DM Paneli'ndeki <b>⚔ Savaş Masası</b> sekmesi savaşın tamamını tek ekranda toplar: solda inisiyatif ve sıradaki yaratık, ortada harita, üstte hazırlık bölümü.</p>
+  <p class="giris">DM Paneli'ndeki <b>⚔ Savaş Masası</b> sekmesi savaşın tamamını tek ekranda toplar: solda inisiyatif ve sıradaki yaratık, ortada harita, haritanın üstünde pencere açan düğmeler.</p>
 
-  <h2>Savaşa hazırlık (📋 Hazırlık)</h2>
+  <h2>Savaş Masası düzeni</h2>
+  <p>Harita ortadadır. Haritanın üstünde dört düğme vardır; birine basınca haritanın üzerinde bir pencere açılır, aynı düğmeye tekrar basınca, ✕ ile ya da <kbd>Esc</kbd> ile kapanır:</p>
+  <ul>
+    <li><b class="d">📋 Karşılaşma</b>: yaratık ekleme, zorluk, inisiyatif ve ayrıntılı tablo.</li>
+    <li><b class="d">👥 Jetonlar</b>: jeton boyutu, gizleme, görsel ve kalıcı alanlar.</li>
+    <li><b class="d">🗺 Harita</b>: harita resmi, ızgara, işaretler, sahneler ve rastgele zindan.</li>
+    <li><b class="d">❓ Yardım</b>: 4 adımda kısa kullanım.</li>
+  </ul>
+  <p>Haritanın solundaki dikey çubukta çizim, silgi, işaret, eşya, sis ve duvar araçları vardır. Telefonda pencereler ekranın altından açılır.</p>
+
+  <h2>Savaşa hazırlık (📋 Karşılaşma)</h2>
   <ol>
-    <li>Savaş Masası'nın üstündeki <b>📋 Hazırlık</b> bölümünü açın (liste boşken açık gelir).</li>
+    <li>Haritanın üstündeki <b>📋 Karşılaşma</b> düğmesine basın.</li>
     <li><b>⚖ Karşılaşma hazırla:</b> grubun sayısı ve seviyesi oyunculardan kendiliğinden alınır. "🔍 Yaratık ara ve seç" kutusuna yazın (ör. "gob", "ejder"), adet girip ekleyin. Zorluk çubuğu Kolay / Orta / Zor / Ölümcül gösterir.</li>
     <li>İsterseniz <b>🎲 Otomatik karşılaşma</b>: zorluk ve tür (goblinoidler, ölümsüzler, ejderhalar...) seçip "Oluştur". "Grubun durumunu hesaba kat" açıksa yıpranmış gruba zorluk düşürülür.</li>
     <li><b class="d">⚔ Hepsini inisiyatife ekle</b> ile canavarlar inisiyatife girer ve zarları atılır.</li>
@@ -628,7 +638,7 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
 
   <h2>Harita</h2>
   <ol>
-    <li>"Harita araçları"ndan <b class="d">Harita resmi yükle</b> ile bir resim seçin ya da boş ızgarayı kullanın.</li>
+    <li><b class="d">🗺 Harita</b> penceresinden <b class="d">Harita resmi yükle</b> ile bir resim seçin ya da boş ızgarayı kullanın.</li>
     <li>"Kare (px)" ve "Kaydır X / Y" ile ızgarayı resimdeki karelere oturtun (her kare 5 ft).</li>
     <li>İnisiyatifteki herkes jeton olur: canavar kırmızı, oyuncu mavi, sıradaki sarı halkalı. Büyük yaratıklar 2×2, Devasa 3×3 kare kaplar.</li>
     <li>Jetonları sürükleyin; mesafe ft olarak görünür. 👁 / 🚫 ile bir canavarı oyunculardan gizleyin.</li>
@@ -638,7 +648,7 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
   <p>"Yer işareti" çubuğundan bir tür seçin (🛢 Yağ, 🔥 Alev, 🧊 Buz, 💧 Su, 🪨 Zorlu arazi, 🌑 Karanlık, 🌫 Sis, 💡 Işık, 🕸 Ağ, ☠ Zehirli bulut, ⚠ Tuzak) ve kareleri sürükleyerek boyayın. "🧽 Sil" siler, "✋ Bitti" jeton taşımaya döner. "gizli" işaretlileri (tuzaklar varsayılan) yalnızca siz görürsünüz.</p>
   <h3>🗺 Sahneler (birden çok harita)</h3>
   <ol>
-    <li>Harita araçlarında <b class="d">🗺 Sahneler</b>'e basın.</li>
+    <li><b class="d">🗺 Harita</b> penceresinde <b class="d">🗺 Sahneler</b>'e basın.</li>
     <li>Ad yazıp <b>💾 Şu anki haritayı yeni sahne olarak kaydet</b>: resim, jeton yerleri, sis, eşyalar, çizimler, saat ve hava saklanır.</li>
     <li><b>▶ Aç</b> ile başka sahneyi açın; açık sahne otomatik kaydedilir. <b>➕ Boş harita</b> yeni boş harita açar.</li>
     <li><b>Arka planda hazırlık:</b> Bir sahneyi açtığınızda oyuncular eski haritada kalır. Yeni haritayı rahatça hazırlayın (resim, jeton, sis, eşya, duvar); oyuncular bu sırada eski haritada oynamaya devam eder. Haritanın üstündeki sarı şeritte kimin neyi gördüğü yazar.</li>
@@ -665,7 +675,7 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
   <p>Aynı araç çubuğunda kalem, silgi, renk ve kalınlık vardır. DM'in silgisi ve 🗑 düğmesi oyuncuların çizimlerini de siler.</p>
   <h3>🏰 Rastgele zindan üretici</h3>
   <ol>
-    <li>Harita araçlarında <b class="d">🏰 Rastgele zindan</b>'a basın.</li>
+    <li><b class="d">🗺 Harita</b> penceresinde <b class="d">🏰 Rastgele zindan</b>'a basın.</li>
     <li>Seçenekleri ayarlayın: boyut, oda sayısı, oda boyutu, koridor uzunluğu ve genişliği, düzen (düz / çatallı / dengeli / kıvrımlı), kapı yoğunluğu, oda şekli (kare / düzensiz / yuvarlak, birden çok seçilebilir) ve pürüzlülük (ağırda mağara gibi olur).</li>
     <li><b class="d">🎲 Zindan üret</b>: önizleme çıkar. Beğenmezseniz yeniden üretin.</li>
     <li><b class="d">✔ Haritaya uygula</b>: zindan harita resmi olur. İşaretliyse oyuncular giriş odasına (<b>G</b>), yaratıklar diğer odalara yerleştirilir.</li>
@@ -695,7 +705,7 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
   <p>Gizli (👁 ile gizlenmiş) ya da sis altında kalan yaratıklar oyuncuların inisiyatif listesinde de görünmez; sırası gelirse "❓ Bilinmeyen" yazar.</p>
   <h3>🖼 Yaratık ve NPC görselleri</h3>
   <ul>
-    <li>"Jetonlar ve alanlar" listesinde yaratığın yanındaki <b class="d">🖼</b> ile görsel seçin; aynı türdeki tüm jetonlarda (ör. bütün Goblinler) görünür.</li>
+    <li><b class="d">👥 Jetonlar</b> penceresinde yaratığın yanındaki <b class="d">🖼</b> ile görsel seçin; aynı türdeki tüm jetonlarda (ör. bütün Goblinler) görünür.</li>
     <li>Kampanya defterindeki bir NPC'ye görsel eklerseniz, aynı adla inisiyatife giren yaratığın jetonu da o görseli kullanır.</li>
     <li>Oyuncuların kendi karakter görselleri jetonlarında kendiliğinden görünür. Görseli olmayan oyuncu jetonuna (ör. JSON'dan yüklediğiniz karakter) listedeki 🖼 ile siz görsel koyabilirsiniz; oyuncu kendi görselini yüklerse onunki kullanılır.</li>
     <li>Kare görsel seçerken jeton düzenleyici açılır: sürükleyerek kaydırın, tekerlekle yakınlaştırın.</li>
