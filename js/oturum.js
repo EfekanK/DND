@@ -560,3 +560,106 @@ document.addEventListener('click', e => {
   if (a === 'bitir') { k._izOt = false; k.classList.remove('iz-boya'); IZ.kutu = null; hxPanelKapat(k); ciz(); }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches && e.target.matches('[data-izo-n]')) { e.preventDefault(); const b = document.querySelector('[data-izo="uygula"]'); if (b) b.click(); } });
+
+/* ---------- beklemedeki yaratıklar: haritada durur, savaş sırasına girmez; DM seçtiklerini savaşa sokar */
+function bkListe() { const H = hrDm(); H.bekleyen = Array.isArray(H.bekleyen) ? H.bekleyen : []; return H.bekleyen; }
+function bkAt(b) { return 1 + Math.floor(Math.random() * 20) + (b || 0); }
+/* inisiyatifteki canavarları beklemeye al (oyuncular listede kalır) */
+function bkBeklet(adlar) {
+  const I = dm.ini; const B = bkListe(); const sirada = I.liste[I.sira]; const alinan = [];
+  adlar.forEach(ad => { const i = I.liste.findIndex(x => x.ad === ad && !x.kid && !x.esId); if (i < 0) return; const [x] = I.liste.splice(i, 1); delete x.deger; B.push(x); alinan.push(ad); });
+  if (!alinan.length) return 0;
+  if (I.liste.length && !I.liste.some(x => !x.kid && !x.esId) && I.liste.every(x => x.kid || x.esId)) { /* yalnızca oyuncular kaldı */ }
+  const yeni = I.liste.indexOf(sirada); I.sira = yeni >= 0 ? yeni : Math.min(I.sira, Math.max(0, I.liste.length - 1));
+  kayitEkle({ kim: 'DM', ne: `⏸ ${alinan.length} yaratık beklemeye alındı`, detay: alinan.join(', '), toplam: '⏸' });
+  dmKaydet(); ciz(); if (typeof hrDmYenile === 'function') hrDmYenile(); return alinan.length;
+}
+/* bekleyenleri savaşa sok: sessizce inisiyatif atılır, sıra korunur */
+function bkSok(adlar) {
+  const I = dm.ini; const B = bkListe(); const sirada = I.liste[I.sira]; const giren = [];
+  const bos = !I.liste.length;
+  if (bos) dm.karakterler.forEach(k => { const s = hesaplaK(k); I.liste.push({ ad: k.ch.ad || 'Oyuncu', deger: bkAt(s.inisiyatif), bonus: s.inisiyatif, kid: k.id }); });
+  adlar.forEach(ad => { const i = B.findIndex(x => x.ad === ad); if (i < 0) return; const [x] = B.splice(i, 1); const y = x.yad && yaratikBul(x.yad); const b = x.bonus ?? (y ? yMod(y.puan[1]) : 0); x.bonus = b; x.deger = bkAt(b); x.durumlar = x.durumlar || []; I.liste.push(x); giren.push(`${ad} (${x.deger})`); });
+  if (!giren.length) return 0;
+  iniSirala(); if (sirada && !bos) I.sira = Math.max(0, I.liste.indexOf(sirada)); else { I.sira = 0; I.tur = I.tur || 1; }
+  kayitEkle({ kim: 'DM', ne: `⚔ ${giren.length} yaratık savaşa girdi`, detay: giren.join(', '), toplam: '⚔' });
+  dmKaydet(); ciz(); if (typeof hrDmYenile === 'function') hrDmYenile(); return giren.length;
+}
+/* oyuncuların şu an gördüğü jeton adları (sis açıksa) */
+function bkGorunen() { const H = hrDm(); if (!H.sis) return null; const g = haritaGorunum(); return new Set(((g && g.jetonlar) || []).map(j => j.ad)); }
+/* sis kapalıyken bekleyenler oyunculara gönderilmez; açıkken sisin gösterdiği kadarı görünür */
+{
+  const _hg3 = haritaGorunum;
+  haritaGorunum = function () {
+    const r = _hg3.apply(this, arguments);
+    try { const H = hrDm(); if (r && Array.isArray(r.jetonlar) && !H.sis && (H.bekleyen || []).length) { const B = new Set(H.bekleyen.map(x => x.ad)); r.jetonlar = r.jetonlar.filter(j => !B.has(j.ad)); } } catch (e) { /* yok */ }
+    return r;
+  };
+}
+/* görünüm: bekleyen jeton soluk ve ⏸ rozetli */
+if (typeof hrJetonCiz === 'function') { const _jb = hrJetonCiz; hrJetonCiz = function (k) { const r = _jb.apply(this, arguments); try { if (hxDmMi(k)) { const J = (k._d && k._d.jetonlar) || []; k.querySelectorAll('.hr-jetonlar .hr-jeton').forEach(el => { const j = J[+el.dataset.i]; const b = !!(j && j.bekle); el.classList.toggle('bk-bekle', b); if (b && !el.querySelector('.bk-rozet')) el.insertAdjacentHTML('beforeend', '<span class="bk-rozet" title="Beklemede: savaş sırasında değil">⏸</span>'); }); } } catch (e) { /* yok */ } return r; }; }
+/* Jetonlar listesinde tek tek: ⏸ beklet / ⚔ savaşa sok */
+if (typeof hxGorselDugme === 'function') {
+  const _gd3 = hxGorselDugme;
+  hxGorselDugme = function (j) {
+    const h = _gd3.apply(this, arguments); if (!j || j.oyuncu || j.npc || typeof dm === 'undefined') return h;
+    return h + (j.bekle ? `<button type="button" class="dugme kucuk ana" data-bk-sok="${esc(j.ad)}" title="Savaşa sok: inisiyatif atılır, sıraya girer">⚔</button>` : `<button type="button" class="dugme kucuk" data-bk-beklet="${esc(j.ad)}" title="Beklet: haritada kalır, savaş sırasından çıkar">⏸</button>`);
+  };
+}
+/* çoklu seçim şeridine düğmeler */
+if (typeof csSerit === 'function') {
+  const _cs = csSerit;
+  csSerit = function (k) {
+    _cs.apply(this, arguments);
+    const s = k.querySelector('.cs-serit'); if (!s || !hxDmMi(k)) return;
+    const S = [...csSet(k)]; const B = new Set(bkListe().map(x => x.ad));
+    const bek = S.filter(a => B.has(a)).length, sav = S.filter(a => dm.ini.liste.some(x => x.ad === a && !x.kid && !x.esId)).length;
+    s.querySelector('button[data-cs]').insertAdjacentHTML('beforebegin', `${bek ? `<button type="button" class="cs-d ana" data-bk-sec="sok">⚔ Savaşa sok (${bek})</button>` : ''}${sav ? `<button type="button" class="cs-d" data-bk-sec="beklet">⏸ Beklet (${sav})</button>` : ''}`);
+  };
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-bk-sok], [data-bk-beklet], [data-bk-sec], [data-bk]'); if (!t) return;
+  if (t.dataset.bkSok) { bkSok([t.dataset.bkSok]); return; }
+  if (t.dataset.bkBeklet) { bkBeklet([t.dataset.bkBeklet]); return; }
+  if (t.dataset.bkSec) { const k = t.closest('.hr-alan'); const S = [...csSet(k)]; if (t.dataset.bkSec === 'sok') bkSok(S); else bkBeklet(S); csSet(k).clear(); csBoya(k); return; }
+  const a = t.dataset.bk;
+  if (a === 'gorunenSok') { const G = bkGorunen(); if (!G) { alert('Bunun için savaş sisinin açık olması gerekir (🌫 Görüş). Sis kapalıyken Shift ile jetonları seçip "⚔ Savaşa sok" deyin.'); return; } const L = bkListe().filter(x => G.has(x.ad)).map(x => x.ad); if (!L.length) { alert('Oyuncuların gördüğü bekleyen yaratık yok.'); return; } bkSok(L); return; }
+  if (a === 'gorunmeyenBeklet') { const G = bkGorunen(); if (!G) { alert('Bunun için savaş sisinin açık olması gerekir. Sis kapalıyken Shift ile jetonları seçip "⏸ Beklet" deyin.'); return; } const L = dm.ini.liste.filter(x => !x.kid && !x.esId && !G.has(x.ad)).map(x => x.ad); if (!L.length) { alert('Görünmeyen savaştaki yaratık yok.'); return; } if (confirm(`${L.length} yaratık (oyuncuların göremedikleri) beklemeye alınsın mı?\n${L.join(', ')}`)) bkBeklet(L); return; }
+  if (a === 'hepsiBeklet') { const L = dm.ini.liste.filter(x => !x.kid && !x.esId).map(x => x.ad); if (L.length && confirm(`Savaştaki ${L.length} yaratığın hepsi beklemeye alınsın mı? (Haritada kalırlar.)`)) bkBeklet(L); }
+});
+/* Savaş Masası inisiyatif kutusunda özet satırı */
+if (typeof masaHTML === 'function') {
+  const _mh = masaHTML;
+  masaHTML = function () {
+    const h = _mh.apply(this, arguments);
+    const B = bkListe(); const sav = dm.ini.liste.filter(x => !x.kid && !x.esId).length; if (!B.length && !sav) return h;
+    const sis = !!hrDm().sis;
+    const sat = `<div class="bk-sat"><span title="Haritada duran ama savaş sırasında olmayan yaratıklar">⏸ Beklemede: <b>${B.length}</b></span>
+      ${B.length ? `<button type="button" class="dugme kucuk ana" data-bk="gorunenSok" title="${sis ? 'Oyuncuların şu an gördüğü bekleyen yaratıklara inisiyatif atar ve sıraya sokar' : 'Savaş sisi kapalı: Shift ile jetonları seçip Savaşa sok deyin'}">⚔ Görünenleri savaşa sok</button>` : ''}
+      ${sav ? `<button type="button" class="dugme kucuk" data-bk="gorunmeyenBeklet" title="Savaştaki yaratıklardan oyuncuların göremediklerini beklemeye alır">⏸ Görünmeyenleri beklet</button><button type="button" class="dugme kucuk" data-bk="hepsiBeklet" title="Savaştaki tüm yaratıkları beklemeye al (oyuncular listede kalır)">⏸ Hepsi</button>` : ''}</div>`;
+    return h.replace(/(<div class="masa-ust">[\s\S]*?<\/span><\/div>)/, '$1' + sat);
+  };
+}
+/* Zindan odaları: odadaki bekleyenleri savaşa sok */
+if (typeof zoPanel === 'function') {
+  const _zp2 = zoPanel;
+  zoPanel = function () {
+    let h = _zp2.apply(this, arguments);
+    const H = hrDm(); const Z = H.zindan; const B = bkListe(); if (!Z || !B.length) return h;
+    (Z.oda || []).forEach((hucre, i) => {
+      const S = new Set(hucre); const L = B.filter(x => { const p = H.konum[x.ad]; return p && S.has(p[1] * 1000 + p[0]); });
+      if (!L.length) return;
+      const isaret = `data-zo-not="${i}"`; const a = h.indexOf(isaret); if (a < 0) return;
+      const s = h.indexOf('<span class="zo-d">', a); if (s < 0) return; const s2 = s + '<span class="zo-d">'.length;
+      h = h.slice(0, s2) + `<button type="button" class="dugme kucuk ana" data-bk-oda="${i}" title="Bu odada bekleyen ${L.length} yaratığı savaşa sok: ${esc(L.map(x => x.ad).join(', '))}">⚔ ${L.length}</button>` + h.slice(s2);
+    });
+    return h;
+  };
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-bk-oda]'); if (!t) return;
+  const H = hrDm(); const S = new Set((H.zindan.oda || [])[+t.dataset.bkOda] || []);
+  const L = bkListe().filter(x => { const p = H.konum[x.ad]; return p && S.has(p[1] * 1000 + p[0]); }).map(x => x.ad);
+  if (L.length) bkSok(L);
+  const p = HR.dmKok && HR.dmKok.querySelector('.hx-panel'); if (p && !p.hidden && p.dataset.tur === 'zo') p.innerHTML = zoPanel();
+});

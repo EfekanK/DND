@@ -828,7 +828,7 @@ document.addEventListener('click', e => {
       const sirada = dm.ini.liste[dm.ini.sira];
       dm.karsilasma.liste.forEach(x => {
         const y = yaratikBul(x.yad); if (!y) return;
-        const ayni = dm.ini.liste.filter(z => z.yad === y.ad).length, bonus = yMod(y.puan[1]);
+        const ayni = dm.ini.liste.filter(z => z.yad === y.ad).length + (hrDm().bekleyen || []).filter(z => z.yad === y.ad).length, bonus = yMod(y.puan[1]);
         for (let n = 1; n <= x.adet; n++) {
           const isim = x.adet > 1 || ayni ? `${y.ad} ${ayni + n}` : y.ad;
           dm.ini.liste.push({ ad: isim, deger: d20At(bonus, isim, 'İnisiyatif', 'normal'), bonus, hp: y.hp, maxhp: y.hp, zs: y.zs, not: '', yad: y.ad });
@@ -855,7 +855,7 @@ document.addEventListener('click', e => {
       const y = yaratikBul(dm.secYaratik); if (!y) return;
       const adet = Math.max(1, Math.min(20, parseInt(document.getElementById('y-adet').value) || 1));
       const zarla = document.getElementById('y-hpmod').value === 'zar';
-      const ayni = dm.ini.liste.filter(x => x.yad === y.ad).length;
+      const ayni = dm.ini.liste.filter(x => x.yad === y.ad).length + (hrDm().bekleyen || []).filter(z => z.yad === y.ad).length;
       const bonus = yMod(y.puan[1]);
       const sirada = dm.ini.liste[dm.ini.sira];
       for (let n = 1; n <= adet; n++) {
@@ -934,7 +934,7 @@ document.addEventListener('click', e => {
       const hpIf = document.getElementById('m-hp').value.trim();
       const zs = document.getElementById('m-zs').value;
       const adet = Math.max(1, Math.min(20, parseInt(document.getElementById('m-adet').value) || 1));
-      const yy = yaratikBul(ad); const ayni = yy ? dm.ini.liste.filter(z => z.yad === yy.ad).length : 0;
+      const yy = yaratikBul(ad); const ayni = yy ? dm.ini.liste.filter(z => z.yad === yy.ad).length + (hrDm().bekleyen || []).filter(z => z.yad === yy.ad).length : 0;
       for (let n = 1; n <= adet; n++) {
         const hpR = hpIf ? ifadeAt(hpIf) : null;
         const hp = hpR ? Math.max(1, hpR.toplam) : null;

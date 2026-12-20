@@ -617,3 +617,11 @@ html.koyu .sh-yonet { border-color: var(--t-kenar); }
 @media (max-width: 560px) { #zg-tepsi { bottom: 8px; } .zg-kart.buyuk .zg-zar { width: 46px; } .zg-zar { width: 40px; } }
 }
 @media screen { .zg-kendiler { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: flex-end; } }
+@media screen {
+.hr-jeton.bk-bekle { opacity: .55; filter: saturate(.5); border-style: dashed !important; }
+.bk-rozet { position: absolute; right: -4px; top: -4px; font-size: max(10px, .38em); background: #222; border: 1px solid #aaa; border-radius: 50%; width: 1.5em; height: 1.5em; display: flex; align-items: center; justify-content: center; line-height: 1; pointer-events: none; }
+.bk-sat { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin: 6px 0; padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,.05); font-size: 12.5px; }
+.bk-sat > span { margin-right: auto; }
+.cs-serit .cs-d { border: 1px solid #4fc3f7; background: rgba(79,195,247,.15); color: #e1f5fe; border-radius: 999px; padding: 2px 10px; font: inherit; font-size: 12.5px; cursor: pointer; width: auto; }
+.cs-serit .cs-d.ana { background: #4fc3f7; color: #0d2230; font-weight: 700; }
+}
