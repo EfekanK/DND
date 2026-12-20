@@ -1,0 +1,208 @@
+/* Harita ekleri 2 (harita2.js'in üstüne):
+   - savaş sisi: oyuncular yalnızca DM'in açtığı yerleri görür (fırçayla alan aç/kapat, odaya tıkla, oyuncu
+     jetonları girdikleri odayı / çevresini kendiliğinden açar). Sisin içindeki yaratık, eşya ve işaretler
+     oyunculara hiç gönderilmez.
+   - oda numaraları (rastgele zindan): resme çizilmez, ayrı katmandır; DM her zaman görür, oyuncular yalnızca
+     DM izin verirse (ve oda açıksa) görür.
+   Veri: dm.harita.sis (açık mı), sisA (açılan kareler: y*1000+x), sisOto, zindan {resimId,W,H,g,oda}, odaEtiket [[x,y,yazı]], odaNoGoster */
+'use strict';
+
+const HS = { arr: null, set: null, odaKaynak: null, odaHar: null, sonKonum: '' };
+
+function hsDm() {
+  const H = hxDm();
+  H.sisA = Array.isArray(H.sisA) ? H.sisA : [];
+  if (H.zindan && H.zindan.resimId !== H.resimId) { delete H.zindan; H.odaEtiket = []; }
+  H.odaEtiket = Array.isArray(H.odaEtiket) ? H.odaEtiket : [];
+  return H;
+}
+function hsSet(H) { if (HS.arr !== H.sisA) { HS.arr = H.sisA; HS.set = new Set(H.sisA); } return HS.set; }
+function hsYaz(H, S) { H.sisA = [...S]; HS.arr = H.sisA; HS.set = S; }
+function hsBoyut(H) { const h = Math.max(10, +H.hucre || 50); const [W, Hh] = hrSahneBoyut(H); return [Math.max(1, Math.ceil((W - (+H.ox || 0)) / h)), Math.max(1, Math.ceil((Hh - (+H.oy || 0)) / h))]; }
+function hsOdaHar(Z) {
+  if (HS.odaKaynak !== Z) { HS.odaKaynak = Z; HS.odaHar = new Map(); (Z.oda || []).forEach((L, i) => L.forEach(n => HS.odaHar.set(n, i))); }
+  return HS.odaHar;
+}
+/* (x,y) karesinde durana görünen yerler: zindanda oda (+ duvarları) ya da koridor çevresi; resimli haritada 30 ft */
+function hsGorunen(H, x, y) {
+  const C = new Set(); const Z = H.zindan;
+  const sinir = L => { L.forEach(n => { const cx = n % 1000, cy = Math.floor(n / 1000); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (cx + a >= 0 && cy + b >= 0) C.add((cy + b) * 1000 + cx + a); }); };
+  if (Z && x >= 0 && y >= 0 && x < Z.W && y < Z.H) {
+    const har = hsOdaHar(Z); const n0 = y * 1000 + x; const oi = har.get(n0);
+    if (oi !== undefined) { sinir(Z.oda[oi]); return C; }
+    const zemin = (a, b) => a >= 0 && b >= 0 && a < Z.W && b < Z.H && Z.g[b * Z.W + a] !== '0';
+    if (!zemin(x, y)) { sinir([n0]); return C; }
+    const L = [n0]; const gor = new Set([n0]); let sinirdaki = [n0];
+    for (let d = 0; d < 5 && sinirdaki.length; d++) {
+      const yeni = [];
+      sinirdaki.forEach(n => { const cx = n % 1000, cy = Math.floor(n / 1000); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => { const X = cx + a, Y = cy + b, m = Y * 1000 + X; if (gor.has(m) || !zemin(X, Y)) return; gor.add(m); L.push(m); if (!har.has(m)) yeni.push(m); }); });
+      sinirdaki = yeni;
+    }
+    sinir(L); return C;
+  }
+  for (let a = -6; a <= 6; a++) for (let b = -6; b <= 6; b++) if (a * a + b * b <= 40 && x + a >= 0 && y + b >= 0) C.add((y + b) * 1000 + x + a);
+  return C;
+}
+function hsAc(H, C) { const S = hsSet(H); let d = false; C.forEach(n => { if (!S.has(n)) { S.add(n); d = true; } }); if (d) hsYaz(H, S); return d; }
+function hsKapat(H, C) { const S = hsSet(H); let d = false; C.forEach(n => { if (S.delete(n)) d = true; }); if (d) hsYaz(H, S); return d; }
+/* oyuncu jetonları bulundukları yeri açar */
+function hsOto(H) {
+  if (!H.sis || H.sisOto === false) return;
+  const J = hrDmJetonlar().filter(j => j.oyuncu);
+  const anahtar = H.resimId + '|' + J.map(j => j.ad + ':' + j.x + ',' + j.y).join(';');
+  if (anahtar === HS.sonKonum) return; HS.sonKonum = anahtar;
+  let d = false;
+  J.forEach(j => { const b = j.boy || 1; for (let a = 0; a < b; a++) for (let c = 0; c < b; c++) if (hsAc(H, hsGorunen(H, j.x + a, j.y + c))) d = true; });
+  if (d) dmKaydet();
+}
+function hsBit(H) {
+  const [c, r] = hsBoyut(H); const S = hsSet(H); let b = '';
+  for (let y = 0; y < r; y++) for (let x = 0; x < c; x++) b += S.has(y * 1000 + x) ? '1' : '0';
+  return { c, r, b };
+}
+function hsAcikMi(H, x, y, boy) { const S = hsSet(H); const b = boy || 1; for (let a = 0; a < b; a++) for (let c = 0; c < b; c++) if (S.has((y + c) * 1000 + x + a)) return true; return false; }
+function hsAlanAcik(H, x, y, w, h) { const S = hsSet(H); for (let a = 0; a < w; a++) for (let c = 0; c < h; c++) if (S.has((y + c) * 1000 + x + a)) return true; return false; }
+
+if (typeof hrDmVeri === 'function') {
+  const _v = hrDmVeri;
+  hrDmVeri = function () {
+    const H = hsDm(); hsOto(H);
+    const d = _v.apply(this, arguments);
+    return Object.assign(d, { sis: H.sis ? hsBit(H) : null, odaEtiket: H.odaEtiket, odaNoGoster: !!H.odaNoGoster });
+  };
+}
+if (typeof haritaGorunum === 'function') {
+  const _g = haritaGorunum;
+  haritaGorunum = function () {
+    const H = hsDm(); hsOto(H);
+    const d = _g.apply(this, arguments); if (!d) return d;
+    if (H.sis) {
+      d.jetonlar = d.jetonlar.filter(j => j.oyuncu || hsAcikMi(H, j.x, j.y, j.boy));
+      d.esyalar = (d.esyalar || []).filter(x => hsAlanAcik(H, x.x, x.y, x.w || 1, x.h || 1));
+      d.isaretler = (d.isaretler || []).filter(m => hsAlanAcik(H, m.x, m.y, m.w || 1, m.h || 1));
+      d.alanlar = (d.alanlar || []).map(z => Object.assign({}, z, { hucreler: (z.hucreler || []).filter(c => hsAcikMi(H, c[0], c[1], 1)) })).filter(z => z.hucreler.length);
+      d.sis = hsBit(H);
+    } else d.sis = null;
+    d.odaEtiket = H.odaNoGoster ? H.odaEtiket.filter(e => !H.sis || hsAcikMi(H, e[0], e[1], 1)) : [];
+    d.odaNoGoster = !!H.odaNoGoster;
+    return d;
+  };
+}
+
+/* ---------- katmanlar ---------- */
+if (typeof hrKokOlustur === 'function') {
+  const _k = hrKokOlustur;
+  hrKokOlustur = function () {
+    const k = _k.apply(this, arguments);
+    k.querySelector('.hr-jetonlar').insertAdjacentHTML('beforebegin', '<canvas class="hr-sis" hidden></canvas><div class="hr-odano"></div>');
+    k.addEventListener('change', e => hsDegisim(k, e));
+    return k;
+  };
+}
+if (typeof hrGuncelle === 'function') {
+  const _u = hrGuncelle;
+  hrGuncelle = function (k) { const r = _u.apply(this, arguments); try { hsCiz(k); } catch (er) { console.error(er); } return r; };
+}
+function hsCiz(k) {
+  const d = k._d; if (!d) return;
+  const h = Math.max(10, +d.hucre || 50), ox = +d.ox || 0, oy = +d.oy || 0;
+  const dmMi = hxDmMi(k);
+  const cv = k.querySelector('.hr-sis');
+  const s = d.sis && typeof d.sis.b === 'string' && d.sis.c > 0 && d.sis.r > 0 && d.sis.b.length === d.sis.c * d.sis.r ? d.sis : null;
+  if (!s) { cv.hidden = true; cv._a = ''; }
+  else {
+    const anahtar = s.c + 'x' + s.r + ':' + s.b + (dmMi ? 'd' : 'o');
+    if (cv._a !== anahtar) {
+      cv._a = anahtar; cv.width = s.c; cv.height = s.r;
+      const g = cv.getContext('2d'); const im = g.createImageData(s.c, s.r); const A = dmMi ? 150 : 255;
+      for (let i = 0; i < s.b.length; i++) { const o = i * 4; im.data[o] = 10; im.data[o + 1] = 9; im.data[o + 2] = 14; im.data[o + 3] = s.b.charCodeAt(i) === 49 ? 0 : A; }
+      g.putImageData(im, 0, 0);
+    }
+    Object.assign(cv.style, { left: ox + 'px', top: oy + 'px', width: s.c * h + 'px', height: s.r * h + 'px' });
+    cv.hidden = false;
+  }
+  const et = (dmMi || d.odaNoGoster) ? (d.odaEtiket || []) : [];
+  const html = et.map(([x, y, t]) => `<span class="${t === 'G' ? 'giris' : ''}${dmMi && !d.odaNoGoster ? ' dm-ozel' : ''}" style="left:${ox + (x + 0.5) * h}px;top:${oy + (y + 0.5) * h}px;width:${h * 0.72}px;height:${h * 0.72}px;font-size:${h * 0.36}px" title="${t === 'G' ? 'Giriş' : 'Oda ' + esc(t)}${dmMi && !d.odaNoGoster ? ' (oyuncular görmüyor)' : ''}">${esc(t)}</span>`).join('');
+  const ol = k.querySelector('.hr-odano'); if (ol._h !== html) { ol._h = html; ol.innerHTML = html; }
+  k.classList.toggle('hs-boya', !!(k._mod && k._mod.startsWith('sis')));
+  const p = k.querySelector('.hx-panel');
+  if (dmMi && !p.hidden && p.dataset.tur === 'sis') { const yeni = hsPanel(k); if (p._h !== yeni) { p._h = yeni; p.innerHTML = yeni; } }
+}
+
+/* ---------- DM araç çubuğu ve panel ---------- */
+if (typeof hxAracHTML === 'function') {
+  const _a = hxAracHTML;
+  hxAracHTML = function (k, dmMi) {
+    const h = _a.apply(this, arguments); if (!dmMi) return h;
+    const b = `<button type="button" class="${k._mod && k._mod.startsWith('sis') ? 'aktif' : ''}" data-hs="panel" title="Savaş sisi ve oda numaraları">🌫</button>`;
+    return h.replace('<button type="button" data-hx="temizle"', b + '<button type="button" data-hx="temizle"');
+  };
+}
+function hsPanel(k) {
+  const H = hsDm(); const m = k._mod;
+  const mod = (v, a, t) => `<button type="button" class="dugme kucuk${m === v ? ' ana' : ''}" data-hs-mod="${v}" title="${t}">${a}</button>`;
+  return `<div class="hx-p-bas"><b>🌫 Savaş sisi ve oda numaraları</b><button type="button" data-hx="kapat" title="Kapat">×</button></div>
+    <label class="hx-p-sat"><input type="checkbox" data-hs-ayar="sis"${H.sis ? ' checked' : ''}> Savaş sisi açık <small>(oyuncular yalnızca açılan yerleri görür)</small></label>
+    ${H.sis ? `<div class="hx-p-sat">${mod('sisAc', '👁 Alan aç', 'Sürükleyerek dikdörtgen alanı aç')}${mod('sisKapat', '🌑 Alan kapat', 'Sürükleyerek alanı yeniden sisle')}${mod('sisOda', H.zindan ? '🚪 Oda aç / kapat' : '🔦 Çevreyi aç', H.zindan ? 'Odaya tıklayın: tüm odayı açar (açıksa kapatır)' : 'Tıkladığınız yerin 30 ft çevresini açar')}</div>
+    <div class="hx-p-sat"><button type="button" class="dugme kucuk" data-hs="hepsiAc">Tümünü aç</button><button type="button" class="dugme kucuk" data-hs="hepsiKapat">Tümünü kapat</button></div>
+    <label class="hx-p-sat"><input type="checkbox" data-hs-ayar="sisOto"${H.sisOto !== false ? ' checked' : ''}> Oyuncu jetonları bulundukları ${H.zindan ? 'odayı ve koridoru' : 'yerin 30 ft çevresini'} kendiliğinden açsın</label>` : ''}
+    ${H.odaEtiket.length ? `<label class="hx-p-sat"><input type="checkbox" data-hs-ayar="odaNoGoster"${H.odaNoGoster ? ' checked' : ''}> Oda numaralarını oyunculara göster${H.sis ? ' <small>(yalnızca açık odalarda)</small>' : ''}</label>` : ''}
+    <p class="hx-p-not">${H.sis ? 'Siz sisi yarı saydam görürsünüz; oyuncular için sis tamamen kapalıdır. Sisin içindeki yaratıklar, eşyalar ve işaretler oyunculara gönderilmez.' : 'Sis kapalıyken oyuncular haritanın tamamını görür.'}${H.odaEtiket.length ? ' Oda numaralarını siz her zaman görürsünüz.' : ''}</p>`;
+}
+if (typeof hxTik === 'function') {
+  const _t = hxTik;
+  hxTik = function (k, e) {
+    const t = e.target.closest('[data-hs],[data-hs-mod]');
+    if (!t || !hxDmMi(k)) return _t.apply(this, arguments);
+    const H = hsDm(); const p = k.querySelector('.hx-panel');
+    if (t.dataset.hsMod) { k._mod = k._mod === t.dataset.hsMod ? '' : t.dataset.hsMod; HX.secEsya = null; if (HR.arac) { HR.arac = null; } }
+    else if (t.dataset.hs === 'panel') { if (!p.hidden && p.dataset.tur === 'sis') { p.hidden = true; if (k._mod.startsWith('sis')) k._mod = ''; } else { p.dataset.tur = 'sis'; p.hidden = false; p._h = ''; } }
+    else if (t.dataset.hs === 'hepsiAc') { const [c, r] = hsBoyut(H); const S = new Set(); for (let y = 0; y < r; y++) for (let x = 0; x < c; x++) S.add(y * 1000 + x); hsYaz(H, S); dmKaydet(); }
+    else if (t.dataset.hs === 'hepsiKapat') { if (confirm('Haritanın tamamı yeniden sisle kaplansın mı? (Oyuncuların bulunduğu yer, otomatik açma açıksa hemen yeniden açılır.)')) { hsYaz(H, new Set()); HS.sonKonum = ''; dmKaydet(); } }
+    if (p.dataset.tur === 'sis' && !p.hidden) { p._h = hsPanel(k); p.innerHTML = p._h; }
+    hrDmYenile();
+  };
+}
+function hsDegisim(k, e) {
+  const t = e.target; if (!t.dataset || !t.dataset.hsAyar || !hxDmMi(k)) return;
+  const H = hsDm(); H[t.dataset.hsAyar] = t.checked;
+  if (t.dataset.hsAyar === 'sis') { HS.sonKonum = ''; if (!t.checked && k._mod.startsWith('sis')) k._mod = ''; }
+  if (t.dataset.hsAyar === 'sisOto') HS.sonKonum = '';
+  dmKaydet(); const p = k.querySelector('.hx-panel'); p._h = hsPanel(k); p.innerHTML = p._h; hrDmYenile();
+}
+
+/* ---------- fırça: alan aç / kapat, oda aç ---------- */
+if (typeof hxBas === 'function') {
+  const _b = hxBas;
+  hxBas = function (k, e) {
+    if (!hxDmMi(k) || !k._mod || !k._mod.startsWith('sis') || !k._g || !k._d) return _b.apply(this, arguments);
+    if (e.target.closest('.hx-arac, .hx-panel, .hv-rozet, .hr-zoom')) return true;
+    if (e.pointerType === 'mouse' && e.button !== 0) return false;
+    e.preventDefault();
+    const H = hsDm(); const d = k._d, h = Math.max(10, +d.hucre || 50), ox = +d.ox || 0, oy = +d.oy || 0;
+    const hucre = ev => { const [px, py] = hrSahneNokta(k, ev); return [Math.max(0, Math.floor((px - ox) / h)), Math.max(0, Math.floor((py - oy) / h))]; };
+    const [x0, y0] = hucre(e);
+    if (k._mod === 'sisOda') {
+      const C = hsGorunen(H, x0, y0);
+      const oi = H.zindan ? hsOdaHar(H.zindan).get(y0 * 1000 + x0) : undefined;
+      const ic = oi !== undefined ? H.zindan.oda[oi] : null;
+      const S = hsSet(H);
+      if (ic && ic.every(n => S.has(n))) hsKapat(H, new Set(ic)); else hsAc(H, C);
+      dmKaydet(); hrDmYenile(); return true;
+    }
+    let x1 = x0, y1 = y0;
+    const on = document.createElement('div'); on.className = 'hs-on' + (k._mod === 'sisKapat' ? ' kapat' : ''); k.querySelector('.hr-odano').appendChild(on);
+    const kutu = () => { const x = Math.min(x0, x1), y = Math.min(y0, y1), w = Math.abs(x1 - x0) + 1, hh = Math.abs(y1 - y0) + 1; Object.assign(on.style, { left: ox + x * h + 'px', top: oy + y * h + 'px', width: w * h + 'px', height: hh * h + 'px' }); return { x, y, w, h: hh }; };
+    kutu();
+    const hareket = ev => { [x1, y1] = hucre(ev); kutu(); };
+    const son = () => {
+      window.removeEventListener('pointermove', hareket); window.removeEventListener('pointerup', son); window.removeEventListener('pointercancel', son);
+      const r = kutu(); on.remove(); const C = new Set();
+      for (let a = 0; a < Math.min(r.w, 300); a++) for (let b = 0; b < Math.min(r.h, 300); b++) C.add((r.y + b) * 1000 + r.x + a);
+      if (k._mod === 'sisKapat') { hsKapat(H, C); HS.sonKonum = 'elle'; } else hsAc(H, C);
+      dmKaydet(); hrDmYenile();
+    };
+    window.addEventListener('pointermove', hareket); window.addEventListener('pointerup', son); window.addEventListener('pointercancel', son);
+    return true;
+  };
+}

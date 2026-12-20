@@ -129,7 +129,7 @@ function znUret(S, tohum) {
   return { W, H, G, odalar: odalar.filter(o => o.hucre.length), kapilar, tohum };
 }
 
-function znCiz(Z) {
+function znCiz(Z, etiket = true) {
   const P = Math.max(20, Math.min(50, Math.floor(2000 / Math.max(Z.W, Z.H))));
   const c = document.createElement('canvas'); c.width = Z.W * P; c.height = Z.H * P; const g = c.getContext('2d');
   const R = znRastgele(Z.tohum ^ 0x9e37);
@@ -167,7 +167,7 @@ function znCiz(Z) {
   g.textAlign = 'center'; g.textBaseline = 'middle';
   Z.odalar.forEach((o, i) => {
     const [x, y] = o.hucre.reduce((e, c) => { const mx = o.hucre.reduce((s, z) => s + z[0], 0) / o.hucre.length, my = o.hucre.reduce((s, z) => s + z[1], 0) / o.hucre.length; return Math.hypot(c[0] - mx, c[1] - my) < Math.hypot(e[0] - mx, e[1] - my) ? c : e; }, o.hucre[0]);
-    o.etiket = [x, y];
+    o.etiket = [x, y]; if (!etiket) return;
     const cx = (x + 0.5) * P, cy = (y + 0.5) * P, r = P * 0.36;
     g.fillStyle = i === 0 ? '#2f6b2f' : '#8b1e1e'; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
     g.fillStyle = '#fff6e2'; g.font = `bold ${Math.round(P * (i === 0 ? 0.34 : 0.4))}px Georgia, serif`; g.fillText(i === 0 ? 'G' : String(i), cx, cy + 1);
@@ -182,24 +182,29 @@ function znPanelHTML() {
   return `<h3>🏰 Rastgele zindan üretici</h3>
     <div class="zn-duzen"><div class="zn-secenekler">${Object.entries(ZN_SECENEK).map(([k, T]) => grup(k, T)).join('')}
       <label class="zn-k"><input type="checkbox" data-zn-yer${dm.zindanYerlestir !== false ? ' checked' : ''}> Oyuncuları girişe (G), yaratıkları diğer odalara yerleştir</label>
+      <label class="zn-k"><input type="checkbox" data-zn-sis${dm.zindanSis !== false ? ' checked' : ''}> Savaş sisiyle başla (oyuncular yalnızca girdikleri odaları görür)</label>
       <div class="zn-dugmeler"><button type="button" class="dugme" data-zn-eylem="uret">🎲 ${Z ? 'Yeniden üret' : 'Zindan üret'}</button><button type="button" class="dugme ana" data-zn-eylem="uygula"${Z ? '' : ' disabled'}>✔ Haritaya uygula</button></div></div>
-      <div class="zn-onizleme">${Z ? `<img src="${Z.cizim.veri}" alt="Zindan önizlemesi"><small>${Z.odalar.length} oda · ${Z.kapilar.length} kapı · ${Z.W}×${Z.H} kare (${Z.W * 5}×${Z.H * 5} ft) · tohum ${Z.tohum}. <b>G</b> giriş odası, sayılar oda numarası.</small>` : '<p class="bilgi">Seçenekleri ayarlayıp <b>Zindan üret</b> düğmesine basın. Beğenmezseniz yeniden üretin; beğendiğinizi haritaya uygulayın.</p>'}</div></div>`;
+      <div class="zn-onizleme">${Z ? `<img src="${Z.cizim.veri}" alt="Zindan önizlemesi"><small>${Z.odalar.length} oda · ${Z.kapilar.length} kapı · ${Z.W}×${Z.H} kare (${Z.W * 5}×${Z.H * 5} ft) · tohum ${Z.tohum}. <b>G</b> giriş odası, sayılar oda numarası (haritada yalnızca DM görür; isterseniz oyunculara açabilirsiniz).</small>` : '<p class="bilgi">Seçenekleri ayarlayıp <b>Zindan üret</b> düğmesine basın. Beğenmezseniz yeniden üretin; beğendiğinizi haritaya uygulayın.</p>'}</div></div>`;
 }
 function znAc() { modalAc(znPanelHTML()); const k = document.querySelector('#modal .modal-kutu'); if (k) k.classList.add('zn-modal'); }
 function znYenile() { const ic = document.getElementById('modal-icerik'); if (ic && document.querySelector('.zn-duzen')) ic.innerHTML = znPanelHTML(); }
 function znUretVeCiz() {
   const tohum = (Math.random() * 1e9) >>> 0;
   const Z = znUret(znSecenek(), tohum); if (!Z) { alert('Bu seçeneklerle oda yerleştirilemedi; oda boyutunu küçültün ya da zindanı büyütün.'); return; }
-  Z.cizim = znCiz(Z); ZN.son = Z; znYenile();
+  Z.cizim = znCiz(Z, true); ZN.son = Z; znYenile();
 }
 function znUygula() {
   const Z = ZN.son; if (!Z) return;
   const H = hxDm();
   if ((H.resimId || H.esyalar.length || H.cizimler.length || H.isaretler.length) && !confirm('Mevcut harita resmi, eşyalar, çizimler ve yer işaretleri bu zindanla değiştirilsin mi?')) return;
   const id = 'z' + Date.now().toString(36);
-  HR.resim = Z.cizim.veri; HR.resimId = id;
-  Object.assign(H, { resimId: id, gen: Z.cizim.gen, yuk: Z.cizim.yuk, hucre: Z.cizim.P, ox: 0, oy: 0, izgara: false, esyalar: [], cizimler: [], isaretler: [] });
-  try { localStorage.setItem(HR_RESIM_ANAHTAR, JSON.stringify({ id, veri: Z.cizim.veri })); } catch (e) { alert('Zindan resmi tarayıcı belleğine sığmadı: bu oturumda kullanılabilir ama sayfa yenilenince yeniden üretmeniz gerekir.'); }
+  const yalin = znCiz(Z, false); // oda numaraları resme değil ayrı katmana
+  HR.resim = yalin.veri; HR.resimId = id;
+  Object.assign(H, { resimId: id, gen: yalin.gen, yuk: yalin.yuk, hucre: yalin.P, ox: 0, oy: 0, izgara: false, esyalar: [], cizimler: [], isaretler: [] });
+  H.zindan = { resimId: id, W: Z.W, H: Z.H, g: Array.from(Z.G, r => Array.from(r).join('')).join(''), oda: Z.odalar.map(o => o.hucre.map(([x, y]) => y * 1000 + x)) };
+  H.odaEtiket = Z.odalar.map((o, i) => [o.etiket[0], o.etiket[1], i === 0 ? 'G' : String(i)]);
+  H.sisA = []; H.sis = dm.zindanSis !== false;
+  try { localStorage.setItem(HR_RESIM_ANAHTAR, JSON.stringify({ id, veri: yalin.veri })); } catch (e) { alert('Zindan resmi tarayıcı belleğine sığmadı: bu oturumda kullanılabilir ama sayfa yenilenince yeniden üretmeniz gerekir.'); }
   if (dm.zindanYerlestir !== false) {
     H.konum = {}; const J = hrDmJetonlar(); H.konum = {};
     const dolu = new Set();
@@ -232,4 +237,4 @@ document.addEventListener('click', e => {
   const a = e.target.closest('[data-zn-eylem]');
   if (a) { if (a.dataset.znEylem === 'uret') znUretVeCiz(); else znUygula(); }
 });
-document.addEventListener('change', e => { if (typeof dm !== 'undefined' && e.target.matches && e.target.matches('[data-zn-yer]')) { dm.zindanYerlestir = e.target.checked; dmKaydet(); } });
+document.addEventListener('change', e => { if (typeof dm === 'undefined' || !e.target.matches) return; if (e.target.matches('[data-zn-yer]')) { dm.zindanYerlestir = e.target.checked; dmKaydet(); } if (e.target.matches('[data-zn-sis]')) { dm.zindanSis = e.target.checked; dmKaydet(); } });

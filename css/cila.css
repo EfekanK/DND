@@ -249,3 +249,20 @@ body.onizleme.savas #hr-oy.mini .hv-rozet-d { font-size: 10px; padding: 2px 7px;
 .zn-onizleme img { width: 100%; border-radius: 8px; box-shadow: 0 3px 12px rgba(0,0,0,.4); display: block; }
 .zn-onizleme small { display: block; margin-top: 6px; opacity: .8; }
 }
+
+/* ================= SAVAŞ SİSİ ve ODA NUMARALARI ================= */
+@media screen {
+.hr-sis { position: absolute; pointer-events: none; image-rendering: auto; }
+.hr-sis[hidden] { display: none; }
+.hr-odano { position: absolute; inset: 0; pointer-events: none; }
+.hr-odano > span { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; background: #8b1e1e; color: #fff6e2; font-family: Georgia, serif; font-weight: 700; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px rgba(255,246,226,.85), 0 2px 5px rgba(0,0,0,.45); }
+.hr-odano > span.giris { background: #2f6b2f; }
+.hr-odano > span.dm-ozel { opacity: .8; outline: 2px dashed rgba(255,210,63,.9); outline-offset: 3px; }
+.hs-on { position: absolute; border: 2px solid #f0cf7a; background: rgba(240,207,122,.22); box-sizing: border-box; }
+.hs-on.kapat { border-color: #222; background: rgba(0,0,0,.45); }
+.hr-alan.hs-boya, .hr-alan.hs-boya .hr-jeton, .hr-alan.hs-boya .hr-esya { cursor: crosshair; }
+.hx-panel[data-tur="sis"] { width: 360px; }
+.hx-panel small { opacity: .75; }
+.hx-panel[data-tur="sis"] label.hx-p-sat { display: flex; flex-wrap: nowrap; align-items: flex-start; gap: 6px; line-height: 1.35; }
+.hx-panel[data-tur="sis"] label.hx-p-sat input { flex: none; margin-top: 2px; }
+}
