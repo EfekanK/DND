@@ -1194,9 +1194,10 @@ function masaOrtaHTML(harita, yan, araclar) {
   const ic = { hazir: () => { dm._spGizle = true; try { return savasHTML(); } finally { dm._spGizle = false; } }, jeton: () => `<div class="hr-yan masa-yan">${yan}</div>`, harita: () => araclar, yardim: masaYardimHTML };
   const dug = Object.entries(MASA_POP).map(([k, [ik, ad, ac]]) => `<button type="button" class="masa-cd${k === ak ? ' aktif' : ''}${k === 'yardim' ? ' yardim' : ''}" data-masa-pop="${k}" title="${esc(ac)}" aria-pressed="${k === ak}"><span>${ik}</span><b>${ad}</b></button>`);
   dug.splice(3, 0, '<span class="masa-cbos"></span>');
+  let serit = ''; araclar = araclar.replace(/<div class="sh-serit">[\s\S]*?<\/div>/, m => { serit = m; return ''; });
   const ipucu = dm.masaIpucuKapali ? '' : `<div class="masa-ipucu"><span>👋 <b>İlk kez mi?</b> Her şey yukarıdaki düğmelerde; basınca pencere açılır, tekrar basınca kapanır.</span><button type="button" class="dugme kucuk" data-masa-pop="yardim">❓ 4 adımda</button><button type="button" class="dugme kucuk" data-masa-ipucu>Anladım ✕</button></div>`;
   const pencere = Object.entries(MASA_POP).map(([k, [ik, ad]]) => `<section class="masa-pop masa-pop-${k}" data-pop="${k}"${k === ak ? '' : ' hidden'} role="dialog" aria-label="${esc(ad)}"><header><b>${ik} ${ad}</b><button type="button" class="masa-pop-x" data-masa-pop="" title="Kapat (Esc)">✕</button></header><div class="masa-pop-ic">${ic[k]()}</div></section>`).join('');
-  return `<div class="masa-orta"><div class="masa-cubuk" role="toolbar" aria-label="Savaş Masası araçları">${dug.join('')}</div>${ipucu}<div class="masa-harita-kap">${harita}${pencere}</div></div>`;
+  return `<div class="masa-orta"><div class="masa-cubuk" role="toolbar" aria-label="Savaş Masası araçları">${dug.join('')}</div>${typeof shSekmeHTML === 'function' ? shSekmeHTML() : ''}${serit}${ipucu}<div class="masa-harita-kap">${harita}${pencere}</div></div>`;
 }
 function masaPopAc(k) {
   dm.masaPop = k && dm.masaPop !== k ? k : '';
