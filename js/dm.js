@@ -7,8 +7,10 @@ const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 let dm = { karsilasma: { liste: [], kisi: 4, seviye: 1 }, ozelYaratiklar: [], secYaratik: 'Kurt', yaratikAra: '', yaratikKaynak: '', karakterler: [], sekme: 'grup', ini: { liste: [], sira: 0, tur: 1 }, kayit: [], zarModu: 'normal', sonId: 0 };
 let acikSayfa = null;
 
-function dmKaydet() { try { localStorage.setItem(DM_ANAHTAR, JSON.stringify(dm)); } catch (e) { /* yoksay */ } }
-function dmYukle() { try { const v = localStorage.getItem(DM_ANAHTAR); if (v) dm = Object.assign(dm, JSON.parse(v)); } catch (e) { /* yoksay */ } dm.karsilasma = dm.karsilasma || { liste: [], kisi: 4, seviye: 1 }; dm.ozelYaratiklar = dm.ozelYaratiklar || []; }
+/* kayıtlı veri okunmadan önce kaydetme: açılışta erken bir çizim boş veriyle eski kaydı ezmesin */
+let DM_OKUNDU = false;
+function dmKaydet() { if (!DM_OKUNDU) return; try { localStorage.setItem(DM_ANAHTAR, JSON.stringify(dm)); } catch (e) { /* yoksay */ } }
+function dmYukle() { DM_OKUNDU = true; try { const v = localStorage.getItem(DM_ANAHTAR); if (v) dm = Object.assign(dm, JSON.parse(v)); } catch (e) { /* yoksay */ } dm.karsilasma = dm.karsilasma || { liste: [], kisi: 4, seviye: 1 }; dm.ozelYaratiklar = dm.ozelYaratiklar || []; }
 /* durumlar ve yorgunluk karakterin oyun verisinde (ch.oyun) tutulur; böylece JSON ve çevrimiçi oturumla birlikte gider */
 function kDurum(k) {
   const o = k.ch.oyun = k.ch.oyun || {};
@@ -1158,12 +1160,12 @@ function masaHTML() {
     <aside class="masa-sol">
       <section class="masa-kutu">
         <div class="masa-ust"><b>⚔ Tur ${dm.ini.tur || 1}</b><span><button class="dugme kucuk" data-eylem="iniOnceki" title="Önceki sıra">◀</button> <button class="dugme ana kucuk" data-eylem="iniSonraki">Sıradaki ▶</button></span></div>
-        ${L.length ? `<ol class="masa-ini">${satir}</ol>` : '<p class="bilgi">İnisiyatif listesi boş. Ortadaki «📋 Hazırlık» bölümünden yaratık ekleyip inisiyatif atın.</p>'}
-        <div class="masa-alt"><button class="dugme kucuk" data-eylem="grupIni">⚔ Oyuncu inisiyatifi</button> <button class="dugme kucuk" data-masa-ayrinti title="Karşılaşma hazırla, canavar ekle, ayrıntılı tablo">📋 Hazırlık / ayrıntılı liste</button></div>
+        ${L.length ? `<ol class="masa-ini">${satir}</ol>` : '<p class="bilgi">İnisiyatif listesi boş. Haritanın üstündeki <b>📋 Karşılaşma</b> düğmesinden yaratık ekleyip inisiyatif atın.</p>'}
+        <div class="masa-alt"><button class="dugme kucuk" data-eylem="grupIni">⚔ Oyuncu inisiyatifi</button> <button class="dugme kucuk" data-masa-pop="hazir" title="Karşılaşma hazırla, canavar ekle, ayrıntılı tablo">📋 Karşılaşma / ayrıntılı liste</button></div>
       </section>
       ${L.length ? `<section class="dm-arac sp masa-sp">${siradakiPanel()}</section>` : ''}
     </aside>
-    <div class="masa-orta"><details class="dm-katlanir masa-ayrinti" id="masa-ayrinti"${(dm.masaAyrintiAcik ?? !L.length) ? ' open' : ''}><summary>📋 Hazırlık: karşılaşma, canavar ekle, ayrıntılı inisiyatif tablosu</summary>${(() => { dm._spGizle = true; try { return savasHTML(); } finally { dm._spGizle = false; } })()}</details>${harita}<details class="dm-katlanir masa-jetonlar"${dm.masaJetonAcik ? ' open' : ''}><summary>👥 Jetonlar ve alanlar (boyut, gizleme, kalıcı alanlar)</summary><div class="hr-yan masa-yan">${yan}</div></details><details class="dm-katlanir masa-araclar"${dm.masaAracAcik ? ' open' : ''}><summary>🛠 Harita araçları (resim, ızgara, işaretler)</summary>${araclar}</details></div>
+    ${masaOrtaHTML(harita, yan, araclar)}
   </div>`;
 }
 document.addEventListener('click', e => {
@@ -1172,8 +1174,51 @@ document.addEventListener('click', e => {
   const g = e.target.closest && e.target.closest('[data-sekme-git]');
   if (g) { dm.sekme = g.dataset.sekmeGit; ciz(); }
 });
-document.addEventListener('toggle', e => { const c = e.target && e.target.classList; if (!c) return; if (c.contains('masa-araclar')) dm.masaAracAcik = e.target.open; if (c.contains('masa-jetonlar')) dm.masaJetonAcik = e.target.open; if (c.contains('masa-ayrinti')) dm.masaAyrintiAcik = e.target.open; }, true);
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-masa-ayrinti]'); if (!b) return; dm.masaAyrintiAcik = true; const d0 = document.getElementById('masa-ayrinti'); if (d0) { d0.open = true; d0.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
+/* Savaş Masası: harita önde; panel ve araçlar üstteki düğmelerden açılan pencerelerde */
+const MASA_POP = {
+  hazir: ['📋', 'Karşılaşma', 'Yaratık ekle, zorluğu gör, inisiyatif at, ayrıntılı inisiyatif tablosu'],
+  jeton: ['👥', 'Jetonlar', 'Jeton boyutu, gizleme, görsel ve kalıcı alanlar'],
+  harita: ['🗺', 'Harita', 'Harita resmi, ızgara, işaretler, sahneler, rastgele zindan'],
+  yardim: ['❓', 'Yardım', 'Savaş Masası\'na kısa giriş']
+};
+function masaYardimHTML() {
+  return `<ol class="masa-adim">
+    <li><b>Karşılaşmayı hazırlayın.</b> <button type="button" class="dugme kucuk" data-masa-pop="hazir">📋 Karşılaşma</button> penceresinde yaratık arayıp ekleyin ya da <b>🎲 Oluştur</b> ile otomatik seçtirin, sonra <b>⚔ Hepsini inisiyatife ekle</b>.</li>
+    <li><b>Haritayı kurun.</b> <button type="button" class="dugme kucuk" data-masa-pop="harita">🗺 Harita</button> ile resim yükleyin, ızgarayı ayarlayın ya da rastgele zindan üretin. Jetonları haritada sürükleyin.</li>
+    <li><b>Oynayın.</b> Soldaki listede <b>Sıradaki ▶</b> ile tur ilerletin; jetona ya da listedeki ada tıklayınca hedef seçilir. Haritanın solundaki dikey çubukta çizim, ölçü, sis ve duvar araçları vardır (üzerine gelince adı yazar).</li>
+    <li><b>Oyuncuları bağlayın.</b> Üstteki <b>🌐 Çevrimiçi oturum</b> ile oda açın; oyuncular haritayı kendi ekranlarında görür.</li>
+  </ol><p class="es-not">Ayrıntılı anlatım için sağ üstteki <b>❓ Kılavuz</b>.</p>`;
+}
+function masaOrtaHTML(harita, yan, araclar) {
+  const ak = dm.masaPop || '';
+  const ic = { hazir: () => { dm._spGizle = true; try { return savasHTML(); } finally { dm._spGizle = false; } }, jeton: () => `<div class="hr-yan masa-yan">${yan}</div>`, harita: () => araclar, yardim: masaYardimHTML };
+  const dug = Object.entries(MASA_POP).map(([k, [ik, ad, ac]]) => `<button type="button" class="masa-cd${k === ak ? ' aktif' : ''}${k === 'yardim' ? ' yardim' : ''}" data-masa-pop="${k}" title="${esc(ac)}" aria-pressed="${k === ak}"><span>${ik}</span><b>${ad}</b></button>`);
+  dug.splice(3, 0, '<span class="masa-cbos"></span>');
+  const ipucu = dm.masaIpucuKapali ? '' : `<div class="masa-ipucu"><span>👋 <b>İlk kez mi?</b> Her şey yukarıdaki düğmelerde; basınca pencere açılır, tekrar basınca kapanır.</span><button type="button" class="dugme kucuk" data-masa-pop="yardim">❓ 4 adımda</button><button type="button" class="dugme kucuk" data-masa-ipucu>Anladım ✕</button></div>`;
+  const pencere = Object.entries(MASA_POP).map(([k, [ik, ad]]) => `<section class="masa-pop masa-pop-${k}" data-pop="${k}"${k === ak ? '' : ' hidden'} role="dialog" aria-label="${esc(ad)}"><header><b>${ik} ${ad}</b><button type="button" class="masa-pop-x" data-masa-pop="" title="Kapat (Esc)">✕</button></header><div class="masa-pop-ic">${ic[k]()}</div></section>`).join('');
+  return `<div class="masa-orta"><div class="masa-cubuk" role="toolbar" aria-label="Savaş Masası araçları">${dug.join('')}</div>${ipucu}<div class="masa-harita-kap">${harita}${pencere}</div></div>`;
+}
+function masaPopAc(k) {
+  dm.masaPop = k && dm.masaPop !== k ? k : '';
+  document.querySelectorAll('.masa-pop').forEach(p => { p.hidden = p.dataset.pop !== dm.masaPop; });
+  document.querySelectorAll('.masa-cd').forEach(b => { const a = b.dataset.masaPop === dm.masaPop; b.classList.toggle('aktif', a); b.setAttribute('aria-pressed', a); });
+  dmKaydet();
+  const p = dm.masaPop && document.querySelector(`.masa-pop[data-pop="${dm.masaPop}"]`);
+  if (p) { const r = p.getBoundingClientRect(); if (r.top < 0 || r.top > innerHeight - 80) p.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-masa-pop]');
+  if (b) { const k = b.dataset.masaPop; if (b.closest('.masa-pop') && k && k !== 'yardim') { dm.masaPop = ''; } masaPopAc(k); return; }
+  if (e.target.closest && e.target.closest('[data-masa-ipucu]')) { dm.masaIpucuKapali = true; dmKaydet(); const i = document.querySelector('.masa-ipucu'); if (i) i.remove(); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !dm.masaPop || dm.sekme !== 'masa') return;
+  const m = document.getElementById('modal'); if (m && !m.hidden) return;
+  if (document.querySelector('.gr-kirp, .k-oneri:not([hidden])')) return;
+  masaPopAc('');
+});
+/* yeniden çizimde açık pencerenin kaydırma yeri korunur */
+{ const _c = ciz; ciz = function () { const p = document.querySelector('.masa-pop:not([hidden]) .masa-pop-ic'); const st = p ? p.scrollTop : 0; const r = _c.apply(this, arguments); if (st) { const q = document.querySelector('.masa-pop:not([hidden]) .masa-pop-ic'); if (q) q.scrollTop = st; } return r; }; }
 /* masada haritadaki jetona tıklayınca hedef seçilir (tekrar tıklayınca kaldırılır) */
 function masaHedefV(ad) {
   const x = dm.ini.liste.find(z => z.ad === ad);

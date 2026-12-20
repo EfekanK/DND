@@ -63,6 +63,8 @@ DP.yuklendi = DP.hazir.then(async var_ => {
   const h = hepsi['harita-resim'];
   if (h && h.veri && typeof HR !== 'undefined' && (!HR.resim || HR.resimId !== h.id)) { HR.resim = h.veri; HR.resimId = h.id; }
   GR.hazir = true;
+  /* DM verisi DOMContentLoaded'da okunur; ondan önce çizmeyelim */
+  if (document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', () => setTimeout(r, 0), { once: true }));
   try { if (typeof ciz === 'function') ciz(); } catch (e) { console.error(e); }
   return true;
 }).catch(e => { console.error(e); GR.hazir = true; return false; });
