@@ -307,6 +307,9 @@ function znUygula() {
   HR.resim = yalin.veri; HR.resimId = id;
   Object.assign(H, { resimId: id, gen: yalin.gen, yuk: yalin.yuk, hucre: yalin.P, ox: 0, oy: 0, izgara: false, esyalar: [], cizimler: [], isaretler: [] });
   H.zindan = { resimId: id, W: Z.W, H: Z.H, g: Array.from(Z.G, r => Array.from(r).join('')).join(''), oda: Z.odalar.map(o => o.hucre.map(([x, y]) => y * 1000 + x)), icerik: Z.icerik || [] };
+  /* resimdeki kapılar: kapalı başlayan, ✋ ile açılıp kapanan kapı parçaları (görüş bunlara uyar) */
+  H.duvarlar = (Z.kapilar || []).map(([x, y, dx, dy], i) => { const id = 'zk' + Date.now().toString(36) + i; return dx ? { id, x1: x + (dx > 0 ? 1 : 0), y1: y, x2: x + (dx > 0 ? 1 : 0), y2: y + 1, k: true, a: false, z: 1 } : { id, x1: x, y1: y + (dy > 0 ? 1 : 0), x2: x + 1, y2: y + (dy > 0 ? 1 : 0), k: true, a: false, z: 1 }; });
+  H.duvarSurum = (H.duvarSurum || 0) + 1;
   H.odaEtiket = Z.odalar.map((o, i) => [o.etiket[0], o.etiket[1], i === 0 ? 'G' : String(i)]);
   const iid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const zk = Z.gizliZk || 13;

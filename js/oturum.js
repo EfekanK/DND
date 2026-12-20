@@ -436,3 +436,47 @@ if (typeof hxBas === 'function') {
     return true;
   };
 }
+
+/* ---------- gizli kapı / tuzak / diğer işaretlere ✋ ile tıklayınca: bulundu (oyunculara aç) ya da kaldır */
+function isHucre(k, e) { const d = k._d, h = Math.max(10, +d.hucre || 50); const [px, py] = hrSahneNokta(k, e); return [Math.floor((px - (+d.ox || 0)) / h), Math.floor((py - (+d.oy || 0)) / h)]; }
+function isPanelHTML(m) {
+  const T = HR_ISARET[m.t] || { ad: 'İşaret', ikon: '📍' };
+  const gk = m.t === 'gkapi', tz = m.t === 'tuzak';
+  return `<div class="hx-p-bas"><b>${T.ikon} ${esc(T.ad.replace(/ \(.*\)/, ''))}</b><button type="button" data-hx="kapat" title="Kapat">×</button></div>
+    ${m.not ? `<p class="hx-p-not">${esc(m.not)}</p>` : ''}
+    <p class="hx-p-not">${m.gizli ? '🔒 Şu an yalnızca siz görüyorsunuz.' : '👁 Oyuncular da görüyor.'}${gk && m.gizli ? ' Gizli kapı bulunana kadar görüşü keser; oyuncular arkasını göremez.' : ''}</p>
+    <div class="hx-p-sat">${m.gizli
+      ? `<button type="button" class="dugme ana" data-is-eylem="bul" data-id="${esc(m.id)}">🔍 ${gk ? 'Bulundu: kapıyı aç' : tz ? 'Fark edildi: oyunculara göster' : 'Oyunculara göster'}</button>`
+      : `<button type="button" class="dugme" data-is-eylem="gizle" data-id="${esc(m.id)}">🔒 Yeniden gizle</button>`}
+      <button type="button" class="dugme" data-is-eylem="sil" data-id="${esc(m.id)}">🗑 ${tz ? 'Tuzağı kaldır (etkisiz)' : 'Kaldır'}</button></div>`;
+}
+if (typeof hxBas === 'function') {
+  const _bi = hxBas;
+  hxBas = function (k, e) {
+    try {
+      if (hxDmMi(k) && k._d && k._g && !(k._mod || '') && !HR.arac && !HR.sablon && !e.shiftKey && !(e.pointerType === 'mouse' && e.button !== 0)
+        && !(e.target.closest && e.target.closest('.hr-jeton, .hr-esya, .hx-arac, .hx-panel, .hv-rozet, .hr-zoom, .hr-esya-arac, .cs-serit'))) {
+        const [cx, cy] = isHucre(k, e); const bas = [e.clientX, e.clientY];
+        const L = (hrDm().isaretler || []).filter(m => HR_ISARET[m.t] && cx >= m.x && cx < m.x + (m.w || 1) && cy >= m.y && cy < m.y + (m.h || 1));
+        const m = L.find(x => x.t === 'gkapi') || L.find(x => x.t === 'tuzak') || (L.length === 1 && (L[0].w || 1) * (L[0].h || 1) <= 4 ? L[0] : null);
+        if (m) {
+          const bit = ev => { window.removeEventListener('pointerup', bit); if (Math.hypot(ev.clientX - bas[0], ev.clientY - bas[1]) > 5) return; k._isId = m.id; hxPanelAc(k, 'is', isPanelHTML(m)); const p = k.querySelector('.hx-panel'); if (p) p.hidden = false; };
+          window.addEventListener('pointerup', bit);
+        }
+      }
+    } catch (er) { /* yok */ }
+    return _bi.apply(this, arguments);
+  };
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-is-eylem]'); if (!b) return;
+  const H = hrDm(); const m = H.isaretler.find(x => x.id === b.dataset.id); if (!m) return;
+  const T = HR_ISARET[m.t] || { ad: 'İşaret' }; const ad = T.ad.replace(/ \(.*\)/, '');
+  const a = b.dataset.isEylem;
+  if (a === 'bul') { m.gizli = false; kayitEkle({ kim: 'DM', ne: m.t === 'gkapi' ? '🚪 Gizli kapı bulundu' : `🔍 ${ad} fark edildi`, detay: 'oyunculara gösterildi', toplam: m.t === 'gkapi' ? '🚪' : '🔍', oyuncu: true }); }
+  else if (a === 'gizle') m.gizli = true;
+  else if (a === 'sil') { if (!confirm(`${ad} haritadan kaldırılsın mı? (Ctrl+Z ile geri alabilirsiniz.)`)) return; H.isaretler = H.isaretler.filter(x => x !== m); }
+  H.duvarSurum = (H.duvarSurum || 0) + 1; if (typeof HS !== 'undefined') HS.gorA = '';
+  const k = b.closest('.hr-alan'); if (k) hxPanelKapat(k);
+  dmKaydet(); ciz(); if (typeof hrDmYenile === 'function') hrDmYenile();
+});

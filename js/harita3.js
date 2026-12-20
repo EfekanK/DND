@@ -95,6 +95,12 @@ function hsOdaHar(Z) {
   if (HS.odaKaynak !== Z) { HS.odaKaynak = Z; HS.odaHar = new Map(); (Z.oda || []).forEach((L, i) => L.forEach(n => HS.odaHar.set(n, i))); }
   return HS.odaHar;
 }
+/* iki komşu kare arasında kapalı bir kapı var mı (oda bazlı görüşte koridor taraması kapıda durur) */
+function hsKapiArada(H, x, y, X, Y) {
+  const L = H.duvarlar; if (!L || !L.length) return false;
+  if (X !== x) { const kx = Math.max(x, X); return L.some(d => d.k && !d.a && d.x1 === kx && d.x2 === kx && Math.min(d.y1, d.y2) <= y && Math.max(d.y1, d.y2) >= y + 1); }
+  const ky = Math.max(y, Y); return L.some(d => d.k && !d.a && d.y1 === ky && d.y2 === ky && Math.min(d.x1, d.x2) <= x && Math.max(d.x1, d.x2) >= x + 1);
+}
 /* (x,y) karesinde durana görünen yerler: zindanda oda (+ duvarları) ya da koridor çevresi; resimli haritada 30 ft */
 function hsGorunen(H, x, y) {
   const C = new Set(); const Z = H.zindan;
@@ -108,7 +114,7 @@ function hsGorunen(H, x, y) {
     const L = [n0]; const gor = new Set([n0]); let sinirdaki = [n0];
     for (let d = 0; d < 5 && sinirdaki.length; d++) {
       const yeni = [];
-      sinirdaki.forEach(n => { const cx = n % 1000, cy = Math.floor(n / 1000); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => { const X = cx + a, Y = cy + b, m = Y * 1000 + X; if (gor.has(m) || !zemin(X, Y)) return; gor.add(m); L.push(m); if (!har.has(m)) yeni.push(m); }); });
+      sinirdaki.forEach(n => { const cx = n % 1000, cy = Math.floor(n / 1000); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => { const X = cx + a, Y = cy + b, m = Y * 1000 + X; if (gor.has(m) || !zemin(X, Y) || hsKapiArada(H, cx, cy, X, Y)) return; gor.add(m); L.push(m); if (!har.has(m)) yeni.push(m); }); });
       sinirdaki = yeni;
     }
     sinir(L); return C;
