@@ -473,6 +473,8 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
     <li><b class="d">✋</b> ile jeton taşıma moduna dönün (Esc de olur).</li>
   </ol>
   <p>Haritanın üstündeki rozet oyun içi <b>günü, saati ve havayı</b> gösterir (ör. 🌙 Gün 3 · 22:00 · 🌧 Yağmur). Rozetin üzerine gelince kural notu görünür.</p>
+  <p><b>🔇 / 🔊 ortam sesi:</b> DM bir ortam sesi seçtiyse rozetin yanındaki düğme yanıp söner; basınca sizin cihazınızda ses başlar, yeniden basınca susar. (Tarayıcılar sesi ancak siz tıklayınca başlatır.)</p>
+  <p>Savaş sisi açıksa yalnızca karakterinizin gördüğü yerler görünür; harita açılınca jetonunuza odaklanır.</p>
 
   <h2>Bağlantı notları</h2>
   <ul>
@@ -631,12 +633,20 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
   </ol>
   <h3>Yer işaretleri</h3>
   <p>"Yer işareti" çubuğundan bir tür seçin (🛢 Yağ, 🔥 Alev, 🧊 Buz, 💧 Su, 🪨 Zorlu arazi, 🌑 Karanlık, 🌫 Sis, 💡 Işık, 🕸 Ağ, ☠ Zehirli bulut, ⚠ Tuzak) ve kareleri sürükleyerek boyayın. "🧽 Sil" siler, "✋ Bitti" jeton taşımaya döner. "gizli" işaretlileri (tuzaklar varsayılan) yalnızca siz görürsünüz.</p>
+  <h3>🗺 Sahneler (birden çok harita)</h3>
+  <ol>
+    <li>Harita araçlarında <b class="d">🗺 Sahneler</b>'e basın.</li>
+    <li>Ad yazıp <b>💾 Şu anki haritayı yeni sahne olarak kaydet</b>: resim, jeton yerleri, sis, eşyalar, çizimler, saat ve hava saklanır.</li>
+    <li><b>▶ Geç</b> ile başka sahneye geçin; açık sahne otomatik kaydedilir. <b>➕ Boş harita</b> yeni boş harita açar.</li>
+    <li>✎ adını değiştirir, 🗑 siler. Düğmenin üzerinde şu an açık sahnenin adı yazar.</li>
+  </ol>
   <h3>🕰 Tarih, saat ve hava durumu</h3>
   <ol>
     <li>Haritanın üstündeki rozete (ör. "☀ Gün 1 · 10:00 · ☀ Açık") tıklayın.</li>
     <li>Günü ve saati yazın ya da <b>+10 dk / +1 saat / +8 saat / +1 gün</b> ile ilerletin; <b>Şafak / Öğle / Akşam / Gece</b> düğmeleri saati doğrudan ayarlar.</li>
     <li>Havayı seçin: Açık, Bulutlu, Yağmur, Sağanak/fırtına (şimşekli), Kar, Tipi, Sis, Kuvvetli rüzgâr. Haritada canlı efekt çıkar; her havanın kısa kural notu panelde yazar.</li>
     <li>"Gece / alacakaranlıkta haritayı karart" açıksa harita saate göre kararır.</li>
+    <li><b>🔊 Ortam sesi:</b> Havaya göre, Yağmur, Fırtına, Rüzgâr, Kar, Kamp ateşi, Zindan, Meyhane, Orman. Ses her cihazda ayrı çalar; oyuncular rozetin yanındaki 🔇 düğmesiyle açar. Ses seviyesi kaydırıcısı yalnızca sizin cihazınızı etkiler.</li>
   </ol>
   <p>Oyuncular aynı saati, havayı ve efekti kendi haritalarında görür.</p>
   <h3>📦 Eşya yerleştirmek</h3>
@@ -654,6 +664,9 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
     <li><b class="d">🎲 Zindan üret</b>: önizleme çıkar. Beğenmezseniz yeniden üretin.</li>
     <li><b class="d">✔ Haritaya uygula</b>: zindan harita resmi olur. İşaretliyse oyuncular giriş odasına (<b>G</b>), yaratıklar diğer odalara yerleştirilir.</li>
   </ol>
+  <p><b>Oda içeriği</b> (Az / Normal / Bol): her odaya grubun seviyesine göre yaratık, hazine, tuzak, ilginç bir özellik ya da boşluk konur; en uzak oda zindanın "sahibi"nin odasıdır. Liste önizlemenin altında görünür, "Kampanya defterine not olarak yaz" işaretliyse defterde <b>🏰 Zindan #…</b> kaydı oluşur. Hazine ve özellik eşyaları haritaya, oda tuzakları gizli işaret olarak konur.</p>
+  <p><b>Gizli kapı ve koridor tuzağı</b>: bazı kapılar resimde duvar gibi çizilir (önizlemede sarı kesikli kare), koridorlara gizli ⚠ tuzaklar konur. Bunları yalnızca siz görürsünüz; işaretin üzerine gelince ZK ve etkisi yazar. Oyuncular bulunca Yer işareti satırındaki <b>👁 Göster / gizle</b> aracıyla işaretin üstünü sürükleyin: işaret oyunculara görünür, bulunan gizli kapı artık görüşü kesmez.</p>
+  <p><b>🏰 Zindan odaları paneli</b> (sol araç çubuğu): her odanın içeriği yazar. <b>⚔ Ekle</b> o odanın yaratıklarını inisiyatife (zar kaydına düşmeden) ekler ve odaya yerleştirir; 👁 / 🌑 odayı oyunculara açar ya da sisler.</p>
   <p><b>G</b> ve <b>1, 2, 3…</b> oda numaralarıdır (G = giriş). Bunları yalnızca siz görürsünüz; oyunculara göstermek isterseniz 🌫 panelinde "Oda numaralarını oyunculara göster"i işaretleyin.</p>
   <h3>🌫 Savaş sisi</h3>
   <ol>
@@ -663,7 +676,9 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
     <li><b>🚪 Oda aç / kapat</b>: zindanda bir odaya tıklayın; tüm oda açılır (açıksa kapanır). Resimli haritalarda tıkladığınız yerin 30 ft çevresini açar.</li>
     <li>"Oyuncu jetonları bulundukları yeri kendiliğinden açsın" işaretliyse oyuncu jetonu bir odaya girince o oda (koridorda çevresi) açılır.</li>
     <li><b>Tümünü aç / Tümünü kapat</b> ile hepsini birden değiştirin.</li>
+    <li><b>Görüş: Görüş hattı (duvarlar keser)</b> seçilirse oyuncular jetonlarının o an gördüğü yeri açık, önceden gördükleri yeri loş görür; loş yerdeki yaratıklar görünmez. Görüş mesafesi grubun ışığı (mum / meşale / fener) ya da karakterin karanlık görüşüdür (ırktan otomatik); zindan dışında gündüz 120 ft. Haritaya koyduğunuz 🔥 kamp ateşi, 🏮 fener ve 🕯 mum çevresini aydınlatır.</li>
   </ol>
+  <p>Gizli (👁 ile gizlenmiş) ya da sis altında kalan yaratıklar oyuncuların inisiyatif listesinde de görünmez; sırası gelirse "❓ Bilinmeyen" yazar.</p>
   <h3>🖼 Yaratık ve NPC görselleri</h3>
   <ul>
     <li>"Jetonlar ve alanlar" listesinde yaratığın yanındaki <b class="d">🖼</b> ile görsel seçin; aynı türdeki tüm jetonlarda (ör. bütün Goblinler) görünür.</li>

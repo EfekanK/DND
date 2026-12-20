@@ -7,7 +7,65 @@
    Veri: dm.harita.sis (açık mı), sisA (açılan kareler: y*1000+x), sisOto, zindan {resimId,W,H,g,oda}, odaEtiket [[x,y,yazı]], odaNoGoster */
 'use strict';
 
-const HS = { arr: null, set: null, odaKaynak: null, odaHar: null, sonKonum: '' };
+const HS = { arr: null, set: null, odaKaynak: null, odaHar: null, sonKonum: '', gor: null, gorA: '' };
+const HS_ISIK = { ates: 6, fener: 6, mum: 2 }; // eşya ışık yarıçapı (kare)
+
+/* gizli (bulunmamış) gizli kapılar ve zindan duvarları görüşü keser */
+function hsGizliKapilar(H) { const S = new Set(); (H.isaretler || []).forEach(m => { if (m.t === 'gkapi' && m.gizli) for (let a = 0; a < (m.w || 1); a++) for (let b = 0; b < (m.h || 1); b++) S.add((m.y + b) * 1000 + m.x + a); }); return S; }
+function hsOpak(H) {
+  const Z = H.zindan; const gk = hsGizliKapilar(H);
+  if (!Z) return n => gk.has(n);
+  return n => { const x = n % 1000, y = (n - x) / 1000; return x >= Z.W || y >= Z.H || Z.g[y * Z.W + x] === '0' || gk.has(n); };
+}
+function hsHat(H) { return H.gorusModu === 'hat'; }
+function hsLOS(x0, y0, R, opak, out) {
+  const R2 = R * R + R;
+  for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
+    if (dx * dx + dy * dy > R2) continue;
+    const X = x0 + dx, Y = y0 + dy; if (X < 0 || Y < 0) continue;
+    const n = Math.max(Math.abs(dx), Math.abs(dy)) * 3; let ok = true;
+    for (let i = 1; i < n; i++) {
+      const t = i / n; const cx = Math.floor(x0 + 0.5 + dx * t), cy = Math.floor(y0 + 0.5 + dy * t);
+      if (cx === X && cy === Y) break; if (cx === x0 && cy === y0) continue;
+      if (opak(cy * 1000 + cx)) { ok = false; break; }
+    }
+    if (ok) out.add(Y * 1000 + X);
+  }
+  return out;
+}
+function hsKaranlikGorus(c) {
+  try {
+    const irk = IRKLAR[c.irk]; if (!irk) return 0; const alt = irk.altirklar && (irk.altirklar[c.altirk] || null);
+    let en = 0; [irk, alt].forEach(o => (o && o.ozellikler || []).forEach(([ad, m]) => { if (/Karanlık Görüş/i.test(ad)) { const f = /(\d+)\s*ft/.exec(m); en = Math.max(en, f ? +f[1] : 60); } }));
+    return en;
+  } catch (e) { return 0; }
+}
+function hsYaricap(H, j) {
+  const gunduz = !H.zindan && typeof hvEvre === 'function' && ['Gündüz', 'Şafak'].includes(hvEvre(hvZaman(H.zaman).dk).ad);
+  if (gunduz) return 24;
+  const k = (dm.karakterler || []).find(k => k.ch && k.ch.ad === j.ad);
+  const dv = k ? hsKaranlikGorus(k.ch) : 0;
+  const isik = H.isikFt == null ? 40 : Math.max(0, +H.isikFt || 0);
+  return Math.max(1, Math.min(24, Math.round(Math.max(dv, isik, 5) / 5)));
+}
+/* oyuncu jetonlarının şu an gördüğü kareler (görüş hattı + ışık kaynakları) */
+function hsGorusHesap(H) {
+  const J = hrDmJetonlar().filter(j => j.oyuncu);
+  const isiklar = (H.esyalar || []).filter(x => HS_ISIK[x.t]);
+  const gk = (H.isaretler || []).filter(m => m.t === 'gkapi' && m.gizli).map(m => m.x + ',' + m.y).join(';');
+  const anahtar = [H.resimId, H.isikFt, H.zaman && H.zaman.dk, J.map(j => j.ad + ':' + j.x + ',' + j.y).join(';'), isiklar.map(x => x.t + x.x + ',' + x.y).join(';'), gk].join('|');
+  if (HS.gorA === anahtar && HS.gor) return HS.gor;
+  const opak = hsOpak(H); const V = new Set();
+  const isikli = new Set(); isiklar.forEach(x => hsLOS(x.x, x.y, HS_ISIK[x.t], opak, isikli));
+  J.forEach(j => {
+    const b = j.boy || 1;
+    for (let a = 0; a < b; a++) for (let c = 0; c < b; c++) {
+      hsLOS(j.x + a, j.y + c, hsYaricap(H, j), opak, V);
+      if (isikli.size) { const uzak = hsLOS(j.x + a, j.y + c, 24, opak, new Set()); uzak.forEach(n => { if (isikli.has(n)) V.add(n); }); }
+    }
+  });
+  HS.gor = V; HS.gorA = anahtar; return V;
+}
 
 function hsDm() {
   const H = hxDm();
@@ -30,7 +88,8 @@ function hsGorunen(H, x, y) {
   if (Z && x >= 0 && y >= 0 && x < Z.W && y < Z.H) {
     const har = hsOdaHar(Z); const n0 = y * 1000 + x; const oi = har.get(n0);
     if (oi !== undefined) { sinir(Z.oda[oi]); return C; }
-    const zemin = (a, b) => a >= 0 && b >= 0 && a < Z.W && b < Z.H && Z.g[b * Z.W + a] !== '0';
+    const gk = hsGizliKapilar(H);
+    const zemin = (a, b) => a >= 0 && b >= 0 && a < Z.W && b < Z.H && Z.g[b * Z.W + a] !== '0' && !gk.has(b * 1000 + a);
     if (!zemin(x, y)) { sinir([n0]); return C; }
     const L = [n0]; const gor = new Set([n0]); let sinirdaki = [n0];
     for (let d = 0; d < 5 && sinirdaki.length; d++) {
@@ -47,7 +106,9 @@ function hsAc(H, C) { const S = hsSet(H); let d = false; C.forEach(n => { if (!S
 function hsKapat(H, C) { const S = hsSet(H); let d = false; C.forEach(n => { if (S.delete(n)) d = true; }); if (d) hsYaz(H, S); return d; }
 /* oyuncu jetonları bulundukları yeri açar */
 function hsOto(H) {
-  if (!H.sis || H.sisOto === false) return;
+  if (!H.sis) return;
+  if (hsHat(H)) { if (hsAc(H, hsGorusHesap(H))) dmKaydet(); return; }
+  if (H.sisOto === false) return;
   const J = hrDmJetonlar().filter(j => j.oyuncu);
   const anahtar = H.resimId + '|' + J.map(j => j.ad + ':' + j.x + ',' + j.y).join(';');
   if (anahtar === HS.sonKonum) return; HS.sonKonum = anahtar;
@@ -57,8 +118,16 @@ function hsOto(H) {
 }
 function hsBit(H) {
   const [c, r] = hsBoyut(H); const S = hsSet(H); let b = '';
-  for (let y = 0; y < r; y++) for (let x = 0; x < c; x++) b += S.has(y * 1000 + x) ? '1' : '0';
-  return { c, r, b };
+  const V = hsHat(H) ? hsGorusHesap(H) : null;
+  for (let y = 0; y < r; y++) for (let x = 0; x < c; x++) { const n = y * 1000 + x; b += V ? (V.has(n) ? '2' : S.has(n) ? '1' : '0') : (S.has(n) ? '1' : '0'); }
+  return V ? { c, r, b, hat: true } : { c, r, b };
+}
+function hsGorunurMu(H, j) {
+  if (!H.sis) return true;
+  if (!hsHat(H)) return hsAcikMi(H, j.x, j.y, j.boy);
+  const V = hsGorusHesap(H); const b = j.boy || 1;
+  for (let a = 0; a < b; a++) for (let c = 0; c < b; c++) if (V.has((j.y + c) * 1000 + j.x + a)) return true;
+  return false;
 }
 function hsAcikMi(H, x, y, boy) { const S = hsSet(H); const b = boy || 1; for (let a = 0; a < b; a++) for (let c = 0; c < b; c++) if (S.has((y + c) * 1000 + x + a)) return true; return false; }
 function hsAlanAcik(H, x, y, w, h) { const S = hsSet(H); for (let a = 0; a < w; a++) for (let c = 0; c < h; c++) if (S.has((y + c) * 1000 + x + a)) return true; return false; }
@@ -77,7 +146,7 @@ if (typeof haritaGorunum === 'function') {
     const H = hsDm(); hsOto(H);
     const d = _g.apply(this, arguments); if (!d) return d;
     if (H.sis) {
-      d.jetonlar = d.jetonlar.filter(j => j.oyuncu || hsAcikMi(H, j.x, j.y, j.boy));
+      d.jetonlar = d.jetonlar.filter(j => j.oyuncu || hsGorunurMu(H, j));
       d.esyalar = (d.esyalar || []).filter(x => hsAlanAcik(H, x.x, x.y, x.w || 1, x.h || 1));
       d.isaretler = (d.isaretler || []).filter(m => hsAlanAcik(H, m.x, m.y, m.w || 1, m.h || 1));
       d.alanlar = (d.alanlar || []).map(z => Object.assign({}, z, { hucreler: (z.hucreler || []).filter(c => hsAcikMi(H, c[0], c[1], 1)) })).filter(z => z.hucreler.length);
@@ -111,11 +180,11 @@ function hsCiz(k) {
   const s = d.sis && typeof d.sis.b === 'string' && d.sis.c > 0 && d.sis.r > 0 && d.sis.b.length === d.sis.c * d.sis.r ? d.sis : null;
   if (!s) { cv.hidden = true; cv._a = ''; }
   else {
-    const anahtar = s.c + 'x' + s.r + ':' + s.b + (dmMi ? 'd' : 'o');
+    const anahtar = s.c + 'x' + s.r + ':' + s.b + (dmMi ? 'd' : 'o') + (s.hat ? 'h' : '');
     if (cv._a !== anahtar) {
       cv._a = anahtar; cv.width = s.c; cv.height = s.r;
-      const g = cv.getContext('2d'); const im = g.createImageData(s.c, s.r); const A = dmMi ? 150 : 255;
-      for (let i = 0; i < s.b.length; i++) { const o = i * 4; im.data[o] = 10; im.data[o + 1] = 9; im.data[o + 2] = 14; im.data[o + 3] = s.b.charCodeAt(i) === 49 ? 0 : A; }
+      const g = cv.getContext('2d'); const im = g.createImageData(s.c, s.r); const A = dmMi ? 150 : 255, Y = dmMi ? 60 : 150;
+      for (let i = 0; i < s.b.length; i++) { const o = i * 4; const ch = s.b.charCodeAt(i); im.data[o] = 10; im.data[o + 1] = 9; im.data[o + 2] = 14; im.data[o + 3] = s.hat ? (ch === 50 ? 0 : ch === 49 ? Y : A) : (ch === 49 ? 0 : A); }
       g.putImageData(im, 0, 0);
     }
     Object.assign(cv.style, { left: ox + 'px', top: oy + 'px', width: s.c * h + 'px', height: s.r * h + 'px' });
@@ -145,7 +214,9 @@ function hsPanel(k) {
     <label class="hx-p-sat"><input type="checkbox" data-hs-ayar="sis"${H.sis ? ' checked' : ''}> Savaş sisi açık <small>(oyuncular yalnızca açılan yerleri görür)</small></label>
     ${H.sis ? `<div class="hx-p-sat">${mod('sisAc', '👁 Alan aç', 'Sürükleyerek dikdörtgen alanı aç')}${mod('sisKapat', '🌑 Alan kapat', 'Sürükleyerek alanı yeniden sisle')}${mod('sisOda', H.zindan ? '🚪 Oda aç / kapat' : '🔦 Çevreyi aç', H.zindan ? 'Odaya tıklayın: tüm odayı açar (açıksa kapatır)' : 'Tıkladığınız yerin 30 ft çevresini açar')}</div>
     <div class="hx-p-sat"><button type="button" class="dugme kucuk" data-hs="hepsiAc">Tümünü aç</button><button type="button" class="dugme kucuk" data-hs="hepsiKapat">Tümünü kapat</button></div>
-    <label class="hx-p-sat"><input type="checkbox" data-hs-ayar="sisOto"${H.sisOto !== false ? ' checked' : ''}> Oyuncu jetonları bulundukları ${H.zindan ? 'odayı ve koridoru' : 'yerin 30 ft çevresini'} kendiliğinden açsın</label>` : ''}
+    <div class="hx-p-sat"><label>Görüş: <select data-hs-sec="gorusModu"><option value="oda"${hsHat(H) ? '' : ' selected'}>${H.zindan ? 'Oda bazlı' : 'Çevre (30 ft)'}</option><option value="hat"${hsHat(H) ? ' selected' : ''}>Görüş hattı (duvarlar keser)</option></select></label>
+      ${hsHat(H) ? `<label>Grubun ışığı: <select data-hs-sec="isikFt">${[[0, 'Yok'], [10, 'Mum (10 ft)'], [40, 'Meşale (40 ft)'], [60, 'Fener (60 ft)']].map(([v, a]) => `<option value="${v}"${(H.isikFt == null ? 40 : +H.isikFt) === v ? ' selected' : ''}>${a}</option>`).join('')}</select></label>` : ''}</div>
+    ${hsHat(H) ? `<p class="hx-p-not">Oyuncular jetonlarının gördüğü yeri açık, daha önce gördükleri yeri loş görür; loş yerdeki yaratıklar görünmez. Görüş: grubun ışığı ya da karanlık görüş (ırktan otomatik), hangisi uzunsa${H.zindan ? '' : '; gündüz 120 ft'}. 🔥 kamp ateşi, 🏮 fener ve 🕯 mum eşyaları çevrelerini aydınlatır. Bulunmamış gizli kapılar görüşü keser.</p>` : `<label class="hx-p-sat"><input type="checkbox" data-hs-ayar="sisOto"${H.sisOto !== false ? ' checked' : ''}> Oyuncu jetonları bulundukları ${H.zindan ? 'odayı ve koridoru' : 'yerin 30 ft çevresini'} kendiliğinden açsın</label>`}` : ''}
     ${H.odaEtiket.length ? `<label class="hx-p-sat"><input type="checkbox" data-hs-ayar="odaNoGoster"${H.odaNoGoster ? ' checked' : ''}> Oda numaralarını oyunculara göster${H.sis ? ' <small>(yalnızca açık odalarda)</small>' : ''}</label>` : ''}
     <p class="hx-p-not">${H.sis ? 'Siz sisi yarı saydam görürsünüz; oyuncular için sis tamamen kapalıdır. Sisin içindeki yaratıklar, eşyalar ve işaretler oyunculara gönderilmez.' : 'Sis kapalıyken oyuncular haritanın tamamını görür.'}${H.odaEtiket.length ? ' Oda numaralarını siz her zaman görürsünüz.' : ''}</p>`;
 }
@@ -164,8 +235,10 @@ if (typeof hxTik === 'function') {
   };
 }
 function hsDegisim(k, e) {
-  const t = e.target; if (!t.dataset || !t.dataset.hsAyar || !hxDmMi(k)) return;
-  const H = hsDm(); H[t.dataset.hsAyar] = t.checked;
+  const t = e.target; if (!t.dataset || !(t.dataset.hsAyar || t.dataset.hsSec) || !hxDmMi(k)) return;
+  const H = hsDm();
+  if (t.dataset.hsSec) H[t.dataset.hsSec] = t.dataset.hsSec === 'isikFt' ? +t.value : t.value; else H[t.dataset.hsAyar] = t.checked;
+  HS.gorA = '';
   if (t.dataset.hsAyar === 'sis') { HS.sonKonum = ''; if (!t.checked && k._mod.startsWith('sis')) k._mod = ''; }
   if (t.dataset.hsAyar === 'sisOto') HS.sonKonum = '';
   dmKaydet(); const p = k.querySelector('.hx-panel'); p._h = hsPanel(k); p.innerHTML = p._h; hrDmYenile();

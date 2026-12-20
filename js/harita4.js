@@ -1,0 +1,348 @@
+/* Harita ekleri 3:
+   - sahneler: birden çok harita (resim, jetonlar, sis, eşyalar...) kaydedip tek tıkla geçiş (DM)
+   - gizli kapı işareti ve "göster / gizle" aracı (gizli işaretleri açığa çıkarma)
+   - zindan odaları paneli: oda içeriği, odadaki yaratıkları inisiyatife ekleme
+   - inisiyatif: gizli ya da sis altındaki yaratıklar oyunculara gönderilmez
+   - ortam sesi (Web Audio ile üretilir, dosya yok): yağmur, fırtına, rüzgâr, kar, kamp ateşi, zindan, meyhane, orman */
+'use strict';
+
+if (typeof HR_ISARET !== 'undefined') HR_ISARET.gkapi = { ad: 'Gizli kapı', ikon: '🚪', renk: 'rgba(150,95,30,.55)', not: 'Gizli kapı: aktif aramada Bilgelik (Algı) ya da Zekâ (Araştırma) ile bulunur.' };
+
+/* ======================= sahneler ======================= */
+const SH = {};
+function shListe() { dm.sahneler = Array.isArray(dm.sahneler) ? dm.sahneler : []; return dm.sahneler; }
+function shKopya(o) { return JSON.parse(JSON.stringify(o || {})); }
+function shAktif() { return shListe().find(s => s.id === dm.sahneAktif) || null; }
+function shKaydet(s) {
+  const H = hrDm(); s.h = shKopya(H); s.guncel = Date.now();
+  s.g = HR.resim && HR.resimId === H.resimId ? grEkle(HR.resim) : '';
+  if (s.g && !GR.depo[s.g]) s.g = '';
+}
+function shYeni(ad) { const s = { id: 's' + Date.now().toString(36), ad: String(ad || 'Sahne').slice(0, 60) }; shKaydet(s); shListe().push(s); dm.sahneAktif = s.id; return s; }
+function shYukle(s) {
+  const h = shKopya(s.h);
+  dm.harita = Object.keys(h).length ? h : null; const H = hrDm();
+  const v = s.g && GR.depo[s.g];
+  if (v) { HR.resim = v; HR.resimId = H.resimId || ('s' + s.g); H.resimId = HR.resimId; try { localStorage.setItem(HR_RESIM_ANAHTAR, JSON.stringify({ id: HR.resimId, veri: v })); } catch (e) { /* sığmadı: oturumda kalır */ } }
+  else { HR.resim = ''; HR.resimId = ''; Object.assign(H, { resimId: '', gen: 0, yuk: 0 }); try { localStorage.removeItem(HR_RESIM_ANAHTAR); } catch (e) { /* yok */ } }
+  dm.sahneAktif = s.id;
+  if (HR.dmKok) HR.dmKok._g = null;
+  if (typeof HX !== 'undefined') HX.secEsya = null;
+  if (typeof HS !== 'undefined') { HS.sonKonum = ''; HS.gorA = ''; HS.arr = null; }
+}
+function shBos() {
+  const H = hrDm();
+  return !H.resimId && !(H.esyalar || []).length && !(H.cizimler || []).length && !(H.isaretler || []).length;
+}
+function shPanelHTML() {
+  const L = shListe(); const A = shAktif();
+  const boyut = s => { const v = s.g && GR.depo[s.g]; return v ? Math.round(v.length * 0.75 / 1024) + ' KB' : 'resimsiz'; };
+  return `<h3>🗺 Sahneler (kayıtlı haritalar)</h3>
+    <p class="bilgi">Her sahne kendi harita resmini, jeton konumlarını, savaş sisini, eşyalarını, çizimlerini, saatini ve havasını saklar. Sahne değiştirince şu anki harita ${A ? `<b>${esc(A.ad)}</b> sahnesine otomatik kaydedilir` : 'kaydedilmemişse kaybolur (önce kaydedin)'}.</p>
+    <div class="sh-yeni"><input type="text" id="sh-ad" maxlength="60" placeholder="Sahne adı (ör. Köy meydanı)" value="${A ? '' : esc(hrDm().zindan ? 'Zindan' : '')}"><button type="button" class="dugme ana" data-sh="kaydetYeni">💾 Şu anki haritayı yeni sahne olarak kaydet</button><button type="button" class="dugme" data-sh="bos">➕ Boş harita</button></div>
+    ${L.length ? `<ul class="sh-liste">${L.map(s => `<li class="${s.id === dm.sahneAktif ? 'aktif' : ''}">
+      ${s.g && GR.depo[s.g] ? `<img src="${GR.depo[s.g]}" alt="">` : '<span class="sh-bos">🗺</span>'}
+      <div class="sh-bilgi"><b>${esc(s.ad)}</b>${s.id === dm.sahneAktif ? ' <small class="sh-etiket">şu an açık</small>' : ''}<small>${boyut(s)} · ${new Date(s.guncel || 0).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</small></div>
+      <div class="sh-dugme">${s.id === dm.sahneAktif ? `<button type="button" class="dugme kucuk" data-sh="guncelle" data-id="${s.id}" title="Şu anki haritayı bu sahneye kaydet">💾 Kaydet</button>` : `<button type="button" class="dugme kucuk ana" data-sh="gec" data-id="${s.id}">▶ Geç</button>`}
+        <button type="button" class="dugme kucuk" data-sh="ad" data-id="${s.id}" title="Yeniden adlandır">✎</button><button type="button" class="dugme kucuk" data-sh="sil" data-id="${s.id}" title="Sahneyi sil">🗑</button></div></li>`).join('')}</ul>` : '<p><small>Henüz kayıtlı sahne yok.</small></p>'}
+    <p class="es-not">Sahneler tarayıcı belleğinde durur; çok sayıda büyük resim belleği doldurabilir. Tam yedek alırken sahneler de yedeğe girer.</p>`;
+}
+function shAc() { modalAc(shPanelHTML()); const k = document.querySelector('#modal .modal-kutu'); if (k) k.classList.add('sh-modal'); }
+function shYenile() { const ic = document.getElementById('modal-icerik'); if (ic && ic.querySelector('.sh-liste, .sh-yeni')) ic.innerHTML = shPanelHTML(); }
+function shGecmedenKaydet() {
+  const A = shAktif(); if (A) { shKaydet(A); return true; }
+  if (shBos()) return true;
+  return confirm('Şu anki harita bir sahneye kaydedilmedi; değiştirirseniz kaybolur. Devam edilsin mi?');
+}
+document.addEventListener('click', e => {
+  if (typeof dm === 'undefined') return;
+  if (e.target.closest('[data-sh-ac]')) { shAc(); return; }
+  const t = e.target.closest('[data-sh]'); if (!t) return;
+  const L = shListe(); const s = L.find(x => x.id === t.dataset.id); const a = t.dataset.sh;
+  if (a === 'kaydetYeni') { const inp = document.getElementById('sh-ad'); const ad = (inp && inp.value.trim()) || `Sahne ${L.length + 1}`; shYeni(ad); grKaydet(); dmKaydet(); kayitEkle({ kim: 'DM', ne: '🗺 Sahne kaydedildi', detay: ad, toplam: '💾' }); shYenile(); ciz(); }
+  else if (a === 'guncelle' && s) { shKaydet(s); dmKaydet(); shYenile(); }
+  else if (a === 'gec' && s) { if (!shGecmedenKaydet()) return; shYukle(s); dmKaydet(); kayitEkle({ kim: 'DM', ne: '🗺 Sahne değişti', detay: s.ad, toplam: '▶' }); document.getElementById('modal').hidden = true; ciz(); }
+  else if (a === 'bos') { if (!shGecmedenKaydet()) return; dm.harita = null; dm.sahneAktif = ''; HR.resim = ''; HR.resimId = ''; try { localStorage.removeItem(HR_RESIM_ANAHTAR); } catch (er) { /* yok */ } if (HR.dmKok) HR.dmKok._g = null; if (typeof HS !== 'undefined') { HS.sonKonum = ''; HS.gorA = ''; } hrDm(); dmKaydet(); document.getElementById('modal').hidden = true; ciz(); }
+  else if (a === 'ad' && s) { const ad = prompt('Sahnenin yeni adı:', s.ad); if (ad && ad.trim()) { s.ad = ad.trim().slice(0, 60); dmKaydet(); shYenile(); ciz(); } }
+  else if (a === 'sil' && s) { if (confirm(`"${s.ad}" sahnesi silinsin mi? (Şu an açık haritaya dokunulmaz.)`)) { dm.sahneler = L.filter(x => x !== s); if (dm.sahneAktif === s.id) dm.sahneAktif = ''; dmKaydet(); if (typeof grTemizle === 'function') grTemizle(); shYenile(); ciz(); } }
+});
+/* görsel temizliği sahne resimlerini silmesin */
+if (typeof grTemizle === 'function') {
+  const _t = grTemizle;
+  grTemizle = function () {
+    if (typeof dm === 'undefined') return _t.apply(this, arguments);
+    const L = shListe().filter(s => s.g); if (!L.length) return _t.apply(this, arguments);
+    const H = hrDm(); H.jetonGorsel = H.jetonGorsel || {};
+    const ek = {}; L.forEach(s => { ek['__sahne_' + s.id] = s.g; Object.values((s.h && s.h.jetonGorsel) || {}).forEach((g, i) => { ek['__sj_' + s.id + i] = g; }); });
+    Object.assign(H.jetonGorsel, ek);
+    try { return _t.apply(this, arguments); } finally { Object.keys(ek).forEach(k => delete H.jetonGorsel[k]); }
+  };
+}
+
+/* ======================= araç çubuğu eklemeleri (DM) ======================= */
+if (typeof haritaDmHTML === 'function') {
+  const _h = haritaDmHTML;
+  haritaDmHTML = function () {
+    let h = _h.apply(this, arguments);
+    const A = shAktif();
+    h = h.replace('<div class="hr-arac">', `<div class="hr-arac"><button type="button" class="dugme ana" data-sh-ac title="Birden çok harita kaydedin, aralarında geçiş yapın">🗺 Sahneler${A ? `: <b>${esc(A.ad)}</b>` : ''}</button>`);
+    h = h.replace('🧽 Sil</button>', `🧽 Sil</button>
+      <button type="button" class="dugme kucuk${HR.arac === 'goster' ? ' ana' : ''}" data-hr="arac" data-arac="goster" title="Sürüklediğiniz alandaki gizli işaretleri (tuzak, gizli kapı...) oyunculara gösterir; görünürse yeniden gizler">👁 Göster / gizle</button>`);
+    if (HR.arac === 'goster') h = h.replace('Haritada kareleri sürükleyerek boyayın.', 'Gizli işaretin (tuzak, gizli kapı) üstünü sürükleyin: oyuncular bulduğunda görünür olur.');
+    return h;
+  };
+}
+if (typeof hrDmSec !== 'undefined') {
+  const _bb = hrDmSec.boyaBitir;
+  hrDmSec.boyaBitir = function (r) {
+    if (HR.arac !== 'goster') return _bb.apply(this, arguments);
+    const H = hrDm(); const ic = m => !(m.x + m.w <= r.x || r.x + r.w <= m.x || m.y + m.h <= r.y || r.y + r.h <= m.y);
+    const L = H.isaretler.filter(ic); if (!L.length) return;
+    const gizliVar = L.some(m => m.gizli);
+    L.forEach(m => { m.gizli = !gizliVar; });
+    const ad = [...new Set(L.map(m => (HR_ISARET[m.t] || {}).ad || m.t))].join(', ');
+    kayitEkle({ kim: 'DM', ne: gizliVar ? '👁 Bulundu: ' + ad : '🚫 Yeniden gizlendi: ' + ad, detay: '', toplam: gizliVar ? '👁' : '🚫' });
+    if (typeof HS !== 'undefined') HS.gorA = '';
+    dmKaydet(); hrDmYenile();
+  };
+}
+
+/* ======================= zindan odaları paneli ======================= */
+if (typeof hxAracHTML === 'function') {
+  const _a = hxAracHTML;
+  hxAracHTML = function (k, dmMi) {
+    const h = _a.apply(this, arguments);
+    if (!dmMi || typeof dm === 'undefined' || !(hrDm().zindan && (hrDm().zindan.icerik || []).length)) return h;
+    return h.replace('<button type="button" data-hx="temizle"', `<button type="button" data-zo="panel" title="Zindan odaları: içerik, yaratıkları ekle">🏰</button><button type="button" data-hx="temizle"`);
+  };
+}
+function zoPanel() {
+  const H = hrDm(); const Z = H.zindan; const L = (Z && Z.icerik) || [];
+  const S = typeof hsSet === 'function' ? hsSet(H) : new Set();
+  return `<div class="hx-p-bas"><b>🏰 Zindan odaları</b><button type="button" data-hx="kapat" title="Kapat">×</button></div>
+    <ol class="zo-liste">${L.map((x, i) => {
+      const acik = (Z.oda[i] || []).some(n => S.has(n));
+      return `<li class="${x.eklendi ? 'eklendi' : ''}"><b>${i ? i : 'G'}</b><span>${esc(x.metin || '')}</span><span class="zo-d">
+        ${H.sis ? `<button type="button" class="dugme kucuk" data-zo="ac" data-i="${i}" title="${acik ? 'Odayı sisle' : 'Odayı oyunculara aç'}">${acik ? '🌑' : '👁'}</button>` : ''}
+        ${x.yaratik && x.yaratik.length ? `<button type="button" class="dugme kucuk${x.eklendi ? '' : ' ana'}" data-zo="ekle" data-i="${i}" title="Bu odanın yaratıklarını inisiyatife ekle ve odaya yerleştir">⚔${x.eklendi ? ' ✓' : ' Ekle'}</button>` : ''}</span></li>`;
+    }).join('')}</ol>
+    <p class="hx-p-not">Yaratıklar inisiyatife sessizce (zar kaydına düşmeden) atılan inisiyatifle eklenir ve odaya yerleşir. Sis açıksa oyuncular onları ancak görünce fark eder.</p>`;
+}
+function zoEkle(i) {
+  const H = hrDm(); const Z = H.zindan; const x = Z && Z.icerik[i]; if (!x || !x.yaratik) return;
+  if (x.eklendi && !confirm('Bu odanın yaratıkları zaten eklendi. Yeniden eklensin mi?')) return;
+  const I = dm.ini; const sirada = I.liste[I.sira];
+  const at = b => 1 + Math.floor(Math.random() * 20) + (b || 0);
+  if (!I.liste.length) dm.karakterler.forEach(k => { const s = hesaplaK(k); I.liste.push({ ad: k.ch.ad || 'Oyuncu', deger: at(s.inisiyatif), bonus: s.inisiyatif, kid: k.id }); });
+  const dolu = new Set(); hrDmJetonlar().forEach(j => { for (let a = 0; a < (j.boy || 1); a++) for (let c = 0; c < (j.boy || 1); c++) dolu.add((j.x + a) + ',' + (j.y + c)); });
+  const hucre = (Z.oda[i] || []).map(n => [n % 1000, Math.floor(n / 1000)]);
+  const yeni = [];
+  x.yaratik.forEach(({ yad, adet }) => {
+    const y = yaratikBul(yad); if (!y) return;
+    const ayni = I.liste.filter(z => z.yad === y.ad).length; const bonus = yMod(y.puan[1]);
+    for (let n = 1; n <= adet; n++) {
+      const isim = `${y.ad} ${ayni + n}`;
+      I.liste.push({ ad: isim, deger: at(bonus), bonus, hp: y.hp, maxhp: y.hp, zs: y.zs, not: `Oda ${i}`, yad: y.ad, durumlar: [] });
+      yeni.push(isim);
+      const b = hrYaratikBoy(y.ad);
+      const yer = hucre.find(([cx, cy]) => { for (let a = 0; a < b; a++) for (let c = 0; c < b; c++) if (dolu.has((cx + a) + ',' + (cy + c)) || !hucre.some(([p, q]) => p === cx + a && q === cy + c)) return false; return true; }) || hucre[0];
+      if (yer) { H.konum[isim] = [yer[0], yer[1]]; for (let a = 0; a < b; a++) for (let c = 0; c < b; c++) dolu.add((yer[0] + a) + ',' + (yer[1] + c)); }
+    }
+  });
+  iniSirala(); if (sirada) I.sira = Math.max(0, I.liste.indexOf(sirada)); else { I.sira = 0; I.tur = I.tur || 1; }
+  x.eklendi = true;
+  kayitEkle({ kim: 'DM', ne: `⚔ Oda ${i}: yaratıklar inisiyatife eklendi`, detay: yeni.join(', '), toplam: '⚔' });
+  dmKaydet();
+}
+document.addEventListener('click', e => {
+  if (typeof dm === 'undefined' || !HR.dmKok || !HR.dmKok.contains(e.target)) return;
+  const t = e.target.closest('[data-zo]'); if (!t) return;
+  const k = HR.dmKok; const p = k.querySelector('.hx-panel'); const H = hrDm();
+  if (t.dataset.zo === 'panel') { if (!p.hidden && p.dataset.tur === 'zo') { p.hidden = true; return; } p.dataset.tur = 'zo'; p.innerHTML = zoPanel(); p.hidden = false; return; }
+  const i = +t.dataset.i;
+  if (t.dataset.zo === 'ekle') { zoEkle(i); ciz(); }
+  else if (t.dataset.zo === 'ac' && H.zindan) {
+    const L = new Set(H.zindan.oda[i] || []); const S = hsSet(H);
+    if ([...L].some(n => S.has(n))) hsKapat(H, L); else hsAc(H, hsGorunen(H, (H.zindan.oda[i][0] || 0) % 1000, Math.floor((H.zindan.oda[i][0] || 0) / 1000)));
+    HS.sonKonum = 'elle'; dmKaydet(); hrDmYenile();
+  }
+  const p2 = HR.dmKok && HR.dmKok.querySelector('.hx-panel'); if (p2 && !p2.hidden && p2.dataset.tur === 'zo') p2.innerHTML = zoPanel();
+});
+
+/* ======================= inisiyatif: gizli yaratıklar oyunculara gitmez ======================= */
+if (typeof esIniGorunum === 'function') {
+  const _i = esIniGorunum;
+  esIniGorunum = function () {
+    const v = _i.apply(this, arguments); if (!v || typeof dm === 'undefined') return v;
+    const H = hrDm(); const I = dm.ini;
+    let J = null; try { J = hrDmJetonlar(); } catch (e) { return v; }
+    const gizli = new Set(J.filter(j => !j.oyuncu && (j.gizli || (H.paylas !== false && typeof hsGorunurMu === 'function' && H.sis && !hsGorunurMu(H, j)))).map(j => j.ad));
+    if (!gizli.size) return v;
+    const yeni = []; let sira = -1;
+    v.liste.forEach((x, i) => {
+      if (!gizli.has(x.ad)) { if (i === I.sira) sira = yeni.length; yeni.push(x); }
+      else if (i === I.sira) { sira = yeni.length; yeni.push({ ad: '❓ Bilinmeyen', deger: null, oyuncu: false, esId: null, saglik: '', can: null, durumlar: [] }); }
+    });
+    return Object.assign({}, v, { liste: yeni, sira: Math.max(0, sira) });
+  };
+}
+
+/* ======================= işaret notu (tuzak açıklaması) DM'e görünsün ======================= */
+if (typeof hrIsaretCiz === 'function') {
+  const _c = hrIsaretCiz;
+  hrIsaretCiz = function (k) {
+    const r = _c.apply(this, arguments);
+    const d = k._d; if (!d || !hxDmMi(k)) return r;
+    const els = k.querySelectorAll('.hr-isaretler .hr-isaret');
+    (d.isaretler || []).filter(m => HR_ISARET[m.t]).forEach((m, i) => { const el = els[i]; if (el && m.not) el.title += '\n' + m.not; });
+    return r;
+  };
+}
+
+/* ======================= ortam sesi ======================= */
+const OS_TUR = {
+  kapali: { ad: 'Kapalı', ikon: '🔇' }, oto: { ad: 'Havaya göre', ikon: '🌦' },
+  yagmur: { ad: 'Yağmur', ikon: '🌧' }, firtina: { ad: 'Fırtına', ikon: '⛈' }, ruzgar: { ad: 'Rüzgâr', ikon: '💨' }, kar: { ad: 'Kar / tipi', ikon: '❄' },
+  ates: { ad: 'Kamp ateşi', ikon: '🔥' }, zindan: { ad: 'Zindan / mağara', ikon: '🕳' }, meyhane: { ad: 'Meyhane', ikon: '🍺' }, orman: { ad: 'Orman', ikon: '🌲' },
+};
+const OS_ANAHTAR = 'dnd5e-ses-v1';
+const OS = { ctx: null, ana: null, tur: '', dugum: [], zaman: [], ayar: { acik: false, seviye: 0.6 } };
+try { Object.assign(OS.ayar, JSON.parse(localStorage.getItem(OS_ANAHTAR) || '{}')); } catch (e) { /* yok */ }
+OS.ayar.acik = false; // tarayıcı, sesi ancak kullanıcı tıklayınca başlatır
+function osAyarKaydet() { try { localStorage.setItem(OS_ANAHTAR, JSON.stringify({ seviye: OS.ayar.seviye })); } catch (e) { /* yok */ } }
+function osCoz(t, hava, zindanMi) {
+  if (t !== 'oto') return OS_TUR[t] ? t : 'kapali';
+  return { yagmur: 'yagmur', firtina: 'firtina', kar: 'kar', tipi: 'kar', ruzgar: 'ruzgar', sis: 'ruzgar' }[hava] || (zindanMi ? 'zindan' : 'kapali');
+}
+function osIstenen() {
+  if (typeof dm !== 'undefined') { const H = hrDm(); return osCoz(H.ses || 'kapali', H.hava, !!H.zindan); }
+  const h = typeof ES !== 'undefined' && ES.harita; return h && OS_TUR[h.ses] ? h.ses : 'kapali';
+}
+function osGurultu(ctx, tur) {
+  const n = ctx.sampleRate * 3; const b = ctx.createBuffer(1, n, ctx.sampleRate); const d = b.getChannelData(0);
+  let s = 0, b0 = 0, b1 = 0, b2 = 0;
+  for (let i = 0; i < n; i++) {
+    const w = Math.random() * 2 - 1;
+    if (tur === 'kahve') { s = (s + 0.02 * w) / 1.02; d[i] = s * 3.5; }
+    else if (tur === 'pembe') { b0 = 0.997 * b0 + w * 0.029591; b1 = 0.985 * b1 + w * 0.032534; b2 = 0.950 * b2 + w * 0.048056; d[i] = (b0 + b1 + b2 + w * 0.05) * 0.9; }
+    else d[i] = w;
+  }
+  const src = ctx.createBufferSource(); src.buffer = b; src.loop = true; return src;
+}
+function osDurdur() {
+  OS.zaman.forEach(clearTimeout); OS.zaman = [];
+  OS.dugum.forEach(n => { try { n.stop && n.stop(); } catch (e) { /* zaten */ } try { n.disconnect(); } catch (e) { /* yok */ } });
+  OS.dugum = []; OS.tur = '';
+}
+function osBaslat(tur) {
+  osDurdur(); if (!OS.ctx || tur === 'kapali') return;
+  const c = OS.ctx; const ana = OS.ana; const D = OS.dugum; OS.tur = tur;
+  const kaynak = (renk, filtreler, kazanc) => { const s = osGurultu(c, renk); let son = s; D.push(s); filtreler.forEach(([t, f, q]) => { const b = c.createBiquadFilter(); b.type = t; b.frequency.value = f; if (q) b.Q.value = q; son.connect(b); son = b; D.push(b); }); const g = c.createGain(); g.gain.value = kazanc; son.connect(g); g.connect(ana); D.push(g); s.start(); return g; };
+  const lfo = (hedef, hiz, derinlik) => { const o = c.createOscillator(); o.frequency.value = hiz; const g = c.createGain(); g.gain.value = derinlik; o.connect(g); g.connect(hedef); o.start(); D.push(o, g); };
+  const tekrar = (f, min, max) => { const t = () => { if (OS.tur !== tur) return; f(); OS.zaman.push(setTimeout(t, min + Math.random() * (max - min))); }; OS.zaman.push(setTimeout(t, min * Math.random())); };
+  const tik = (frek, sure, kaz, tipi = 'highpass') => { const s = osGurultu(c, 'beyaz'); const b = c.createBiquadFilter(); b.type = tipi; b.frequency.value = frek; const g = c.createGain(); const t0 = c.currentTime; g.gain.setValueAtTime(kaz, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + sure); s.connect(b); b.connect(g); g.connect(ana); s.start(t0, Math.random() * 2); s.stop(t0 + sure + 0.05); };
+  const ton = (f1, f2, sure, kaz, tip = 'sine') => { const o = c.createOscillator(); o.type = tip; const g = c.createGain(); const t0 = c.currentTime; o.frequency.setValueAtTime(f1, t0); o.frequency.exponentialRampToValueAtTime(f2, t0 + sure); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(kaz, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + sure); o.connect(g); g.connect(ana); o.start(t0); o.stop(t0 + sure + 0.05); };
+  const gok = () => { const s = osGurultu(c, 'kahve'); const b = c.createBiquadFilter(); b.type = 'lowpass'; b.frequency.value = 160; const g = c.createGain(); const t0 = c.currentTime; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(1.4, t0 + 0.15); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 3.5 + Math.random() * 2); s.connect(b); b.connect(g); g.connect(ana); s.start(t0); s.stop(t0 + 6); };
+  if (tur === 'yagmur' || tur === 'firtina') {
+    kaynak('beyaz', [['highpass', 500], ['lowpass', 5000]], tur === 'firtina' ? 0.28 : 0.18);
+    kaynak('pembe', [['lowpass', 900]], 0.25);
+    tekrar(() => tik(2500 + Math.random() * 3000, 0.04, 0.08), 30, 160);
+    if (tur === 'firtina') { const g = kaynak('pembe', [['bandpass', 400, 0.6]], 0.15); lfo(g.gain, 0.08, 0.12); tekrar(gok, 7000, 20000); }
+  } else if (tur === 'ruzgar' || tur === 'kar') {
+    const g = kaynak('pembe', [['bandpass', tur === 'kar' ? 500 : 700, 0.8]], tur === 'kar' ? 0.25 : 0.4);
+    lfo(g.gain, 0.07, tur === 'kar' ? 0.15 : 0.3);
+    const g2 = kaynak('beyaz', [['bandpass', 1600, 3]], 0.04); lfo(g2.gain, 0.13, 0.04);
+  } else if (tur === 'ates') {
+    kaynak('kahve', [['lowpass', 300]], 0.5);
+    kaynak('beyaz', [['bandpass', 900, 0.5]], 0.015);
+    tekrar(() => tik(1500 + Math.random() * 4000, 0.02 + Math.random() * 0.05, 0.25 + Math.random() * 0.3), 40, 400);
+  } else if (tur === 'zindan') {
+    [55, 82.4].forEach((f, i) => { const o = c.createOscillator(); o.frequency.value = f; const g = c.createGain(); g.gain.value = 0.035 - i * 0.012; o.connect(g); g.connect(ana); o.start(); D.push(o, g); lfo(g.gain, 0.05 + i * 0.03, 0.012); });
+    kaynak('kahve', [['lowpass', 200]], 0.2);
+    const gec = c.createDelay(1); gec.delayTime.value = 0.32; const geri = c.createGain(); geri.gain.value = 0.45; gec.connect(geri); geri.connect(gec); gec.connect(ana); D.push(gec, geri);
+    tekrar(() => { const o = c.createOscillator(); const g = c.createGain(); const t0 = c.currentTime; const f = 900 + Math.random() * 900; o.frequency.setValueAtTime(f, t0); o.frequency.exponentialRampToValueAtTime(f * 0.55, t0 + 0.12); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.18, t0 + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.18); o.connect(g); g.connect(ana); g.connect(gec); o.start(t0); o.stop(t0 + 0.25); }, 900, 4500);
+  } else if (tur === 'meyhane') {
+    for (let i = 0; i < 4; i++) { const g = kaynak('pembe', [['bandpass', 350 + i * 180, 4]], 0.12); lfo(g.gain, 2.5 + i * 1.3, 0.1); }
+    kaynak('kahve', [['lowpass', 400]], 0.08);
+    tekrar(() => ton(2400 + Math.random() * 1600, 2300 + Math.random() * 1500, 0.35, 0.05, 'triangle'), 1500, 6000);
+    tekrar(() => tik(300, 0.25, 0.25, 'lowpass'), 2500, 9000);
+  } else if (tur === 'orman') {
+    const g = kaynak('pembe', [['bandpass', 800, 0.7]], 0.12); lfo(g.gain, 0.06, 0.08);
+    tekrar(() => { const f = 2500 + Math.random() * 2500; const n = 1 + Math.floor(Math.random() * 4); for (let i = 0; i < n; i++) OS.zaman.push(setTimeout(() => ton(f, f * (0.7 + Math.random() * 0.6), 0.12, 0.06), i * 160)); }, 1200, 5000);
+  }
+}
+function osSeviye() { if (OS.ana) OS.ana.gain.value = Math.max(0, Math.min(1, OS.ayar.seviye)) * 0.9; }
+function osAc() {
+  try {
+    if (!OS.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) { alert('Bu tarayıcı ortam sesini desteklemiyor.'); return; } OS.ctx = new AC(); OS.ana = OS.ctx.createGain(); OS.ana.connect(OS.ctx.destination); }
+    OS.ctx.resume(); OS.ayar.acik = true; osSeviye(); OS.tur = ''; osDenetle();
+  } catch (e) { console.error(e); }
+}
+function osKapat() { OS.ayar.acik = false; osDurdur(); if (OS.ctx) OS.ctx.suspend(); }
+function osDenetle() {
+  const t = OS.ayar.acik ? osIstenen() : 'kapali';
+  if (t !== (OS.tur || 'kapali')) osBaslat(t);
+  document.querySelectorAll('.os-d').forEach(b => { const ist = osIstenen(); b.textContent = OS.ayar.acik && ist !== 'kapali' ? '🔊' : '🔇'; b.classList.toggle('bekliyor', !OS.ayar.acik && ist !== 'kapali'); b.title = ist === 'kapali' ? 'Ortam sesi: DM kapattı' : OS.ayar.acik ? `Ortam sesi: ${OS_TUR[ist].ad} (tıkla: sustur)` : `Ortam sesi: ${OS_TUR[ist].ad} (tıkla: aç)`; b.hidden = ist === 'kapali' && !OS.ayar.acik && typeof dm === 'undefined'; });
+}
+setInterval(() => { try { osDenetle(); } catch (e) { /* yok */ } }, 1000);
+/* oyunculara giden haritaya ses türü */
+if (typeof haritaGorunum === 'function') {
+  const _g = haritaGorunum;
+  haritaGorunum = function () { const d = _g.apply(this, arguments); if (d) { const H = hrDm(); d.ses = osCoz(H.ses || 'kapali', H.hava, !!H.zindan); } return d; };
+}
+/* rozet yanında ses düğmesi; DM zaman panelinde ses seçimi */
+if (typeof hxCiz === 'function') {
+  const _x = hxCiz;
+  hxCiz = function (k) {
+    const r = _x.apply(this, arguments);
+    const rz = k.querySelector('.hv-rozet');
+    if (rz && !rz.querySelector('.os-d')) { rz.insertAdjacentHTML('beforeend', '<button type="button" class="os-d" data-os="ac">🔇</button>'); }
+    if (rz && rz.querySelector('.os-d') && rz.lastElementChild && !rz.lastElementChild.classList.contains('os-d')) rz.appendChild(rz.querySelector('.os-d'));
+    osDenetle();
+    return r;
+  };
+}
+if (typeof hxZamanPanel === 'function') {
+  const _z = hxZamanPanel;
+  hxZamanPanel = function () {
+    const H = hrDm(); const s = H.ses || 'kapali';
+    return _z.apply(this, arguments).replace('<label class="hx-p-sat"><input type="checkbox" data-hv="isik"',
+      `<div class="hx-p-et">🔊 Ortam sesi <small>(herkesin tarayıcısında çalar; her oyuncu kendi düğmesiyle açar)</small></div>
+      <div class="hx-p-hava">${Object.entries(OS_TUR).map(([k, T]) => `<button type="button" class="dugme kucuk${s === k ? ' ana' : ''}" data-os-tur="${k}">${T.ikon} ${esc(T.ad)}</button>`).join('')}</div>
+      <label class="hx-p-sat">Ses seviyesi (bu cihaz) <input type="range" min="0" max="1" step="0.05" value="${OS.ayar.seviye}" data-os-seviye></label>
+      <label class="hx-p-sat"><input type="checkbox" data-hv="isik"`);
+  };
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-os],[data-os-tur]'); if (!b) return;
+  if (b.dataset.os === 'ac') { e.stopPropagation(); if (OS.ayar.acik) osKapat(); else osAc(); osDenetle(); return; }
+  if (b.dataset.osTur && typeof dm !== 'undefined') {
+    const H = hrDm(); H.ses = b.dataset.osTur; dmKaydet(); if (H.ses !== 'kapali' && !OS.ayar.acik) osAc(); osDenetle(); hrDmYenile();
+    const p = HR.dmKok && HR.dmKok.querySelector('.hx-panel'); if (p && !p.hidden && p.dataset.tur === 'zaman') p.innerHTML = hxZamanPanel();
+  }
+}, true);
+document.addEventListener('input', e => { if (e.target.matches && e.target.matches('[data-os-seviye]')) { OS.ayar.seviye = +e.target.value; osSeviye(); osAyarKaydet(); } });
+
+/* oyuncu: sis açıkken harita (ve resmi) ilk açıldığında kendi jetonuna odaklan */
+if (typeof hrGuncelle === 'function') {
+  const _u4 = hrGuncelle;
+  hrGuncelle = function (k, d, resim) {
+    const r = _u4.apply(this, arguments);
+    try {
+      if (k === HR.oyKok && d && d.sis && k._g && (!d.resimId || resim)) {
+        const anahtar = (d.resimId || '-') + (resim ? '+' : '');
+        if (k._odak !== anahtar) k._serbest = false;
+        if (k._odak !== anahtar || (k._g !== k._odakG && !k._serbest)) {
+          const ben = (d.jetonlar || []).find(j => j.ben); const R = hrRect(k);
+          if (ben && R.width > 50) {
+            const hc = Math.max(10, +d.hucre || 50); const z = Math.max(k._g.z, Math.min(1.2, 0.9 * Math.min(R.width, R.height) / (hc * 14)));
+            k._g.z = z; k._g.x = R.width / 2 - ((+d.ox || 0) + (ben.x + 0.5) * hc) * z; k._g.y = R.height / 2 - ((+d.oy || 0) + (ben.y + 0.5) * hc) * z;
+            k._odak = anahtar; k._odakG = k._g; hrUygula(k);
+          }
+        }
+      }
+    } catch (e) { console.error(e); }
+    return r;
+  };
+  document.addEventListener('click', e => { if (HR.oyKok && e.target.closest && e.target.closest('[data-hrz="0"]') && HR.oyKok.contains(e.target)) HR.oyKok._serbest = true; }, true);
+}
