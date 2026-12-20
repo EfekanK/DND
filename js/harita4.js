@@ -30,6 +30,41 @@ function shYukle(s) {
   if (typeof HX !== 'undefined') HX.secEsya = null;
   if (typeof HS !== 'undefined') { HS.sonKonum = ''; HS.gorA = ''; HS.arr = null; }
 }
+/* oyunculara gösterilen sahne: dm.sahneYayin (boşsa DM'in açık haritası) */
+function shYayinda() {
+  const id = dm.sahneYayin; if (!id || id === dm.sahneAktif) return null;
+  const s = shListe().find(x => x.id === id); return s && s.h && Object.keys(s.h).length ? s : null;
+}
+function shGosterilenId() { return shYayinda() ? dm.sahneYayin : (dm.sahneAktif || ''); }
+function shGosterilenAd() { const Y = shYayinda(); if (Y) return Y.ad; const A = shAktif(); return A ? A.ad : 'şu an açık olan (kaydedilmemiş)'; }
+/* DM başka sahneye geçerken, takip kapalıysa oyuncular şu anki sahnede kalsın */
+function shSabitle() { if (dm.sahneTakip) { dm.sahneYayin = ''; return; } if (!dm.sahneYayin && dm.sahneAktif) dm.sahneYayin = dm.sahneAktif; }
+function shGoster(id) {
+  const once = shGosterilenId();
+  dm.sahneYayin = id && id !== dm.sahneAktif ? id : '';
+  dmKaydet();
+  const ad = shGosterilenAd();
+  if (shGosterilenId() !== once) {
+    kayitEkle({ kim: 'DM', ne: '📺 Oyunculara gösterilen harita değişti', detay: ad, toplam: '📺' });
+    if (typeof ES !== 'undefined' && ES.dmMi && ES.baglantilar) ES.baglantilar.forEach(b => { if (b.esId) esGonder(b.conn, { t: 'bildirim', metin: `🗺 DM yeni bir harita gösteriyor: ${ad}` }); });
+  }
+}
+/* bir işlemi oyunculara gösterilen sahnenin verisiyle çalıştır (DM'in açık haritası geçici olarak yer değiştirir) */
+function shYayinIle(f) {
+  if (typeof dm === 'undefined' || SH.icinde) return f();
+  const s = shYayinda(); if (!s) return f();
+  const eH = dm.harita, eR = HR.resim, eI = HR.resimId;
+  const v = s.g && GR.depo[s.g];
+  dm.harita = s.h; HR.resim = v || ''; HR.resimId = v ? (s.h.resimId || '') : '';
+  SH.icinde = true;
+  try { return f(); }
+  finally {
+    dm.harita = eH; HR.resim = eR; HR.resimId = eI; SH.icinde = false;
+    if (typeof HS !== 'undefined') { HS.arr = null; HS.gorA = ''; }
+    if (SH.kaydet) { SH.kaydet = false; dmKaydet(); }
+    if (SH.yenile) { SH.yenile = false; hrDmYenile(); }
+  }
+}
 function shBos() {
   const H = hrDm();
   return !H.resimId && !(H.esyalar || []).length && !(H.cizimler || []).length && !(H.isaretler || []).length;
@@ -38,12 +73,15 @@ function shPanelHTML() {
   const L = shListe(); const A = shAktif();
   const boyut = s => { const v = s.g && GR.depo[s.g]; return v ? Math.round(v.length * 0.75 / 1024) + ' KB' : 'resimsiz'; };
   return `<h3>🗺 Sahneler (kayıtlı haritalar)</h3>
-    <p class="bilgi">Her sahne kendi harita resmini, jeton konumlarını, savaş sisini, eşyalarını, çizimlerini, saatini ve havasını saklar. Sahne değiştirince şu anki harita ${A ? `<b>${esc(A.ad)}</b> sahnesine otomatik kaydedilir` : 'kaydedilmemişse kaybolur (önce kaydedin)'}.</p>
+    <p class="bilgi">Her sahne kendi harita resmini, jeton konumlarını, savaş sisini, eşyalarını, çizimlerini, saatini ve havasını saklar. Başka sahne açınca şu anki harita ${A ? `<b>${esc(A.ad)}</b> sahnesine otomatik kaydedilir` : 'kaydedilmemişse kaybolur (önce kaydedin)'}.</p>
+    <div class="sh-yayin-bilgi"><span>📺 Oyuncular şu an <b>${esc(shGosterilenAd())}</b> haritasını görüyor.</span>
+      <label><input type="checkbox" data-sh-takip${dm.sahneTakip ? ' checked' : ''}> Bir sahneyi açınca oyunculara da hemen göster</label>
+      <small>İşaret kaldırılırsa sahneyi arka planda açıp hazırlarsınız; oyuncular, siz <b>📺 Oyunculara göster</b> diyene kadar eski haritada kalır.</small></div>
     <div class="sh-yeni"><input type="text" id="sh-ad" maxlength="60" placeholder="Sahne adı (ör. Köy meydanı)" value="${A ? '' : esc(hrDm().zindan ? 'Zindan' : '')}"><button type="button" class="dugme ana" data-sh="kaydetYeni">💾 Şu anki haritayı yeni sahne olarak kaydet</button><button type="button" class="dugme" data-sh="bos">➕ Boş harita</button></div>
     ${L.length ? `<ul class="sh-liste">${L.map(s => `<li class="${s.id === dm.sahneAktif ? 'aktif' : ''}">
       ${s.g && GR.depo[s.g] ? `<img src="${GR.depo[s.g]}" alt="">` : '<span class="sh-bos">🗺</span>'}
-      <div class="sh-bilgi"><b>${esc(s.ad)}</b>${s.id === dm.sahneAktif ? ' <small class="sh-etiket">şu an açık</small>' : ''}<small>${boyut(s)} · ${new Date(s.guncel || 0).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</small></div>
-      <div class="sh-dugme">${s.id === dm.sahneAktif ? `<button type="button" class="dugme kucuk" data-sh="guncelle" data-id="${s.id}" title="Şu anki haritayı bu sahneye kaydet">💾 Kaydet</button>` : `<button type="button" class="dugme kucuk ana" data-sh="gec" data-id="${s.id}">▶ Geç</button>`}
+      <div class="sh-bilgi"><b>${esc(s.ad)}</b>${s.id === dm.sahneAktif ? ' <small class="sh-etiket">sizde açık</small>' : ''}<small>${boyut(s)} · ${new Date(s.guncel || 0).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</small></div>
+      <div class="sh-dugme">${s.id === dm.sahneAktif ? `<button type="button" class="dugme kucuk" data-sh="guncelle" data-id="${s.id}" title="Şu anki haritayı bu sahneye kaydet">💾 Kaydet</button>` : `<button type="button" class="dugme kucuk ana" data-sh="gec" data-id="${s.id}" title="Bu sahneyi açıp düzenleyin${dm.sahneTakip ? ' (oyuncular da geçer)' : ' (oyuncular şu anki haritada kalır)'}">▶ Aç</button>`}${shGosterilenId() === s.id ? '<span class="sh-yayinda" title="Oyuncular bu haritayı görüyor">📺 Oyuncularda</span>' : `<button type="button" class="dugme kucuk" data-sh="goster" data-id="${s.id}" title="Oyuncuları bu haritaya geçir (siz hangi sahnedeyseniz orada kalırsınız)">📺 Oyunculara göster</button>`}
         <button type="button" class="dugme kucuk" data-sh="ad" data-id="${s.id}" title="Yeniden adlandır">✎</button><button type="button" class="dugme kucuk" data-sh="sil" data-id="${s.id}" title="Sahneyi sil">🗑</button></div></li>`).join('')}</ul>` : '<p><small>Henüz kayıtlı sahne yok.</small></p>'}
     <p class="es-not">Sahneler tarayıcı belleğinde durur; çok sayıda büyük resim belleği doldurabilir. Tam yedek alırken sahneler de yedeğe girer.</p>`;
 }
@@ -60,11 +98,13 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-sh]'); if (!t) return;
   const L = shListe(); const s = L.find(x => x.id === t.dataset.id); const a = t.dataset.sh;
   if (a === 'kaydetYeni') { const inp = document.getElementById('sh-ad'); const ad = (inp && inp.value.trim()) || `Sahne ${L.length + 1}`; shYeni(ad); grKaydet(); dmKaydet(); kayitEkle({ kim: 'DM', ne: '🗺 Sahne kaydedildi', detay: ad, toplam: '💾' }); shYenile(); ciz(); }
+  else if (a === 'buGoster') { shGoster(dm.sahneAktif || ''); ciz(); }
   else if (a === 'guncelle' && s) { shKaydet(s); dmKaydet(); shYenile(); }
-  else if (a === 'gec' && s) { if (!shGecmedenKaydet()) return; shYukle(s); dmKaydet(); kayitEkle({ kim: 'DM', ne: '🗺 Sahne değişti', detay: s.ad, toplam: '▶' }); document.getElementById('modal').hidden = true; ciz(); }
-  else if (a === 'bos') { if (!shGecmedenKaydet()) return; dm.harita = null; dm.sahneAktif = ''; HR.resim = ''; HR.resimId = ''; try { hrResimSilDepo(); } catch (er) { /* yok */ } if (HR.dmKok) HR.dmKok._g = null; if (typeof HS !== 'undefined') { HS.sonKonum = ''; HS.gorA = ''; } hrDm(); dmKaydet(); document.getElementById('modal').hidden = true; ciz(); }
+  else if (a === 'gec' && s) { if (!shGecmedenKaydet()) return; shSabitle(); shYukle(s); dmKaydet(); kayitEkle({ kim: 'DM', ne: '🗺 Sahne değişti', detay: s.ad, toplam: '▶' }); document.getElementById('modal').hidden = true; ciz(); }
+  else if (a === 'goster' && s) { shGoster(s.id); shYenile(); ciz(); }
+  else if (a === 'bos') { if (!shGecmedenKaydet()) return; shSabitle(); dm.harita = null; dm.sahneAktif = ''; HR.resim = ''; HR.resimId = ''; try { hrResimSilDepo(); } catch (er) { /* yok */ } if (HR.dmKok) HR.dmKok._g = null; if (typeof HS !== 'undefined') { HS.sonKonum = ''; HS.gorA = ''; } hrDm(); dmKaydet(); document.getElementById('modal').hidden = true; ciz(); }
   else if (a === 'ad' && s) { const ad = prompt('Sahnenin yeni adı:', s.ad); if (ad && ad.trim()) { s.ad = ad.trim().slice(0, 60); dmKaydet(); shYenile(); ciz(); } }
-  else if (a === 'sil' && s) { if (confirm(`"${s.ad}" sahnesi silinsin mi? (Şu an açık haritaya dokunulmaz.)`)) { dm.sahneler = L.filter(x => x !== s); if (dm.sahneAktif === s.id) dm.sahneAktif = ''; dmKaydet(); if (typeof grTemizle === 'function') grTemizle(); shYenile(); ciz(); } }
+  else if (a === 'sil' && s) { if (confirm(`"${s.ad}" sahnesi silinsin mi? (Şu an açık haritaya dokunulmaz.)`)) { dm.sahneler = L.filter(x => x !== s); if (dm.sahneAktif === s.id) dm.sahneAktif = ''; if (dm.sahneYayin === s.id) dm.sahneYayin = ''; dmKaydet(); if (typeof grTemizle === 'function') grTemizle(); shYenile(); ciz(); } }
 });
 /* görsel temizliği sahne resimlerini silmesin */
 if (typeof grTemizle === 'function') {
@@ -85,6 +125,8 @@ if (typeof haritaDmHTML === 'function') {
   haritaDmHTML = function () {
     let h = _h.apply(this, arguments);
     const A = shAktif();
+    const Y = shYayinda();
+    if (Y) h = `<div class="sh-serit">📺 Oyuncular <b>${esc(Y.ad)}</b> haritasını görüyor; siz <b>${esc(A ? A.ad : 'kaydedilmemiş bir harita')}</b> üzerinde çalışıyorsunuz (oyuncular bunu görmez).<button type="button" class="dugme ana kucuk" data-sh="buGoster">📺 Bu haritayı oyunculara göster</button></div>` + h;
     h = h.replace('<div class="hr-arac">', `<div class="hr-arac"><button type="button" class="dugme ana" data-sh-ac title="Birden çok harita kaydedin, aralarında geçiş yapın">🗺 Sahneler${A ? `: <b>${esc(A.ad)}</b>` : ''}</button>`);
     h = h.replace('🧽 Sil</button>', `🧽 Sil</button>
       <button type="button" class="dugme kucuk${HR.arac === 'goster' ? ' ana' : ''}" data-hr="arac" data-arac="goster" title="Sürüklediğiniz alandaki gizli işaretleri (tuzak, gizli kapı...) oyunculara gösterir; görünürse yeniden gizler">👁 Göster / gizle</button>`);
@@ -472,3 +514,26 @@ document.addEventListener('click', e => {
   if (ch.gorsel && !confirm('Jeton görselinizi değiştirmek için Tamam\'a basın. (Kaldırmak için karakter formundaki Kişilik bölümünü kullanın.)')) return;
   grSec(256, true).then(v => { if (!v) return; ch.gorsel = v; kaydet(); try { ciz(); } catch (er) { /* yok */ } hrOyYenile(); });
 });
+
+/* ======================= oyunculara gösterilen sahne (outermost sarmalayıcılar) ======================= */
+if (typeof dmKaydet === 'function') {
+  const _dk = dmKaydet;
+  dmKaydet = function () { if (SH.icinde) { SH.kaydet = true; return; } return _dk.apply(this, arguments); };
+}
+if (typeof hrDmYenile === 'function') {
+  const _y = hrDmYenile;
+  hrDmYenile = function () { if (SH.icinde) { SH.yenile = true; return; } return _y.apply(this, arguments); };
+}
+if (typeof haritaGorunum === 'function') {
+  const _g7 = haritaGorunum;
+  haritaGorunum = function () { const a = arguments, t = this; return shYayinIle(() => _g7.apply(t, a)); };
+}
+if (typeof haritaDmMesaj === 'function') {
+  const _m7 = haritaDmMesaj;
+  haritaDmMesaj = function () { const a = arguments, t = this; const r = shYayinIle(() => _m7.apply(t, a)); if (shYayinda()) dmKaydet(); return r; };
+}
+if (typeof esIniGorunum === 'function') {
+  const _i7 = esIniGorunum;
+  esIniGorunum = function () { const a = arguments, t = this; return shYayinIle(() => _i7.apply(t, a)); };
+}
+document.addEventListener('change', e => { if (typeof dm !== 'undefined' && e.target.matches && e.target.matches('[data-sh-takip]')) { dm.sahneTakip = e.target.checked; if (dm.sahneTakip) shGoster(dm.sahneAktif || ''); dmKaydet(); shYenile(); ciz(); } });

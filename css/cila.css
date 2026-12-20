@@ -335,3 +335,12 @@ html:not(.koyu) .gr-kirp-kutu { background: #fffdf8; color: #2b2116; }
 .gr-kirp-onizle canvas { width: 48px; height: 48px; border-radius: 50%; box-shadow: 0 0 0 2px #c9a227; }
 .gr-bosluk { flex: 1; }
 }
+
+/* ================= OYUNCULARA GÖSTERİLEN SAHNE ================= */
+@media screen {
+.sh-serit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 8px; padding: 8px 12px; border-radius: 10px; background: rgba(201,162,39,.16); border: 1px solid #c9a227; font-size: 13.5px; }
+.sh-serit .dugme { margin-left: auto; }
+.sh-yayin-bilgi { margin: 8px 0 12px; padding: 8px 10px; border-radius: 10px; background: rgba(201,162,39,.12); border: 1px solid rgba(201,162,39,.5); display: grid; gap: 4px; font-size: 13px; }
+.sh-yayin-bilgi small { opacity: .8; }
+.sh-yayinda { font-size: 12px; font-weight: 600; color: #c9a227; padding: 2px 6px; border: 1px solid #c9a227; border-radius: 999px; white-space: nowrap; }
+}
