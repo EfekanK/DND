@@ -13,6 +13,7 @@ function olcAltHTML(k, dmMi) {
     <small class="hx-alt-not">${dmMi ? 'Şablonu koyunca alandakilere tek tıkla kurtarma zarı ve hasar uygulayabilirsiniz.' : 'Şablon, alana kimlerin girdiğini gösterir.'}</small>`;
 }
 
+function hxPanelYaz(k, tur, html) { const p = k.querySelector(".hx-panel"); if (!p) return; p.dataset.tur = tur; p.innerHTML = html; p.hidden = false; }
 /* ---------- cetvel: kare merkezinden kare merkezine, 5 ft / kare */
 function olcMesafe(dx, dy) {
   const a = Math.abs(dx), b = Math.abs(dy); const cap = Math.min(a, b), duz = Math.max(a, b) - cap;
@@ -105,7 +106,7 @@ function olcHasarHTML(S) {
 function olcHasarAc(k, adlar, r, ad) {
   const son = dm.olcSon || {};
   k._olcS = Object.assign({}, son, { ad, adlar, r });
-  hxPanelAc(k, 'olch', olcHasarHTML(k._olcS)); k.querySelector('.hx-panel').hidden = false;
+  hxPanelYaz(k, 'olch', olcHasarHTML(k._olcS));
 }
 function olcOyuncuKurtarma(kk, yet, kz) {
   const s = hesaplaK(kk); const bonus = (s.kurtarma && s.kurtarma[yet]) || 0;

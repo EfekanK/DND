@@ -460,7 +460,7 @@ if (typeof hxBas === 'function') {
         const L = (hrDm().isaretler || []).filter(m => HR_ISARET[m.t] && cx >= m.x && cx < m.x + (m.w || 1) && cy >= m.y && cy < m.y + (m.h || 1));
         const m = L.find(x => x.t === 'gkapi') || L.find(x => x.t === 'tuzak') || (L.length === 1 && (L[0].w || 1) * (L[0].h || 1) <= 4 ? L[0] : null);
         if (m) {
-          const bit = ev => { window.removeEventListener('pointerup', bit); if (Math.hypot(ev.clientX - bas[0], ev.clientY - bas[1]) > 5) return; k._isId = m.id; hxPanelAc(k, 'is', isPanelHTML(m)); const p = k.querySelector('.hx-panel'); if (p) p.hidden = false; };
+          const bit = ev => { window.removeEventListener('pointerup', bit); if (Math.hypot(ev.clientX - bas[0], ev.clientY - bas[1]) > 5) return; k._isId = m.id; hxPanelYaz(k, 'is', isPanelHTML(m)); };
           window.addEventListener('pointerup', bit);
         }
       }
@@ -480,3 +480,83 @@ document.addEventListener('click', e => {
   const k = b.closest('.hr-alan'); if (k) hxPanelKapat(k);
   dmKaydet(); ciz(); if (typeof hrDmYenile === 'function') hrDmYenile();
 });
+
+/* ---------- ızgara oturtma: resimde kare olan haritada birkaç kareyi kutuya al, kare sayısını yaz */
+const IZ = { kutu: null };
+if (typeof haritaDmHTML === 'function') {
+  const _hz = haritaDmHTML;
+  haritaDmHTML = function () {
+    return _hz.apply(this, arguments).replace(/(<label>Kare \(px\))/, '<button type="button" class="dugme ana" data-izo="basla" title="Resimdeki kareleri kullanarak ızgarayı otomatik oturtun">📐 Izgarayı oturt</button> $1');
+  };
+}
+function izBasla() {
+  dm.masaPop = ''; if (dm.sekme !== 'masa' && dm.sekme !== 'harita') dm.sekme = 'masa'; ciz();
+  const k = HR.dmKok; if (!k) return;
+  const H = hrDm(); if (!H.resimId) { alert('Önce bir harita resmi yükleyin.'); return; }
+  H.izgara = true; dmKaydet(); hrDmYenile();
+  k._izOt = true; k._mod = ''; k._alt = ''; hxCiz(k); k.classList.add('iz-boya');
+  hxPanelYaz(k, 'izo', izPanelHTML(null));
+}
+function izPanelHTML(b) {
+  const H = hrDm();
+  return `<div class="hx-p-bas"><b>📐 Izgarayı oturt</b><button type="button" data-izo="bitir" title="Kapat">×</button></div>
+    ${b ? `<p class="hx-p-not">Kutunun içinde kaç kare var?</p>
+      <div class="hx-p-sat"><label>Yatay <input type="number" min="1" max="60" value="${b.nx}" data-izo-n="x" style="width:60px"></label><label>Dikey <input type="number" min="1" max="60" value="${b.ny}" data-izo-n="y" style="width:60px"></label><button type="button" class="dugme ana" data-izo="uygula">✓ Uygula</button></div>`
+    : `<ol class="hx-p-not iz-adim"><li>Haritayı yakınlaştırın (tekerlek ya da +).</li><li>Resimdeki <b>bir karenin köşesinden</b> başlayıp birkaç kare ötedeki (ör. 3×3 ya da 5×5) <b>karşı köşeye</b> sürükleyin. Ne kadar çok kare alırsanız o kadar hassas olur.</li><li>Kutudaki kare sayısını yazıp Uygula'ya basın.</li></ol>`}
+    <div class="hx-p-sat iz-ince"><span>İnce ayar:</span>
+      <button type="button" class="dugme kucuk" data-izo-k="ox:-1" title="Izgarayı 1 px sola">←</button><button type="button" class="dugme kucuk" data-izo-k="ox:1" title="1 px sağa">→</button>
+      <button type="button" class="dugme kucuk" data-izo-k="oy:-1" title="1 px yukarı">↑</button><button type="button" class="dugme kucuk" data-izo-k="oy:1" title="1 px aşağı">↓</button>
+      <button type="button" class="dugme kucuk" data-izo-k="hucre:-0.25" title="Kareyi küçült">−</button><button type="button" class="dugme kucuk" data-izo-k="hucre:0.25" title="Kareyi büyüt">＋</button>
+      <small data-izo-bilgi>Kare ${(+H.hucre || 50).toFixed(2)} px · X ${(+H.ox || 0).toFixed(1)} · Y ${(+H.oy || 0).toFixed(1)}</small></div>
+    <div class="hx-p-sat"><button type="button" class="dugme" data-izo="bitir">Bitti</button></div>`;
+}
+function izUygula(b) {
+  const H = hrDm();
+  const hx = b.w / b.nx, hy = b.h / b.ny; const h = Math.max(10, Math.round(((hx + hy) / 2) * 100) / 100);
+  const md = (v, m) => ((v % m) + m) % m;
+  H.hucre = h; H.ox = Math.round(md(b.x, h) * 100) / 100; H.oy = Math.round(md(b.y, h) * 100) / 100; H.izgara = true;
+  if (H.ox > h / 2) H.ox -= h; if (H.oy > h / 2) H.oy -= h;
+  kayitEkle({ kim: 'DM', ne: '📐 Izgara oturtuldu', detay: `kare ${h} px`, toplam: '📐' });
+  dmKaydet(); hrDmYenile();
+}
+if (typeof hxBas === 'function') {
+  const _bz = hxBas;
+  hxBas = function (k, e) {
+    if (!k._izOt || !k._d || !k._g || (e.pointerType === 'mouse' && e.button !== 0) || (e.target.closest && e.target.closest('.hx-arac, .hx-panel, .hr-zoom'))) return _bz.apply(this, arguments);
+    e.preventDefault();
+    const [ax, ay] = hrSahneNokta(k, e); let bx = ax, by = ay;
+    const on = document.createElement('div'); on.className = 'iz-kutu'; k.querySelector('.hr-jetonlar').appendChild(on);
+    const ciz = () => Object.assign(on.style, { left: Math.min(ax, bx) + 'px', top: Math.min(ay, by) + 'px', width: Math.abs(bx - ax) + 'px', height: Math.abs(by - ay) + 'px' });
+    ciz();
+    const hr = ev => { [bx, by] = hrSahneNokta(k, ev); ciz(); };
+    const son = () => {
+      window.removeEventListener('pointermove', hr); window.removeEventListener('pointerup', son); window.removeEventListener('pointercancel', son);
+      const w = Math.abs(bx - ax), h = Math.abs(by - ay);
+      if (w < 8 || h < 8) { on.remove(); return; }
+      const g = +hrDm().hucre || 50;
+      IZ.kutu = { x: Math.min(ax, bx), y: Math.min(ay, by), w, h, nx: Math.max(1, Math.round(w / g)), ny: Math.max(1, Math.round(h / g)) };
+      setTimeout(() => on.remove(), 1200);
+      hxPanelYaz(k, 'izo', izPanelHTML(IZ.kutu));
+      const i = k.querySelector('[data-izo-n="x"]'); if (i) { i.focus(); i.select(); }
+    };
+    window.addEventListener('pointermove', hr); window.addEventListener('pointerup', son); window.addEventListener('pointercancel', son);
+    return true;
+  };
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-izo], [data-izo-k]'); if (!b) return;
+  const k = HR.dmKok; const H = hrDm();
+  if (b.dataset.izoK) {
+    const [a, v] = b.dataset.izoK.split(':'); H[a] = Math.round(((+H[a] || (a === 'hucre' ? 50 : 0)) + +v) * 100) / 100; if (a === 'hucre') H.hucre = Math.max(10, H.hucre);
+    dmKaydet(); hrDmYenile(); const s = k && k.querySelector('[data-izo-bilgi]'); if (s) s.textContent = `Kare ${(+H.hucre).toFixed(2)} px · X ${(+H.ox || 0).toFixed(1)} · Y ${(+H.oy || 0).toFixed(1)}`; return;
+  }
+  const a = b.dataset.izo;
+  if (a === 'basla') { izBasla(); return; }
+  if (!k) return;
+  if (a === 'uygula' && IZ.kutu) {
+    IZ.kutu.nx = Math.max(1, +k.querySelector('[data-izo-n="x"]').value || 1); IZ.kutu.ny = Math.max(1, +k.querySelector('[data-izo-n="y"]').value || 1);
+    izUygula(IZ.kutu); IZ.kutu = null; hxPanelYaz(k, 'izo', izPanelHTML(null)); return;
+  }
+  if (a === 'bitir') { k._izOt = false; k.classList.remove('iz-boya'); IZ.kutu = null; hxPanelKapat(k); ciz(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches && e.target.matches('[data-izo-n]')) { e.preventDefault(); const b = document.querySelector('[data-izo="uygula"]'); if (b) b.click(); } });

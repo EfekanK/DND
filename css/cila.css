@@ -559,3 +559,61 @@ html.koyu .sh-yonet { border-color: var(--t-kenar); }
 .df-oynot-n { padding: 6px 8px; margin: 4px 0; border-radius: 8px; background: rgba(255,255,255,.04); font-size: 13px; display: grid; gap: 4px; }
 .df-oynot-n button { justify-self: start; }
 }
+@media screen {
+.iz-kutu { position: absolute; border: 2px solid #ffd54f; background: rgba(255,213,79,.15); box-shadow: 0 0 0 9999px rgba(0,0,0,.18); pointer-events: none; z-index: 6; }
+.hr-alan.iz-boya .hr-sahne, .hr-alan.iz-boya .hr-jeton { cursor: crosshair; }
+.iz-adim { padding-left: 18px; margin: 4px 0; } .iz-adim li { margin: 3px 0; }
+.iz-ince { gap: 4px; align-items: center; } .iz-ince small { width: 100%; opacity: .75; }
+.hx-panel[data-tur="izo"] { width: 330px; }
+}
+
+/* ================= GÖRSEL ZAR ATIŞI ================= */
+@media screen {
+#zg-tepsi { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 2500; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; opacity: 0; transition: opacity .3s; max-width: 96vw; }
+#zg-tepsi.gorunur { opacity: 1; }
+#zg-tepsi .zg-kart, #zg-tepsi .zg-arac button { pointer-events: auto; }
+.zg-kart { background: linear-gradient(160deg, rgba(34,26,18,.97), rgba(18,14,10,.97)); border: 1px solid #8b6a2f; border-radius: 14px; box-shadow: 0 10px 34px rgba(0,0,0,.55); color: #f3e6c8; padding: 10px 14px 12px; min-width: 230px; max-width: 560px; cursor: pointer; animation: zgGel .28s ease-out; }
+@keyframes zgGel { from { transform: translateY(24px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
+.zg-bas { display: flex; gap: 8px; align-items: baseline; font-size: 13px; margin-bottom: 6px; }
+.zg-bas b { color: #ffd54f; } .zg-bas span { opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.zg-zarlar { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.zg-zar { display: inline-flex; flex-direction: column; align-items: center; width: 54px; animation: zgYuvar .62s cubic-bezier(.2,.8,.3,1.25) both; animation-delay: calc(var(--i, 0) * 45ms); }
+.zg-kart.buyuk .zg-zar { width: 64px; }
+.zg-zar svg { width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 3px 3px rgba(0,0,0,.5)); }
+.zg-zar svg polygon, .zg-zar svg rect, .zg-zar svg circle { fill: #8e1c1c; stroke: #f1c76b; stroke-width: 2.2; stroke-linejoin: round; }
+.zg-zar svg .ic { fill: none; stroke: rgba(241,199,107,.45); stroke-width: 1.2; }
+.zg-zar svg text { fill: #fff6e2; font-weight: 800; font-family: Georgia, 'Times New Roman', serif; text-anchor: middle; dominant-baseline: middle; }
+.zg-zar small { font-size: 10px; opacity: .6; margin-top: -2px; }
+.zg-zar.dus { opacity: .35; filter: grayscale(.7); }
+.zg-zar.durdu svg { animation: zgDur .25s ease-out; }
+@keyframes zgYuvar { 0% { transform: translate(-40px, -70px) rotate(-260deg) scale(.5); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes zgDur { 50% { transform: scale(1.14); } }
+.zg-kart.uzak { min-width: 200px; max-width: 360px; padding: 7px 10px 8px; }
+.zg-kart.uzak .zg-zar { width: 36px; }
+.zg-kart.uzak .zg-zar svg polygon, .zg-kart.uzak .zg-zar svg rect, .zg-kart.uzak .zg-zar svg circle { fill: #1e4a6e; stroke: #9fd3ff; }
+.zg-kart.eski .zg-zar, .zg-kart.eski { animation: none; }
+.zg-uzaklar { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.zg-fazla { align-self: center; font-weight: 700; opacity: .8; }
+.zg-dokum { margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(241,199,107,.25); text-align: center; }
+.zg-d-sat { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 4px; font-size: 15px; line-height: 1.5; }
+.zg-d-sat i { font-style: normal; font-weight: 700; }
+.zg-d-sat i.en { color: #8ef08e; } .zg-d-sat i.bir { color: #ff8a80; } .zg-d-sat i.mod { color: #ffd54f; }
+.zg-d-sat u { text-decoration: none; opacity: .55; }
+.zg-d-sat b { font-size: 18px; color: #fff; margin-left: 2px; }
+.zg-d-sat s { opacity: .45; }
+.zg-dokum small { display: block; opacity: .6; font-size: 11.5px; }
+.zg-kart.uzak .zg-d-sat { font-size: 12.5px; } .zg-kart.uzak .zg-d-sat b { font-size: 14px; }
+.zg-toplam { display: flex; justify-content: center; align-items: baseline; gap: 10px; margin-top: 4px; }
+.zg-toplam b { font-size: 34px; font-family: Georgia, serif; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.6); animation: zgGel .3s .6s both; }
+.zg-kart.uzak .zg-toplam b { font-size: 22px; }
+.zg-toplam em { font-style: normal; font-weight: 800; letter-spacing: .06em; animation: zgGel .3s .6s both; }
+.zg-kart.k20 { border-color: #8ef08e; box-shadow: 0 0 0 2px rgba(142,240,142,.35), 0 0 30px rgba(142,240,142,.35), 0 10px 34px rgba(0,0,0,.55); }
+.zg-kart.k20 em { color: #8ef08e; }
+.zg-kart.k1 { border-color: #ff6b5e; box-shadow: 0 0 0 2px rgba(255,107,94,.35), 0 10px 34px rgba(0,0,0,.55); }
+.zg-kart.k1 em { color: #ff8a80; }
+.zg-arac { display: flex; gap: 6px; }
+.zg-arac button { background: rgba(20,16,10,.85); color: #f3e6c8; border: 1px solid #5a4a30; border-radius: 999px; width: 28px; height: 28px; cursor: pointer; font-size: 14px; }
+@media (prefers-reduced-motion: reduce) { .zg-zar, .zg-kart, .zg-toplam b, .zg-toplam em, .zg-zar.durdu svg { animation: none !important; } }
+@media (max-width: 560px) { #zg-tepsi { bottom: 8px; } .zg-kart.buyuk .zg-zar { width: 46px; } .zg-zar { width: 40px; } }
+}
+@media screen { .zg-kendiler { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: flex-end; } }
