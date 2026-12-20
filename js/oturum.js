@@ -216,3 +216,223 @@ document.addEventListener('click', e => {
   if ((dm.defter || []).some(x => x.ad === ad)) return;
   if (confirm(`Oturum ${O.no} kapanıyor. Önce bu oturumun özeti Kampanya defterine yazılsın mı?`)) { const x = dfYeni('not', ad, ozMetin()); x.guncel = Date.now(); }
 }, true);
+
+/* ---------- oyunculara not / görsel göster (el notu) */
+const EL = { baslik: '', metin: '', v: '', kime: '' };
+function elCevrimici() { return typeof ES !== 'undefined' && ES.dmMi && ES.durum === 'acik' && ES.baglantilar && [...ES.baglantilar.values()].some(b => b.conn && b.conn.open); }
+function elGonder(x) {
+  if (!elCevrimici()) { alert('Çevrimiçi oturum açık değil ya da bağlı oyuncu yok. Önce "🌐 Çevrimiçi oturum" ile oyuncuları bağlayın.'); return false; }
+  let g = '';
+  if (x.v) g = hxPaylas(x.v); else if (x.gid && grAl(x.gid)) { g = x.gid; hxPaylas(grAl(x.gid)); }
+  const m = { t: 'elden', id: x.id || 'e' + Date.now().toString(36), baslik: x.baslik || '', metin: x.metin || '', g };
+  let n = 0; ES.baglantilar.forEach(b => { if (!x.kime || b.esId === x.kime) { esGonder(b.conn, m); n++; } });
+  const kime = x.kime ? ((dm.karakterler.find(k => k.ch.esId === x.kime) || { ch: {} }).ch.ad || 'oyuncu') : 'herkes';
+  kayitEkle({ kim: 'DM', ne: `📺 Oyunculara gösterdi: ${x.baslik || (g ? 'görsel' : 'not')}`, detay: `${kime}${g ? ' · görselli' : ''}`, toplam: '📺' });
+  dmKaydet(); ciz(); return n;
+}
+function elKutuHTML() {
+  const sec = dm.karakterler.filter(k => k.ch.esId);
+  return `<section class="ar-kutu el-dm">
+    <h2>📺 Oyunculara göster</h2>
+    <p class="bilgi">Mektup, harita parçası, NPC portresi, bulmaca… Oyuncuların ekranında büyük bir pencerede açılır ve "Bildiklerimiz"e eklenir.</p>
+    <input type="text" data-el="baslik" value="${esc(EL.baslik)}" placeholder="Başlık (ör. Mühürlü mektup)" style="width:100%">
+    <textarea data-el="metin" rows="4" placeholder="Oyuncuların okuyacağı metin (isteğe bağlı)" style="width:100%;margin-top:6px">${esc(EL.metin)}</textarea>
+    <div class="ar-satir el-gorsel">${EL.v ? `<img src="${EL.v}" alt=""><button type="button" class="dugme kucuk" data-el-eylem="gorselSil">Görseli kaldır</button>` : '<button type="button" class="dugme" data-el-eylem="gorsel">🖼 Görsel seç</button>'}</div>
+    <div class="ar-satir"><label>Kime: <select data-el="kime"><option value="">Herkes</option>${sec.map(k => `<option value="${esc(k.ch.esId)}"${EL.kime === k.ch.esId ? ' selected' : ''}>${esc(k.ch.ad)}</option>`).join('')}</select></label>
+      <button type="button" class="dugme ana" data-el-eylem="gonder">📺 Göster</button><button type="button" class="dugme" data-el-eylem="temizle">Temizle</button></div>
+    ${elCevrimici() ? '' : '<p class="bilgi">⚠ Göstermek için çevrimiçi oturumun açık ve oyuncuların bağlı olması gerekir.</p>'}
+  </section>`;
+}
+if (typeof araclarHTML === 'function') {
+  const _ah2 = araclarHTML;
+  araclarHTML = function () { const h = _ah2.apply(this, arguments); const i = h.indexOf('<section class="ar-kutu ar-gunluk">'); return i < 0 ? h + elKutuHTML() : h.slice(0, i) + elKutuHTML() + h.slice(i); };
+}
+document.addEventListener('input', e => { const t = e.target; if (t.matches && t.matches('[data-el]')) EL[t.dataset.el] = t.value; });
+document.addEventListener('change', e => { const t = e.target; if (t.matches && t.matches('[data-el]')) EL[t.dataset.el] = t.value; });
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-el-eylem]'); if (!b) return;
+  const a = b.dataset.elEylem;
+  if (a === 'gorsel') { grSec(1100, false).then(v => { if (v) { EL.v = v; ciz(); } }); return; }
+  if (a === 'gorselSil') { EL.v = ''; ciz(); return; }
+  if (a === 'temizle') { EL.baslik = ''; EL.metin = ''; EL.v = ''; ciz(); return; }
+  if (a === 'gonder') { if (!EL.baslik.trim() && !EL.metin.trim() && !EL.v) { alert('Başlık, metin ya da görselden en az birini girin.'); return; } elGonder({ baslik: EL.baslik.trim(), metin: EL.metin.trim(), v: EL.v, kime: EL.kime }); }
+});
+/* Kampanya defteri kaydından tek tıkla göster */
+if (typeof defterHTML === 'function') {
+  const _dh = defterHTML;
+  defterHTML = function () {
+    const h = _dh.apply(this, arguments);
+    const sec = dfBul((dm.defterGorunum || {}).sec); if (!sec) return h;
+    const isaret = '<label class="df-etiket">DM notu (gizli)</label>';
+    return h.replace(isaret, `<div class="df-el"><button type="button" class="dugme kucuk" data-el-df="${sec.id}" title="Bu kaydın görselini ve oyuncuların bildiği metni oyuncuların ekranında açar">📺 Oyunculara göster</button><small>Görsel ve "oyuncuların bildiği" metin gösterilir (DM notu gösterilmez).</small></div>` + isaret);
+  };
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-el-df]'); if (!b) return;
+  const x = dfBul(b.dataset.elDf); if (!x) return;
+  if (!x.gorsel && !(x.acik || '').trim() && !confirm('Bu kaydın görseli ve "oyuncuların bildiği" metni yok; oyuncular yalnızca başlığı görecek. Gösterilsin mi?')) return;
+  elGonder({ id: 'df' + x.id, baslik: x.ad, metin: (x.acik || '').trim(), gid: x.gorsel || '' });
+});
+
+/* ---------- savaş dışı NPC jetonları: defterden, NPC üreticiden ya da Jetonlar penceresinden haritaya koy */
+function npcJetonKoy(ad) {
+  ad = String(ad || '').trim().slice(0, 60); if (!ad) return false;
+  const H = hrDm(); H.npcJeton = H.npcJeton || [];
+  if (hrDmJetonlar().some(j => j.ad === ad)) { alert(`"${ad}" adlı bir jeton zaten haritada.`); return false; }
+  H.npcJeton.push({ ad });
+  kayitEkle({ kim: 'DM', ne: `🧍 ${ad} haritaya kondu`, detay: 'NPC jetonu (savaşa girmez)', toplam: '🧍' });
+  hrDmJetonlar(); dmKaydet(); ciz(); if (typeof hrDmYenile === 'function') hrDmYenile();
+  return true;
+}
+function npcJetonKaldir(ad) {
+  const H = hrDm(); H.npcJeton = (H.npcJeton || []).filter(n => n.ad !== ad); delete H.konum[ad]; if (H.gizli) delete H.gizli[ad];
+  dmKaydet(); ciz(); if (typeof hrDmYenile === 'function') hrDmYenile();
+}
+/* NPC inisiyatife girince ikinci jeton çıkmasın: listeden düşür */
+{
+  const _dk = dmKaydet;
+  dmKaydet = function () { try { const H = dm.harita; if (H && H.npcJeton && H.npcJeton.length && dm.ini && dm.ini.liste.length) H.npcJeton = H.npcJeton.filter(n => !dm.ini.liste.some(x => x.ad === n.ad)); } catch (e) { /* yok */ } return _dk.apply(this, arguments); };
+}
+if (typeof hxGorselDugme === 'function') {
+  const _gd2 = hxGorselDugme;
+  hxGorselDugme = function (j) { const h = _gd2.apply(this, arguments); return j && j.npc ? h + `<button type="button" class="dugme kucuk" data-npcj-sil="${esc(j.ad)}" title="NPC jetonunu haritadan kaldır">✕</button>` : h; };
+}
+document.addEventListener('click', e => {
+  const s = e.target.closest && e.target.closest('[data-npcj-sil]'); if (s) { npcJetonKaldir(s.dataset.npcjSil); return; }
+  const b = e.target.closest && e.target.closest('[data-npcj]'); if (!b) return;
+  if (b.dataset.npcj === 'yeni') { const i = document.querySelector('[data-npcj-ad]'); const v = i && i.value.trim(); if (!v) { if (i) i.focus(); return; } if (npcJetonKoy(v)) i.value = ''; return; }
+  if (b.dataset.npcj === 'df') { const x = dfBul(b.dataset.id); if (x) npcJetonKoy(x.ad); return; }
+  if (b.dataset.npcj === 'uretici') { const n = dm.araclar && dm.araclar.npc; if (!n) return; if (typeof dfYeni === 'function' && !dfAdBul(n.ad)) { const x = dfYeni('npc', n.ad, `${n.yas} ${n.irk} ${n.cins}, ${n.meslek}.\nGörünüş: ${n.gorunus}\nKişilik: ${n.kisilik}; ${n.konusma}\nİsteği: ${n.istek}\nSırrı: ${n.sir}\nTavrı: ${n.tavir}`); x.acik = `${n.yas} ${n.irk} ${n.meslek}`; } npcJetonKoy(n.ad); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches && e.target.matches('[data-npcj-ad]')) { e.preventDefault(); const b = document.querySelector('[data-npcj="yeni"]'); if (b) b.click(); } });
+/* düğmeler: defter NPC kaydı, NPC üretici, Jetonlar penceresi */
+if (typeof defterHTML === 'function') {
+  const _dh2 = defterHTML;
+  defterHTML = function () {
+    const h = _dh2.apply(this, arguments); const sec = dfBul((dm.defterGorunum || {}).sec); if (!sec || sec.tur !== 'npc') return h;
+    const var_ = hrDmJetonlar().some(j => j.ad === sec.ad);
+    return h.replace('<div class="df-el">', `<div class="df-el"><button type="button" class="dugme kucuk${var_ ? '' : ' ana'}" data-npcj="df" data-id="${sec.id}"${var_ ? ' disabled' : ''} title="Bu NPC'yi savaş haritasına jeton olarak koyar (görseli jetonda görünür)">🧍 ${var_ ? 'Haritada' : 'Haritaya koy'}</button>`);
+  };
+}
+if (typeof araclarHTML === 'function') {
+  const _ah3 = araclarHTML;
+  araclarHTML = function () { return _ah3.apply(this, arguments).replace('<button class="dugme kucuk" data-arac="npcDefter">', '<button class="dugme kucuk" data-npcj="uretici" title="NPC\'yi deftere kaydeder ve savaş haritasına jeton olarak koyar">🧍 Haritaya koy</button> <button class="dugme kucuk" data-arac="npcDefter">'); };
+}
+if (typeof haritaDmHTML === 'function') {
+  const _hh2 = haritaDmHTML;
+  haritaDmHTML = function () {
+    const h = _hh2.apply(this, arguments);
+    const npcler = (dm.defter || []).filter(x => x.tur === 'npc');
+    const kutu = `<div class="npcj-ekle"><b>🧍 NPC jetonu koy</b> <small>(savaşa girmez; inisiyatife eklerseniz savaş jetonu olur)</small><div class="ar-satir"><input type="text" data-npcj-ad list="npcj-liste" placeholder="NPC adı (ör. Muhtar Faruk)"><datalist id="npcj-liste">${npcler.map(x => `<option value="${esc(x.ad)}">`).join('')}</datalist><button type="button" class="dugme kucuk ana" data-npcj="yeni">＋ Koy</button></div></div>`;
+    return h.replace('<p class="es-not">Jetonu sürükleyin', kutu + '<p class="es-not">Jetonu sürükleyin');
+  };
+}
+
+/* ---------- haritada geri al (Ctrl+Z) */
+const GA_ALAN = ['konum', 'cizimler', 'esyalar', 'duvarlar', 'isaretler', 'gizli', 'sisA', 'boyEk', 'jetonIsik', 'npcJeton', 'alanlar', 'odaEtiket'];
+const GA = { yigin: [], son: null, sahne: undefined, zaman: 0, geri: false };
+function gaAnlik() { const H = dm.harita || {}; return JSON.stringify(GA_ALAN.map(k => H[k] === undefined ? null : H[k])); }
+{
+  const _dk2 = dmKaydet;
+  dmKaydet = function () {
+    try {
+      if (DM_OKUNDU && !(typeof SH !== 'undefined' && SH.icinde)) {
+        const simdi = gaAnlik();
+        if (GA.sahne !== dm.sahneAktif || GA.son === null) { if (GA.sahne !== dm.sahneAktif) GA.yigin = []; GA.sahne = dm.sahneAktif; }
+        else if (simdi !== GA.son && !GA.geri) { if (Date.now() - GA.zaman > 700 || !GA.yigin.length) { GA.yigin.push(GA.son); if (GA.yigin.length > 40) GA.yigin.shift(); } GA.zaman = Date.now(); }
+        GA.son = simdi;
+      }
+    } catch (e) { /* yok */ }
+    return _dk2.apply(this, arguments);
+  };
+}
+function gaGeriAl() {
+  if (!GA.yigin.length || GA.sahne !== dm.sahneAktif) { gaBilgi('Geri alınacak harita değişikliği yok.'); return; }
+  const s = JSON.parse(GA.yigin.pop()); const H = hrDm();
+  GA_ALAN.forEach((k, i) => { if (s[i] === null) delete H[k]; else H[k] = s[i]; });
+  hrDm(); H.duvarSurum = (H.duvarSurum || 0) + 1; if (typeof HS !== 'undefined') HS.gorA = '';
+  GA.geri = true; try { dmKaydet(); } finally { GA.geri = false; }
+  GA.son = gaAnlik(); GA.zaman = 0; ciz(); if (typeof hrDmYenile === 'function') hrDmYenile();
+  gaBilgi(`↶ Geri alındı${GA.yigin.length ? ` (${GA.yigin.length} adım daha var)` : ''}`);
+}
+function gaBilgi(m) {
+  const k = HR.dmKok; const o = k && k.querySelector('.hr-olcu'); if (!o) return;
+  o.hidden = false; o.classList.remove('asim'); o.style.left = '8px'; o.style.top = '8px'; o.textContent = m;
+  clearTimeout(gaBilgi.z); gaBilgi.z = setTimeout(() => { o.hidden = true; }, 2200);
+}
+document.addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || (e.key !== 'z' && e.key !== 'Z')) return;
+  if (dm.sekme !== 'masa' && dm.sekme !== 'harita') return;
+  const t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+  if (!document.getElementById('modal').hidden) return;
+  e.preventDefault(); gaGeriAl();
+});
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-ga]')) gaGeriAl(); });
+if (typeof masaOrtaHTML === 'function') {
+  const _mo = masaOrtaHTML;
+  masaOrtaHTML = function () { return _mo.apply(this, arguments).replace('<span class="masa-cbos"></span>', '<span class="masa-cbos"></span><button type="button" class="masa-cd" data-ga title="Geri al (Ctrl+Z): haritadaki son değişiklik — jeton taşıma, çizim, eşya, duvar, sis…" aria-label="Geri al">↶</button>'); };
+}
+
+/* ---------- çoklu jeton seçimi: Shift+tık ya da Shift+sürükle (kutu), sonra birini sürükleyince hepsi birlikte gider */
+function csSet(k) { return (k._cs = k._cs || new Set()); }
+function csBoya(k) { const S = csSet(k); const J = (k._d && k._d.jetonlar) || []; k.querySelectorAll('.hr-jetonlar .hr-jeton').forEach(el => { const j = J[+el.dataset.i]; el.classList.toggle('cs-secili', !!(j && S.has(j.ad))); }); csSerit(k); }
+function csSerit(k) {
+  const S = csSet(k); let s = k.querySelector('.cs-serit');
+  if (!S.size) { if (s) s.remove(); return; }
+  if (!s) { k.insertAdjacentHTML('beforeend', '<div class="cs-serit"></div>'); s = k.querySelector('.cs-serit'); }
+  s.innerHTML = `<b>${S.size}</b> jeton seçili · birini sürükleyin, hepsi birlikte taşınır <button type="button" data-cs="bitir" title="Seçimi kaldır (Esc)">✕</button>`;
+}
+if (typeof hrJetonCiz === 'function') { const _jc2 = hrJetonCiz; hrJetonCiz = function (k) { const r = _jc2.apply(this, arguments); try { if (k._cs && k._cs.size) csBoya(k); } catch (e) { /* yok */ } return r; }; }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-cs="bitir"]'); if (!b) return; const k = b.closest('.hr-alan'); if (k) { csSet(k).clear(); csBoya(k); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && HR.dmKok && HR.dmKok._cs && HR.dmKok._cs.size) { HR.dmKok._cs.clear(); csBoya(HR.dmKok); } });
+if (typeof hxBas === 'function') {
+  const _bs = hxBas;
+  hxBas = function (k, e) {
+    if (!hxDmMi(k) || (k._mod || '') !== '' || (typeof HR !== 'undefined' && (HR.sablon || HR.arac)) || !k._d || !k._g || (e.pointerType === 'mouse' && e.button !== 0)) return _bs.apply(this, arguments);
+    if (e.target.closest && e.target.closest('.hx-arac, .hx-panel, .hv-rozet, .hr-zoom, .hr-esya-arac, .cs-serit')) return _bs.apply(this, arguments);
+    const S = csSet(k); const d = k._d; const el = e.target.closest && e.target.closest('.hr-jetonlar .hr-jeton'); const j = el && d.jetonlar[+el.dataset.i];
+    const h = Math.max(10, +d.hucre || 50), ox = +d.ox || 0, oy = +d.oy || 0;
+    if (e.shiftKey && j) { e.preventDefault(); if (S.has(j.ad)) S.delete(j.ad); else S.add(j.ad); csBoya(k); return true; }
+    if (e.shiftKey && !j) {
+      e.preventDefault();
+      const [ax, ay] = hrSahneNokta(k, e); const on = document.createElement('div'); on.className = 'cs-kutu'; k.querySelector('.hr-jetonlar').appendChild(on);
+      let bx = ax, by = ay;
+      const ciz = () => Object.assign(on.style, { left: Math.min(ax, bx) + 'px', top: Math.min(ay, by) + 'px', width: Math.abs(bx - ax) + 'px', height: Math.abs(by - ay) + 'px' });
+      ciz();
+      const hr = ev => { [bx, by] = hrSahneNokta(k, ev); ciz(); };
+      const son = () => {
+        window.removeEventListener('pointermove', hr); window.removeEventListener('pointerup', son); window.removeEventListener('pointercancel', son); on.remove();
+        const x0 = Math.min(ax, bx), x1 = Math.max(ax, bx), y0 = Math.min(ay, by), y1 = Math.max(ay, by);
+        d.jetonlar.forEach(t => { const b = t.boy || 1; const cx = ox + (t.x + b / 2) * h, cy = oy + (t.y + b / 2) * h; if (cx >= x0 && cx <= x1 && cy >= y0 && cy <= y1) S.add(t.ad); });
+        csBoya(k);
+      };
+      window.addEventListener('pointermove', hr); window.addEventListener('pointerup', son); window.addEventListener('pointercancel', son);
+      return true;
+    }
+    if (!j || S.size < 2 || !S.has(j.ad)) { if (!j && S.size && !e.shiftKey) { S.clear(); csBoya(k); } return _bs.apply(this, arguments); }
+    /* grup taşıma */
+    e.preventDefault();
+    const grup = d.jetonlar.filter(t => S.has(t.ad)); const els = new Map();
+    k.querySelectorAll('.hr-jetonlar .hr-jeton').forEach(x => { const t = d.jetonlar[+x.dataset.i]; if (t && S.has(t.ad)) els.set(t.ad, x); });
+    const [sx, sy] = hrSahneNokta(k, e); const [W, Hh] = hrSahneBoyut(d);
+    const maxX = Math.floor((W - ox) / h), maxY = Math.floor((Hh - oy) / h);
+    let dx = 0, dy = 0, oynadi = false; const bas = [e.clientX, e.clientY];
+    const hr = ev => {
+      if (!oynadi && Math.hypot(ev.clientX - bas[0], ev.clientY - bas[1]) < 4) return; oynadi = true; k._suruk = true;
+      const [px, py] = hrSahneNokta(k, ev); dx = Math.round((px - sx) / h); dy = Math.round((py - sy) / h);
+      dx = Math.max(dx, -Math.min(...grup.map(t => t.x))); dy = Math.max(dy, -Math.min(...grup.map(t => t.y)));
+      dx = Math.min(dx, Math.min(...grup.map(t => maxX - (t.boy || 1) - t.x))); dy = Math.min(dy, Math.min(...grup.map(t => maxY - (t.boy || 1) - t.y)));
+      grup.forEach(t => { const x = els.get(t.ad); if (x) { x.classList.add('suruk'); x.style.left = (ox + (t.x + dx) * h) + 'px'; x.style.top = (oy + (t.y + dy) * h) + 'px'; } });
+      const o = k.querySelector('.hr-olcu'); if (o) { const r = hrRect(k); o.hidden = false; o.classList.remove('asim'); o.textContent = `${grup.length} jeton · ${Math.max(Math.abs(dx), Math.abs(dy)) * 5} ft`; o.style.left = ((ev.clientX - r.left) / r.o + 16) + 'px'; o.style.top = ((ev.clientY - r.top) / r.o + 12) + 'px'; }
+    };
+    const son = () => {
+      window.removeEventListener('pointermove', hr); window.removeEventListener('pointerup', son); window.removeEventListener('pointercancel', son);
+      k._suruk = false; const o = k.querySelector('.hr-olcu'); if (o) o.hidden = true;
+      if (!oynadi) { S.delete(j.ad); csBoya(k); return; }
+      if (dx || dy) { const H = hrDm(); grup.forEach(t => { H.konum[t.ad] = [t.x + dx, t.y + dy]; t.x += dx; t.y += dy; }); dmKaydet(); if (typeof hrDmYenile === 'function') hrDmYenile(); }
+      hrJetonCiz(k);
+    };
+    window.addEventListener('pointermove', hr); window.addEventListener('pointerup', son); window.addEventListener('pointercancel', son);
+    return true;
+  };
+}

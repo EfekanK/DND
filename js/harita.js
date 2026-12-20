@@ -189,6 +189,7 @@ function hrDmJetonlar() {
   // yerleşmemiş jetonları sol üstten boş karelere diz (büyük yaratıklar birden çok kare kaplar)
   const dolu = new Set(); const kapla = (x, y, b) => { for (let i = 0; i < b; i++) for (let j = 0; j < b; j++) dolu.add((x + i) + ',' + (y + j)); };
   const bos = (x, y, b) => { for (let i = 0; i < b; i++) for (let j = 0; j < b; j++) if (dolu.has((x + i) + ',' + (y + j))) return false; return true; };
+  (H.npcJeton || []).forEach(n => { if (n && n.ad && !L.some(j => j.ad === n.ad)) L.push({ ad: n.ad, yad: '', resim: typeof hxDmResim === 'function' ? hxDmResim({ ad: n.ad }, null) : '', oyuncu: false, npc: true, esId: null, boy: 1, can: null, durumlar: n.durumlar || [] }); });
   L.forEach(j => { if (H.boyEk[j.ad]) j.boy = H.boyEk[j.ad]; });
   L.forEach(j => { const p = H.konum[j.ad]; if (p) kapla(p[0], p[1], j.boy || 1); });
   const [W] = hrSahneBoyut(H); const sutun = Math.max(6, Math.floor((W - (+H.ox || 0)) / Math.max(10, +H.hucre || 50)));

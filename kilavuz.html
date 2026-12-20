@@ -452,7 +452,9 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
     <li><b>Grup:</b> eylem çubuğunun başında diğer oyuncuların CP'si ve durumları.</li>
     <li><b>🗺 Harita:</b> DM paylaşınca sağ üstte mini harita çıkar; tıklayınca büyür. Kendi jetonunuzu (mavi halka) sürükleyin, canavar jetonuna tıklayıp hedef seçin. Esc ya da "▾ Küçült" ile köşeye döner.</li>
     <li><b>Masa kaydı:</b> zar panelinin en altında herkesin atışları.</li>
-    <li><b>📖 Bildiklerimiz:</b> DM'in paylaştığı yerler, kişiler, görevler ve notlar.</li>
+    <li><b>📖 Bildiklerimiz:</b> DM'in paylaştığı yerler, kişiler, görevler ve notlar. Üstteki <b>🔍 arama kutusuna</b> ad ya da bilgi yazarak süzün; <b>Hepsi / ⏳ Açık görevler / Yerler / Kişiler…</b> düğmeleriyle tek türü gösterin. DM'in size ekranda gösterdiği notlar ve görseller de burada <b>📺 DM'in gösterdikleri</b> altında saklanır.</li>
+    <li><b>📺 DM bir şey gösterince</b> (mektup, harita parçası, portre…) ekranınızda büyük bir pencere açılır; × ya da Esc ile kapatın, sonra Bildiklerimiz'den tekrar açabilirsiniz.</li>
+    <li><b>📏 Ölç:</b> haritanın sol çubuğundaki Ölç ile <b>Cetvel</b>i seçip iki kare arasını sürükleyin; mesafe ft olarak çıkar. Küre / küp / koni / çizgi düğmeleriyle bir alan şablonu koyup içine kimlerin girdiğini görebilirsiniz (koni ve çizgi jetonunuzdan başlar).</li>
   </ul>
 
   <h2>Neler kendiliğinden eşitlenir?</h2>
@@ -643,6 +645,34 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
   <h3>Fırsat saldırısı ve geri çekilme</h3>
   <p>Haritada bir oyuncu canavarın yanından uzaklaşınca kayda <b>"⚔ Fırsat saldırısı yap"</b> düğmesi düşer; basınca canavarın ilk yakın dövüş saldırısı atılır. Canavarınız geri çekilecekse önce <b class="d">↩ Geri çekil</b>'e basın.</p>
 
+  <h2>📏 Ölçüm, alan büyüleri ve alandan hasar</h2>
+  <ol>
+    <li>Sol araç çubuğunda <b class="d">📏 Ölç</b>'e basın. <b>Cetvel</b> seçiliyken haritada iki kare arasını sürükleyin: mesafe ft ve kare olarak, çapraz ağırlıklı "5-10-5" hesabıyla birlikte görünür.</li>
+    <li>Aynı menüde <b>Alan boyu</b>nu (ft) yazıp <b>Küre, Küp, Koni</b> ya da <b>Çizgi</b>'ye basın; fareyle şablonu gezdirip tıklayın. Koni ve çizgi, inisiyatifte <b>sıradaki</b> yaratığın jetonundan başlar ve fareye döner. Esc vazgeçer.</li>
+    <li>Tıklayınca <b>💥 hasar paneli</b> açılır: alandaki jetonlar işaretli gelir. Hasar zarını (ör. 8d6), türünü, kurtarma yeteneğini ve ZS'yi girin; "Başaranlar yarım hasar alır" işaretini seçin.</li>
+    <li><b class="d">🎲 Zarları at ve uygula</b>: hasar bir kez atılır; canavarların kurtarması otomatik atılır, çevrimiçi oyuncular kendi ekranında atar, çevrimdışı oyuncular için otomatik atılır. Her sonuç zar kaydına düşer. İsterseniz alan tur sonuna kadar haritada kalır.</li>
+  </ol>
+
+  <h2>Jetonda durum simgeleri ve taşınan ışık</h2>
+  <ul>
+    <li>Bir jetonun durumu (Zehirlenmiş 🤢, Yerde ⤵, Korkmuş 😱, Bilinçsiz 💤…) ve konsantrasyonu 🔮 jetonun altında küçük simgelerle görünür; oyuncular da görür. Üzerine gelince tam liste çıkar.</li>
+    <li><b class="d">👥 Jetonlar</b> penceresinde her jetonun yanındaki <b>🔦</b> düğmesi taşıdığı ışığı değiştirir: 🕯 mum (5 ft) → 🔥 meşale (40 ft) → 🏮 fener (60 ft) → yok. Savaş sisi açıksa ışık jetonla birlikte yürür, çevresini oyunculara açar.</li>
+  </ul>
+
+  <h2>Birden çok jetonu birlikte taşımak ve geri almak</h2>
+  <ul>
+    <li><b>Shift + tık</b> ile jetonları tek tek seçin ya da <b>Shift basılıyken boş alanda sürükleyerek</b> bir kutu çizin. Seçili jetonlar mavi çerçeveyle görünür.</li>
+    <li>Seçili jetonlardan birini sürükleyin: hepsi aynı mesafe kadar birlikte gider. Seçimi Esc, boş alana tıklama ya da alttaki ✕ kaldırır.</li>
+    <li>Yanlış bir şey mi yaptınız? <b>Ctrl+Z</b> (ya da üst çubuktaki <b class="d">↶</b>) haritadaki son değişikliği geri alır: jeton taşıma, çizim, eşya, duvar/kapı, işaret, sis. 40 adıma kadar geriye gidilir; sahne değişince geçmiş sıfırlanır.</li>
+  </ul>
+
+  <h2>Savaş dışı NPC jetonu koymak</h2>
+  <ul>
+    <li>Savaşa girmeyecek NPC'ler (muhtar, tüccar, han sahibi…) için inisiyatif gerekmez.</li>
+    <li><b class="d">👥 Jetonlar</b> penceresindeki <b>🧍 NPC jetonu koy</b> kutusuna adı yazıp <b class="d">＋ Koy</b>'a basın (defterdeki NPC adları öneri olarak çıkar). Ya da Kampanya defterindeki NPC kaydında, veya Araçlar'daki NPC üreticide <b class="d">🧍 Haritaya koy</b>'a basın.</li>
+    <li>Defterdeki NPC'nin görseli varsa jetonda görünür. Jeton diğerleri gibi sürüklenir, gizlenebilir; listedeki ✕ kaldırır. NPC'yi sonradan inisiyatife eklerseniz savaş jetonu olur.</li>
+  </ul>
+
   <h2>Harita</h2>
   <ol>
     <li><b class="d">🗺 Harita</b> penceresinden <b class="d">Harita resmi yükle</b> ile bir resim seçin ya da boş ızgarayı kullanın.</li>
@@ -749,13 +779,19 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
     <li>Zorluk aralığı (KD 0–4 … 17+) ve tür (bireysel / hazine istifi) seçip <b class="d">Üret</b>.</li>
     <li>Para, değerli taş/sanat eşyası ve büyülü eşyalar çıkar.</li>
     <li><b class="d">Gruba eşit böl</b> paraları oyuncuların kesesine ekler; eşyanın yanındaki <b class="d">Ver</b> seçili karaktere verir. Çevrimiçi oturumda oyuncuya bildirim gider.</li>
+    <li><b class="d">💰 Dağıt…</b> ya da <b class="d">✍ Elle dağıt</b> ganimet penceresini açar: parayı (pp, ao, eo, go, bo) yazın, <b>paylaşacak kişileri</b> işaretleyin (önizleme kimin ne alacağını gösterir), her eşya için <b>kime</b> gideceğini seçin, <b class="d">✓ Dağıt</b>. Para kesesine, eşya ekipmanına eklenir; günlüğe ve zar kaydına yazılır.</li>
+    <li>Rastgele zindanda hazineli odaların yanında <b class="d">💰</b> düğmesi çıkar: odanın parası ve eşyası bu pencereye hazır gelir.</li>
   </ol>
+  <h3>📺 Oyunculara göster</h3>
+  <p>Araçlar'daki <b>Oyunculara göster</b> kutusuna başlık, metin ve isterseniz görsel koyup <b class="d">📺 Göster</b>'e basın (Kime: Herkes ya da tek oyuncu). Oyuncuların ekranında el yazısı bir not gibi büyük açılır ve "Bildiklerimiz"de saklanır. Kampanya defterindeki bir kayıtta <b class="d">📺 Oyunculara göster</b> o kaydın görselini ve "oyuncuların bildiği" metnini gösterir; DM notu gitmez. Çevrimiçi oturum açık olmalıdır.</p>
   <h3>NPC üretici</h3>
   <p>Irk ve cinsiyet seçip (ya da rastgele) <b class="d">🎲 NPC</b>: ad, meslek, görünüş, kişilik, konuşma tarzı, istek, sır ve tavır. "10 isim" hızlı isim listesi, "🍺 Han adı" han adı üretir. "📖 Deftere kaydet" NPC'yi kampanya defterine ekler.</p>
-  <h3>Oturum günlüğü</h3>
+  <h3>Oturum günlüğü ve oturum özeti</h3>
+  <p><b class="d">📖 Oturum özetini deftere yaz</b> bu oturumda olanları toplar: gidilen sahneler, yenilen düşmanlar, yere düşen kahramanlar, alınan hasar, ganimet, akılda kalan zarlar (doğal 20 / 1), günlük notları ve açık görevler. Sonuç Kampanya defterine "Oturum N özeti" notu olarak yazılır; açıp düzenleyebilirsiniz. "+ Yeni oturum"a basınca özet yazılmadıysa önerilir.</p>
   <p>Notlarınızı tarih ve oturum numarasıyla kaydedin. Ganimet ve NPC'ler "Günlüğe ekle" ile, kritikler ve önemli olaylar "Zar kaydından özet" ile eklenir. "+ Yeni oturum" numarayı artırır, "⬇ .txt indir" günlüğü dosya olarak verir.</p>
 
   <h2>📖 Kampanya defteri</h2>
+  <p>Rastgele zindan üreticisinde ve haritadaki <b>🏰 Zindan odaları</b> panelinde oda notlarının üzerine tıklayıp kendi notunuzu yazabilir ya da değiştirebilirsiniz; kendiliğinden kaydedilir.</p>
   <p>Her kayda <b>🖼 Görsel ekle</b> ile resim koyabilirsiniz: NPC portresi, şehir, bölge haritası, eşya... Kayıt "Oyuncularla paylaş" işaretliyse görsel de oyunculara "📖 Bildiklerimiz" içinde gider.</p>
   <ul>
     <li>Kayıt türleri: yerler, NPC'ler, görevler (aktif / tamamlandı / başarısız / beklemede), fraksiyonlar, eşyalar ve notlar.</li>

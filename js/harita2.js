@@ -118,7 +118,7 @@ if (typeof haritaOyMesaj === 'function') {
   haritaOyMesaj = function (m) {
     if (m.t === 'gorsel') {
       if (m.id && grGecerli(m.veri)) {
-        GR.depo[String(m.id)] = m.veri; hrOyYenile();
+        GR.depo[String(m.id)] = m.veri; hrOyYenile(); if (ES.elAcik && ES.elAcik.g === String(m.id) && typeof esEldenGoster === 'function') esEldenGoster(ES.elAcik);
         if (typeof esDfListeYenile === 'function' && ES.panelDefter) esDfListeYenile();
       }
       return;
