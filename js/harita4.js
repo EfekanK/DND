@@ -471,7 +471,7 @@ function osKapat() { OS.ayar.acik = false; osDurdur(); if (OS.ctx) OS.ctx.suspen
 function osDenetle() {
   const t = OS.ayar.acik ? osIstenen() : 'kapali';
   if (t !== (OS.tur || 'kapali')) osBaslat(t);
-  document.querySelectorAll('.os-d').forEach(b => { const ist = osIstenen(); b.textContent = OS.ayar.acik && ist !== 'kapali' ? '🔊' : '🔇'; b.classList.toggle('bekliyor', !OS.ayar.acik && ist !== 'kapali'); b.title = ist === 'kapali' ? 'Ortam sesi: DM kapattı' : OS.ayar.acik ? `Ortam sesi: ${OS_TUR[ist].ad} (tıkla: sustur)` : `Ortam sesi: ${OS_TUR[ist].ad} (tıkla: aç)`; b.hidden = ist === 'kapali' && !OS.ayar.acik && typeof dm === 'undefined'; });
+  document.querySelectorAll('.os-d').forEach(b => { const ist = osIstenen(); b.textContent = OS.ayar.acik && ist !== 'kapali' ? '🔊' : '🔇'; b.classList.toggle('bekliyor', !OS.ayar.acik && ist !== 'kapali'); b.title = ist === 'kapali' ? 'Ortam sesi: DM kapattı' : OS.ayar.acik ? `Ortam sesi: ${OS_TUR[ist].ad} (tıkla: ses ayarı)` : `Ortam sesi: ${OS_TUR[ist].ad} (tıkla: aç)`; b.hidden = ist === 'kapali' && !OS.ayar.acik && typeof dm === 'undefined'; });
 }
 setInterval(() => { try { osDenetle(); } catch (e) { /* yok */ } }, 1000);
 /* oyunculara giden haritaya ses türü */
@@ -504,13 +504,29 @@ if (typeof hxZamanPanel === 'function') {
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-os],[data-os-tur]'); if (!b) return;
-  if (b.dataset.os === 'ac') { e.stopPropagation(); if (OS.ayar.acik) osKapat(); else osAc(); osDenetle(); return; }
+  if (b.dataset.os === 'ac') { e.stopPropagation(); if (!OS.ayar.acik) osAc(); osDenetle(); osPopAc(b); return; }
+  if (b.dataset.os === 'kapat') { e.stopPropagation(); osKapat(); osDenetle(); osPopKapat(); return; }
   if (b.dataset.osTur && typeof dm !== 'undefined') {
     const H = hrDm(); H.ses = b.dataset.osTur; dmKaydet(); if (H.ses !== 'kapali' && !OS.ayar.acik) osAc(); osDenetle(); hrDmYenile();
     const p = HR.dmKok && HR.dmKok.querySelector('.hx-panel'); if (p && !p.hidden && p.dataset.tur === 'zaman') p.innerHTML = hxZamanPanel();
   }
 }, true);
-document.addEventListener('input', e => { if (e.target.matches && e.target.matches('[data-os-seviye]')) { OS.ayar.seviye = +e.target.value; osSeviye(); osAyarKaydet(); } });
+document.addEventListener('input', e => { if (e.target.matches && e.target.matches('[data-os-seviye]')) { OS.ayar.seviye = +e.target.value; osSeviye(); osAyarKaydet(); document.querySelectorAll('[data-os-seviye]').forEach(i => { if (i !== e.target) i.value = OS.ayar.seviye; }); const y = document.querySelector('#os-pop .os-yuzde'); if (y) y.textContent = Math.round(OS.ayar.seviye * 100) + '%'; } });
+/* ses düğmesinin açılır ayarı: seviye kaydırıcısı ve kapat */
+function osPopKapat() { const p = document.getElementById('os-pop'); if (p) p.remove(); }
+function osPopAc(b) {
+  osPopKapat(); const p = document.createElement('div'); p.id = 'os-pop';
+  const ist = osIstenen();
+  p.innerHTML = `<div class="os-p-bas">🔊 Ortam sesi<small>${ist === 'kapali' ? 'DM şu an ses seçmedi' : esc(OS_TUR[ist].ad)}</small></div>`
+    + `<label class="os-p-sat"><span>🔈</span><input type="range" min="0" max="1" step="0.05" value="${OS.ayar.seviye}" data-os-seviye aria-label="Ses seviyesi"><span>🔊</span><b class="os-yuzde">${Math.round(OS.ayar.seviye * 100)}%</b></label>`
+    + '<button type="button" class="dugme kucuk" data-os="kapat">🔇 Sesi kapat</button><small class="os-p-not">Bu ayar yalnızca bu cihazda geçerli.</small>';
+  document.body.appendChild(p);
+  const r = b.getBoundingClientRect(); const w = p.offsetWidth;
+  p.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width / 2 - w / 2)) + 'px'; p.style.top = (r.bottom + 6) + 'px';
+}
+document.addEventListener('pointerdown', e => { const p = document.getElementById('os-pop'); if (p && !p.contains(e.target) && !(e.target.closest && e.target.closest('.os-d'))) osPopKapat(); }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') osPopKapat(); });
+addEventListener('scroll', () => osPopKapat(), true);
 
 /* oyuncu: sis açıkken harita (ve resmi) ilk açıldığında kendi jetonuna odaklan */
 if (typeof hrGuncelle === 'function') {
