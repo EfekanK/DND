@@ -64,12 +64,12 @@ function hsYaricap(H, j) {
 /* oyuncu jetonlarının şu an gördüğü kareler (görüş hattı + ışık kaynakları) */
 function hsGorusHesap(H) {
   const J = hrDmJetonlar().filter(j => j.oyuncu);
-  const isiklar = (H.esyalar || []).filter(x => HS_ISIK[x.t]);
+  const isiklar = (H.esyalar || []).filter(x => HS_ISIK[x.t]).map(x => ({ t: x.t, x: x.x, y: x.y, r: HS_ISIK[x.t] })).concat(typeof hsJetonIsiklar === 'function' ? hsJetonIsiklar(H) : []);
   const gk = (H.isaretler || []).filter(m => m.t === 'gkapi' && m.gizli).map(m => m.x + ',' + m.y).join(';');
-  const anahtar = [H.resimId, H.isikFt, H.duvarSurum || 0, H.zaman && H.zaman.dk, J.map(j => j.ad + ':' + j.x + ',' + j.y).join(';'), isiklar.map(x => x.t + x.x + ',' + x.y).join(';'), gk].join('|');
+  const anahtar = [H.resimId, H.isikFt, H.duvarSurum || 0, H.zaman && H.zaman.dk, J.map(j => j.ad + ':' + j.x + ',' + j.y).join(';'), isiklar.map(x => x.t + x.r + ':' + x.x + ',' + x.y).join(';'), gk].join('|');
   if (HS.gorA === anahtar && HS.gor) return HS.gor;
   const opak = hsOpak(H); const V = new Set();
-  const isikli = new Set(); isiklar.forEach(x => hsLOS(x.x, x.y, HS_ISIK[x.t], opak, isikli, hsKesici(H, x.x, x.y, HS_ISIK[x.t])));
+  const isikli = new Set(); isiklar.forEach(x => hsLOS(x.x, x.y, x.r, opak, isikli, hsKesici(H, x.x, x.y, x.r)));
   J.forEach(j => {
     const b = j.boy || 1;
     for (let a = 0; a < b; a++) for (let c = 0; c < b; c++) {

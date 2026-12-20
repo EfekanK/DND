@@ -605,10 +605,11 @@ document.addEventListener('change', e => { if (typeof dm !== 'undefined' && e.ta
 const HXG = {
   tasi: ['✋', 'Taşı', 'Jetonları sürükleyin, boş yeri sürükleyerek haritayı kaydırın.'],
   ciz: ['✏️', 'Çiz', 'Haritaya serbest çizin; oyuncular da çizebilir.'],
+  olc: ['📏', 'Ölç', 'Mesafe ölçün ya da büyü alanı şablonu koyun.'],
   koy: ['📦', 'Yerleştir', 'Sandık, çadır gibi eşyalar ve işaretler koyun.'],
   gor: ['👁', 'Görüş', 'Savaş sisi, duvar ve kapılar. Ayarları yalnızca siz görürsünüz.']
 };
-function hxGrupAktif(k) { const m = k._mod || ''; return m === 'kalem' || m === 'silgi' ? 'ciz' : m === 'esya' ? 'koy' : /^(sis|dv)/.test(m) ? 'gor' : 'tasi'; }
+function hxGrupAktif(k) { const m = k._mod || ''; return m === 'olc' || (typeof HR !== 'undefined' && HR.sablon && HR.sablon.kok === k) ? 'olc' : m === 'kalem' || m === 'silgi' ? 'ciz' : m === 'esya' ? 'koy' : /^(sis|dv)/.test(m) ? 'gor' : 'tasi'; }
 if (typeof hxAracHTML === 'function') {
   const _a7 = hxAracHTML;
   hxAracHTML = function (k, dmMi) {
@@ -623,7 +624,7 @@ if (typeof hxAracHTML === 'function') {
     const ciz = sat(al('[data-mod="kalem"]'), 'Kalem') + sat(al('[data-mod="silgi"]'), 'Silgi') + `<div class="hx-alt-sat">${renk}</div><div class="hx-alt-sat">Kalınlık ${kalin}</div>` + sat(al('[data-hx="temizle"]'), dmMi ? 'Tüm çizimleri sil' : 'Çizimlerimi sil');
     const koy = dmMi ? sat(al('[data-mod="esya"]'), 'Eşya (sandık, çadır…)') + (typeof masaPopAc === 'function' ? '<button type="button" data-hxs="1" data-masa-pop="harita">📍 <em>İşaretler (Harita penceresi)</em></button>' : '') : '';
     const gor = dmMi ? sat(al('[data-hs="panel"]'), 'Savaş sisi') + sat(al('[data-dv="panel"]'), 'Duvar ve kapı') + sat(al('[data-zo="panel"]'), 'Zindan odaları') : '';
-    return `${tasi ? tasi.outerHTML : ''}${g('ciz', ciz)}${g('koy', koy)}${g('gor', gor)}${al('[data-jg-oy]').replace('>🖼<', ' class="hx-g"><span>🖼</span><small>Görselim</small><')}`;
+    return `${tasi ? tasi.outerHTML : ''}${g('ciz', ciz)}${g('olc', typeof olcAltHTML === 'function' ? olcAltHTML(k, dmMi) : '')}${g('koy', koy)}${g('gor', gor)}${al('[data-jg-oy]').replace('>🖼<', ' class="hx-g"><span>🖼</span><small>Görselim</small><')}`;
   };
 }
 document.addEventListener('click', e => {
@@ -632,6 +633,7 @@ document.addEventListener('click', e => {
   const key = b.dataset.hxg;
   if (key) {
     k._alt = k._alt === key ? '' : key;
+    if (key === 'olc' && k._alt && k._mod !== 'olc') { k._mod = 'olc'; if (typeof HR !== 'undefined' && HR.arac) HR.arac = null; hxPanelKapat(k); }
     if (key === 'ciz' && k._alt && !/^(kalem|silgi)$/.test(k._mod || '')) { k._mod = 'kalem'; if (typeof HR !== 'undefined' && HR.arac) { HR.arac = null; if (hxDmMi(k) && typeof ciz === 'function') ciz(); } hxPanelKapat(k); }
     hxCiz(k); return;
   }
