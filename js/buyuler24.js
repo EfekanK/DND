@@ -125,7 +125,7 @@ Mass Healing Word|BC|Ab|||||Menzildeki en çok altı yaratık 2d4 + büyü yeten
 Meld into Stone|CDR||||||Taşıdıklarınla birlikte bir taşın içine girersin; dışarıdan algılanmazsın ve içerideyken kendine büyü yapabilirsin. 5 ft hareketle çıkarsın. Taş kısmen yıkılırsa 6d6, tümüyle yok olursa 50 güç hasarı alıp yere düşerek dışarı atılırsın.
 Stinking Cloud|||||||20 ft yarıçaplı, yoğun örtülü bir pis koku bulutu yayılır. Turuna içinde başlayan DAY kurtarması yapar; başarısızsa o turun sonuna dek zehirlenmiş olur, eylem ve bonus eylem kullanamaz. Kuvvetli rüzgâr bulutu dağıtır.
 Plant Growth
-Revivify|CDPR
+Revivify|CDPR|Ne
 Sending||Di
 Slow|BSW
 Speak with Dead|BCW
@@ -184,7 +184,7 @@ Etherealness||Co
 Forcecage||||||${B24_KS}
 Mordenkainen's Sword||||90 ft|||Güçten bir kılıç belirir ve 5 ft yakınındaki birine saldırır: yakın dövüş büyü saldırısı, isabette 4d12 + büyü yeteneği değiştiricin güç hasarı. Sonraki turlarda bonus eylemle 30 ft taşıyıp yeniden saldırırsın.
 Prismatic Spray|BSW||||||Konideki her yaratık ÇEV kurtarması yapar ve 1d8 ile rengi belirlenir: Kırmızı ateş, Turuncu asit, Sarı yıldırım, Yeşil zehir, Mavi soğuk (12d6, başarılıysa yarısı). Çivit: kısıtlanır, taşlaşma başlar. Mor: kör olur, başka düzleme gidebilir. 8 ise iki kez atılır.
-Symbol|||||||Görünmesi zor bir glif çizersin; belirlediğin koşulda tetiklenir ve 60 ft yarıçapı 10 dakika etkiler. Seçenekler: Ölüm (10d10 nekrotik, DAY), Uyumsuzluk, Korku, Acı, Uyku ve Sersemletme.
+Symbol|BCDW||||||Görünmesi zor bir glif çizersin; belirlediğin koşulda tetiklenir ve 60 ft yarıçapı 10 dakika etkiler. Seçenekler: Ölüm (10d10 nekrotik, DAY), Uyumsuzluk, Korku, Acı, Uyku ve Sersemletme.
 Animal Shapes||||||24 saat
 Antipathy/Sympathy|BDW
 Demiplane|SKW

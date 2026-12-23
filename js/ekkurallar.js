@@ -49,6 +49,24 @@ const HUNERLER = {
   'war caster': { ad: 'Savaş Büyücüsü', aciklama: 'Konsantrasyon kurtarmalarında avantaj; eller doluyken somatik bileşen; fırsat saldırısı yerine büyü yapabilirsin.' },
   'weapon master': { ad: 'Silah Ustası', artis: ['STR', 'DEX'], aciklama: '+1 GÜÇ veya ÇEV. Seçtiğin dört silahta yeterlilik.' },
 };
+/* 2014 hüner ön koşulları: metne eklenir, tutmuyorsa engine uyarır (5.5'te buyuler24.js kendi metnini ve denetimini kullanır) */
+const HUNER_ON14 = {
+  'defensive duelist': { yet: { DEX: 13 } }, 'skulker': { yet: { DEX: 13 } }, 'grappler': { yet: { STR: 13 } }, 'inspiring leader': { yet: { CHA: 13 } }, 'ritual caster': { yet: { INT: 13, WIS: 13 } },
+  'heavily armored': { zirh: 'medium' }, 'medium armor master': { zirh: 'medium' }, 'heavy armor master': { zirh: 'heavy' }, 'moderately armored': { zirh: 'light' },
+  'elemental adept': { buyu: true }, 'spell sniper': { buyu: true }, 'war caster': { buyu: true },
+};
+function hunerOn14Metin(k) {
+  const o = HUNER_ON14[k], ad = { STR: 'GÜÇ', DEX: 'ÇEV', INT: 'ZEK', WIS: 'BİL', CHA: 'KAR' }; if (!o) return '';
+  return o.yet ? Object.entries(o.yet).map(([y, n]) => `${ad[y]} ${n}`).join(' veya ') : o.zirh ? { light: 'hafif zırh', medium: 'orta zırh', heavy: 'ağır zırh' }[o.zirh] + ' yeterliliği' : 'en az bir büyü yapabilmek';
+}
+Object.keys(HUNER_ON14).forEach(k => { HUNERLER[k].aciklama += ` Ön koşul: ${hunerOn14Metin(k)}.`; });
+function hunerDenetle14(s) {
+  (s.hunerler || []).forEach(h => {
+    const o = HUNER_ON14[h.anahtar]; if (!o) return;
+    const tamam = o.yet ? Object.entries(o.yet).some(([y, n]) => s.puan[y] >= n) : o.zirh ? s.zirhP.has(o.zirh) : (s.tumBuyu || []).some(b => (b.yuvalar || []).length || b.pakt || (b.cantripler || []).length || (b.seviyeli || []).length || b.cantripSayisi);
+    if (!tamam) s.uyarilar.push(`${h.h.ad} hüneri için ${hunerOn14Metin(h.anahtar)} gerekir.`);
+  });
+}
 const YET_ESLE = { STR: 'STR', DEX: 'DEX', CON: 'CON', INT: 'INT', WIS: 'WIS', CHA: 'CHA', 'GÜÇ': 'STR', 'GUC': 'STR', 'ÇEV': 'DEX', 'CEV': 'DEX', 'DAY': 'CON', 'ZEK': 'INT', 'BİL': 'WIS', 'BIL': 'WIS', 'KAR': 'CHA' };
 /* "Resilient (DAY)" → { anahtar: 'resilient', h, yet: 'CON', metin } */
 function hunerCoz(satir) {

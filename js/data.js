@@ -386,7 +386,7 @@ const SINIFLAR = {
         ozellikler: [
           [1, 'Hilekârın Kutsaması', 'Başka bir yaratığa 1 saatliğine Gizlilik kontrollerinde avantaj verir.'],
           [2, 'İlahi Kanal: İkiyüzlülük', 'Kendisinin illüzyon kopyasını yaratır; kopya üzerinden büyü yapabilir.'],
-          [6, 'İlahi Kanal: Gölgelerin Pelerini', 'Turu sonuna kadar görünmez olur.'],
+          [6, 'İlahi Kanal: Gölgelerin Pelerini', 'Eylemle bir sonraki turunun sonuna kadar görünmez olur; saldırır ya da büyü yaparsa görünürlük geri gelir.'],
           [8, 'İlahi Vuruş', s => `Turda bir kez silah vuruşuna +${s.seviye >= 14 ? 2 : 1}d8 zehir hasarı.`],
           [17, 'Gelişmiş İkiyüzlülük', 'Dört kopyaya kadar yaratabilir.'],
         ] },
@@ -492,7 +492,7 @@ const SINIFLAR = {
       [3, 'Ok Saptırma', s => `Tepkiyle menzilli silah hasarını 1d10+${s.mod.DEX + s.seviye} azaltır; sıfırlarsa yakalayıp 1 ki ile geri fırlatabilir.`],
       [4, 'Yavaş Düşüş', s => `Tepkiyle düşme hasarını ${5 * s.seviye} azaltır.`],
       [5, 'Ek Saldırı', 'Saldırı eyleminde iki kez saldırır.'],
-      [5, 'Sersemletici Vuruş', 'Yakın dövüş vuruşunda 1 ki harcar; hedef DAY kurtarmasında başarısızsa turunuzun sonuna kadar sersemler.'],
+      [5, 'Sersemletici Vuruş', 'Yakın dövüş vuruşunda 1 ki harcar; hedef DAY kurtarmasında başarısızsa bir sonraki turunun sonuna kadar sersemler.'],
       [6, 'Ki Güçlü Vuruşlar', 'Silahsız vuruşları büyülü sayılır.'],
       [7, 'Kaçınma', 'ÇEV kurtarmasıyla yarı hasar alınan etkilerde başarıda hiç, başarısızlıkta yarı hasar alır.'],
       [7, 'Zihin Dinginliği', 'Eylemle üzerindeki büyülenme veya korku etkisini sonlandırır.'],
@@ -500,7 +500,7 @@ const SINIFLAR = {
       [13, 'Güneş ve Ay Dili', 'Konuşan her yaratık onu anlar.'],
       [14, 'Elmas Ruh', 'Tüm kurtarma zarlarında uzman; başarısız kurtarmayı 1 ki ile yeniden atar.'],
       [15, 'Zamansız Beden', 'Yaşlılık etkilerine maruz kalmaz; yiyecek ve suya ihtiyacı yoktur.'],
-      [18, 'Boş Beden', '4 ki ile 1 dakika görünmez olur ve direnç kazanır.'],
+      [18, 'Boş Beden', '4 ki ile 1 dakika görünmez olur ve güç dışındaki tüm hasarlara direnç kazanır; 8 ki ile malzemesiz Astral Projection yapar (yalnız kendisi).'],
       [20, 'Mükemmel Benlik', 'İnisiyatifte ki kalmamışsa 4 ki kazanır.'],
     ],
     altsiniflar: {

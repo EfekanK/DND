@@ -495,7 +495,7 @@ function hesapla(ch) {
     });
   });
 
-  if (s.k24) { saldiri24(ch, s); hunerDenetle24(ch, s); }
+  if (s.k24) { saldiri24(ch, s); hunerDenetle24(ch, s); } else hunerDenetle14(s);
   /* ---- özellikler */
   s.ozellikler = ozellikleriTopla(ch, s, sv);
   if (s.ustalikSayi) s.ozellikler.push({ baslik: `Silah Ustalığı (${s.ustalik.length}/${s.ustalikSayi})`, liste: ustalikSatir.length ? ustalikSatir : [{ ad: s.ustalik.length ? 'Kuşanılan ustalık silahı yok' : 'Henüz seçilmedi', aciklama: 'Karakter oluşturucuda Ekipman bölümünden silah ustalıklarını seçin; etkisi, silahı kuşanınca görünür. Uzun dinlenmede değiştirilebilir.' }] });
