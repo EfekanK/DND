@@ -130,8 +130,10 @@ const ESYA_KATALOG = ESYA_HAM.map(a => ({ ad: a[0], anahtarlar: a[1].split(',').
 function esyaBul(metin) {
   const m = String(metin || '').toLocaleLowerCase('tr');
   if (!m.trim()) return null;
-  const silah = SILAHLAR.find(w => m.includes(w.ad.toLocaleLowerCase('tr')) || m.includes(w.id.toLowerCase()));
-  const zirh = ZIRHLAR.find(z => z.id !== 'none' && (m.includes(z.ad.toLocaleLowerCase('tr')) || m.includes(z.id.toLowerCase())));
+  const silah = SILAHLAR.filter(w => m.includes(w.ad.toLocaleLowerCase('tr')) || m.includes(w.id.toLowerCase()))
+    .sort((a, b) => b.ad.length - a.ad.length)[0]; // "Üç dişli mızrak" ≠ "Mızrak"
+  const zirh = ZIRHLAR.filter(z => z.id !== 'none' && (m.includes(z.ad.toLocaleLowerCase('tr')) || m.includes(z.id.toLowerCase())))
+    .sort((a, b) => b.ad.length - a.ad.length)[0];
   let enIyi = null, uzunluk = 0;
   ESYA_KATALOG.forEach(e => e.anahtarlar.forEach(a => { if (a && m.includes(a) && a.length > uzunluk) { enIyi = e; uzunluk = a.length; } }));
   // en uzun eşleşme kazanır (ör. "arbalet cıvatası" silahtan önce)
@@ -150,7 +152,7 @@ function esyaDetayHTML(metin) {
   const e = s => esc(s);
   if (!b) return `<h3>${e(metin)}</h3><p class="modal-alt">Bu eşya katalogda bulunamadı.</p><p class="modal-not">Adında katalogdaki bir kelime geçerse (ör. "meşale", "iyileşme iksiri") açıklaması otomatik gösterilir.</p>`;
   if (b.tur === 'silah') {
-    const w = b.v, ek = SILAH_EK[w.id] || ['—', '—'];
+    const w = typeof ESYA_K24 !== 'undefined' && ESYA_K24 ? silahKural(b.v, { kural: '2024' }) : b.v, ek = SILAH_EK[w.id] || ['—', '—'];
     const ozl = w.ozl.map(o => o.split(':')[0]);
     return `<h3>${e(w.ad)} <small>(${e(w.id)})</small></h3>
       <p class="modal-alt">${w.kat === 'simple' ? 'Basit' : 'Savaş'} ${w.tur === 'melee' ? 'yakın dövüş' : 'menzilli'} silahı</p>
@@ -159,7 +161,7 @@ function esyaDetayHTML(metin) {
       <dt>Fiyat</dt><dd>${e(ek[0])}</dd><dt>Ağırlık</dt><dd>${ek[1]} lb</dd></dl>
       ${ozl.length ? `<ul class="modal-liste">${ozl.map(o => `<li>${e(OZELLIK_ACIKLAMA[o] || o)}</li>`).join('')}</ul>` : '<p class="modal-metin">Özel bir niteliği yok.</p>'}
       ${w.tur === 'ranged' && !ozl.includes('thrown') ? '<p class="modal-not">Mermi kullanır: her saldırıda bir mermi harcanır; savaştan sonra yarısı toplanabilir. Saldırı ve hasarda ÇEV kullanılır.</p>' : ''}
-      ${w.id === 'Lance' ? '<p class="modal-not">Kargı: 5 ft içindeki hedefe dezavantajlı saldırır; binekli değilken iki el gerekir.</p>' : ''}`;
+      ${w.id === 'Lance' && !(typeof ESYA_K24 !== 'undefined' && ESYA_K24) ? '<p class="modal-not">Kargı: 5 ft içindeki hedefe dezavantajlı saldırır; binekli değilken iki el gerekir.</p>' : ''}`;
   }
   if (b.tur === 'zirh') {
     const z = b.v, ek = ZIRH_EK[z.id] || ['—', '—'];
@@ -183,7 +185,7 @@ function esyaOzet(metin) {
   const b = esyaBul(metin);
   if (!b) return null;
   if (b.tur === 'silah') {
-    const w = b.v, ek = SILAH_EK[w.id] || ['—', '—'];
+    const w = typeof ESYA_K24 !== 'undefined' && ESYA_K24 ? silahKural(b.v, { kural: '2024' }) : b.v, ek = SILAH_EK[w.id] || ['—', '—'];
     const ozl = w.ozl.map(o => o.split(':')[0]);
     const iki = w.ozl.find(o => o.startsWith('versatile'));
     return { ad: metin, alt: `${w.kat === 'simple' ? 'Basit' : 'Savaş'} ${w.tur === 'melee' ? 'yakın dövüş' : 'menzilli'} silahı · ${ek[0]} · ${ek[1]} lb`,

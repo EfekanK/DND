@@ -205,7 +205,7 @@ function sayfaOlusturIc(ch, s) {
       ${h.notlar.map(n => `<p class="s-ynot"><i>${e(n)}</i></p>`).join('')}${h.kayit.not ? `<p class="s-ynot">${e(h.kayit.not)}</p>` : ''}
       <div class="s-kutu-ad">${e(YOLDAS_TUR[h.tur] || '')}</div></div>`).join('')}</div>
     <p class="s-bnot">Satırlara tıklayınca zar atılır. Yaratık değerleri SRD 5.1'den (CC BY 4.0).</p></div>` : '';
-  const oneriler = [...ESYA_KATALOG.map(x => x.ad), ...SILAHLAR.map(w => w.ad), ...ZIRHLAR.filter(z => z.id !== 'none').map(z => z.ad), 'Kalkan'];
+  const oneriler = [...ESYA_KATALOG.filter(x => !x.eski).map(x => x.ad), ...SILAHLAR.map(w => w.ad), ...ZIRHLAR.filter(z => z.id !== 'none').map(z => z.ad), 'Kalkan'];
   const datalist = `<datalist id="esya-oneri">${oneriler.map(o => `<option value="${e(o)}">`).join('')}</datalist>`;
   return sayfa1 + sayfa2 + sayfaY + sayfa3 + sayfa4 + sayfa5 + datalist;
 }

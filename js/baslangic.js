@@ -81,12 +81,13 @@ function bsEsyaFiyat(s) {
   if (b.tur === 'silah') { const f = bsFiyatBp((SILAH_EK[b.v.id] || [])[0]); return f == null ? null : f * adet; }
   if (b.tur === 'zirh') return bsFiyatBp((ZIRH_EK[b.v.id] || [])[0]);
   if (b.tur === 'kalkan') return 1000;
-  return bsFiyatBp(b.v.fiyat);
+  const f = bsFiyatBp(b.v.fiyat); return f == null ? null : /\(\d+\)$/.test(b.v.ad) ? f : f * adet; // "Ok (20)" gibi paketlerde adet çarpılmaz
 }
 
 /* Eşyayı karaktere işle: silah → silah listesi, zırh → zırh, kalkan → kalkan, diğerleri → ekipman satırı */
 function bsEnvantereKoy(ch, s) {
   const { adet, ad } = bsAdet(s);
+  if (ad === 'Odak asası') { ch.silahlar = ch.silahlar || []; if (!ch.silahlar.includes('Quarterstaff')) ch.silahlar.push('Quarterstaff'); }
   const b = bsBul(ad);
   if (b && b.tur === 'silah' && b.v.ad.toLocaleLowerCase('tr') === ad.toLocaleLowerCase('tr')) {
     ch.silahlar = ch.silahlar || [];
@@ -106,14 +107,27 @@ function bsDurum(ch) {
   d.g = d.g || {}; d.s = d.s || {}; d.kapali = d.kapali || {}; d.mod = d.mod || 'esya';
   return d;
 }
+/* sınıfın ekipman grupları; 5.5'te tek grup (A / B / C) ve seçim anahtarları sınıfa özeldir */
+function bsListe(ch) {
+  const y = K24(ch) && typeof BASLANGIC24 !== 'undefined' && BASLANGIC24[ch.sinif];
+  return y ? { on: 'y' + ch.sinif, L: [y], k24: true } : { on: '', L: BASLANGIC[ch.sinif] || [], k24: false };
+}
+/* geçmişin eşyaları; 5.5'te genel yazılan aletler listeden seçilir */
+function bsApListe(s, k24) {
+  return (s.ap.ekipman || '').split(/,\s*/).filter(Boolean).map(x => (k24 && AP24_SECIM[x.toLocaleLowerCase('tr')]) || x);
+}
+function bsSecimAd(es, id) { const sec = BS_SECIM[es][1](); return (sec.find(w => w.id === id) || sec[0]).ad; }
+const bsAltinMi = es => /^#\d+$/.test(es);
 /* Seçili eşyalar: [{anahtar, ad(çözülmüş), ham}] */
 function bsSecilenler(ch, s) {
-  const d = bsDurum(ch), liste = BASLANGIC[ch.sinif] || [], sonuc = [];
-  liste.forEach((grup, gi) => {
+  const d = bsDurum(ch), { on, L: liste, k24 } = bsListe(ch), sonuc = [];
+  liste.forEach((grup, i) => {
+    const gi = on + i;
     const si = Math.min(+d.g[gi] || 0, grup.length - 1);
     grup[si].forEach((es, ei) => {
       const k = `${gi}.${si}.${ei}`;
       if (d.kapali[k]) return;
+      if (bsAltinMi(es)) { sonuc.push({ anahtar: k, ad: es.slice(1) + ' ap', para: +es.slice(1) }); return; }
       let ad = es;
       if (es[0] === '@') {
         const sec = BS_SECIM[es][1]();
@@ -123,10 +137,11 @@ function bsSecilenler(ch, s) {
       sonuc.push({ anahtar: k, ad });
     });
   });
-  if (s && s.ap && d.mod === 'esya') {
-    (s.ap.ekipman || '').split(/,\s*/).filter(Boolean).forEach((es, i) => {
+  if (s && s.ap && k24 && +d.g.ap === 1) sonuc.push({ anahtar: 'ap.altin', ad: AP24_ALTIN + ' ap', para: AP24_ALTIN, ap: true });
+  else if (s && s.ap && (k24 || d.mod === 'esya')) {
+    bsApListe(s, k24).forEach((es, i) => {
       const k = 'ap.' + i;
-      if (!d.kapali[k]) sonuc.push({ anahtar: k, ad: es, ap: true });
+      if (!d.kapali[k]) sonuc.push({ anahtar: k, ad: es[0] === '@' ? bsSecimAd(es, d.s[k]) : es, ap: true });
     });
   }
   return sonuc;
@@ -135,8 +150,9 @@ function bsSecilenler(ch, s) {
 function bsFiyatEt(s) { const f = bsEsyaFiyat(s); return f == null ? '' : ` <small class="bs-fiyat">${bsParaYaz(f)}</small>`; }
 
 function bsEsyaEtiket(gi, si, ei, es, d, secili) {
-  const k = `${gi}.${si}.${ei}`;
+  const k = gi === 'ap' ? 'ap.' + ei : `${gi}.${si}.${ei}`;
   const kutu = `<input type="checkbox" data-bs-kutu="${k}"${d.kapali[k] ? '' : ' checked'}${secili ? '' : ' disabled'}>`;
+  if (bsAltinMi(es)) return `<label class="bs-esya">${kutu} Kese: <b>${es.slice(1)} ap</b></label>`;
   if (es[0] === '@') {
     const [baslik, f] = BS_SECIM[es];
     const sec = f(), id = d.s[k] || sec[0].id;
@@ -149,10 +165,11 @@ function bsEsyaEtiket(gi, si, ei, es, d, secili) {
 
 /* Bölüm A: başlangıç ekipmanı */
 function baslangicBolumu(s) {
-  const d = bsDurum(ch), liste = BASLANGIC[ch.sinif] || [];
-  const altin = BASLANGIC_ALTIN[ch.sinif];
-  const esyaMod = d.mod === 'esya';
-  const gruplar = liste.map((grup, gi) => {
+  const d = bsDurum(ch), { on, L: liste, k24 } = bsListe(ch);
+  const altin = k24 ? null : BASLANGIC_ALTIN[ch.sinif];
+  const esyaMod = k24 || d.mod === 'esya';
+  const gruplar = liste.map((grup, i) => {
+    const gi = on + i;
     const si = Math.min(+d.g[gi] || 0, grup.length - 1);
     const secenekler = grup.map((sec, i) => {
       const secili = i === si;
@@ -163,22 +180,24 @@ function baslangicBolumu(s) {
     }).join(grup.length > 1 ? '<span class="bs-veya">veya</span>' : '');
     return `<div class="bs-grup">${secenekler}</div>`;
   }).join('');
-  const apListe = (s.ap.ekipman || '').split(/,\s*/).filter(Boolean);
+  const apListe = bsApListe(s, k24);
   const secilen = bsSecilenler(ch, s);
-  const toplam = secilen.reduce((t, x) => t + (bsEsyaFiyat(x.ad) || 0), 0);
+  const toplam = secilen.reduce((t, x) => t + (x.para ? x.para * 100 : bsEsyaFiyat(x.ad) || 0), 0);
+  const apB = k24 && +d.g.ap === 1; const adet = secilen.filter(x => !x.para).length;
+  const apRadyo = i => k24 ? `<label class="bs-radyo"><input type="radio" name="bs-gap" data-bs-grup="ap" value="${i}"${apB === !!i ? ' checked' : ''}> ${'ab'[i]})</label>` : '';
   return `<div class="bs-kutu">
     <h3>A) Başlangıç ekipmanı</h3>
-    <div class="bs-mod">
+    <div class="bs-mod"${k24 ? ' style="display:none"' : ''}>
       <label><input type="radio" name="bs-mod" data-bs-mod="esya"${esyaMod ? ' checked' : ''}> Sınıf ve arka plan ekipmanını al</label>
       ${altin ? `<label><input type="radio" name="bs-mod" data-bs-mod="altin"${esyaMod ? '' : ' checked'}> Yerine altın al (${altin[0]}d4${altin[1] > 1 ? ' × ' + altin[1] : ''} ap)</label>` : ''}
     </div>
     ${esyaMod ? `
-    <p class="bilgi">Her satırda bir seçenek işaretle; istemediğin eşyanın tikini kaldır. Açılır listeli satırlarda kitap "istediğin bir silah" der; listeden kendin seçersin. Fiyatlar değer bilgisi içindir, başlangıç ekipmanı ücretsizdir.<br><b>ap</b> = altın · <b>gp</b> = gümüş (1 ap = 10 gp) · <b>bp</b> = bakır (1 gp = 10 bp)</p>
+    <p class="bilgi">${k24 ? '5.5: sınıf için bir paket ya da yalnızca altın seç; geçmişin için de ayrıca eşya ya da 50 ap seç. İstemediğin eşyanın tikini kaldır.' : 'Her satırda bir seçenek işaretle; istemediğin eşyanın tikini kaldır. Açılır listeli satırlarda kitap "istediğin bir silah" der; listeden kendin seçersin.'} Fiyatlar değer bilgisi içindir, başlangıç ekipmanı ücretsizdir.<br><b>ap</b> = altın · <b>gp</b> = gümüş (1 ap = 10 gp) · <b>bp</b> = bakır (1 gp = 10 bp)</p>
     <h4>${esc(s.sinif.ad)}</h4>${gruplar || '<p class="bilgi">Bu sınıf için liste yok.</p>'}
-    <h4>Arka plan: ${esc(s.ap.ad)}</h4>
-    <div class="bs-grup"><div class="bs-secenek secili">${apListe.map((es, i) => `<label class="bs-esya"><input type="checkbox" data-bs-kutu="ap.${i}"${d.kapali['ap.' + i] ? '' : ' checked'}> ${esc(es)}${bsFiyatEt(es)}</label>`).join('') || '<span class="bilgi">—</span>'}
-      <label class="bs-esya"><input type="checkbox" data-bs-kutu="ap.para"${d.kapali['ap.para'] ? '' : ' checked'}> Kese: <b>${s.ap.para} ap</b></label></div></div>
-    <p class="bs-alt">Seçilen: ${secilen.length} eşya · değeri ${bsParaYaz(toplam)}
+    <h4>${k24 ? 'Geçmiş' : 'Arka plan'}: ${esc(s.ap.ad)}</h4>
+    <div class="bs-grup"><div class="bs-secenek${apB ? '' : ' secili'}">${apRadyo(0)}${apListe.map((es, i) => es[0] === '@' ? bsEsyaEtiket('ap', 0, i, es, d, !apB) : `<label class="bs-esya"><input type="checkbox" data-bs-kutu="ap.${i}"${d.kapali['ap.' + i] ? '' : ' checked'}${apB ? ' disabled' : ''}> ${esc(es)}${bsFiyatEt(es)}</label>`).join('') || '<span class="bilgi">—</span>'}
+      <label class="bs-esya"><input type="checkbox" data-bs-kutu="ap.para"${d.kapali['ap.para'] ? '' : ' checked'}${apB ? ' disabled' : ''}> Kese: <b>${s.ap.para} ap</b></label></div>${k24 ? `<span class="bs-veya">veya</span><div class="bs-secenek${apB ? ' secili' : ''}">${apRadyo(1)}<span class="bs-esya">Kese: <b>${AP24_ALTIN} ap</b></span></div>` : ''}</div>
+    <p class="bs-alt">Seçilen: ${adet} eşya · değeri ${bsParaYaz(toplam)}
       <button type="button" class="dugme kucuk ana" data-bs-eylem="ekle">${d.alindi ? 'Tekrar envantere ekle' : 'Seçilenleri envantere ekle'}</button>${d.alindi ? ' <span class="bs-tamam">✓ Eklendi</span>' : ''}</p>`
     : `<p class="bilgi">Kurala göre altın alırsan sınıf ve arka plan ekipmanından vazgeçersin. Altını at, sonra yandaki dükkândan alışveriş yap.</p>
     <p class="bs-alt"><button type="button" class="dugme kucuk ana" data-bs-eylem="altin">🎲 ${altin[0]}d4${altin[1] > 1 ? ' × ' + altin[1] : ''} at ve keseye ekle</button>${d.altinSonuc ? ` <span class="bs-tamam">Atılan: ${d.altinSonuc} ap</span>` : ''}</p>`}
@@ -192,7 +211,7 @@ function bsDukkanListe() {
   SILAHLAR.forEach(w => L.push({ id: 's:' + w.id, ad: w.ad, kat: w.kat === 'simple' ? 'Basit silahlar' : 'Savaş silahları', f: bsFiyatBp((SILAH_EK[w.id] || [])[0]), a: (SILAH_EK[w.id] || [])[1] }));
   ZIRHLAR.filter(z => z.id !== 'none').forEach(z => L.push({ id: 'z:' + z.id, ad: z.ad, kat: 'Zırhlar', f: bsFiyatBp((ZIRH_EK[z.id] || [])[0]), a: (ZIRH_EK[z.id] || [])[1] }));
   L.push({ id: 'k', ad: 'Kalkan', kat: 'Zırhlar', f: 1000, a: 6 });
-  ESYA_KATALOG.forEach((e, i) => L.push({ id: 'e:' + i, ad: e.ad, kat: 'Eşyalar ve aletler', f: bsFiyatBp(e.fiyat), a: e.agirlik, fiyatMetin: e.fiyat }));
+  ESYA_KATALOG.forEach((e, i) => e.eski || L.push({ id: 'e:' + i, ad: e.ad, kat: 'Eşyalar ve aletler', f: bsFiyatBp(e.fiyat), a: e.agirlik, fiyatMetin: e.fiyat }));
   return L;
 }
 function bsAraUygula(kok) {
@@ -262,8 +281,9 @@ document.addEventListener('click', e => {
   const d = bsDurum(ch), s = hesapla(ch);
   if (ey.dataset.bsEylem === 'ekle') {
     if (d.alindi && !confirm('Başlangıç ekipmanı zaten eklendi. Bir kez daha eklensin mi?')) return;
-    bsSecilenler(ch, s).forEach(x => bsEnvantereKoy(ch, x.ad));
-    if (!d.kapali['ap.para']) { ch.para = ch.para || {}; ch.para.gp = (+ch.para.gp || 0) + (+s.ap.para || 0); }
+    const L = bsSecilenler(ch, s), altin = L.reduce((t, x) => t + (x.para || 0), 0); L.filter(x => !x.para).forEach(x => bsEnvantereKoy(ch, x.ad));
+    if (altin) { ch.para = ch.para || {}; ch.para.gp = (+ch.para.gp || 0) + altin; }
+    if (!d.kapali['ap.para'] && !(K24(ch) && +d.g.ap === 1)) { ch.para = ch.para || {}; ch.para.gp = (+ch.para.gp || 0) + (+s.ap.para || 0); }
     d.alindi = true;
     ciz(true);
   }
