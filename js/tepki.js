@@ -368,7 +368,7 @@ function tpSecenekler(k, c, s) {
     const si = tpSavasIlham(c);
     { const kr = (s.altVar && s.altVar('bard', 'lore') && s.sinifSv('bard') >= 3) ? tpKaynak(c, s, ['ilham']) : null; if (kr && v.nat !== 20) L.push(['kesici', `🗣 Kesici Sözler (tepki, ${kr.not}): saldırı zarından düş → yeterse ıskalar`]); }
     if (si && v.nat !== 20) L.push(['savasIlham', `🎵 Savaş İlhamı (${si.zar}): ZS'ye ekle → yeterse ıskalar`]);
-    if (ustun0 && bilir('parry') && !v.buyu) L.push(['parry', `🛡 Parry (tepki, yakın saldırıya; ${ustun0.not} + ÇEV ${isaret(s.mod.DEX)}): hasarı azalt`]);
+    if (ustun0 && bilir('parry') && !v.buyu) L.push(['parry', `🛡 Parry (tepki, yakın saldırıya; ${ustun0.not} ${isaret(parryMod(s))}): hasarı azalt`]);
     if (sb && v.nat !== 20 && v.toplam < v.zs + 5 && tpBosYuvalar(c, s, 1).length) L.push(['shield', `🛡 Shield (tepki, yuva harcar): ZS ${v.zs + 5} olur → ıskalar`]);
     if (tpOzellikIcerir(s, 'Savunmacı Düellocu') && v.nat !== 20 && v.toplam < v.zs + s.pb) L.push(['duellocu', `🤺 Savunmacı Düellocu (tepki, çevik silahla yakın saldırıya): ZS ${v.zs + s.pb} → ıskalar`]);
     const hr = tpBuyuBlok(s, 'Hellish Rebuke');
@@ -471,8 +471,8 @@ function tpTik(e) {
     const r = tpKaynak(c, s, ['ustunluk', 'ustunlukH']); if (!r) { alert('Üstünlük zarı kalmadı.'); return; }
     const kay = tpKaynakHarca(c, r); const z = ozIfade('1' + r.not, false);
     if (a === 'parry') {
-      const az = z.toplam + (s.mod.DEX || 0); c.kaydet(); c.yenile();
-      gonder({ secim: 'parry', azalt: Math.max(0, az), detay: `${z.detay} ${isaret(s.mod.DEX)} = ${az}`, yuva: kay }, `🛡 Parry: ${z.detay} ${isaret(s.mod.DEX)} = ${az} azaltma`);
+      const pm = parryMod(s), az = z.toplam + pm; c.kaydet(); c.yenile();
+      gonder({ secim: 'parry', azalt: Math.max(0, az), detay: `${z.detay} ${isaret(pm)} = ${az}`, yuva: kay }, `🛡 Parry: ${z.detay} ${isaret(pm)} = ${az} azaltma`);
       return;
     }
     const el = [...document.querySelectorAll('[data-r-tur="saldiri"][data-r-sald="melee"]')][0];
@@ -1614,6 +1614,7 @@ document.addEventListener('click', e => {
 });
 
 /* ======================= Savaş Ustası manevraları ======================= */
+const parryMod = s => (s.k24 ? Math.max(s.mod.STR || 0, s.mod.DEX || 0) : s.mod.DEX || 0);
 function manevraYap(c, s, r, id, hedef, kalanYazi) {
   const M = MANEVRALAR[id]; const kz = s.manevraKZ || 8;
   const hedefGerek = ['kurtarma', 'hasar', 'supur'].includes(M.tur) && id !== 'lunging' && id !== 'feinting';
@@ -1652,14 +1653,14 @@ function manevraYap(c, s, r, id, hedef, kalanYazi) {
     return ykBitir(c, g);
   }
   if (id === 'rally') {
-    const n = z.toplam + (s.mod.CHA || 0);
-    tpKisiSec({ baslik: `⚔ Toparla: ${n} geçici CP kime?`, aciklama: 'Bonus eylem · seni görebilen ya da duyabilen bir müttefik.', benDahil: false }, sec => {
-      ykBitir(c, { ad: `⚔ Toparla → ${sec[0]}`, toplam: n, detay: esc(`${z.detay} + KAR ${isaret(s.mod.CHA || 0)} = ${n} geçici CP (geçici CP birikmez; büyüğü kalır)${kalanYazi()}`) });
+    const ek = s.k24 ? Math.floor(((s.sinifSv ? s.sinifSv('fighter') : s.seviye) || 0) / 2) : s.mod.CHA || 0, ekAd = s.k24 ? 'yarım savaşçı seviyesi' : 'KAR', n = z.toplam + ek;
+    tpKisiSec({ baslik: `⚔ Toparla: ${n} geçici CP kime?`, aciklama: `Bonus eylem · ${s.k24 ? '30 ft içinde ' : ''}seni görebilen ya da duyabilen bir müttefik.`, benDahil: false }, sec => {
+      ykBitir(c, { ad: `⚔ Toparla → ${sec[0]}`, toplam: n, detay: esc(`${z.detay} + ${ekAd} ${isaret(ek)} = ${n} geçici CP (geçici CP birikmez; büyüğü kalır)${kalanYazi()}`) });
     });
     return;
   }
-  if (id === 'evasive') return ykBitir(c, { ad: '⚔ Kaçamak Adımlar', toplam: '+' + z.toplam, detay: esc(`${z.detay}: bu hareketin bitene kadar ZS +${z.toplam} (ZS ${s.zs} → ${s.zs + z.toplam})${kalanYazi()}`) });
-  if (id === 'commander') return ykBitir(c, { ad: '⚔ Komutanın Vuruşu', toplam: '+' + z.toplam, detay: esc(`bir saldırından vazgeçtin (bonus eylem de harcanır): müttefik tepkisiyle saldırır ve hasarına ${z.detay} ekler${kalanYazi()}`) });
+  if (id === 'evasive') return ykBitir(c, { ad: '⚔ Kaçamak Adımlar', toplam: '+' + z.toplam, detay: esc(`${z.detay}: ${s.k24 ? 'Geri Çekilme (bonus eylem), sıradaki turunun başına' : 'bu hareketin bitene'} kadar ZS +${z.toplam} (ZS ${s.zs} → ${s.zs + z.toplam})${kalanYazi()}`) });
+  if (id === 'commander') return ykBitir(c, { ad: '⚔ Komutanın Vuruşu', toplam: '+' + z.toplam, detay: esc(`bir saldırından vazgeçtin${s.k24 ? '' : ' (bonus eylem de harcanır)'}: müttefik tepkisiyle saldırır ve hasarına ${z.detay} ekler${kalanYazi()}`) });
   return ykBitir(c, { ad, toplam: z.toplam, detay: esc(`${z.detay}${kalanYazi()}`) });
 }
 

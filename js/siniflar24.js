@@ -99,7 +99,7 @@ const SINIFLAR24 = {
         [14, 'Önder Kaçınış', 'ÇEV kurtarmasında yarı hasar yerine başarıda hiç, başarısızlıkta yarı hasar; 5 ft yanındakilerle paylaşırsın.'],
       ] },
       glamour: { ad: 'Göz Alıcılık Okulu', en: 'College of Glamour', buyuler24: { 3: ['Charm Person', 'Mirror Image'], 6: ['Command'] }, ozellikler: [
-        [3, 'Kandıran Büyü', s => `Charm Person ve Mirror Image her zaman hazır. Yuvayla büyüleme/illüzyon büyüsü yapınca 60 ft içindeki biri KZ ${s24KZ(s, 'CHA')} BİL kurtarması, başarısızsa 1 dk Büyülenmiş ya da Korkmuş. Uzun dinlenmede ya da bir ilhamla yenilenir.`],
+        [3, 'Kandıran Büyü', s => `Charm Person ve Mirror Image her zaman hazır. Yuvayla büyüleme/illüzyon büyüsü yapınca 60 ft içindeki biri KZ ${s24KZ(s, 'CHA')} BİL kurtarması, başarısızsa 1 dk Büyülenmiş ya da Korkmuş (tur sonunda yeniden atar). Uzun dinlenmede ya da bir ilhamla yenilenir.`],
         [3, 'İlham Pelerini', s => `Bonus eylem ve bir ilham: 60 ft içinde ${s24Art(s.mod.CHA)} kişi, zarın iki katı geçici CP alır ve tepkisiyle fırsat saldırısı almadan hareket eder.`],
         [6, 'Haşmet Pelerini', 'Bonus eylemle Command yaparsın ve 1 dk her tur yuvasız yinelersin; Büyülediklerin kurtarmayı kendiliğinden kaybeder. Uzun dinlenmede ya da 3.+ seviye yuvayla yenilenir.'],
         [14, 'Kırılmaz Haşmet', s => `Bonus eylem, 1 dk: turda sana ilk kez isabet eden saldırgan KZ ${s24KZ(s, 'CHA')} KAR kurtarması yapamazsa ıskalar. Kısa dinlenmede yenilenir.`],
@@ -377,8 +377,8 @@ const SINIFLAR24 = {
     ],
     altsiniflar: {
       beastmaster: { ad: 'Hayvan Terbiyecisi', en: 'Beast Master', ozellikler: [
-        [3, 'İlkel Yoldaş', 'Kara, Deniz ya da Gök Hayvanı çağırırsın; senden hemen sonra oynar. Bonus eylemle ya da saldırılarından birinin yerine onu saldırtırsın. Ölürse eylem ve bir yuvayla geri gelir.'],
-        [7, 'Olağanüstü Eğitim', 'Yoldaşına saldırı dışı bir bonus eylem komutu verirken Atılma, Geri Çekilme, Kaçınma ya da Yardım da yaptırırsın; vuruşları güç hasarı verebilir.'],
+        [3, 'İlkel Yoldaş', 'Kara, Deniz ya da Gök Hayvanı çağırırsın; senin turunda oynar. Bonus eylemle ya da saldırılarından birinin yerine onu saldırtırsın; komutsuz yalnız Kaçınma yapar. Öldükten sonraki 1 saat içinde eylem ve bir yuvayla, 1 dakika sonra tam CP ile geri gelir.'],
+        [7, 'Olağanüstü Eğitim', 'Bonus eylemle yoldaşına komut verirken ona kendi bonus eylemiyle Atılma, Geri Çekilme, Kaçınma ya da Yardım da yaptırırsın; vuruşları güç hasarı verebilir.'],
         [11, 'Hayvani Hiddet', 'Yoldaşın iki kez vurur; Hunter\'s Mark hedefine turda ilk isabetinde işaretin ek hasarını da verir.'],
         [15, 'Büyü Paylaşma', 'Kendini hedefleyen büyün 30 ft içindeki yoldaşını da etkiler.'],
       ] },
