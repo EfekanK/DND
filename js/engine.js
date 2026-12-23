@@ -426,7 +426,7 @@ function hesapla(ch) {
     const b2 = buyuHesapla(sahte, sAlt, e.sv);
     if (b2) { b2.ekIndeks = i; b2.ekYol = `ekSiniflar.${ch.ekSiniflar.indexOf(e.kayit)}.buyuler`; b2.sinifAd = e.sinif.ad; s.ekBuyu.push(b2); sAlt.uyarilar.forEach(u => s.uyarilar.push(`${e.sinif.ad}: ${u}`)); }
   });
-  if (s.buyu) s.buyu.sinifAd = s.buyu.sadeceIrk ? 'Irk büyüleri' : (altS && altS.buyu ? `${sinif.ad} (${altS.ad})` : sinif.ad);
+  if (s.buyu) s.buyu.sinifAd = s.buyu.sadeceIrk ? (s.buyu.irkBuyuleri.length || s.buyu.cantripler.some(c => c.etiket === 'Irk') ? 'Irk büyüleri' : `${sinif.ad} (${altS.ad})`) : (altS && altS.buyu ? `${sinif.ad} (${altS.ad})` : sinif.ad);
   s.tumBuyu = [s.buyu, ...s.ekBuyu].filter(Boolean);
   /* ---- büyü seçimleri (Gizemli Arkanum, Kitap Paktı, Büyü Ustalığı, İmza Büyüleri, Büyülü Sırlar) */
   s.buyuSecim = {};
@@ -479,7 +479,7 @@ function hesapla(ch) {
   }
   const esyaBuyuAtak = etkin.reduce((t, e) => t + (e.buyuAtak || 0), 0);
   s.tumBuyu.forEach(b => { b.atak += esyaBuyuAtak; });
-  s.buyuDC = s.buyu ? s.buyu.dc : s.ekBuyu.length ? s.ekBuyu[0].dc : 8 + s.pb + s.mod.WIS;
+  s.buyuDC = s.buyu && !(s.buyu.sadeceIrk && s.ekBuyu.length) ? s.buyu.dc : s.ekBuyu.length ? (s.ekBuyu.find(b => !b.sadeceIrk) || s.buyu || s.ekBuyu[0]).dc : 8 + s.pb + s.mod.WIS;
   s.tumBuyu.forEach(blok => {
     // cantrip saldırıları
     const cZar = svT >= 17 ? 4 : svT >= 11 ? 3 : svT >= 5 ? 2 : 1;
@@ -557,11 +557,14 @@ function irkBuyuleriTopla(ch, s, sv) {
 function buyuHesapla(ch, s, sv) {
   const k = buyuKaynagi(ch, sv);
   const irkB = ch._ekSinif ? [] : irkBuyuleriTopla(ch, s, s.toplamSeviye || sv);
-  if (!k && !irkB.length) return null;
+  /* büyü yapmayan sınıfın alt sınıfı cantrip veriyorsa (Gölge keşişi: Minor Illusion) */
+  const altC = !k && s.altS && s.altS.bonusCantrip ? { ad: s.altS.bonusCantrip, kaynak: { ad: 'Alt sınıf', yetenek: 'WIS' }, etiket: 'Alt sınıf' } : null;
+  if (!k && !irkB.length && !altC) return null;
   const b = { irkBuyuleri: irkB, cantripler: [], seviyeli: [], yuvalar: [], pakt: null, sinifSv: sv };
   irkB.filter(x => BUYU_BUL[x.ad] && BUYU_BUL[x.ad].seviye === 0).forEach(x => b.cantripler.push({ ad: x.ad, kaynak: x.kaynak, etiket: 'Irk' }));
   if (!k) {
-    b.yetenek = irkB[0].kaynak.yetenek;
+    if (altC && !b.cantripler.some(x => x.ad === altC.ad)) b.cantripler.push(altC);
+    b.yetenek = (irkB[0] || altC).kaynak.yetenek;
     b.mod = s.mod[b.yetenek]; b.dc = 8 + s.pb + b.mod; b.atak = s.pb + b.mod;
     b.sadeceIrk = true;
     return b;
@@ -600,7 +603,7 @@ function buyuHesapla(ch, s, sv) {
   else if (ch.sinif === 'druid' && ch.altsinif === 'land' && ARAZI_BUYULERI[ch.arazi]) {
     ARAZI_BUYULERI[ch.arazi].b.forEach((ad, i) => { if (sv >= [3, 5, 7, 9][Math.floor(i / 2)]) b.herZaman.push({ ad, etiket: 'Çember' }); });
   }
-  if (altS && altS.bonusCantrip) b.cantripler.push({ ad: altS.bonusCantrip, etiket: 'Alan' });
+  if (altS && altS.bonusCantrip) b.cantripler.push({ ad: altS.bonusCantrip, etiket: ch.sinif === 'cleric' ? 'Alan' : 'Alt sınıf' });
   if (altS && altS.druidCantrip && ch.druidCantrip) b.cantripler.push({ ad: ch.druidCantrip, etiket: 'Alan' });
   if (k.sabitCantrip) b.cantripler.push({ ad: k.sabitCantrip, etiket: 'Sınıf', sayilir: true });
   b.genisListe = (altS && altS.genisListe) || [];
@@ -611,6 +614,8 @@ function buyuHesapla(ch, s, sv) {
     const bb = BUYU_BUL[ad];
     if (!bb || !d) return;
     if (bb.seviye === 0) {
+      // İllüzyoncu Minor Illusion'ı zaten seçmişse o seçim sayılmaz: yerine başka bir cantrip alır
+      if (d.s && k.hazirlik === 'spellbook' && altS && altS.bonusCantrip === ad) return;
       if (d.s) { b.cantripler.push({ ad, etiket: '' }); cSay++; }
       return;
     }

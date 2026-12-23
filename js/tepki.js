@@ -2524,7 +2524,7 @@ var TP_SIFA = {
 };
 function tpBuyuIyiles(c, ad, sv) {
   const T = TP_SIFA[ad]; const bb = BUYU_BUL[ad] || {}; if (!T) return;
-  const s = hesapla(c.ch); const blok = s.buyu || (s.ekBuyu || [])[0] || {};
+  const s = hesapla(c.ch); const blok = (s.tumBuyu || []).find(b => !b.sadeceIrk) || s.buyu || {};
   const fark = Math.max(0, (sv || bb.seviye) - (bb.seviye || 1));
   const n = T.zar ? T.n + fark * (T.yukZar === undefined ? 1 : T.yukZar) : 0;
   let ek = (T.mod ? (s.mod[blok.yetenek] || 0) : 0) + (T.sabit || 0) + (T.yukSabit || 0) * fark;

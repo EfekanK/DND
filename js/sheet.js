@@ -158,8 +158,8 @@ function sayfaOlusturIc(ch, s) {
     </div>`;
   };
   const bloklar = (s.tumBuyu || []).filter(x => !x.sadeceIrk || x === s.buyu);
-  // ana sınıf büyü yapmıyorsa (yalnızca ırk büyüsü) ve ek sınıf yapıyorsa ırk sayfası ayrıca gösterilmez, ırk büyüleri notta kalır
-  const sayfa3 = bloklar.filter(x => !(x.sadeceIrk && bloklar.length > 1)).map((x, i) => buyuSayfasi(x, i === 0)).join('');
+  // ana sınıf büyü yapmıyorsa ırk / alt sınıf büyüleri, ek sınıfın sayfasından sonra kendi sayfasında durur
+  const sayfa3 = bloklar.slice().sort((a, x) => (a.sadeceIrk ? 1 : 0) - (x.sadeceIrk ? 1 : 0)).map((x, i) => buyuSayfasi(x, i === 0)).join('');
   const b = s.buyu || (s.ekBuyu || [])[0];
   /* --- Sayfa 4: büyü açıklamaları */
   let sayfa4 = '';

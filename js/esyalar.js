@@ -108,7 +108,7 @@ const ESYA_HAM = [
   ['Olta takımı', 'olta,fishing', '1 ap', 4, 'Olta, ip, yem ve kancalar.'],
   // Aletler
   ['Hırsız aletleri', 'hırsız aletleri,thieves\' tools', '25 ap', 1, 'Maymuncuk, eğe, ayna ve küçük aletler. Yeterlilikle kilit açma ve tuzak etkisizleştirme kontrollerine uzmanlık bonusu eklenir.'],
-  ['Şifacı kiti (bitki)', 'herbalism,şifacı kiti,bitki kiti', '5 ap', 3, 'Bitkileri tanımak, panzehir ve iyileşme iksiri yapmak için kullanılır.'],
+  ['Şifacı kiti (bitki)', 'herbalism,şifacı kiti,bitki kiti,bitki bilimi kiti', '5 ap', 3, 'Bitkileri tanımak, panzehir ve iyileşme iksiri yapmak için kullanılır.'],
   ['Kılık değiştirme kiti', 'kılık değiştirme,disguise', '25 ap', 3, 'Makyaj, saç boyası ve küçük aksesuarlar; görünüşünü değiştirmeye yarar.'],
   ['Sahtecilik kiti', 'sahtecilik,forgery', '15 ap', 5, 'Kâğıt, mürekkep, mühür mumu ve araçlar; belge taklidi için.'],
   ['Zehirci kiti', 'zehirci,poisoner', '50 ap', 2, 'Zehir hazırlamak ve uygulamak için cam kaplar ve araçlar.'],

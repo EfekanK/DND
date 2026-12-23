@@ -521,7 +521,7 @@ function ozBuyuHasar(c, ad, sv, etk, hdf) {
   if (OZ_HASAR_ATLA.includes(ad)) return;
   if (ad === 'Magic Missile') { ozFuzeAc(c, sv, hdf); return; }
   const s = hesapla(c.ch);
-  const blok = s.buyu || (s.ekBuyu || [])[0] || {};
+  const blok = (s.tumBuyu || []).find(b => !b.sadeceIrk) || s.buyu || {};
   let zar = etk.zarKesin || etk.zarOnce || etk.ekSaldiri || etk.zar;
   if (SURUM24.k24 && BUYU_MOD24[ad]) { const m = s.mod[blok.yetenek] || 0; zar = zar.replace(/^(\d+d\d+)/, `$1${m ? (m > 0 ? '+' : '') + m : ''}`); }
   if (ad === 'Spiritual Weapon') { const m = s.mod[blok.yetenek] || 0; zar = `${1 + (SURUM24.k24 ? Math.max(0, sv - 2) : Math.floor(Math.max(0, sv - 2) / 2))}d8${m ? (m > 0 ? '+' : '') + m : ''} güç`; }

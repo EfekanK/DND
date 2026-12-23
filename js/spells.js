@@ -49,7 +49,7 @@ const BUYU_HAM = [
    Giant Insect/Tr/D; Grasping Vine/Co/DR; Greater Invisibility/Il/BSW; Guardian of Faith/Co/C; Hallucinatory Terrain/Il/BDKW;
    Ice Storm/Ev/DSW; Leomund's Secret Chest/Co/W; Locate Creature/Di/BCDPRW; Mordenkainen's Faithful Hound/Co/W;
    Mordenkainen's Private Sanctum/Ab/W; Otiluke's Resilient Sphere/Ev/W; Phantasmal Killer/Il/W; Polymorph/Tr/BDSW;
-   Staggering Smite/En/P; Stone Shape/Tr/CDW; Stoneskin/Ab/DRSW; Wall of Fire/Ev/DSW`,
+   Staggering Smite/Ev/P; Stone Shape/Tr/CDW; Stoneskin/Ab/DRSW; Wall of Fire/Ev/DSW`,
   // 5
   `Animate Objects/Tr/BSW; Antilife Shell/Ab/D; Awaken/Tr/BD; Banishing Smite/Ab/P; Bigby's Hand/Ev/W; Circle of Power/Ab/P;
    Cloudkill/Co/SW; Commune/Di/C; Commune with Nature/Di/DR; Cone of Cold/Ev/SW; Conjure Elemental/Co/DW; Conjure Volley/Co/R;
