@@ -209,6 +209,8 @@ function ozEkPanelHTML(c) {
   if (dz.durumlar.includes('Kısıtlanmış')) etkiler.push('ÇEV kurtarması: dezavantaj');
   if (dz.k24 && dz.yorgunluk) etkiler.push(`d20 atışları −${dz.yorgunluk * 2}, hız −${dz.yorgunluk * 5} ft${dz.yorgunluk >= 6 ? ' · 6. seviye: ölüm' : ''}`);
   if (!dz.k24 && dz.yorgunluk >= 3) etkiler.push('kurtarma: dezavantaj');
+  if (!dz.k24 && dz.yorgunluk >= 2) etkiler.push(dz.yorgunluk >= 5 ? 'hız 0' : 'hız yarıya iner');
+  if (!dz.k24 && dz.yorgunluk >= 4) etkiler.push(dz.yorgunluk >= 6 ? '6. seviye: ölüm' : 'CP üst sınırı yarıya iner');
   return `<details class="zp-ek"${OZ.ekAcik ? ' open' : ''}><summary data-oz-ek-ozet>Durum${dz.durumlar.length || dz.yorgunluk ? ` (${dz.durumlar.length + (dz.yorgunluk ? 1 : 0)})` : ''}${ekler ? ' · ek hasar' : ''}</summary>
     <div class="zp-durumlar">${dz.durumlar.map(d => `<span class="zp-chip aktif" title="${esc(DURUM_ACIKLAMA[d] || '')}">${esc(d)} <b data-oz-durum-sil="${esc(d)}" title="Kaldır">×</b></span>`).join('')}
       <select data-oz-durum-ekle><option value="">+ durum</option>${DURUMLAR.filter(d => !dz.durumlar.includes(d)).map(d => `<option>${d}</option>`).join('')}</select>

@@ -818,7 +818,7 @@ function olaylariBagla() {
     const eylem = e.target.dataset.eylem;
     if (eylem === 'geri') { document.body.classList.remove('onizleme'); ciz(true); }
     if (eylem === 'pdf') pdfAl();
-    if (eylem === 'uzun') { if (confirm('Uzun dinlenme: CP dolar, büyü yuvaları ve ölüm kurtarmaları sıfırlanır, harcanan can zarlarının yarısı geri gelir. Devam?')) { uzunDinlenme(); ciz(false); } }
+    if (eylem === 'uzun') { if (confirm(`Uzun dinlenme: CP dolar, büyü yuvaları ve ölüm kurtarmaları sıfırlanır, yorgunluk 1 azalır, ${K24(ch) ? 'can zarlarının tümü' : 'harcanan can zarlarının yarısı'} geri gelir. Devam?`)) { uzunDinlenme(); ciz(false); } }
     if (eylem === 'kisa') { kisaDinlenme(); ciz(false); }
     if (eylem === 'disa') disaAktar();
   });
@@ -899,12 +899,12 @@ function olaylariBagla() {
 }
 
 function uzunDinlenme() {
+  const o = ch.oyun = ch.oyun || {}; if (+o.yorgunluk > 0) o.yorgunluk = +o.yorgunluk - 1; // CP, yeni yorgunluğa göre dolar
   const s = hesapla(ch);
-  const o = ch.oyun = ch.oyun || {};
   o.hp = s.hp; o.gecici = ''; o.olumB = 0; o.olumF = 0; o.yuva = {}; o.pakt = 0; o.kons = '';
   o.durumlar = (o.durumlar || []).filter(d => d !== 'Yerde' && d !== 'Bilinçsiz'); delete o.bilincsizOto; delete o.zsEk;
   const kalan = o.canZari ?? s.toplamSeviye;
-  o.canZari = Math.min(s.toplamSeviye, kalan + Math.max(1, Math.floor(s.toplamSeviye / 2)));
+  o.canZari = K24(ch) ? s.toplamSeviye : Math.min(s.toplamSeviye, kalan + Math.max(1, Math.floor(s.toplamSeviye / 2)));
   kaynakYenile(ch, s, 'uzun');
 }
 function kisaDinlenme() {

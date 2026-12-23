@@ -87,9 +87,14 @@ const iniMod24 = ch => { const e = iniEtki24(ch); return e.av.length && !e.dez.l
 
 /* ---------- 6. seviye yorgunluk (iki sürümde de ölüm); onay verilmezse false */
 function yorgunlukSor(ch, yeni) {
-  if (yeni < 6) return true;
+  if (yeni < 6) { cpSinirla14(ch, yeni); return true; }
   if (!confirm(`6. seviye yorgunluk: ${ch.ad || 'karakter'} ölür. Uygulansın mı?`)) return false;
   yorgunOlum(ch); return true;
+}
+/* 2014: seviye 4+ olunca o anki CP yeni (yarı) üst sınırı aşamaz */
+function cpSinirla14(ch, yeni) {
+  if (K24(ch) || yeni < 4) return; const o = ch.oyun = ch.oyun || {}; if (typeof o.hp !== 'number') return;
+  const m = hesapla(Object.assign({}, ch, { oyun: Object.assign({}, o, { yorgunluk: yeni }) })).hp; if (o.hp > m) o.hp = m;
 }
 function yorgunOlum(ch) { const o = ch.oyun = ch.oyun || {}; o.hp = 0; o.gecici = ''; o.olumB = 0; o.olumF = 3; o.kons = ''; }
 
@@ -147,13 +152,13 @@ if (typeof ozBuyuYap === 'function' && typeof ekoBuyu === 'function') {
   };
 }
 
-/* 5.5: iyileşme iksiri bonus eylemle içilir */
+/* iyileşme iksiri: 5.5'te bonus eylem, 2014'te eylem harcar */
 if (typeof ozSarfKullan === 'function') {
   const _sk = ozSarfKullan; ozSarfKullan = function (i) {
     const c = tpBaglam(); const x = c && ozEkipmanSatirlari(c.ch)[i]; const o = c && c.ch.oyun || {};
-    const say = x && K24(c.ch) && iyilesmeIksiri(satirAdet(x).ad) && !(typeof o.hp === 'number' && o.hp <= 0); // 0 CP'de iksiri başkası içirir
-    if (say && !ekoIzin(c, 'b', 'İksir içme')) return;
-    const r = _sk.apply(this, arguments); if (say) ekoHarca(c, 'b', 'İksir'); return r;
+    const tur = x && K24(c.ch) ? 'b' : 'e'; const say = x && iyilesmeIksiri(satirAdet(x).ad) && !(typeof o.hp === 'number' && o.hp <= 0); // 0 CP'de iksiri başkası içirir
+    if (say && !ekoIzin(c, tur, 'İksir içme')) return;
+    const r = _sk.apply(this, arguments); if (say) ekoHarca(c, tur, 'İksir'); return r;
   };
 }
 
@@ -175,3 +180,27 @@ if (typeof ozAt === 'function' && typeof dm === 'undefined') {
 }
 /* savas.js bu dosyadan sonra yüklenir */
 document.addEventListener('DOMContentLoaded', () => { if (typeof svEylemTik === 'function') { const _sv = svEylemTik; svEylemTik = function (id) { const g0 = OZ.gecmis[0]; const r = _sv.apply(this, arguments); if (id === 'saklan') saklanmaSonuc(tpBaglam(), g0); return r; }; } });
+
+/* ======================= 2014'e özgü tur ve yorgunluk kuralları ======================= */
+/* Bonus eylemle büyü yapılan turda, bunun dışında yalnızca 1 eylemlik cantrip yapılabilir (sıra fark etmez) */
+if (typeof ozBuyuYap === 'function' && typeof ekoBuyu === 'function') {
+  const turda14 = c => c && !K24(c.ch) && ekoZorunlu() && ekoSiram(c);
+  const cantripMi = (ad, tur) => tur === 'e' && (BUYU_BUL[ad] || {}).seviye === 0;
+  const _b14 = ozBuyuYap; ozBuyuYap = function (ad) {
+    const c = tpBaglam(); const tur = ekoBuyuTur(ad);
+    if (tur && turda14(c)) {
+      const E = ekoAl(c);
+      if (E.bonusBuyu && !cantripMi(ad, tur)) { ekoUyar(`🔮 Bu tur bonus eylemle büyü yaptın (${E.bonusBuyu}). 2014 kuralında aynı tur başka büyü olarak yalnızca 1 eylemlik cantrip yapabilirsin.`); return; }
+      if (tur === 'b' && E.digerBuyu) { ekoUyar(`🔮 Bu tur zaten ${E.digerBuyu} yaptın. 2014 kuralında bonus eylemle büyü yaptığın tur, başka büyü olarak yalnızca 1 eylemlik cantrip yapılabilir.`); return; }
+    }
+    return _b14.apply(this, arguments);
+  };
+  const _eb14 = ekoBuyu; ekoBuyu = function (ad) {
+    const c = tpBaglam(), tur = ekoBuyuTur(ad);
+    if (tur && turda14(c)) { const E = ekoAl(c); if (tur === 'b') E.bonusBuyu = ad; else if (!cantripMi(ad, tur)) E.digerBuyu = ad; }
+    return _eb14.apply(this, arguments);
+  };
+  const _es14 = ekoSifirla; ekoSifirla = function (c) { const r = _es14.apply(this, arguments); if (c) { const E = ekoAl(c); delete E.bonusBuyu; delete E.digerBuyu; } return r; };
+}
+/* 4. seviyeden itibaren CP üst sınırı yarıya iner */
+{ const _h14 = hesapla; hesapla = function (ch) { const s = _h14.apply(this, arguments); if (s && !K24(ch) && (+((ch || {}).oyun || {}).yorgunluk || 0) >= 4) s.hp = Math.max(1, Math.floor(s.hp / 2)); return s; }; }

@@ -2362,7 +2362,7 @@ function tpBonusSaldiri(c, ad, yakin) {
 function scPanel6(c, s, d) {
   const o = c.ch.oyun = c.ch.oyun || {}; const E = ekoAl(c); const L = [];
   if (!s.k24 && s.altVar && s.altVar('barbarian', 'berserker') && TP_SV(s, 'barbarian') >= 3) {
-    if (!o.ofkeli && o.cilgin) { o.cilgin = false; o.yorgunluk = Math.min(6, (+o.yorgunluk || 0) + 1); if (o.yorgunluk >= 6) yorgunOlum(c.ch); setTimeout(() => { ozEkle({ ad: '🪓 Çılgınlık bitti', toplam: '+1', detay: esc(`Öfke sona erdi: 1 yorgunluk seviyesi eklendi (şimdi ${o.yorgunluk})${o.yorgunluk >= 6 ? ' · ☠ 6. seviye: karakter öldü' : ''}`) }); c.kaydet(); }, 0); }
+    if (!o.ofkeli && o.cilgin) { o.cilgin = false; o.yorgunluk = Math.min(6, (+o.yorgunluk || 0) + 1); if (o.yorgunluk >= 6) yorgunOlum(c.ch); else cpSinirla14(c.ch, o.yorgunluk); setTimeout(() => { ozEkle({ ad: '🪓 Çılgınlık bitti', toplam: '+1', detay: esc(`Öfke sona erdi: 1 yorgunluk seviyesi eklendi (şimdi ${o.yorgunluk})${o.yorgunluk >= 6 ? ' · ☠ 6. seviye: karakter öldü' : ''}`) }); c.kaydet(); }, 0); }
     if (o.ofkeli) L.push(o.cilgin ? d('sc:cilginSald', '🪓 Çılgınlık saldırısı', 'Bonus eylem: bir yakın dövüş silah saldırısı (öfke bitince 1 yorgunluk)', false, true) : d('sc:cilgin', '🪓 Çılgınlığa gir', 'Öfke süresince her tur bonus eylemle bir yakın saldırı; öfke bitince 1 yorgunluk seviyesi', false));
   }
   if (!s.k24 && s.altVar && s.altVar('fighter', 'eldritch') && TP_SV(s, 'fighter') >= 7) {
@@ -3203,7 +3203,7 @@ if (typeof tpOldurdu === 'function') { const _toB = tpOldurdu; tpOldurdu = funct
   }
   if (id === 'canZari') {
     const o = c.ch.oyun = c.ch.oyun || {}; const kalan = o.canZari === '' || o.canZari == null ? s.toplamSeviye : +o.canZari;
-    if (kalan < 1) { alert('Can zarın kalmadı (uzun dinlenmede yarısı yenilenir).'); return; }
+    if (kalan < 1) { alert('Can zarın kalmadı (uzun dinlenmede yenilenir).'); return; }
     const zarlar = String(s.canZari || '').match(/d(\d+)/g) || ['d8']; const y = Math.max(...zarlar.map(z => +z.slice(1)));
     const at = ozIfade('1d' + y); const con = s.mod.CON; let n = at.toplam + con; let not = '';
     if (tpHunerVar(s, 'durable') && !s.k24 && n < 2 * con) { not = ` · 💪 Dayanıklı: en az ${2 * con}`; n = 2 * con; }
