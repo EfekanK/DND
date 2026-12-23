@@ -69,7 +69,7 @@ function esDmBaslat(kod) {
   if (typeof Peer === 'undefined') { alert('PeerJS yüklenemedi (js/lib/peerjs.min.js).'); return; }
   esKapat(true);
   dm.esOda = kod || dm.esOda || esKodUret();
-  dm.esAcik = true; dmKaydet();
+  dm.esAcik = true; dm.kural = dmKural(); dmKaydet(); // kart eklenip silinince oturumun kuralı kaymasın
   ES.durum = 'baglaniyor'; ES.hata = '';
   (dm.kayit || []).forEach(x => ES.gorulen.add(x));
   const peer = ES.peer = new Peer(esHostId(dm.esOda));
@@ -201,14 +201,15 @@ function esDmMesaj(conn, m) {
     // hedefli hasar: isabet eden hedeflere kendiliğinden uygula (DM "↶" ile geri alabilir)
     if (x.hid && dm.esOtoHasar !== false) {
       const v = m.kaynak ? ES.isabetler[b.esId + ':' + String(m.kaynak)] : null;
-      x.uyg = {}; x.kalan = {};
+      x.uyg = {}; x.kalan = {}; const hBilgi = oyuncuHasarBilgi(m, x.detay, b.esId);
       x.hedef.forEach(ad => {
         const v2 = v || ES.isabetler[b.esId + ':' + String(m.gid || '')];
         let mk = x.hasar;
         if (v2) { const s = v2.find(z => z.ad === ad); if (s && s.kurtarma) mk = s.basari ? (s.yari ? Math.floor(x.hasar / 2) : Math.min(999, Math.max(0, +((m.kurtarma || {}).basariHasar) || 0))) : x.hasar; else if (s && !s.vurdu) return; }
         if (!mk) { x.uyg[ad] = 0; return; }
         const h = hedefAdla(ad); if (!h) return;
-        x.kalan[ad] = hedefHasar(h, mk); x.uyg[ad] = mk; if (h.k && typeof tpKurtarHasar === 'function') tpKurtarHasar(b, String(m.kaynak || m.gid || ''), ad, mk, x, h); if (x.kalan[ad] === 0 && typeof tpOldurdu === 'function') tpOldurdu(b, ad, x);
+        const dv = hasarVer(h, mk, hBilgi); mk = dv.mk; if (dv.not) x.detay += ` · ${ad}${dv.not.replace(' · ', ' ')}`;
+        x.kalan[ad] = dv.kalan; x.uyg[ad] = mk; if (!mk) return; if (h.k && typeof tpKurtarHasar === 'function') tpKurtarHasar(b, String(m.kaynak || m.gid || ''), ad, mk, x, h); if (x.kalan[ad] === 0 && typeof tpOldurdu === 'function') tpOldurdu(b, ad, x);
       });
       ES.cizBekle = true;
     }
@@ -240,7 +241,7 @@ function esKurtarmaAt(hedefler, yet, kz, yari) {
     const ie = (dm.ini.liste || []).find(z => z.ad === ad);
     const hk = typeof hedefAdla === 'function' ? hedefAdla(ad) : null;
     if (hk && hk.k) { // alandaki oyuncu (büyüyü yapan da olabilir): kurtarmayı DM atar
-      const s = hesaplaK(hk.k); const d = 1 + Math.floor(Math.random() * 20); const b = (s.kurtarma || {})[yet] || 0; const au = typeof tpAura === 'function' ? tpAura(hk) : 0;
+      const s = hesaplaK(hk.k); const d = 1 + Math.floor(Math.random() * 20); const b = ((s.kurtarma || {})[yet] || 0) + yorgunCeza(hk.k.ch); const au = typeof tpAura === 'function' ? tpAura(hk) : 0;
       const top = d + b + au; let basari = top >= kz, yr = basari && yari; let detay = `d20[${d}]${b >= 0 ? '+' : ''}${b}${au ? ' +' + au + ' aura' : ''}`;
       if (yet === 'DEX' && yari && (s.ozellikler || []).some(g => (g.liste || []).some(o => o.ad === 'Kaçınma'))) { if (basari) { yr = false; detay += ' · Kaçınma: hasar yok'; } else { basari = true; yr = true; detay += ' · Kaçınma: yarı hasar'; } }
       const sonuc = { ad, yet, toplam: top, basari, yari: yr, kurtarma: true, vurdu: !basari, detay, oto: false, oyuncu: true };
@@ -469,6 +470,7 @@ function esPanelHTML() {
       <h4>Bağlı oyuncular</h4><ul class="es-liste">${oyuncular || '<li><small>Henüz kimse bağlanmadı.</small></li>'}</ul>
       ${esOyHTML()}
       <label class="es-sec"><input type="checkbox" data-es-ayar="otoHasar"${dm.esOtoHasar !== false ? ' checked' : ''}> Oyuncuların hedefli hasarını kendiliğinden uygula (zar kaydındaki ↶ ile geri alınır)</label>
+      <label class="es-sec"><input type="checkbox" data-es-ayar="direncOto"${dm.direncOto !== false ? ' checked' : ''}> Yaratıkların direnç, bağışıklık ve zayıflığını hasara kendiliğinden yansıt</label>
       <label class="es-sec"><input type="checkbox" data-es-ayar="canGoster"${dm.esCanGoster ? ' checked' : ''}> Canavarların canını oyunculara göster (inisiyatif ve harita)</label>
       <label class="es-sec"><input type="checkbox" data-es-ayar="turKurali"${dm.turKurali !== false ? ' checked' : ''}> Tur kurallarını uygula (sırası olmayan / eylemi, hareketi bitmiş oyuncu saldıramaz, büyü yapamaz, yürüyemez)</label>
       <label class="es-sec"><input type="checkbox" data-es-ayar="zarGoster"${dm.esZarGoster ? ' checked' : ''}> Kendi zar atışlarımı (canavar saldırıları vb.) oyunculara göster</label>
@@ -613,6 +615,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'es-kod') { e.preventDefault(); esOyuncuKatil(e.target.value); const p = document.getElementById('es-panel'); if (p) p.querySelector('.es-ic').innerHTML = esPanelHTML(); } });
 document.addEventListener('change', e => {
+  if (e.target.dataset.esAyar === 'direncOto') { dm.direncOto = e.target.checked; dmKaydet(); }
   if (e.target.dataset.esAyar === 'otoHasar') { dm.esOtoHasar = e.target.checked; dmKaydet(); }
   if (e.target.dataset.esAyar === 'zarGoster') { dm.esZarGoster = e.target.checked; dmKaydet(); }
   if (e.target.dataset.esAyar === 'turKurali') { dm.turKurali = e.target.checked; dmKaydet(); document.querySelectorAll('[data-es-ayar="turKurali"]').forEach(x => { x.checked = dm.turKurali; }); }
@@ -629,7 +632,7 @@ if (!ES.dmMi && typeof ozEkle === 'function') {
     if (ES.durum === 'acik' && ES.conn) {
       const nat = g.sinif === 'nat20' ? 20 : g.sinif === 'nat1' ? 1 : null;
       const satir = { kim: ch.ad || 'Ben', ne: String(g.ad || 'Atış'), detay: esMetin(g.detay), toplam: g.toplam ?? '', nat };
-      esGonder(ES.conn, { t: 'zar', ad: satir.ne, detay: satir.detay, toplam: satir.toplam, nat, gid: g.gid || '', hedef: g.hedef || [], saldiri: g.saldiri || null, hasar: typeof g.hasar === 'number' ? g.hasar : null, kaynak: g.kaynak || '', kurtarma: (typeof tpKurtarmaSon === 'function' ? tpKurtarmaSon(g) : g.kurtarma) || null, durumVer: g.durumVer || null });
+      esGonder(ES.conn, { t: 'zar', ad: satir.ne, detay: satir.detay, toplam: satir.toplam, nat, gid: g.gid || '', hedef: g.hedef || [], saldiri: g.saldiri || null, hasar: typeof g.hasar === 'number' ? g.hasar : null, kaynak: g.kaynak || '', parca: g.parca || null, silah: g.silah || null, yoksay: g.yoksay || '', kurtarma: (typeof tpKurtarmaSon === 'function' ? tpKurtarmaSon(g) : g.kurtarma) || null, durumVer: g.durumVer || null });
       ES.masa.unshift(satir); ES.masa = ES.masa.slice(0, 40); esOyuncuSerit();
     }
   };

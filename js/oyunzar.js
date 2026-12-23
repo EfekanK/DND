@@ -265,7 +265,7 @@ function ozHasarHesapla(c, ifade, sald, finesse, kritik, gid) {
   if (String(ifade).includes('&')) {
     const P = String(ifade).split('&').map(p => p.trim()).filter(Boolean).map(p => ({ r: ozIfade(p, kritik), tur: p.replace(/^\s*\d*d?\d+(\s*[+\-−]\s*\d+)?\s*/, '').trim() })).filter(p => p.r);
     const toplam = P.reduce((a, p) => a + p.r.toplam, 0);
-    return { toplam, detay: `Hasar${kritik ? ' (kritik)' : ''}: <b>${toplam}</b> <small>${P.map(p => `${esc(p.r.detay)} ${esc(p.tur)}`).join(' + ')}</small>` };
+    return { toplam, detay: `Hasar${kritik ? ' (kritik)' : ''}: <b>${toplam}</b> <small>${P.map(p => `${esc(p.r.detay)} ${esc(p.tur)}`).join(' + ')}</small>`, parca: P.map(p => [p.r.toplam, p.tur]) };
   }
   const h = ozIfade(ifade, kritik); if (typeof elementUsta === 'function') elementUsta(c, ifade, h);
   const tur = String(ifade).replace(/^\s*(\d+\s*×\s*)?\d*d?\d+(\s*[+\-−]\s*\d+)?\s*/, '').trim();
@@ -288,7 +288,7 @@ function ozHasarHesapla(c, ifade, sald, finesse, kritik, gid) {
     if (sec.k24 && sald) ek24Liste(c, sec.s, sald, finesse).forEach(x => dg.push(`<button type="button" class="zp-at" data-oz-ek="ek24" data-oz-sv="${x.id}" data-oz-g="${gid}" data-oz-kritik="${kritik ? 1 : 0}" title="${esc(x.not || '')}">+ ${esc(x.ad)} ${esc(x.zar)}</button>`));
     if (dg.length) detay += `<br><span class="zp-ekler">İsterseniz ekleyin: ${dg.join(' ')}</span><!--ek-->`;
   }
-  return { toplam, detay };
+  return { toplam, detay, parca: [[h ? h.toplam : 0, tur], ...surekli.map(x => [x.toplam, x.tur || tur])] };
 }
 function ozHasarAt(gid) {
   const c = OZ.baglam && OZ.baglam(); const b = OZ.bekleyen[gid]; if (!c || !b) return;
@@ -388,6 +388,7 @@ function ozAt(el) {
     if (hb && (hb.durumlar || []).length) { const de = saldiriDurumModu([], hb.durumlar, el.dataset.rSald === 'melee'); etki = Object.assign({}, etki, { av: [...etki.av, ...de.av], dez: [...etki.dez, ...de.dez] }); }
   }
   { const o = c.ch.oyun || {}; if (rTur === 'saldiri' && K24(c.ch) && o.yakalayan && (o.durumlar || []).includes('Yakalanmış') && OZ.hedefler.length && !OZ.hedefler.includes(o.yakalayan)) etki = Object.assign({}, etki, { dez: [...etki.dez, 'Yakalanmış'] }); }
+  if (ad === 'İnisiyatif') { const e = iniEtki24(c.ch); etki = Object.assign({}, etki, { av: [...etki.av, ...e.av], dez: [...etki.dez, ...e.dez] }); }
   const zmod = zarModuBirlestir(OZ.mod, etki);
   let kritik = false, iskaKesin = false;
   if (el.dataset.r !== undefined && el.dataset.r !== '') {
@@ -643,7 +644,7 @@ function ozBagla(baglam) {
       const c = OZ.baglam && OZ.baglam(); if (!c) return;
       const o = c.ch.oyun = c.ch.oyun || {};
       if (de.dataset.ozDurumEkle !== undefined) { if (de.value) o.durumlar = [...new Set([...(o.durumlar || []), de.value])]; }
-      else o.yorgunluk = +de.value;
+      else { if (yorgunlukSor(c.ch, +de.value)) o.yorgunluk = +de.value; }
       OZ.ekAcik = true; c.kaydet(); c.yenile(); ozPanel();
     }
   });

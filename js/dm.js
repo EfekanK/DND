@@ -357,14 +357,14 @@ function dotTetikle(zaman, ie) {
     if (d.yet && d.kz) {
       let r;
       if (h.x) r = canavarKurtarma(h.x, d.yet, d.kz, false);
-      else { const s = hesaplaK(h.k); const z = 1 + Math.floor(Math.random() * 20); const b = (s.kurtarma || {})[d.yet] || 0; r = { toplam: z + b, basari: z + b >= d.kz, detay: `d20[${z}]${b >= 0 ? '+' : ''}${b}`, oto: false }; }
+      else { const s = hesaplaK(h.k); const z = 1 + Math.floor(Math.random() * 20); const b = ((s.kurtarma || {})[d.yet] || 0) + yorgunCeza(h.k.ch); r = { toplam: z + b, basari: z + b >= d.kz, detay: `d20[${z}]${b >= 0 ? '+' : ''}${b}`, oto: false }; }
       if (r.basari && d.mod === 'yari') { yari = true; kayitEkle({ kim: h.ad, ne: `${d.ad}: ${YETENEK_KISA[d.yet]} kurtarması başarılı → yarı hasar`, detay: `${r.detay} = ${r.toplam} (KZ ${d.kz})`, toplam: '½', oyuncu: true }); }
       else if (r.basari) { kayitEkle({ kim: h.ad, ne: `${d.ad}: ${YETENEK_KISA[d.yet]} kurtarması başarılı → etki bitti`, detay: `${r.detay} = ${r.toplam} (KZ ${d.kz})`, toplam: '✓', oyuncu: true }); return false; }
       else
       kayitEkle({ kim: h.ad, ne: `${d.ad}: ${YETENEK_KISA[d.yet]} kurtarması başarısız`, detay: `${r.detay}${r.oto ? '' : ' = ' + r.toplam} (KZ ${d.kz})`, toplam: '✗', oyuncu: true });
     }
-    const z = ifadeAt(d.zar); const mk = Math.max(0, z ? (yari ? Math.floor(z.toplam / 2) : z.toplam) : 0); const kalan = hedefHasar(h, mk);
-    kayitEkle({ kim: h.ad, ne: `⏱ ${d.ad}: ${mk} ${d.tur} hasarı (${zaman === 'bas' ? 'tur başı' : 'tur sonu'})`, detay: `${z ? z.detay : ''} · kalan CP ${kalan ?? '?'}`, toplam: mk, oyuncu: true });
+    const z = ifadeAt(d.zar); const mk0 = Math.max(0, z ? (yari ? Math.floor(z.toplam / 2) : z.toplam) : 0); const dv = hasarVer(h, mk0, { parca: [[mk0, d.tur]], buyu: true }); const mk = dv.mk, kalan = dv.kalan;
+    kayitEkle({ kim: h.ad, ne: `⏱ ${d.ad}: ${mk} ${d.tur} hasarı (${zaman === 'bas' ? 'tur başı' : 'tur sonu'})`, detay: `${z ? z.detay : ''}${dv.not} · kalan CP ${kalan ?? '?'}`, toplam: mk, oyuncu: true });
     if (d.kalan > 0) { d.kalan--; if (d.kalan === 0) { kayitEkle({ kim: h.ad, ne: `${d.ad} sona erdi`, detay: '', toplam: '⏱', oyuncu: true }); return false; } }
     return true;
   });
@@ -434,7 +434,7 @@ function yaratikZar(y, tip, k, kim) {
     const a = y.eylemler[+k];
     if (a[2] !== null && a[2] !== undefined) d20At(a[2], kim, a[0]);
     const hm = a[3] && /^(\d*d\d+(?:[+-]\d+)?|\d+)/.exec(a[3]);
-    if (hm) { const r = yHasarAt(a[3]); if (r) kayitEkle({ kim, ne: a[0] + ' hasarı', detay: r.detay + ' ' + yTip(a[3]), toplam: Math.max(0, r.toplam) }); }
+    if (hm) { const r = yHasarAt(a[3]); if (r) kayitEkle({ kim, ne: a[0] + ' hasarı', detay: r.detay + ' ' + r.son, toplam: Math.max(0, r.toplam) }); }
   }
 }
 function statBlokHTML(y, kim) {
@@ -791,7 +791,7 @@ function grupIni() {
   dm.ini.liste = dm.ini.liste.filter(x => !x.kid);
   dm.karakterler.forEach(k => {
     const s = hesaplaK(k);
-    const deger = d20At(s.inisiyatif + yorgunCeza(k.ch), k.ch.ad, 'İnisiyatif', 'normal');
+    const deger = d20At(s.inisiyatif + yorgunCeza(k.ch), k.ch.ad, 'İnisiyatif', iniMod24(k.ch));
     dm.ini.liste.push({ ad: k.ch.ad || 'Oyuncu', deger, bonus: s.inisiyatif, kid: k.id });
   });
   iniSirala(); dm.ini.sira = 0; dm.ini.tur = 1;
@@ -918,14 +918,14 @@ document.addEventListener('click', e => {
       let sonuc;
       if (z === 20) { o.hp = 1; o.olumB = 0; o.olumF = 0; sonuc = 'Doğal 20: 1 CP ile ayağa kalkar!'; }
       else if (z === 1) { o.olumF = Math.min(3, (o.olumF || 0) + 2); sonuc = 'Doğal 1: iki başarısızlık'; }
-      else if (z >= 10) { o.olumB = Math.min(3, (o.olumB || 0) + 1); sonuc = 'Başarı'; }
+      else if (z + yorgunCeza(k.ch) >= 10) { o.olumB = Math.min(3, (o.olumB || 0) + 1); sonuc = 'Başarı'; }
       else { o.olumF = Math.min(3, (o.olumF || 0) + 1); sonuc = 'Başarısızlık'; }
       if (o.olumB >= 3) sonuc += ' — dengelendi'; if (o.olumF >= 3) sonuc += ' — öldü';
-      kayitEkle({ kim: k.ch.ad, ne: 'Ölüm kurtarması: ' + sonuc, detay: `d20[${z}]`, toplam: z, nat: z }); break;
+      kayitEkle({ kim: k.ch.ad, ne: 'Ölüm kurtarması: ' + sonuc, detay: `d20[${z}]${yorgunCeza(k.ch) ? ` ${yorgunCeza(k.ch)} (yorgunluk)` : ''}`, toplam: z + yorgunCeza(k.ch), nat: z }); break;
     }
     case 'durum': { const od = kDurum(k); const d = t.dataset.d; od.durumlar = od.durumlar.includes(d) ? od.durumlar.filter(x => x !== d) : [...od.durumlar, d]; break; }
     case 'kons': k.kons = !k.kons; break;
-    case 'zarKons': d20At(s.kurtarma.CON, k.ch.ad, 'Konsantrasyon (DAY kurtarması)'); break;
+    case 'zarKons': d20At(s.kurtarma.CON + yorgunCeza(k.ch), k.ch.ad, 'Konsantrasyon (DAY kurtarması)'); break;
     case 'zarKurtarma': d20At(s.kurtarma[t.dataset.y] + yorgunCeza(k.ch), k.ch.ad, YETENEK_AD[t.dataset.y] + ' kurtarması'); break;
     case 'zarYetenek': d20At(s.mod[t.dataset.y] + yorgunCeza(k.ch), k.ch.ad, YETENEK_AD[t.dataset.y] + ' kontrolü'); break;
     case 'zarBeceri': d20At(s.beceri[t.dataset.b].bonus + yorgunCeza(k.ch), k.ch.ad, BECERILER[t.dataset.b].ad); break;
@@ -952,8 +952,8 @@ document.addEventListener('click', e => {
       const v = document.getElementById('grup-beceri').value;
       dm.karakterler.forEach(x => {
         const sx = hesaplaK(x);
-        if (v.startsWith('kurtarma:')) { const y = v.split(':')[1]; d20At(sx.kurtarma[y], x.ch.ad, YETENEK_AD[y] + ' kurtarması'); }
-        else d20At(sx.beceri[v].bonus, x.ch.ad, BECERILER[v].ad);
+        if (v.startsWith('kurtarma:')) { const y = v.split(':')[1]; d20At(sx.kurtarma[y] + yorgunCeza(x.ch), x.ch.ad, YETENEK_AD[y] + ' kurtarması'); }
+        else d20At(sx.beceri[v].bonus + yorgunCeza(x.ch), x.ch.ad, BECERILER[v].ad);
       });
       break;
     }
@@ -1005,7 +1005,7 @@ document.addEventListener('click', e => {
         const top = top0 + (typeof tpSatirEk === 'function' ? tpSatirEk(x, sRow, 'saldiri') : 0);
         const neden = [...de.av.map(z => z + ': avantaj'), ...de.dez.map(z => z + ': dezavantaj')].join(', ');
         const otoKritik = h && de.kritik && nat !== 1 && top >= (parseInt(h.zs) || 0);
-        if (!h) { if (hm) { const r = yHasarAt(a[3]); if (r) { kayitEkle({ kim: x.ad, ne: a[0] + ' hasarı', detay: r.detay + ' ' + tip, toplam: Math.max(0, r.toplam) }); dm.ini.sonHasar = { miktar: Math.max(0, r.toplam), ne: a[0] }; } } break; }
+        if (!h) { if (hm) { const r = yHasarAt(a[3]); if (r) { kayitEkle({ kim: x.ad, ne: a[0] + ' hasarı', detay: r.detay + ' ' + r.son, toplam: Math.max(0, r.toplam) }); dm.ini.sonHasar = { miktar: Math.max(0, r.toplam), ne: a[0] }; } } break; }
         const isabet = nat === 20 || (nat !== 1 && top >= (parseInt(h.zs) || 0));
         sRow.ne += ` · ZS ${h.zs} → ${isabet ? (nat === 20 || otoKritik ? 'KRİTİK' : 'İSABET') : 'ISKA'}`;
         const tpB = { kim: x.ad, ne: a[0], toplam: top, nat, detay: sRow.detay, zs: h.zs, neden };
@@ -1016,11 +1016,11 @@ document.addEventListener('click', e => {
         if (!hm) { kayitEkle({ kim: x.ad, ne: `${a[0]} isabet → ${h.ad}`, detay: 'hasar yok / özel etki', toplam: '✓' }); if (typeof tpSaldiriBildir === 'function') { tpSaldiriBildir(h, Object.assign(tpB, { isabet: true, hasar: 0 })); if (kzR) tpTehdit(h, { tur: 'kurtarma', kim: x.ad, ne: a[0], yet: KISA_YET[kzR[2]], kz: +kzR[1], hasar: 0, durumlar: tpDurumBul(a[1]) }); } break; }
         const krt = nat === 20 || otoKritik; const r = yHasarAt(a[3], krt); let mk = Math.max(0, r ? r.toplam : 0);
         const hzu = typeof tpHzuAzalt === 'function' ? tpHzuAzalt(x, h, mk, tip) : null; if (hzu) { mk = hzu.mk; if (r) r.detay += hzu.not; }
-        const kalan = hedefHasar(h, mk);
-        kayitEkle({ kim: x.ad, ne: `${krt ? 'KRİTİK! ' : ''}${a[0]} → ${h.ad}: ${mk} hasar${otoKritik && nat !== 20 ? ' (' + de.kritik + ' hedefe yakından)' : ''}`, detay: `${r ? r.detay : ''} ${tip} · kalan CP ${kalan ?? '?'}`, toplam: mk });
+        const dv = hasarVer(h, mk, yaratikSilahi(x.ad, r, mk, tip)); mk = dv.mk; const kalan = dv.kalan;
+        kayitEkle({ kim: x.ad, ne: `${krt ? 'KRİTİK! ' : ''}${a[0]} → ${h.ad}: ${mk} hasar${otoKritik && nat !== 20 ? ' (' + de.kritik + ' hedefe yakından)' : ''}`, detay: `${r ? r.detay : ''} ${r ? r.son : tip}${dv.not} · kalan CP ${kalan ?? '?'}`, toplam: mk });
         tpB.verilen = yEtkiVer(x, h, a);
         dm.ini.sonHasar = null;
-        if (typeof tpSaldiriBildir === 'function') { tpSaldiriBildir(h, Object.assign(tpB, { isabet: true, kritik: krt, hasar: mk, hasarDetay: r ? r.detay : '', tip, kalan })); if (kzR && tpDurumBul(a[1]).length) tpTehdit(h, { tur: 'kurtarma', kim: x.ad, ne: a[0], yet: KISA_YET[kzR[2]], kz: +kzR[1], hasar: 0, durumlar: tpDurumBul(a[1]) }); }
+        if (typeof tpSaldiriBildir === 'function') { tpSaldiriBildir(h, Object.assign(tpB, { isabet: true, kritik: krt, hasar: mk, hasarDetay: r ? r.detay : '', tip, kalan, parca: r ? r.parca : null })); if (kzR && tpDurumBul(a[1]).length) tpTehdit(h, { tur: 'kurtarma', kim: x.ad, ne: a[0], yet: KISA_YET[kzR[2]], kz: +kzR[1], hasar: 0, durumlar: tpDurumBul(a[1]) }); }
       } else if (hm) {
         const kzS = /KZ\s*(\d+)\s*(GÜÇ|ÇEV|DAY|ZEK|BİL|KAR)/.exec(a[1] || '');
         if (h && h.k && kzS && typeof tpTehdit === 'function') {
@@ -1028,7 +1028,7 @@ document.addEventListener('click', e => {
           if (tpTehdit(h, { tur: 'kurtarma', kim: x.ad, ne: a[0], yet: KISA_YET[kzS[2]], kz: +kzS[1], hasar: z.toplam, hasarDetay: z.detay, tip: z.tip, yari: /yarı/i.test(a[1] || ''), durumlar: tpDurumBul(a[1]) })) break;
         }
         const r = yHasarAt(a[3]); const mk = Math.max(0, r ? r.toplam : 0);
-        kayitEkle({ kim: x.ad, ne: a[0] + ' hasarı', detay: (r ? r.detay : '') + ' ' + tip + ' — hedefe uygulamak için düğmeyi kullanın', toplam: mk });
+        kayitEkle({ kim: x.ad, ne: a[0] + ' hasarı', detay: (r ? r.detay : '') + ' ' + (r ? r.son : tip) + ' — hedefe uygulamak için düğmeyi kullanın', toplam: mk });
         dm.ini.sonHasar = { miktar: mk, ne: a[0] };
       } else {
         const kzT = y.k24 && h && h.k && /KZ\s*(\d+)\s*(GÜÇ|ÇEV|DAY|ZEK|BİL|KAR) kurtarması/.exec(a[1] || ''); // hasarsız kurtarmalı eylem (kükreme, ağ…): bağlı oyuncu kendisi atar
@@ -1117,7 +1117,7 @@ document.addEventListener('change', e => {
   if (t.id === 'k-oto-durum') { dm.karsilasma.otoDurum = t.checked; dmKaydet(); return; }
   if (t.id === 'k-kisi' || t.id === 'k-seviye') { dm.karsilasma[t.id === 'k-kisi' ? 'kisi' : 'seviye'] = parseInt(t.value) || 1; ciz(); return; }
   if (t.id === 'y-kaynak') { dm.yaratikKaynak = t.value; document.getElementById('y-liste').innerHTML = yaratikListeHTML(); return; }
-  if (t.dataset.yorgunluk) { const k = kBul(t.dataset.yorgunluk); kDurum(k).yorgunluk = +t.value; ciz(); }
+  if (t.dataset.yorgunluk) { const k = kBul(t.dataset.yorgunluk); if (yorgunlukSor(k.ch, +t.value)) { kDurum(k).yorgunluk = +t.value; if (+t.value >= 6) kayitEkle({ kim: k.ch.ad, ne: '☠ 6. seviye yorgunluktan öldü', detay: '', toplam: '☠' }); } ciz(); }
   if (t.dataset.iniDeger !== undefined) { const x = dm.ini.liste[+t.dataset.iniDeger]; const sirada = dm.ini.liste[dm.ini.sira]; x.deger = +t.value; iniSirala(); dm.ini.sira = dm.ini.liste.indexOf(sirada); ciz(); }
   if (t.dataset.iniHp !== undefined) { dm.ini.liste[+t.dataset.iniHp].hp = t.value === '' ? null : +t.value; ciz(); }
 });

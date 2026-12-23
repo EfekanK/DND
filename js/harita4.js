@@ -238,7 +238,7 @@ function zoEkle(i) {
   if (x.eklendi && !confirm('Bu odanın yaratıkları zaten eklendi. Yeniden eklensin mi?')) return;
   const I = dm.ini; const sirada = I.liste[I.sira];
   const at = b => 1 + Math.floor(Math.random() * 20) + (b || 0);
-  if (!I.liste.length) dm.karakterler.forEach(k => { const s = hesaplaK(k); I.liste.push({ ad: k.ch.ad || 'Oyuncu', deger: at(s.inisiyatif), bonus: s.inisiyatif, kid: k.id }); });
+  if (!I.liste.length) dm.karakterler.forEach(k => { const s = hesaplaK(k); I.liste.push({ ad: k.ch.ad || 'Oyuncu', deger: (() => { const b = s.inisiyatif + yorgunCeza(k.ch), m = iniMod24(k.ch), p = at(b), q = m === 'normal' ? p : at(b); return m === 'avantaj' ? Math.max(p, q) : Math.min(p, q); })(), bonus: s.inisiyatif, kid: k.id }); });
   const dolu = new Set(); hrDmJetonlar().forEach(j => { for (let a = 0; a < (j.boy || 1); a++) for (let c = 0; c < (j.boy || 1); c++) dolu.add((j.x + a) + ',' + (j.y + c)); });
   const hucre = (Z.oda[i] || []).map(n => [n % 1000, Math.floor(n / 1000)]);
   const yeni = [];

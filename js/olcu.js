@@ -136,7 +136,7 @@ document.addEventListener('click', e => {
       mk = K.basari ? (yari ? Math.floor(tam / 2) : 0) : tam;
       not = `${YETENEK_KISA[yet]} kurtarması ${K.toplam} ${K.basari ? '✓ başarılı' : '✗ başarısız'} (${K.detay})`;
     }
-    const kalan = mk > 0 ? hedefHasar(h, mk) : null;
+    const dv = mk > 0 ? hasarVer(h, mk, { parca: [[mk, tur]], buyu: true }) : null; const kalan = dv ? dv.kalan : null; if (dv) { mk = dv.mk; if (dv.not) not += dv.not; }
     kayitEkle({ kim: h.ad, ne: `💥 ${S.ad}: ${mk} hasar${tur ? ' ' + tur : ''}`, detay: [not, kalan != null ? `kalan CP ${kalan}` : ''].filter(Boolean).join(' · '), toplam: mk, oyuncu: !!h.k });
   });
   if (goster && S.r && S.r.hucreler && S.r.hucreler.length && typeof alanEkle === 'function') alanEkle({ ad: S.ad, hucreler: S.r.hucreler, ft: S.r.ft, anlik: true, turYazi: tur }, 'DM');
