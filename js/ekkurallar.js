@@ -37,7 +37,7 @@ const HUNERLER = {
   'polearm master': { ad: 'Kargı Ustası', aciklama: 'Glaive/halberd/quarterstaff/mızrakla bonus eylemle sap ucu saldırısı (1d4); menzile giren yaratığa fırsat saldırısı.' },
   'resilient': { ad: 'Dirençli', artis: ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'], kurtarmaSecim: true, aciklama: 'Seçtiğin yetenekte +1 ve o yeteneğin kurtarma zarında yeterlilik.' },
   'ritual caster': { ad: 'Ritüel Büyücüsü', aciklama: 'Ritüel kitabı: seçtiğin sınıfın 1. seviye ritüellerini ritüel olarak yapabilirsin.' },
-  'savage attacker': { ad: 'Vahşi Saldırgan', aciklama: 'Turda bir kez yakın silah hasar zarlarını yeniden atıp yüksek olanı alabilirsin.' },
+  'savage attacker': { ad: 'Vahşi Saldırgan', aciklama: 'Turda bir kez yakın silah (2024: herhangi bir silah) hasar zarlarını yeniden atıp yüksek olanı alabilirsin.' },
   'sentinel': { ad: 'Nöbetçi', aciklama: 'Fırsat saldırısıyla vurduğun yaratığın hızı 0 olur; Geri Çekilme fırsat saldırısını engellemez; yanındakine saldırana tepkiyle saldırırsın.' },
   'sharpshooter': { ad: 'Keskin Nişancı', aciklama: 'Uzun menzil dezavantajı ve yarım/üç çeyrek siper yok sayılır. Menzilli silahla −5 isabet / +10 hasar seçebilirsin.' },
   'shield master': { ad: 'Kalkan Ustası', aciklama: 'Saldırı eyleminde bonus eylemle kalkanla itme; tek hedefli büyülere ÇEV kurtarmasına kalkanın ZS\'sini ekle.' },
@@ -476,6 +476,8 @@ function eksikSecimler(ch, s) {
   const sb = (alt.serbestBonus || irk.serbestBonus);
   if (sb && sb.adet) eksik(sb.adet, new Set((ch.serbestBonus || []).filter(Boolean)).size, k => `Irk: ${k} yetenek için +${sb.miktar || 1} seçmedin.`);
   if (alt.feat && !String(ch.irkHuner || '').trim()) L.push('Irk: başlangıç hünerini (feat) seçmedin.');
+  if (s.ap && s.ap.yetenekler && !apBonusHesapla(ch, s.ap).tamam) L.push('Geçmiş: yetenek artışını (+2/+1) seçmedin.');
+  if (s.ustalikSayi) eksik(s.ustalikSayi, s.ustalik.length, k => `Silah ustalığı: ${k} silah seçmedin.`);
   // ırk ve alt sınıf seçimleri
   if (irk.ejderSoyu && !ch.ejder) L.push('Ejder soyunu seçmedin.');
   if (alt.irkCantrip && !ch.irkCantrip) L.push('Irk cantrip\'ini seçmedin.');

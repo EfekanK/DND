@@ -27,7 +27,7 @@ const CANTRIP_SALDIRI = {
 
 function yeniKarakter() {
   return {
-    surum: 1,
+    surum: 1, kural: '2014', apBonus: { tur: '21', iki: '', bir: '' }, ustalik: [], turBoy: '', turYetenek: '',
     ad: '', oyuncu: '', hizalanim: 'Tarafsız İyi', xp: '', seviye: 1,
     irk: 'human', altirk: 'standard', sinif: 'fighter', altsinif: '', arkaplan: 'soldier',
     yontem: 'pointbuy', puanlar: { STR: 8, DEX: 8, CON: 8, INT: 8, WIS: 8, CHA: 8 }, zarlar: [],
@@ -45,7 +45,7 @@ function yeniKarakter() {
 }
 
 function altirkGetir(ch) {
-  const irk = IRKLAR[ch.irk];
+  const irk = IRKLAR[ch.irk] || IRKLAR.human;
   return irk.altirklar[ch.altirk] || Object.values(irk.altirklar)[0];
 }
 
@@ -62,11 +62,11 @@ function hesapla(ch) {
   const s = { uyarilar: [] };
   const sv = sinirla(parseInt(ch.seviye) || 1, 1, 20);
   s.seviye = sv; // ana sınıfın seviyesi
-  const irk = IRKLAR[ch.irk];
+  const irk = IRKLAR[ch.irk] || IRKLAR.human;
   const alt = altirkGetir(ch);
   const sinif = SINIFLAR[ch.sinif];
   const altS = sv >= sinif.altSinifSeviye ? sinif.altsiniflar[ch.altsinif] || null : null;
-  const ap = ARKAPLANLAR[ch.arkaplan];
+  const ap = ARKAPLANLAR[ch.arkaplan] || ARKAPLANLAR.soldier;
   s.irk = irk; s.alt = alt; s.sinif = sinif; s.altS = altS; s.ap = ap;
   if (sv >= sinif.altSinifSeviye && !altS) s.uyarilar.push(`${sinif.altSinifAd} seçilmedi.`);
   /* ---- çok sınıf */
@@ -89,6 +89,7 @@ function hesapla(ch) {
   /* ---- hünerler ve büyülü eşyalar */
   const hunerSatir = (ch.hunerler || '').split('\n').map(x => x.trim()).filter(Boolean);
   if (alt.feat && ch.irkHuner && ch.irkHuner.trim()) hunerSatir.unshift(ch.irkHuner.trim());
+  if (ap.feat) hunerSatir.unshift(k24FeatAd(ap.feat));
   s.hunerler = hunerSatir.map(hunerCoz);
   const huner = k => s.hunerler.some(h => h.anahtar === k);
   s.huner = huner;
@@ -125,6 +126,7 @@ function hesapla(ch) {
     benzersiz.forEach(y => (s.irkBonus[y] += serbest.miktar));
     if (benzersiz.length < serbest.adet) s.uyarilar.push(`Irk: ${serbest.adet} farklı yetenek için +${serbest.miktar} seçilmeli.`);
   }
+  if (ap.yetenekler) { const a = apBonusHesapla(ch, ap); ekle(a.b); if (!a.tamam) s.uyarilar.push('Geçmiş: +2 ve +1 alacak yetenekleri seçin.'); }
   /* yetenek puanı artışları */
   s.asiSayisi = s.siniflar.reduce((t, x) => t + x.sinif.asi.filter(l => l <= x.sv).length, 0);
   s.hunerBonus = { STR: 0, DEX: 0, CON: 0, INT: 0, WIS: 0, CHA: 0 };
@@ -191,6 +193,7 @@ function hesapla(ch) {
   s.yedekSayisi = Object.values(sayac).reduce((t, n) => t + (n - 1), 0);
   s.sinifBeceriSayisi = sinif.beceriSayisi;
   s.irkBeceriSayisi = alt.serbestBeceri || irk.serbestBeceri || 0;
+  s.irkBeceriListe = irk.serbestBeceriListe || TUM_BECERILER;
   s.ekAltBeceri = null;
   if (altS && altS.ekBeceri) s.ekAltBeceri = { sayi: altS.ekBeceri.filter(x => x[0] <= sv).reduce((t, x) => t + x[1], 0), liste: TUM_BECERILER };
   if (altS && altS.ekBeceriListe) s.ekAltBeceri = { sayi: 1, liste: altS.ekBeceriListe };
@@ -243,8 +246,10 @@ function hesapla(ch) {
 
   /* ---- ejder */
   s.ejder = irk.ejderSoyu ? EJDER_SOYLARI[ch.ejder] || null : null;
+  if (s.ejder && irk.kural) s.ejder = Object.assign({}, s.ejder, { nefes: '15 ft koni ya da 30 ft çizgi (ÇEV kurtarma)' });
   s.nefesDC = 8 + s.mod.CON + s.pb;
   s.nefesZar = (svT >= 16 ? 5 : svT >= 11 ? 4 : svT >= 6 ? 3 : 2) + 'd6';
+  if (irk.kural) s.nefesZar = (svT >= 17 ? 4 : svT >= 11 ? 3 : svT >= 5 ? 2 : 1) + 'd10';
   s.ejderAtasi = s.siniflar.some(c => c.altS && c.altS.ejderAtasi) ? EJDER_SOYLARI[ch.ejderAtasi] || null : null;
 
   /* ---- zırh sınıfı */
@@ -285,7 +290,7 @@ function hesapla(ch) {
   s.zs = zs;
 
   /* ---- hız ve yük */
-  s.boyut = irk.boyut;
+  s.boyut = irk.boySecim && ch.turBoy === 'Küçük' ? 'Küçük' : irk.boyut;
   let hiz = alt.hiz || irk.hiz;
   if (zirh.tur === 'heavy' && zirh.guc > s.puan.STR && ch.irk !== 'dwarf') { hiz -= 10; s.uyarilar.push(`${zirh.ad} için GÜÇ ${zirh.guc} gerekli: hız 10 ft azalır.`); }
   if (L('monk') >= 2 && zirh.tur === 'none' && !kalkan) hiz += cizelge([0,10,10,10,10,15,15,15,15,20,20,20,20,25,25,25,25,30,30,30], L('monk'));
@@ -298,7 +303,7 @@ function hesapla(ch) {
   s.hiz = Math.max(0, hiz);
 
   /* ---- inisiyatif */
-  s.inisiyatif = s.mod.DEX + (hepsininUstasi ? s.yarimPB : atlet ? Math.ceil(s.pb / 2) : 0) + (huner('alert') ? 5 : 0);
+  s.inisiyatif = s.mod.DEX + (hepsininUstasi ? s.yarimPB : atlet ? Math.ceil(s.pb / 2) : 0) + (huner('alert') ? 5 : 0) + (huner('alert 2024') ? s.pb : 0);
 
   /* ---- can puanı */
   const ort = sinif.zar / 2 + 1;
@@ -316,12 +321,14 @@ function hesapla(ch) {
 
   /* ---- saldırılar */
   s.saldirilar = [];
+  ustalikHesapla(ch, s);
+  const ustalikSatir = [];
   const monkSilahi = w => w.id === 'Shortsword' || (w.kat === 'simple' && w.tur === 'melee' && !w.ozl.includes('two-handed') && !w.ozl.includes('heavy'));
   const monkSv = L('monk');
   const dovusZari = monkSv >= 17 ? 10 : monkSv >= 11 ? 8 : monkSv >= 5 ? 6 : 4;
   const zarMax = z => { const m = /(\d+)d(\d+)/.exec(z); return m ? +m[1] * +m[2] : parseInt(z) || 1; };
   (ch.silahlar || []).forEach(id => {
-    const w = SILAHLAR.find(x => x.id === id);
+    const w = silahKural(SILAHLAR.find(x => x.id === id), ch);
     if (!w) return;
     const uzman = silahP.has(w.kat) || silahP.has(w.id);
     let yet = w.tur === 'ranged' ? 'DEX' : 'STR';
@@ -347,8 +354,11 @@ function hesapla(ch) {
     if (bb) { atak += bb; hasarBonus += bb; notlar.push('büyülü'); }
     if (huner('great weapon master') && w.tur === 'melee' && w.ozl.includes('heavy')) notlar.push('BSU: −5 isabet/+10 hasar');
     if (huner('sharpshooter') && w.tur === 'ranged') notlar.push('KN: −5 isabet/+10 hasar');
+    const ustK = s.ustalik.includes(w.id) ? SILAH_USTALIK[w.id] : '';
+    if (ustK) { const U = USTALIK[ustK]; notlar.push('Ustalık: ' + U.ad); ustalikSatir.push({ ad: `${w.ad}: ${U.ad} (${k24FeatAd(ustK)})`, aciklama: U.aciklama(s, s.mod[yet]) }); }
+    if (K24(ch) && w.ozl.includes('heavy') && s.puan[w.tur === 'ranged' ? 'DEX' : 'STR'] < 13) notlar.push(`ağır: ${w.tur === 'ranged' ? 'ÇEV' : 'GÜÇ'} 13 altı, dezavantaj`);
     const guc = huner('great weapon master') && w.tur === 'melee' && w.ozl.includes('heavy') ? 'bsu' : huner('sharpshooter') && w.tur === 'ranged' ? 'kn' : '';
-    s.saldirilar.push({ guc, tip: w.tur === 'ranged' ? 'ranged' : 'melee', finesse: w.ozl.includes('finesse'), ad: (bb ? `+${bb} ` : '') + w.ad, en: w.id, atak, hasar: `${zar}${hasarBonus ? isaret(hasarBonus) : ''} ${w.hasarTuru}`, not: [...ozl, ...notlar].join(', ') });
+    s.saldirilar.push({ guc, ustalik: ustK, tip: w.tur === 'ranged' ? 'ranged' : 'melee', finesse: w.ozl.includes('finesse'), ad: (bb ? `+${bb} ` : '') + w.ad, en: w.id, atak, hasar: `${zar}${hasarBonus ? isaret(hasarBonus) : ''} ${w.hasarTuru}`, not: [...ozl, ...notlar].join(', ') });
   });
   // Arbalet Uzmanı: el arbaletiyle bonus saldırı
   if (huner('crossbow expert')) { const ea = s.saldirilar.find(a => a.en === 'Hand crossbow'); if (ea) s.saldirilar.push(Object.assign({}, ea, { ad: `${ea.ad.replace(/^\+\d+ /, '')} (bonus)`, not: 'Arbalet Uzmanı · bonus eylem', guc: ea.guc })); }
@@ -358,7 +368,7 @@ function hesapla(ch) {
     if (sa) { const b = (/[+\-]\d+/.exec(sa.hasar.split(' ')[0]) || ['+0'])[0]; s.saldirilar.push({ tip: 'melee', ad: `${sa.ad.replace(/^\+\d+ /, '')}: sap ucu (bonus)`, en: sa.en, atak: sa.atak, hasar: `1d4${+b ? b : ''} ezme`, not: 'Kargı Ustası · bonus eylem', guc: sa.guc }); }
   }
   // silahsız vuruş
-  if (huner('tavern brawler') && !monkSv) {
+  if ((huner('tavern brawler') || huner('tavern brawler 2024')) && !monkSv) {
     s.saldirilar.push({ tip: 'melee', ad: 'Silahsız vuruş', en: 'Unarmed', atak: s.mod.STR + s.pb, hasar: `1d4${isaret(s.mod.STR)} ezme`, not: 'Meyhane Kavgacısı' });
   } else if (monkSv) {
     const y = s.mod.DEX > s.mod.STR ? 'DEX' : 'STR';
@@ -405,14 +415,14 @@ function hesapla(ch) {
   }
   /* ---- hünerden gelen büyüler (Magic Initiate, Ritual Caster) */
   { const HS = ch.hunerSecim || {}; const huB = [];
-    const ekBlok = (anahtar, etiket, listeH, cantrip, buyular, not) => {
-      if (!huner(anahtar) || !listeH) return; const sl = HUNER_SINIF_LISTE.find(x => x[0] === listeH); if (!sl) return; const yet = sl[2]; const kay = { ad: 'Hüner', yetenek: yet };
+    const ekBlok = (anahtar, etiket, listeH, cantrip, buyular, not, yetH) => {
+      if (!huner(anahtar) || !listeH) return; const sl = HUNER_SINIF_LISTE.find(x => x[0] === listeH); if (!sl) return; const yet = K24(ch) && ['INT', 'WIS', 'CHA'].includes(yetH) ? yetH : sl[2]; const kay = { ad: 'Hüner', yetenek: yet };
       const ib = buyular.filter(a => BUYU_BUL[a]).map(a => ({ ad: a, not, kaynak: kay }));
       const b = { irkBuyuleri: ib, cantripler: cantrip.filter(a => BUYU_BUL[a]).map(a => ({ ad: a, kaynak: kay, etiket: 'Hüner' })), seviyeli: ib.map(x => ({ ad: x.ad, hazir: true, etiket: 'Hüner', not })), yuvalar: [], pakt: null, sadeceIrk: true, yetenek: yet, mod: s.mod[yet], sinifAd: `${etiket} (${sl[1]})` };
       b.dc = 8 + s.pb + b.mod; b.atak = s.pb + b.mod; if (ib.length || b.cantripler.length) huB.push(b);
     };
     if (typeof HUNER_SINIF_LISTE !== 'undefined') {
-      const mi = HS['magic initiate'] || {}; ekBlok('magic initiate', 'Büyü Çırağı', mi.liste, (mi.cantrip || []).slice(0, 2), [mi.buyu].filter(Boolean), 'uzun dinlenmede 1 kez yuvasız');
+      const mi = HS['magic initiate'] || {}; ekBlok('magic initiate', 'Büyü Çırağı', ap.featListe || mi.liste, (mi.cantrip || []).slice(0, 2), [mi.buyu].filter(Boolean), 'uzun dinlenmede 1 kez yuvasız', mi.yet);
       const rc = HS['ritual caster'] || {}; ekBlok('ritual caster', 'Ritüel Büyücüsü', rc.liste, [], (rc.buyu || []).slice(0, 2), 'yalnızca ritüel olarak');
     }
     huB.forEach(b => s.tumBuyu.push(b)); }
@@ -446,6 +456,7 @@ function hesapla(ch) {
 
   /* ---- özellikler */
   s.ozellikler = ozellikleriTopla(ch, s, sv);
+  if (s.ustalikSayi) s.ozellikler.push({ baslik: `Silah Ustalığı (${s.ustalik.length}/${s.ustalikSayi})`, liste: ustalikSatir.length ? ustalikSatir : [{ ad: s.ustalik.length ? 'Kuşanılan ustalık silahı yok' : 'Henüz seçilmedi', aciklama: 'Karakter oluşturucuda Ekipman bölümünden silah ustalıklarını seçin; etkisi, silahı kuşanınca görünür. Uzun dinlenmede değiştirilebilir.' }] });
   s.kaynaklar = typeof kaynaklarHesapla === 'function' ? kaynaklarHesapla(ch, s) : [];
   (s.imzaBuyu || []).forEach((ad, i) => s.kaynaklar.push({ id: 'imza' + i, ad: 'İmza Büyüsü: ' + ad, max: 1, yenilenme: 'kisa', not: ad, buyu: ad }));
   /* ---- Savaş Ustası manevraları */
@@ -491,10 +502,10 @@ function hesapla(ch) {
 
 function irkBuyuleriTopla(ch, s, sv) {
   const alt = altirkGetir(ch);
-  const irk = IRKLAR[ch.irk];
+  const irk = IRKLAR[ch.irk] || IRKLAR.human;
   const liste = [];
   const ib = alt.irkBuyuleri || irk.irkBuyuleri;
-  const yet = alt.irkBuyuYetenek || irk.irkBuyuYetenek;
+  const yet = irk.yetenekSecim && ['INT', 'WIS', 'CHA'].includes(ch.turYetenek) ? ch.turYetenek : alt.irkBuyuYetenek || irk.irkBuyuYetenek;
   if (ib) ib.forEach(([l, ad, not]) => { if (sv >= l) liste.push({ ad, not, kaynak: { ad: 'Irk', yetenek: yet } }); });
   if (alt.irkCantrip && ch.irkCantrip) liste.push({ ad: ch.irkCantrip, not: 'cantrip', kaynak: { ad: 'Irk', yetenek: alt.irkCantrip.yetenek } });
   return liste;
@@ -581,8 +592,8 @@ function ozellikleriTopla(ch, s, sv) {
   const grup = [];
   const irkOz = [...s.irk.ozellikler, ...s.alt.ozellikler].map(([ad, a]) => ({ ad, aciklama: aciklamaCoz(a, s) }));
   irkOz.unshift({ ad: 'Boyut ve Hız', aciklama: `${s.boyut}; yürüme hızı ${s.alt.hiz || s.irk.hiz} ft.` });
-  if (ch.irkHuner && s.alt.feat) { const h = hunerCoz(ch.irkHuner); irkOz.push({ ad: 'Hüner: ' + (h.h ? `${h.h.ad} (${h.metin})` : ch.irkHuner), aciklama: h.h ? h.h.aciklama : 'Varyant insan başlangıç hüneri.' }); }
-  grup.push({ baslik: `Irk: ${s.alt.ad || s.irk.ad}`, liste: irkOz });
+  if (ch.irkHuner && s.alt.feat) { const h = hunerCoz(ch.irkHuner); irkOz.push({ ad: 'Hüner: ' + (h.h ? `${h.h.ad} (${h.metin})` : ch.irkHuner), aciklama: h.h ? h.h.aciklama : 'Başlangıç hüneri.' }); }
+  grup.push({ baslik: `${s.irk.kural ? 'Tür' : 'Irk'}: ${s.alt.ad || s.irk.ad}`, liste: irkOz });
 
   const sinifOz = s.sinif.ozellikler.filter(o => o[0] <= sv).map(([l, ad, a]) => ({ ad, seviye: l, aciklama: aciklamaCoz(a, s) }));
   const asiL = s.sinif.asi.filter(l => l <= sv);
@@ -604,7 +615,7 @@ function ozellikleriTopla(ch, s, sv) {
   });
   const apOz = s.ap.ozel ? [ch.ozelArkaplanOzellik || s.ap.ozellik[0], s.ap.ozel ? 'Oyun yöneticisiyle belirlenen arka plan özelliği.' : ''] : s.ap.ozellik;
   grup.push({ baslik: `Arka Plan: ${s.ap.ad}`, liste: [{ ad: apOz[0], aciklama: apOz[1] }] });
-  const hunerler = (s.hunerler || []).filter(h => !(ch.irkHuner && h.metin === ch.irkHuner.trim() && s.alt.feat));
+  const hunerler = (s.hunerler || []).filter((h, i) => !(s.ap.feat && i === 0) && !(ch.irkHuner && h.metin === ch.irkHuner.trim() && s.alt.feat));
   if (hunerler.length) grup.push({ baslik: 'Hünerler (Feats)', liste: hunerler.map(h => ({ ad: h.h ? `${h.h.ad} (${h.metin})` : h.metin, aciklama: h.h ? h.h.aciklama : '' })) });
   return grup;
 }

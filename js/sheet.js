@@ -16,7 +16,7 @@ function sayfaOlustur(ch, s) {
       <div class="s-marka">D&amp;D 5e · Karakter Sayfası</div></div>
     <div class="s-bilgi">
       ${kutuBilgi(sinifSeviye, 'Sınıf ve Seviye')}${kutuBilgi(s.ap.ad, 'Arka Plan')}${kutuBilgi(ch.oyuncu, 'Oyuncu Adı')}
-      ${kutuBilgi(s.alt.ad || s.irk.ad, 'Irk')}${kutuBilgi(ch.hizalanim, 'Hizalanım')}<div class="s-hucre"><div class="s-deger">${girdi('xp', ch.xp)}</div><div class="s-etiket">Tecrübe Puanı</div></div>
+      ${kutuBilgi(s.alt.ad || s.irk.ad, s.irk.kural ? 'Tür (2024)' : 'Irk')}${kutuBilgi(ch.hizalanim, 'Hizalanım')}<div class="s-hucre"><div class="s-deger">${girdi('xp', ch.xp)}</div><div class="s-etiket">Tecrübe Puanı</div></div>
     </div></header>`;
 
   /* --- A sütunu: yetenekler */

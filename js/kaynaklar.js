@@ -24,9 +24,15 @@ function kaynaklarHesapla(ch, s) {
   // ırk
   if (ch.irk === 'dragonborn') ekle('nefes', 'Nefes Silahı', 1, 'kisa', `${kademe([[1, 2], [6, 3], [11, 4], [16, 5]], svT)}d6, KZ ${8 + M.CON + s.pb}`);
   if (ch.irk === 'halforc') ekle('dayanik', 'Amansız Dayanıklılık', 1, 'uzun', '0 yerine 1 CP');
+  if (ch.irk === 'y_dragonborn') { ekle('nefes', 'Nefes Silahı', s.pb, 'uzun', `${s.nefesZar}, KZ ${s.nefesDC}`); if (svT >= 5) ekle('ejderucus', 'Ejder Uçuşu', 1, 'uzun', '10 dakika uçuş'); }
+  if (ch.irk === 'y_orc') { ekle('dayanik', 'Amansız Dayanıklılık', 1, 'uzun', '0 yerine 1 CP'); ekle('adrenalin', 'Adrenalin Patlaması', s.pb, 'kisa', `bonus eylem Atılma, ${s.pb} geçici CP`); }
+  if (ch.irk === 'y_dwarf') ekle('tasbilgi', 'Taş Bilgisi (titreşim duyusu)', s.pb, 'uzun', '60 ft, 10 dk');
+  if (ch.irk === 'y_goliath') { ekle('devsoyu', s.alt.ozellikler[0][0], s.pb, 'uzun', s.alt.ad); if (svT >= 5) ekle('iribicim', 'İri Biçim', 1, 'uzun', '10 dakika'); }
+  if (ch.irk === 'y_aasimar') { ekle('sifadokunus', 'Şifalı Dokunuş', 1, 'uzun', `${s.pb}d4 CP`); if (svT >= 3) ekle('gokselacilis', 'Göksel Açılış', 1, 'uzun', `1 dk, +${s.pb} hasar`); }
   // hünerler
   const h = s.huner || (() => false);
   if (h('lucky')) ekle('sansli', 'Şans Puanı (Lucky)', 3, 'uzun', 'ek d20');
+  if (h('lucky 2024')) ekle('sansli', 'Şans Puanı (Lucky)', s.pb, 'uzun', 'avantaj / dezavantaj');
   if (h('martial adept') && !(s.altVar && s.altVar('fighter', 'battlemaster'))) ekle('ustunlukH', 'Üstünlük Zarı (Savaş Ustası)', 1, 'kisa', 'd6');
   if (h('inspiring leader')) ekle('lider', 'İlham Veren Lider', 1, 'kisa', `${svT + Math.max(0, M.CHA)} geçici CP`);
   if (h('healer')) ekle('sifaci', 'Şifacı çantası iyileştirmesi', 1, 'kisa', 'kişi başı');

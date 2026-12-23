@@ -632,3 +632,5 @@ html.koyu .sh-yonet { border-color: var(--t-kenar); }
 #os-pop .os-yuzde { width: 3em; text-align: right; font-variant-numeric: tabular-nums; }
 #os-pop .os-p-not { opacity: .6; font-size: 11px; }
 }
+
+@media screen { .ustalik-liste { margin: 6px 0 10px; padding-left: 20px; font-size: 13.5px; } }

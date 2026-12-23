@@ -1913,14 +1913,14 @@ if (typeof ozD20 === 'function') {
   const _d20 = ozD20;
   ozD20 = function (bonus, mod, tur) {
     const d = _d20.apply(this, arguments); const c = OZ.baglam && OZ.baglam();
-    if (c && c.ch.irk === 'halfling' && d.nat === 1) { const d2 = _d20.apply(this, arguments); d2.detay = `🍀 Şanslı: 1 yeniden atıldı → ${d2.detay}`; return d2; }
+    if (c && ['halfling', 'y_halfling'].includes(c.ch.irk) && d.nat === 1) { const d2 = _d20.apply(this, arguments); d2.detay = `🍀 Şanslı: 1 yeniden atıldı → ${d2.detay}`; return d2; }
     return d;
   };
 }
 /* Yarı Ork Amansız Dayanıklılık: 0 CP'ye düşünce (uzun dinlenmede bir kez) 1 CP ile kalır */
 function amansiz(ch, onceHp) {
   const o = ch.oyun = ch.oyun || {};
-  if (ch.irk !== 'halforc' || o.amansizKul || !(onceHp > 0) || +o.hp !== 0) return '';
+  if (!['halforc', 'y_orc'].includes(ch.irk) || o.amansizKul || !(onceHp > 0) || +o.hp !== 0) return '';
   o.hp = 1; o.amansizKul = true; o.olumB = 0; o.olumF = 0; return '💪 Amansız Dayanıklılık: 0 yerine 1 CP ile ayakta kaldı (uzun dinlenmeye kadar bir kez)';
 }
 if (typeof hpDegistir === 'function' && typeof dm !== 'undefined') {
@@ -2603,7 +2603,7 @@ if (typeof ozHasarHesapla === 'function') {
     let r = _ohh.apply(this, arguments);
     if (!s) return r;
     const notlar = [];
-    if (sald === 'melee' && tpHunerVar(s, 'savage attacker') && OZ.vahsiSald !== false) {
+    if ((sald === 'melee' || (K24(c.ch) && sald === 'ranged')) && tpHunerVar(s, 'savage attacker') && OZ.vahsiSald !== false) {
       const E = ekoAl(c);
       if (!E.vs) { const r2 = _ohh.apply(this, arguments); E.vs = 1; ekoKaydet(c); notlar.push(`🪓 Vahşi Saldırgan: iki kez atıldı (${r.toplam} / ${r2.toplam}) → ${Math.max(r.toplam, r2.toplam)}`); if (r2.toplam > r.toplam) r = r2; }
     }
