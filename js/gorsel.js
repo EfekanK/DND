@@ -113,16 +113,24 @@ function grKirp(dosya, boyut) {
 /* oyuncu: eksik görseli DM'den iste */
 function grIste(id) {
   if (!id || GR.depo[id] || typeof ES === 'undefined' || !ES.conn || ES.dmMi) return;
-  if (GR.istenen[id] && Date.now() - GR.istenen[id] < 15000) return;
-  GR.istenen[id] = Date.now(); esGonder(ES.conn, { t: 'gorselIste', id });
+  const n = GR.istenen[id]; if (n && (Date.now() - n.z < 12000 || n.n >= 6)) return;
+  GR.istenen[id] = { z: Date.now(), n: n ? n.n + 1 : 1 }; esGonder(ES.conn, { t: 'gorselIste', id });
+  setTimeout(() => { if (!GR.depo[id] && typeof hrOyYenile === 'function') hrOyYenile(); }, 12200); // gelmediyse yeniden iste
+}
+/* DM: yaratık / oyuncu jeton görselleri { anahtar: görsel kimliği }. Bütün sahnelerde ortaktır; eskiden her haritanın
+   içinde ayrı durduğu için yeni sahnede kayboluyordu, eski kayıtlar burada birleştirilir. */
+function jgDepo() {
+  const D = dm.jetonGorsel = dm.jetonGorsel || {};
+  [dm.harita, ...(dm.sahneler || []).map(s => s && s.h)].forEach(h => { if (h && h.jetonGorsel) { Object.entries(h.jetonGorsel).forEach(([a, id]) => { if (!D[a]) D[a] = id; }); delete h.jetonGorsel; } });
+  return D;
 }
 /* DM: kayıtlarda kullanılmayan görselleri sil */
 function grTemizle() {
   if (typeof dm === 'undefined') return;
   if (typeof DP !== 'undefined' && DP.var && !GR.hazir) { DP.yuklendi.then(() => grTemizle()); return; }
   const kul = new Set();
-  const H = dm.harita || {};
-  Object.values(H.jetonGorsel || {}).forEach(id => kul.add(id));
+  Object.values(jgDepo()).forEach(id => kul.add(id));
+  (dm.sahneler || []).forEach(s => { if (s && s.g) kul.add(s.g); });
   (dm.defter || []).forEach(x => { if (x.gorsel) kul.add(x.gorsel); });
   let degisti = false;
   Object.keys(GR.depo).forEach(id => { if (!kul.has(id)) { delete GR.depo[id]; degisti = true; } });

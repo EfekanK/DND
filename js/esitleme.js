@@ -437,6 +437,7 @@ function esKapat(sessiz) {
   try { if (ES.conn) ES.conn.close(); } catch (e) { /* yok */ }
   try { if (ES.peer) ES.peer.destroy(); } catch (e) { /* yok */ }
   ES.peer = null; ES.conn = null; ES.baglantilar.clear(); ES.son = {};
+  if (typeof GR !== 'undefined') GR.istenen = {}; if (typeof HR !== 'undefined') { HR.istenen = ''; HR.bekleyen = {}; } // yeniden bağlanınca yarım kalan resimler hemen istensin
   ES.durum = 'kapali';
   if (!sessiz) esArayuz();
 }

@@ -169,19 +169,6 @@ document.addEventListener('click', e => {
   else if (a === 'ad' && s) { const ad = prompt('Sahnenin yeni adı:', s.ad); if (ad && ad.trim()) { s.ad = ad.trim().slice(0, 60); dmKaydet(); shYenile(); ciz(); } }
   else if (a === 'sil' && s) { if (confirm(`"${s.ad}" sahnesi silinsin mi? (Şu an açık haritaya dokunulmaz.)`)) { dm.sahneler = L.filter(x => x !== s); if (dm.sahneAktif === s.id) dm.sahneAktif = ''; if (dm.sahneYayin === s.id) dm.sahneYayin = ''; dmKaydet(); if (typeof grTemizle === 'function') grTemizle(); shYenile(); ciz(); } }
 });
-/* görsel temizliği sahne resimlerini silmesin */
-if (typeof grTemizle === 'function') {
-  const _t = grTemizle;
-  grTemizle = function () {
-    if (typeof dm === 'undefined') return _t.apply(this, arguments);
-    const L = shListe().filter(s => s.g); if (!L.length) return _t.apply(this, arguments);
-    const H = hrDm(); H.jetonGorsel = H.jetonGorsel || {};
-    const ek = {}; L.forEach(s => { ek['__sahne_' + s.id] = s.g; Object.values((s.h && s.h.jetonGorsel) || {}).forEach((g, i) => { ek['__sj_' + s.id + i] = g; }); });
-    Object.assign(H.jetonGorsel, ek);
-    try { return _t.apply(this, arguments); } finally { Object.keys(ek).forEach(k => delete H.jetonGorsel[k]); }
-  };
-}
-
 /* ======================= araç çubuğu eklemeleri (DM) ======================= */
 if (typeof haritaDmHTML === 'function') {
   const _h = haritaDmHTML;
