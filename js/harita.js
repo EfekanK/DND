@@ -174,7 +174,7 @@ function hrDm() {
 }
 function hrYaratikBoy(yad) {
   if (!yad) return 1;
-  const y = (typeof YARATIKLAR !== 'undefined' ? YARATIKLAR : []).concat(dm.ozelYaratiklar || []).find(z => z.ad === yad);
+  const y = yaratikBul(yad);
   return HR_BOY[y && String(y.tur || '').split(' ')[0]] || 1;
 }
 function hrDmJetonlar() {

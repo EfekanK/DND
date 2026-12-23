@@ -44,7 +44,7 @@ function yukle() {
 /* üst çubukta seçili sürüm yeni karaktere de uygulanır */
 function surumlu(k) { if (K24(ch) && !K24(k)) { kuralDegistir(k, '2024'); const ap = ARKAPLANLAR[k.arkaplan]; if (k.ad && ap.yetenekler) k.apBonus = { tur: '21', iki: ap.yetenekler.includes('INT') ? 'INT' : ap.yetenekler[0], bir: ap.yetenekler.find(y => y !== (ap.yetenekler.includes('INT') ? 'INT' : ap.yetenekler[0])) }; } return k; }
 function kuralCiz() { document.querySelectorAll('[data-kural-sec]').forEach(b => { const v = b.dataset.kuralSec === (ch.kural || '2014'); b.classList.toggle('aktif', v); b.setAttribute('aria-pressed', v); }); }
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-kural-sec]'); if (!b || b.dataset.kuralSec === (ch.kural || '2014')) return; kuralDegistir(ch, b.dataset.kuralSec); ciz(true); });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-kural-sec]'); if (!b || b.dataset.kuralSec === (ch.kural || '2014')) return; if (typeof ES !== 'undefined' && !ES.dmMi && ES.durum === 'acik') { alert('Bir oturuma bağlısın: DM bu oturumu ' + ((ch.kural || '2014') === '2024' ? '5.5 (2024)' : '2014') + ' kurallarıyla oynatıyor. Sürümü değiştirmek için önce oturumdan ayrıl.'); return; } kuralDegistir(ch, b.dataset.kuralSec); ciz(true); });
 function yeniKayit(yeniCh) { kayitKapali = false; aktifId = null; ch = yeniCh; ciz(true); }
 function kutuphaneHTML() {
   const k = kutuphaneOku();

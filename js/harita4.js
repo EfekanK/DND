@@ -244,7 +244,7 @@ function zoEkle(i) {
   const yeni = [];
   x.yaratik.forEach(({ yad, adet }) => {
     const y = yaratikBul(yad); if (!y) return;
-    const ayni = I.liste.filter(z => z.yad === y.ad).length + (H.bekleyen || []).filter(z => z.yad === y.ad).length; const bonus = yMod(y.puan[1]);
+    const ayni = I.liste.filter(z => z.yad === y.ad).length + (H.bekleyen || []).filter(z => z.yad === y.ad).length; const bonus = yIni(y);
     for (let n = 1; n <= adet; n++) {
       const isim = `${y.ad} ${ayni + n}`;
       I.liste.push({ ad: isim, deger: at(bonus), bonus, hp: y.hp, maxhp: y.hp, zs: y.zs, not: `Oda ${i}`, yad: y.ad, durumlar: [] });

@@ -331,3 +331,8 @@ span.sb-yuva { cursor: default; }
 .y-sol .k-secici { display: block; }
 .y-sol .k-secici input { width: 100%; box-sizing: border-box; }
 .y-sol .k-oneri { width: 100%; min-width: 300px; }
+
+/* oturum kuralı (2014 / 5.5) */
+.dm-rozet.uymaz { background: #b3261e; color: #fff; }
+.es-kural { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.es-kural-dg { display: inline-flex; gap: 6px; }

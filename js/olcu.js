@@ -109,8 +109,8 @@ function olcHasarAc(k, adlar, r, ad) {
   hxPanelYaz(k, 'olch', olcHasarHTML(k._olcS));
 }
 function olcOyuncuKurtarma(kk, yet, kz) {
-  const s = hesaplaK(kk); const bonus = (s.kurtarma && s.kurtarma[yet]) || 0;
-  const e = typeof durumEtkisi === 'function' ? durumEtkisi(typeof kDurum === 'function' ? kDurum(kk) : { durumlar: [], yorgunluk: 0 }, 'kurtarma', yet) : { av: [], dez: [], oto: '' };
+  const s = hesaplaK(kk); const bonus = ((s.kurtarma && s.kurtarma[yet]) || 0) + yorgunCeza(kk.ch);
+  const e = typeof durumEtkisi === 'function' ? durumEtkisi(typeof kDurum === 'function' ? Object.assign({}, kDurum(kk), { k24: K24(kk.ch) }) : { durumlar: [], yorgunluk: 0 }, 'kurtarma', yet) : { av: [], dez: [], oto: '' };
   const mod = e.av.length && !e.dez.length ? 'avantaj' : e.dez.length && !e.av.length ? 'dezavantaj' : 'normal';
   const a = zarAt(20), c = zarAt(20); const nat = mod === 'avantaj' ? Math.max(a, c) : mod === 'dezavantaj' ? Math.min(a, c) : a;
   const toplam = nat + bonus;

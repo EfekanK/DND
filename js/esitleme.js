@@ -97,13 +97,26 @@ function esDmKapat() {
   dm.esAcik = false; dmKaydet();
   setTimeout(() => esKapat(), 150);
 }
+/* oturum kuralına uymayan karakter: nedeni bildirilir ve bağlantı kapatılır */
+const ES_KURAL_RED = new Map();
+function esKuralReddet(conn, c) {
+  conn._kuralRed = true;
+  esGonder(conn, { t: 'kuralHata', kural: dmKural(), karakter: K24(c) ? '2024' : '2014' });
+  ES.baglantilar.delete(conn.peer); setTimeout(() => { try { conn.close(); } catch (e) { /* yok */ } }, 800);
+  const an = (c.esId || c.ad || '?') + dmKural(); if (Date.now() - (ES_KURAL_RED.get(an) || 0) < 20000) return; ES_KURAL_RED.set(an, Date.now());
+  const t = kuralHataMetni(c, dmKural()); esBildirimGoster('⚠ ' + (c.ad || 'Bir oyuncu') + ' katılamadı. ' + t);
+  kayitEkle({ kim: c.ad || 'Oyuncu', ne: 'Oturuma alınmadı: ' + t, detay: '', toplam: '⛔' }); kayitCiz(); dmKaydet();
+}
+function esKuralDenetle() { [...ES.baglantilar.values()].forEach(b => { const k = b.esId && esDmKarakter(b.esId); if (k && !kuralUyar(k.ch)) esKuralReddet(b.conn, k.ch); }); }
 function esDmKarakter(esIdV) { return dm.karakterler.find(k => k.ch && k.ch.esId === esIdV); }
 function esDmMesaj(conn, m) {
+  if (conn._kuralRed) return;
   const b = ES.baglantilar.get(conn.peer) || { conn, esId: null };
   ES.baglantilar.set(conn.peer, b);
   if (m.t === 'surum') { esSurumKarsilastir(conn, String(m.v || ''), String(m.ad || 'Bir oyuncu').slice(0, 60)); return; }
   if ((m.t === 'katil' || m.t === 'ch') && m.ch && typeof m.ch === 'object' && m.ch.esId) {
     const ch = Object.assign(yeniKarakter(), m.ch);
+    if (!kuralUyar(ch)) { esKuralReddet(conn, ch); esArayuz(); return; }
     let k = esDmKarakter(ch.esId);
     if (!k && ch.ad) {
       // Aynı karakter farklı kimlikle geldi (DM önceden JSON yüklemiş, oyuncu başka cihazdan/yeniden içe aktararak bağlanmış):
@@ -345,7 +358,7 @@ function esOyuncuKatil(kod) {
   esKapat(true);
   if (!ch.esId) { ch.esId = esId(); kaydet(); }
   esAyarYaz({ kod, aktif: true });
-  ES.durum = 'baglaniyor'; ES.hata = ''; ES.kod = kod;
+  ES.durum = 'baglaniyor'; ES.hata = ''; ES.kod = kod; ES.kuralHata = null;
   const peer = ES.peer = new Peer();
   peer.on('open', () => {
     const conn = ES.conn = peer.connect(esHostId(kod), { reliable: true });
@@ -400,6 +413,13 @@ function esOyuncuMesaj(m) {
   else if (m.t === 'oy' && m.id && Array.isArray(m.secenekler)) { ES.oyO = { id: String(m.id), soru: String(m.soru || '').slice(0, 200), secenekler: m.secenekler.map(x => String(x).slice(0, 40)).slice(0, 6), secim: '' }; esBildirimGoster('🗳 DM soruyor: ' + ES.oyO.soru); esArayuz(); }
   else if (m.t === 'oyBitti') { if (ES.oyO && ES.oyO.id === m.id) ES.oyO = null; esArayuz(); }
   else if (m.t === 'defter' && Array.isArray(m.liste)) { const once = (ES.defter || []).length; ES.defter = m.liste.slice(0, 300).map(x => ({ tur: String(x.tur || 'not'), ad: String(x.ad || '').slice(0, 120), acik: String(x.acik || '').slice(0, 4000), durum: String(x.durum || ''), g: /^g[0-9a-z]{4,30}$/.test(x.g || '') ? x.g : '' })); if (ES.defter.length > once && once) esBildirimGoster('📖 Bildiklerimiz güncellendi'); esArayuz(); const p = document.getElementById('es-panel'); if (p && !p.hidden && ES.panelDefter) { const ae = document.activeElement; if (ae && ae.matches && ae.matches('[data-es-dfara]')) esDfListeYenile(); else p.querySelector('.es-ic').innerHTML = esDefterHTML(); } }
+  else if (m.t === 'kuralHata') {
+    const ad = v => v === '2024' ? '5.5 (2024)' : '2014';
+    clearTimeout(ES.yeniden); esAyarYaz({ kod: ES.kod, aktif: false }); esKapat(true); ES.ini = null; ES.grup = null; ES.harita = null; if (typeof hrOyKapat === 'function') hrOyKapat();
+    ES.kuralHata = { kural: m.kural === '2024' ? '2024' : '2014', kod: ES.kod };
+    ES.hata = `Oturuma katılamadın: DM bu oturumu ${ad(m.kural)} kurallarıyla açtı, karakterin ise ${ad(m.karakter)} karakteri. Üstteki "${ad(m.kural)}" düğmesiyle karakterini çevir ya da o sürümde bir karakter seç, sonra yeniden bağlan.`;
+    esArayuz(); alert(ES.hata);
+  }
   else if (m.t === 'kapandi') { esAyarYaz({ kod: ES.kod, aktif: false }); esKapat(); ES.hata = 'DM oturumu kapattı.'; ES.ini = null; ES.grup = null; ES.harita = null; if (typeof hrOyKapat === 'function') hrOyKapat(); esArayuz(); }
 }
 function esOyuncuTik() {
@@ -438,12 +458,14 @@ function esPanelHTML() {
       return `<h3>🌐 Çevrimiçi oturum</h3>${ES.hata ? `<p class="es-hata">${esc(ES.hata)}</p>` : ''}
         <p>Oturumu açın, çıkan <b>oda kodunu</b> oyunculara verin. Oyuncular Karakter Oluşturucu'da "🌐 Oturuma katıl" ile bağlanır; karakterleri panele kendiliğinden eklenir.</p>
         <p>Siz hasar verdikçe, durum ekledikçe oyuncunun sayfası anında güncellenir; oyuncunun harcadığı yuva, CP, zarlar size anında gelir.</p>
+        <div class="es-kural"><b>Oturumun kuralları</b><div class="es-kural-dg">${['2014', '2024'].map(v => `<button type="button" class="dugme${dmKural() === v ? ' ana' : ''}" data-dm-kural="${v}" aria-pressed="${dmKural() === v}">${kuralAdi(v)}</button>`).join('')}</div><small>Yalnızca ${kuralAdi(dmKural())} karakterleri katılabilir; diğerleri hata alır.</small></div>
         <button class="dugme ana" data-es="dmBaslat">Oturumu başlat</button>${dm.esOda ? ` <button class="dugme" data-es="dmBaslatEski">Önceki kodla aç (${esc(dm.esOda)})</button>` : ''}${yardim}`;
     }
     const oyuncular = [...ES.baglantilar.values()].filter(b => b.esId).map(b => { const k = esDmKarakter(b.esId); return `<li>🟢 ${esc(k ? k.ch.ad || 'Adsız' : 'Bağlanıyor…')}</li>`; }).join('');
     return `<h3>🌐 Çevrimiçi oturum</h3>
       ${ES.durum === 'acik' ? `<p>Oda kodu (oyunculara verin):</p><div class="es-kod">${esc(dm.esOda)}</div><button class="dugme kucuk" data-es="kopyala">Kopyala</button>` : `<p>${ES.durum === 'baglaniyor' ? 'Oda açılıyor…' : ''}</p>`}
       ${ES.hata ? `<p class="es-hata">${esc(ES.hata)}</p>` : ''}
+      <div class="es-kural"><b>Oturumun kuralları</b><div class="es-kural-dg">${['2014', '2024'].map(v => `<button type="button" class="dugme${dmKural() === v ? ' ana' : ''}" data-dm-kural="${v}" aria-pressed="${dmKural() === v}">${kuralAdi(v)}</button>`).join('')}</div><small>Yalnızca ${kuralAdi(dmKural())} karakterleri katılabilir; diğerleri hata alır.</small></div>
       <h4>Bağlı oyuncular</h4><ul class="es-liste">${oyuncular || '<li><small>Henüz kimse bağlanmadı.</small></li>'}</ul>
       ${esOyHTML()}
       <label class="es-sec"><input type="checkbox" data-es-ayar="otoHasar"${dm.esOtoHasar !== false ? ' checked' : ''}> Oyuncuların hedefli hasarını kendiliğinden uygula (zar kaydındaki ↶ ile geri alınır)</label>

@@ -579,7 +579,7 @@ function bkSok(adlar) {
   const I = dm.ini; const B = bkListe(); const sirada = I.liste[I.sira]; const giren = [];
   const bos = !I.liste.length;
   if (bos) dm.karakterler.forEach(k => { const s = hesaplaK(k); I.liste.push({ ad: k.ch.ad || 'Oyuncu', deger: bkAt(s.inisiyatif), bonus: s.inisiyatif, kid: k.id }); });
-  adlar.forEach(ad => { const i = B.findIndex(x => x.ad === ad); if (i < 0) return; const [x] = B.splice(i, 1); const y = x.yad && yaratikBul(x.yad); const b = x.bonus ?? (y ? yMod(y.puan[1]) : 0); x.bonus = b; x.deger = bkAt(b); x.durumlar = x.durumlar || []; I.liste.push(x); giren.push(`${ad} (${x.deger})`); });
+  adlar.forEach(ad => { const i = B.findIndex(x => x.ad === ad); if (i < 0) return; const [x] = B.splice(i, 1); const y = x.yad && yaratikBul(x.yad); const b = x.bonus ?? (y ? yIni(y) : 0); x.bonus = b; x.deger = bkAt(b); x.durumlar = x.durumlar || []; I.liste.push(x); giren.push(`${ad} (${x.deger})`); });
   if (!giren.length) return 0;
   iniSirala(); if (sirada && !bos) I.sira = Math.max(0, I.liste.indexOf(sirada)); else { I.sira = 0; I.tur = I.tur || 1; }
   kayitEkle({ kim: 'DM', ne: `⚔ ${giren.length} yaratık savaşa girdi`, detay: giren.join(', '), toplam: '⚔' });

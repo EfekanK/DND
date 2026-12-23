@@ -183,13 +183,13 @@ function znGrupSeviye() {
   if (L.length) return L;
   const K = dm.karsilasma || {}; return Array(Math.max(1, +K.kisi || 4)).fill(Math.min(20, Math.max(1, +K.seviye || 1)));
 }
-const ZN_SIVIL = ['Commoner', 'Noble', 'Acolyte', 'Guard'];
+const ZN_SIVIL = ['Priest Acolyte', 'Commoner', 'Noble', 'Acolyte', 'Guard'];
 function znYaratikSec(R, butce, patron) {
   const tum = (typeof YARATIKLAR !== 'undefined' ? YARATIKLAR : []).filter(y => y.xp > 0 && y.xp <= butce && !ZN_SIVIL.includes(y.en));
   const srd = tum.filter(y => y.kaynak === 'SRD' && y.xp >= butce / (patron ? 2.5 : 12));
   const L = srd.length ? srd : tum; if (!L.length) return null;
   const y = L[Math.floor(R() * L.length)];
-  const carp = n => n === 1 ? 1 : n === 2 ? 1.5 : n <= 6 ? 2 : 2.5;
+  const carp = n => dm24() || n === 1 ? 1 : n === 2 ? 1.5 : n <= 6 ? 2 : 2.5;
   let n = 1; while (n < 8 && y.xp * (n + 1) * carp(n + 1) <= butce) n++;
   return { yad: y.ad, adet: n };
 }
@@ -197,7 +197,7 @@ function znIcerik(Z, S) {
   Z.icerik = []; if (!S.icerik || S.icerik === 'yok') return;
   const R = znRastgele(Z.tohum ^ 0x51ed);
   const sev = znGrupSeviye(); const ort = sev.reduce((a, b) => a + b, 0) / sev.length;
-  const orta = sev.reduce((t, l) => t + (ESIK[Math.min(19, Math.max(0, l - 1))] || [0, 100])[1], 0);
+  const orta = sev.reduce((t, l) => t + ((dm24() ? ESIK24 : ESIK)[Math.min(19, Math.max(0, l - 1))] || [0, 100])[1], 0);
   const zk = 11 + Math.ceil(ort / 4) * 2; const hz = ort <= 4 ? '2d10' : ort <= 10 ? '4d10' : '10d10';
   const W = { az: [['bos', 45], ['yaratik', 25], ['hazine', 10], ['tuzak', 8], ['ozellik', 12]], normal: [['bos', 20], ['yaratik', 35], ['ikisi', 10], ['hazine', 12], ['tuzak', 10], ['ozellik', 13]], bol: [['bos', 5], ['yaratik', 40], ['ikisi', 20], ['hazine', 12], ['tuzak', 10], ['ozellik', 13]] }[S.icerik] || [];
   const top = W.reduce((t, w) => t + w[1], 0);

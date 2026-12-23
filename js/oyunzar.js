@@ -36,7 +36,7 @@ const DURUM_ZAR = {
   'Taşlaşmış': { oto: ['STR', 'DEX'] },
   'Bilinçsiz': { oto: ['STR', 'DEX'] },
 };
-function ozDurumlar(ch) { const o = (ch && ch.oyun) || {}; return { durumlar: Array.isArray(o.durumlar) ? o.durumlar : [], yorgunluk: +o.yorgunluk || 0 }; }
+function ozDurumlar(ch) { const o = (ch && ch.oyun) || {}; return { durumlar: Array.isArray(o.durumlar) ? o.durumlar : [], yorgunluk: +o.yorgunluk || 0, k24: !!ch && K24(ch) }; }
 /* tur: saldiri | kontrol | kurtarma ; yet: kurtarmada yetenek */
 function durumEtkisi(dz, tur, yet) {
   const av = [], dez = []; let oto = '';
@@ -46,7 +46,7 @@ function durumEtkisi(dz, tur, yet) {
     if (v > 0) av.push(d); else if (v < 0) dez.push(d);
     if (tur === 'kurtarma' && e.oto && e.oto.includes(yet)) oto = d;
   });
-  const y = dz.yorgunluk;
+  const y = dz.k24 ? 0 : dz.yorgunluk; // 5.5: her seviye −2 (yorgunCeza)
   if (y >= 1 && tur === 'kontrol') dez.push('Yorgunluk ' + y);
   if (y >= 3 && (tur === 'saldiri' || tur === 'kurtarma')) dez.push('Yorgunluk ' + y);
   return { av, dez, oto };
@@ -207,7 +207,8 @@ function ozEkPanelHTML(c) {
   ['saldiri', 'kontrol'].forEach(tur => { const e = durumEtkisi(dz, tur, ''); if (e.dez.length && !e.av.length) etkiler.push((tur === 'saldiri' ? 'saldırı' : 'kontrol') + ': dezavantaj'); else if (e.av.length && !e.dez.length) etkiler.push((tur === 'saldiri' ? 'saldırı' : 'kontrol') + ': avantaj'); });
   if (dz.durumlar.some(d => (DURUM_ZAR[d] || {}).oto)) etkiler.push('GÜÇ/ÇEV kurtarması: otomatik başarısız');
   if (dz.durumlar.includes('Kısıtlanmış')) etkiler.push('ÇEV kurtarması: dezavantaj');
-  if (dz.yorgunluk >= 3) etkiler.push('kurtarma: dezavantaj');
+  if (dz.k24 && dz.yorgunluk) etkiler.push(`d20 atışları −${dz.yorgunluk * 2}, hız −${dz.yorgunluk * 5} ft${dz.yorgunluk >= 6 ? ' · 6. seviye: ölüm' : ''}`);
+  if (!dz.k24 && dz.yorgunluk >= 3) etkiler.push('kurtarma: dezavantaj');
   return `<details class="zp-ek"${OZ.ekAcik ? ' open' : ''}><summary data-oz-ek-ozet>Durum${dz.durumlar.length || dz.yorgunluk ? ` (${dz.durumlar.length + (dz.yorgunluk ? 1 : 0)})` : ''}${ekler ? ' · ek hasar' : ''}</summary>
     <div class="zp-durumlar">${dz.durumlar.map(d => `<span class="zp-chip aktif" title="${esc(DURUM_ACIKLAMA[d] || '')}">${esc(d)} <b data-oz-durum-sil="${esc(d)}" title="Kaldır">×</b></span>`).join('')}
       <select data-oz-durum-ekle><option value="">+ durum</option>${DURUMLAR.filter(d => !dz.durumlar.includes(d)).map(d => `<option>${d}</option>`).join('')}</select>
@@ -386,6 +387,7 @@ function ozAt(el) {
     const hb = OZ.hedefBilgi().find(x => x.ad === OZ.hedefler[0]);
     if (hb && (hb.durumlar || []).length) { const de = saldiriDurumModu([], hb.durumlar, el.dataset.rSald === 'melee'); etki = Object.assign({}, etki, { av: [...etki.av, ...de.av], dez: [...etki.dez, ...de.dez] }); }
   }
+  { const o = c.ch.oyun || {}; if (rTur === 'saldiri' && K24(c.ch) && o.yakalayan && (o.durumlar || []).includes('Yakalanmış') && OZ.hedefler.length && !OZ.hedefler.includes(o.yakalayan)) etki = Object.assign({}, etki, { dez: [...etki.dez, 'Yakalanmış'] }); }
   const zmod = zarModuBirlestir(OZ.mod, etki);
   let kritik = false, iskaKesin = false;
   if (el.dataset.r !== undefined && el.dataset.r !== '') {
@@ -407,7 +409,7 @@ function ozAt(el) {
       const o = c.ch.oyun = c.ch.oyun || {};
       if (d.nat === 20) { o.hp = 1; o.olumB = 0; o.olumF = 0; sonuc.detay += ' → 1 CP ile bilinci yerine geldi (hâlâ yerde)!'; }
       else if (d.nat === 1) { o.olumF = Math.min(3, (o.olumF || 0) + 2); sonuc.detay += ' → iki başarısızlık'; }
-      else if (d.nat >= 10) { o.olumB = Math.min(3, (o.olumB || 0) + 1); sonuc.detay += ' → başarı' + (o.olumB >= 3 ? ' (dengede, bilinçsiz)' : ''); }
+      else if (d.nat + yorgunCeza(c.ch) >= 10) { o.olumB = Math.min(3, (o.olumB || 0) + 1); sonuc.detay += ' → başarı' + (o.olumB >= 3 ? ' (dengede, bilinçsiz)' : ''); }
       else { o.olumF = Math.min(3, (o.olumF || 0) + 1); sonuc.detay += ' → başarısızlık' + (o.olumF >= 3 ? ' (öldü)' : ''); }
       sonuc.toplam = d.nat;
     }

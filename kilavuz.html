@@ -74,7 +74,7 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
 </head>
 <body>
 <header>
-  <div class="logo">❓ Kullanım Kılavuzu <small>D&amp;D 5e (2014) Karakter Oluşturucu ve DM Paneli</small></div>
+  <div class="logo">❓ Kullanım Kılavuzu <small>D&amp;D 5e (2014 / 5.5) Karakter Oluşturucu ve DM Paneli</small></div>
   <input id="ara" type="search" placeholder="🔍 Kılavuzda ara (ör. ölüm, harita, Shield)" aria-label="Kılavuzda ara">
   <a href="index.html">⚔ Karakter Oluşturucu</a>
   <a href="dm.html" id="dm-bag">🛡 DM Paneli</a>
@@ -233,7 +233,7 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
   <p>Her arka plan için özellik, ideal, bağ ve kusur tabloları vardır. <b class="d">🎲 at</b> ile rastgele seçin ya da "Tablodan seç" listesinden tıklayın; metni dilediğiniz gibi düzenleyin.</p>
 
   <h2>Kural sürümü: 2014 ya da 5.5 (2024)</h2>
-  <p>Üst çubukta, başlığın yanındaki <b>2014 | 5.5 (2024)</b> düğmesinden seçilir; tür, sınıf, seçenek ve uyarılar hemen ona göre yenilenir. Sürüm karaktere aittir: 2014 karakterleriniz aynen kalır, aynı masada iki sürüm birlikte oynanabilir. Sürüm değiştirince her sürümün seçimleri ayrı saklanır; geri dönünce kaldığınız yerden devam edersiniz.</p>
+  <p>Üst çubukta, başlığın yanındaki <b>2014 | 5.5 (2024)</b> düğmesinden seçilir; tür, sınıf, seçenek ve uyarılar hemen ona göre yenilenir. Sürüm karaktere aittir: 2014 karakterleriniz aynen kalır. Çevrimiçi oturuma yalnızca DM'in seçtiği sürümden karakterle katılabilirsiniz; bağlıyken sürüm değiştirilemez. Sürüm değiştirince her sürümün seçimleri ayrı saklanır; geri dönünce kaldığınız yerden devam edersiniz.</p>
   <ul>
     <li><b>Türler:</b> Aasimar, Buçukluk, Cüce, Ejderdoğan, Elf, Gnom, Goliath, İnsan, Ork, Tiefling. Türler yetenek puanı vermez.</li>
     <li><b>Geçmişler (16):</b> yetenek artışı (+2/+1 ya da üç yeteneğe +1), iki beceri, bir araç ve bir <b>köken hüneri</b> verir. Artışı 5. bölümden seçin.</li>
@@ -243,7 +243,9 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
     <li><b>Büyüler:</b> 5.5'in yeni büyüleri (Starry Wisp, Toll the Dead, Shining Smite, Summon serisi…) listeye eklenir; değişenler (Cure Wounds, Sleep, Counterspell, Conjure serisi…) yeni sınıf listesi, zar ve metinleriyle gelir. Darbe büyüleri isabetten sonra bonus eylemle yapılır. Summon büyüsü sürdükçe ruhun saldırıları zar panelinde düğme olur. Counterspell'de büyüyü yapan DAY kurtarması atar (DM tarafında kendiliğinden).</li>
     <li><b>Hünerler ve epik nimetler:</b> genel hünerler +1 yetenek verir ve 5.5 etkileriyle çalışır; 19. seviyedeki epik nimetler yeteneği 20'nin üstüne çıkarabilir. Beceri, büyü ya da silah seçtiren hünerlerde seçim, hünerin altında açılır.</li>
     <li><b>Sürüm değişince:</b> yeni sürümde olmayan büyüler seçimden düşer, geri dönünce yerine gelir.</li>
-    <li><b>Henüz 2014 kurallarıyla olanlar:</b> yaratıklar (yaptıkları büyüler dahil), durumlar, yorgunluk, karşılaşma zorluğu.</li>
+    <li><b>Yaratıklar:</b> 5.5 oturumunda 138 yaratık 5.5 değerleriyle gelir. Birçok vuruş kurtarma zarı istemeden durum verir (yere düşürme, zehirleme, yakalama); hedefin boyu ve bağışıklığı denetlenir, süresi dolunca kalkar, Shield gibi bir tepki vuruşu ıskaya çevirirse geri alınır. Ork SRD 5.2'de olmadığı için 2014 değerleriyle durur.</li>
+    <li><b>Yorgunluk:</b> her seviye bütün d20 atışlarına −2 ve hıza −5 ft verir (kendiliğinden uygulanır); 6. seviyede ölüm.</li>
+    <li><b>Karşılaşma zorluğu:</b> Düşük / Orta / Yüksek; yaratıkların toplam TP'si grubun bütçesiyle karşılaştırılır, kalabalık çarpanı yoktur.</li>
   </ul>
 
   <h2>Bitirdiğinizde</h2>
@@ -564,6 +566,9 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
     <tr><td>📚 Kayıtlı karakterlerden ekle</td><td>Aynı bilgisayar</td><td>Bu tarayıcıda oluşturulan karakterleri doğrudan ekler.</td></tr>
   </table>
 
+  <h2>Oturumun kuralları: 2014 ya da 5.5 (2024)</h2>
+  <p>DM panelinin üst çubuğundaki ya da <b>🌐 Çevrimiçi oturum</b> penceresindeki <b>2014 | 5.5 (2024)</b> düğmesiyle seçilir. Yaratıklar, durum açıklamaları ve karşılaşma zorluğu bu seçime göre değişir. Hiç seçmediyseniz panel 2014'tür; panelde yalnızca 5.5 karakterleri varsa 5.5 sayılır.</p>
+  <p>Diğer sürümden bir karakterle gelen oyuncu oturuma alınmaz: ekranında nedeni ve ne yapacağı yazar, size de bildirim düşer. JSON ile ekleme de aynı şekilde reddedilir. Kuralı oyun sırasında değiştirirseniz uymayan bağlı oyuncular çıkarılır; kartları silinmez, "⚠" rozetiyle işaretlenir.</p>
   <h2>Çevrimiçi oturumu başlatmak</h2>
   <ol>
     <li>Üstteki <b class="d">🌐 Çevrimiçi oturum</b>'a basın, sonra <b class="d">Oturumu başlat</b>.</li>
@@ -866,6 +871,7 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
 
   <h2>Oturuma bağlanamıyorum</h2>
   <ol>
+    <li>"Oturuma katılamadın: DM bu oturumu … kurallarıyla açtı" yazıyorsa karakterinizin sürümü uymuyordur: üstteki <b>2014 | 5.5 (2024)</b> düğmesiyle çevirin ya da o sürümde bir karakter seçip yeniden bağlanın.</li>
     <li>Oda kodunu doğru yazdığınızdan emin olun (6 karakter).</li>
     <li>DM'in paneli açık ve oturum başlatılmış olmalı.</li>
     <li>Sayfayı yenileyin; program son odaya kendisi bağlanmayı dener.</li>
@@ -900,6 +906,7 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
 
   <h2>Kurallar ve metinler hakkında</h2>
   <p>Program Oyuncu El Kitabı'ndaki 9 ırkı, 12 sınıfı ve tüm alt sınıfları (1–20. seviye), 13 arka planı ve yaklaşık 360 büyüyü kapsar. Özellik ve büyü açıklamaları kendi kısa özetlerimizdir; tam kural metni için kitaba bakın. Listede olmayan hünerler isim olarak yazılır; etkilerini notlara ekleyin.</p>
+  <p>Yaratık değerleri Wizards of the Coast LLC'nin <a href="https://www.dndbeyond.com/srd" target="_blank" rel="noopener">System Reference Document 5.1 ve 5.2</a> belgelerinden alınmıştır (<a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">CC BY 4.0</a>); Türkçeleştirilmiş ve kısaltılmıştır.</p>
 </section>
 
 <a href="#" class="ust-don" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">↑ Başa dön</a>
