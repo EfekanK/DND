@@ -2,6 +2,10 @@
 'use strict';
 
 function sayfaOlustur(ch, s) {
+  const surumOnce = SURUM24.k24; surum24(K24(ch));
+  try { return sayfaOlusturIc(ch, s); } finally { if (typeof dm !== 'undefined') surum24(surumOnce); }
+}
+function sayfaOlusturIc(ch, s) {
   const e = t => esc(t);
   const kutuBilgi = (deger, etiket) => `<div class="s-hucre"><div class="s-deger">${e(deger) || '&nbsp;'}</div><div class="s-etiket">${etiket}</div></div>`;
   const nokta = (dolu, cift) => `<span class="s-nokta${dolu ? ' dolu' : ''}${cift ? ' cift' : ''}"></span>`;

@@ -34,7 +34,7 @@ function kaynaklarHesapla(ch, s) {
   if (h('lucky')) ekle('sansli', 'Şans Puanı (Lucky)', 3, 'uzun', 'ek d20');
   if (h('lucky 2024')) ekle('sansli', 'Şans Puanı (Lucky)', s.pb, 'uzun', 'avantaj / dezavantaj');
   if (h('martial adept') && !(s.altVar && s.altVar('fighter', 'battlemaster'))) ekle('ustunlukH', 'Üstünlük Zarı (Savaş Ustası)', 1, 'kisa', 'd6');
-  if (h('inspiring leader')) ekle('lider', 'İlham Veren Lider', 1, 'kisa', `${svT + Math.max(0, M.CHA)} geçici CP`);
+  if (h('inspiring leader')) ekle('lider', 'İlham Veren Lider', 1, 'kisa', `${svT + Math.max(0, s.k24 ? M[hunerYet24(s, 'inspiring leader') || 'CHA'] : M.CHA)} geçici CP`);
   if (h('healer')) ekle('sifaci', 'Şifacı çantası iyileştirmesi', 1, 'kisa', 'kişi başı');
   // büyülü eşya şarjları
   (s.buyuluEsyalar || []).forEach((e, i) => { if (e.sarj > 0 && (!e.bagGerek || e.bag)) ekle('sarj' + i, e.ad.replace(/ \(.*\)/, '') + ' şarjı', e.sarj, 'uzun', e.yenile || '', e.sarj > 10); });

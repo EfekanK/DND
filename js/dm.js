@@ -772,6 +772,11 @@ function grupIni() {
   iniSirala(); dm.ini.sira = 0; dm.ini.tur = 1;
 }
 function buyuDetayGoster(ad) {
+  // açık karakter sayfasındaki büyü o karakterin sürümüyle, geri kalanı (yaratıklar) 2014 metniyle gösterilir
+  const k0 = acikSayfa && dm.karakterler.find(k => k.id === acikSayfa); const sf = document.getElementById('sayfa');
+  surum24(!!(k0 && K24(k0.ch) && sf && sf.offsetParent !== null)); try { buyuDetayAc(ad); } finally { surum24(false); }
+}
+function buyuDetayAc(ad) {
   const bb = BUYU_BUL[ad], d = BUYU_DETAY[ad];
   if (!bb) return;
   modalAc(`<h3>${esc(ad)}</h3><p class="modal-alt">${bb.seviye === 0 ? 'Cantrip' : bb.seviye + '. seviye'} · ${OKUL_AD[bb.okul]}${bb.ritual ? ' · ritüel' : ''}${bb.kons ? ' · konsantrasyon' : ''}</p>

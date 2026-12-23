@@ -320,7 +320,8 @@ function ozIsabetIsle(gid, sonuclar) {
 }
 /* büyü açıklamasından: hangi kurtarma, hasar zarı (yüksek seviyeyle), başarılıysa yarısı mı */
 const KISA_YET = { 'GÜÇ': 'STR', 'ÇEV': 'DEX', 'DAY': 'CON', 'ZEK': 'INT', 'BİL': 'WIS', 'KAR': 'CHA' };
-function ozBuyuEtki(ad, sv) {
+function ozBuyuEtki(ad, sv) { const r = ozBuyuEtkiOku(ad, sv); return typeof buyuEtki24 === 'function' ? buyuEtki24(ad, sv, r) : r; }
+function ozBuyuEtkiOku(ad, sv) {
   const d = (typeof BUYU_DETAY !== 'undefined' && BUYU_DETAY[ad]) ? String(BUYU_DETAY[ad][4] || '') : '';
   const bb = BUYU_BUL[ad] || {};
   const k = /(GÜÇ|ÇEV|DAY|ZEK|BİL|KAR) kurtarması/.exec(d);
@@ -503,7 +504,7 @@ function ozBuyuYap(ad, yol, sv) {
   // kurtarmasız hasar büyüleri: saldırı zarlı (Guiding Bolt, Scorching Ray…) ya da otomatik isabet (Magic Missile)
   const svE = yol === 'ritual' || yol === 'serbest' ? (bb ? bb.seviye : 0) : +sv;
   if (typeof tpBuyuIyiles === 'function' && typeof TP_SIFA !== 'undefined' && TP_SIFA[ad]) { tpBuyuIyiles(c, ad, svE); return; }
-  if (!etk.yet || !etk.zar) ozBuyuHasar(c, ad, svE, etk, hdf);
+  if (!etk.yet || !etk.zar || etk.zarOnce || etk.ekSaldiri) ozBuyuHasar(c, ad, svE, etk, hdf);
 }
 
 // Hasarı başka yerde işlenen ya da yapılınca hasar vermeyen büyüler (ek hasar düğmeleri, kaza hasarı…)
@@ -516,8 +517,9 @@ function ozBuyuHasar(c, ad, sv, etk, hdf) {
   if (ad === 'Magic Missile') { ozFuzeAc(c, sv, hdf); return; }
   const s = hesapla(c.ch);
   const blok = s.buyu || (s.ekBuyu || [])[0] || {};
-  let zar = etk.zar;
-  if (ad === 'Spiritual Weapon') { const m = s.mod[blok.yetenek] || 0; zar = `${1 + Math.floor(Math.max(0, sv - 2) / 2)}d8${m ? (m > 0 ? '+' : '') + m : ''} güç`; }
+  let zar = etk.zarKesin || etk.zarOnce || etk.ekSaldiri || etk.zar;
+  if (SURUM24.k24 && BUYU_MOD24[ad]) { const m = s.mod[blok.yetenek] || 0; zar = zar.replace(/^(\d+d\d+)/, `$1${m ? (m > 0 ? '+' : '') + m : ''}`); }
+  if (ad === 'Spiritual Weapon') { const m = s.mod[blok.yetenek] || 0; zar = `${1 + (SURUM24.k24 ? Math.max(0, sv - 2) : Math.floor(Math.max(0, sv - 2) / 2))}d8${m ? (m > 0 ? '+' : '') + m : ''} güç`; }
   if (/büyü saldırısı/i.test(ana)) {
     const atak = blok.atak || 0;
     const isin = ad === 'Scorching Ray' ? 3 + Math.max(0, sv - (bb.seviye || 2)) : 1;
@@ -532,7 +534,7 @@ function ozBuyuHasar(c, ad, sv, etk, hdf) {
     } finally { OZ.hedefler = once; }
     return;
   }
-  if (!zar || etk.yet) return;
+  if (!zar || (etk.yet && !etk.zarKesin && !etk.zarOnce)) return;
   // Divine Favor, Branding Smite, Cloud of Daggers… hasar büyü yapılınca değil, etki tetiklenince gelir:
   // düğmeyi hazır bırak, oyuncu uygun anda basar
   const gid = 'g' + (++OZ.sayac);
@@ -643,7 +645,7 @@ function ozBagla(baglam) {
       OZ.ekAcik = true; c.kaydet(); c.yenile(); ozPanel();
     }
   });
-  OZ.baglam = baglam;
+  OZ.baglam = function () { const c = baglam.apply(this, arguments); if (c && c.ch) surum24(K24(c.ch)); return c; };
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'zp-ifade') { e.preventDefault(); ozSerbest(e.target.value); } });
   document.addEventListener('input', e => { if (e.target.id === 'zp-ifade') OZ.serbestIfade = e.target.value; });
   document.addEventListener('click', e => {

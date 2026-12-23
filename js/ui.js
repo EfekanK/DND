@@ -125,7 +125,7 @@ function formOlustur(s) {
   if (alt.irkCantrip) irkEk += alan('Irk cantrip\'i (Büyücü listesi)', sec('irkCantrip', BUYULER.filter(b => b.seviye === 0 && b.siniflar.includes(alt.irkCantrip.sinif)).map(b => [b.ad, b.ad]), '— seç —'));
   if (alt.feat) {
     const hc = hunerCoz(ch.irkHuner || ''); const anah = hc.h ? hc.anahtar : '';
-    const ops = hunerListesi(ch, alt.kokenFeat).filter(([k]) => k !== s.ap.feat).sort((a, b) => a[1].ad.localeCompare(b[1].ad, 'tr')).map(([k, v]) => [k, `${v.ad} (${k.replace(/\b\w/g, c => c.toUpperCase())})`]);
+    const ops = hunerListesi(ch, alt.kokenFeat).filter(([k]) => k !== s.ap.feat).sort((a, b) => a[1].ad.localeCompare(b[1].ad, 'tr')).map(([k, v]) => [k, `${v.ad} (${k.replace(/\b\w/g, c => c.toUpperCase())})${v.epik ? ' · epik, 19. seviye' : ''}`]);
     const elle = String(ch.irkHuner || '').trim() && !hc.h ? `<option value="" selected>${esc(ch.irkHuner)} (katalogda yok)</option>` : '';
     const artis = hc.h && hc.h.artis && hc.h.artis.length > 1 ? `<select data-irk-huner-yet>${secenekler(hc.h.artis.map(y => [y, YETENEK_AD[y]]), hc.yet || '', '— +1 yetenek seç —')}</select>` : '';
     irkEk += alan('Başlangıç hüneri (feat)', `<div class="coklu"><select data-irk-huner>${elle}${secenekler(ops, anah, elle ? undefined : '— hüner seç —')}</select>${artis}</div>${hc.h ? `<small class="huner-acik">${esc(hc.h.aciklama)}</small>${hunerSecimHTML(hc)}` : ''}`);
@@ -334,7 +334,7 @@ function hunerBolumu(s) {
   const liste = (ch.hunerler || '').split('\n').map(x => x.trim()).filter(Boolean).map(hunerCoz);
   const sat = liste.map((h, i) => `<li><b>${esc(h.h ? h.h.ad : h.metin)}</b> <small>${esc(h.h ? h.metin : 'katalogda yok — etkisi elle hesaplanmalı')}</small>${h.h && h.h.artis && !h.yet ? ' <span class="hata">yetenek seçilmedi</span>' : ''}
     <button type="button" class="bilgi-d" data-eylem="hunerSil" data-i="${i}" title="Kaldır">✕</button>${h.h ? `<div class="huner-acik">${esc(h.h.aciklama)}</div>` : ''}${hunerSecimHTML(h)}</li>`).join('');
-  const ops = hunerListesi(ch).sort((a, b) => a[1].ad.localeCompare(b[1].ad, 'tr')).map(([k, v]) => [k, `${v.ad} (${k.replace(/\b\w/g, c => c.toUpperCase())})`]);
+  const ops = hunerListesi(ch).sort((a, b) => a[1].ad.localeCompare(b[1].ad, 'tr')).map(([k, v]) => [k, `${v.ad} (${k.replace(/\b\w/g, c => c.toUpperCase())})${v.epik ? ' · epik, 19. seviye' : ''}`]);
   return `<div class="huner-alan"><span class="etiket">Hünerler (feats)</span>
     <ul class="huner-liste">${sat || '<li><small>Henüz hüner yok.</small></li>'}</ul>
     <div class="huner-ekle"><select id="huner-sec">${secenekler(ops, '', '— hüner seç —')}</select>
@@ -598,7 +598,7 @@ function seviyeAtlaCiz() {
     ${asiVar ? `<h4>${altSec ? 3 : 2}. Yetenek Puanı Artışı veya hüner</h4>
       <label class="sa-sec"><input type="radio" name="sa-asi" data-sa="asiTur" value="asi2"${sa.asiTur === 'asi2' ? ' checked' : ''}> Bir yeteneğe +2 ${sa.asiTur === 'asi2' ? yetSec('y1', sa.y1) : ''}</label>
       <label class="sa-sec"><input type="radio" name="sa-asi" data-sa="asiTur" value="asi11"${sa.asiTur === 'asi11' ? ' checked' : ''}> İki yeteneğe +1 ${sa.asiTur === 'asi11' ? yetSec('y1', sa.y1) + ' ' + yetSec('y2', sa.y2) : ''}</label>
-      <label class="sa-sec"><input type="radio" name="sa-asi" data-sa="asiTur" value="huner"${sa.asiTur === 'huner' ? ' checked' : ''}> Hüner (feat) ${sa.asiTur === 'huner' ? `<input type="text" data-sa="huner" list="huner-oneri" value="${esc(sa.huner)}" placeholder="ör. War Caster veya Resilient (DAY)"><datalist id="huner-oneri">${HUNER_ONERI.map(h => `<option value="${h}">`).join('')}</datalist>${(() => { const h = hunerCoz(sa.huner || ''); return h.h ? `<small class="sa-huner">${esc(h.h.ad)}: ${esc(h.h.aciklama)}${h.h.artis && !h.yet ? ' — +1 için yeteneği parantezle yaz, ör. (' + h.h.artis.map(y => YETENEK_KISA[y]).join('/') + ')' : ''}</small>` : ''; })()}` : ''}</label>
+      <label class="sa-sec"><input type="radio" name="sa-asi" data-sa="asiTur" value="huner"${sa.asiTur === 'huner' ? ' checked' : ''}> Hüner (feat) ${sa.asiTur === 'huner' ? `<input type="text" data-sa="huner" list="huner-oneri" value="${esc(sa.huner)}" placeholder="ör. War Caster veya Resilient (DAY)"><datalist id="huner-oneri">${(K24(ch) ? hunerListesi(ch).map(([k]) => k24FeatAd(k)).sort() : HUNER_ONERI).map(h => `<option value="${h}">`).join('')}</datalist>${(() => { const h = hunerCoz(sa.huner || ''); return h.h ? `<small class="sa-huner">${esc(h.h.ad)}: ${esc(h.h.aciklama)}${h.h.artis && !h.yet ? ' — +1 için yeteneği parantezle yaz, ör. (' + h.h.artis.map(y => YETENEK_KISA[y]).join('/') + ')' : ''}</small>` : ''; })()}` : ''}</label>
       ${asiUyari ? '<p class="sa-uyari">⚠ Yetenek puanı 20\'yi geçemez / aynı yetenek iki kez seçilemez.</p>' : ''}` : ''}
 
     <h4>Yeni özellikler (${esc(sinif.ad)} ${yeniSv})</h4>
@@ -952,13 +952,15 @@ window.addEventListener('DOMContentLoaded', () => {
 
 /* hüner seçenekleri (Skilled, Weapon Master, Elemental Adept, Magic Initiate, Ritual Caster) */
 function hunerSecimHTML(h) {
-  if (!h || !h.anahtar || typeof HUNER_SECIMLI === 'undefined' || !HUNER_SECIMLI.includes(h.anahtar)) return '';
+  const T24 = h && K24(ch) && HUNER_SECIM24[h.anahtar];
+  if (!h || !h.anahtar || typeof HUNER_SECIMLI === 'undefined' || !(T24 || HUNER_SECIMLI.includes(h.anahtar))) return '';
   const H = (ch.hunerSecim || {})[h.anahtar] || {}; const an = h.anahtar;
   const sl = (alanAd, i, ops, v, bos) => `<select data-hs="${an}|${alanAd}|${i === null ? '' : i}">${secenekler(ops, v || '', bos || '— seç —')}</select>`;
   const coklu = (alanAd, n, ops) => Array.from({ length: n }, (_, i) => sl(alanAd, i, ops, (H[alanAd] || [])[i])).join(' ');
   const bilgi = a => a ? ` <button type="button" class="buyu-ad" data-detay="${esc(a)}" title="Açıklama">ⓘ</button>` : '';
   let x = '';
-  if (an === 'skilled') x = 'Beceriler: ' + coklu('beceri', 3, TUM_BECERILER.map(b => [b, BECERILER[b].ad]));
+  if (T24) { const s24 = hesapla(ch); x = T24.map(([a, n, et, ops]) => `${et}: ${coklu(a, n(s24), ops())}${/büyü/i.test(et) ? (H[a] || []).slice(0, n(s24)).map(bilgi).join('') : ''}`).join('<br>'); }
+  else if (an === 'skilled') x = 'Beceriler: ' + coklu('beceri', 3, TUM_BECERILER.map(b => [b, BECERILER[b].ad]));
   else if (an === 'weapon master') x = 'Silahlar: ' + coklu('silah', 4, SILAHLAR.map(w => [w.id, w.ad]));
   else if (an === 'elemental adept') x = 'Hasar türü: ' + sl('tur', null, ELEMENT_TURLERI.map(t => [t, t]), H.tur);
   else {

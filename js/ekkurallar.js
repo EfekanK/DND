@@ -504,7 +504,8 @@ function eksikSecimler(ch, s) {
   const HS = ch.hunerSecim || {};
   (s.hunerler || []).forEach(h => {
     const H = HS[h.anahtar] || {}; const ad = h.h ? h.h.ad : h.metin;
-    if (h.anahtar === 'skilled') eksik(3, say(H.beceri), k => `${ad}: ${k} beceri seçmedin.`);
+    if (K24(ch) && HUNER_SECIM24[h.anahtar]) HUNER_SECIM24[h.anahtar].forEach(([a, n, et]) => eksik(n(s), say((H[a] || []).slice(0, n(s))), k => `${ad}: ${et} için ${k} seçim yapmadın.`));
+    else if (h.anahtar === 'skilled') eksik(3, say(H.beceri), k => `${ad}: ${k} beceri seçmedin.`);
     else if (h.anahtar === 'weapon master') eksik(4, say(H.silah), k => `${ad}: ${k} silah seçmedin.`);
     else if (h.anahtar === 'elemental adept') { if (!H.tur) L.push(`${ad}: hasar türünü seçmedin.`); }
     else if (h.anahtar === 'magic initiate') { if (!H.liste) L.push(`${ad}: sınıf listesini seçmedin.`); else { eksik(2, say(H.cantrip), k => `${ad}: ${k} cantrip seçmedin.`); if (!H.buyu || (Array.isArray(H.buyu) && !say(H.buyu))) L.push(`${ad}: 1. seviye büyüyü seçmedin.`); } }
