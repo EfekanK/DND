@@ -256,7 +256,7 @@ function formOlustur(s) {
     let x = ''; for (let i = 0; i < s.ustalikSayi; i++) { const v = (ch.ustalik || [])[i] || ''; x += `<select data-k="ustalik.${i}">${secenekler(s.ustalikAday.filter(id => id === v || !(ch.ustalik || []).includes(id)).map(id => [id, ad(id)]), v, '— silah seç —')}</select>`; }
     ustalikH = `<h3 class="bs-baslik">Silah ustalığı (Weapon Mastery)</h3>${alan(`Ustalaştığın silahlar (${s.ustalik.length}/${s.ustalikSayi})`, `<div class="coklu">${x}</div>`, 'Uzun dinlenmede değiştirilebilir. Etkisi, silahı aşağıdan kuşanınca saldırı notlarında ve Özellikler listesinde görünür.')}${s.ustalik.length ? `<ul class="ustalik-liste">${[...new Set(s.ustalik.map(id => SILAH_USTALIK[id]))].map(k => `<li><b>${USTALIK[k].ad}</b> (${k24FeatAd(k)}): ${esc(USTALIK[k].aciklama(s))}</li>`).join('')}</ul>` : ''}`;
   }
-  const silahGrup = (kat, tur, baslik) => `<div class="silah-grup"><h4>${baslik}</h4>${SILAHLAR.filter(w => w.kat === kat && w.tur === tur).map(w => silahKural(w, ch)).map(w => {
+  const silahGrup = (kat, tur, baslik) => `<div class="silah-grup"><h4>${baslik}</h4>${SILAHLAR.filter(w => w.kat === kat && w.tur === tur && (!w.k24 || s.k24)).map(w => silahKural(w, ch)).map(w => {
     const uz = s.silahP.has(w.kat) || s.silahP.has(w.id);
     const oz = esyaOzet(w.ad);
     const etiket = w.ozl.map(o => o.split(':')[0]).map(o => OZELLIK_AD[o] || '').filter(Boolean).join(', ');
@@ -961,7 +961,7 @@ function hunerSecimHTML(h) {
   let x = '';
   if (T24) { const s24 = hesapla(ch); x = T24.map(([a, n, et, ops]) => `${et}: ${coklu(a, n(s24), ops())}${/büyü/i.test(et) ? (H[a] || []).slice(0, n(s24)).map(bilgi).join('') : ''}`).join('<br>'); }
   else if (an === 'skilled') x = 'Beceriler: ' + coklu('beceri', 3, TUM_BECERILER.map(b => [b, BECERILER[b].ad]));
-  else if (an === 'weapon master') x = 'Silahlar: ' + coklu('silah', 4, SILAHLAR.map(w => [w.id, w.ad]));
+  else if (an === 'weapon master') x = 'Silahlar: ' + coklu('silah', 4, SILAHLAR.filter(w => !w.k24).map(w => [w.id, w.ad]));
   else if (an === 'elemental adept') x = 'Hasar türü: ' + sl('tur', null, ELEMENT_TURLERI.map(t => [t, t]), H.tur);
   else {
     const sabitL = an === 'magic initiate' && K24(ch) && (ARKAPLANLAR[ch.arkaplan] || {}).featListe; if (sabitL) H.liste = sabitL;

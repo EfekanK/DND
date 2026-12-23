@@ -202,7 +202,7 @@ const SILAH_USTALIK = {
   'Light crossbow': 'slow', Dart: 'vex', Shortbow: 'vex', Sling: 'slow',
   Battleaxe: 'topple', Flail: 'sap', Glaive: 'graze', Greataxe: 'cleave', Greatsword: 'graze', Halberd: 'cleave', Lance: 'topple', Longsword: 'sap', Maul: 'topple', Morningstar: 'sap', Pike: 'push',
   Rapier: 'vex', Scimitar: 'nick', Shortsword: 'vex', Trident: 'topple', 'War pick': 'sap', Warhammer: 'push', Whip: 'slow',
-  Blowgun: 'vex', 'Hand crossbow': 'vex', 'Heavy crossbow': 'push', Longbow: 'slow',
+  Blowgun: 'vex', 'Hand crossbow': 'vex', 'Heavy crossbow': 'push', Longbow: 'slow', Musket: 'slow', Pistol: 'vex',
 };
 /* 2024'te değişen silah değerleri */
 const SILAH_2024 = { Trident: { zar: '1d8', ozl: ['thrown', 'versatile:1d10'] }, Lance: { zar: '1d10', ozl: ['heavy', 'reach', 'two-handed'] }, 'War pick': { ozl: ['versatile:1d10'] } };
@@ -229,6 +229,7 @@ function kuralDegistir(ch, yeni) {
     ch.kural = '2024'; ch.irk = K24_IRK[ch.irk] || (IRKLAR[ch.irk] && IRKLAR[ch.irk].kural ? ch.irk : 'y_human');
     if (!ch.arkaplan.startsWith('y_')) ch.arkaplan = K24_AP[ch.arkaplan] || (ARKAPLANLAR['y_' + ch.arkaplan] ? 'y_' + ch.arkaplan : 'y_soldier');
   } else {
+    ch.silahlar = (ch.silahlar || []).filter(id => !(SILAHLAR.find(w => w.id === id) || {}).k24);
     ch.kural = '2014'; ch.irk = K24_IRK_GERI[ch.irk] || (IRKLAR[ch.irk] && !IRKLAR[ch.irk].kural ? ch.irk : 'human');
     if (ch.arkaplan.startsWith('y_')) ch.arkaplan = K24_AP_GERI[ch.arkaplan] || (ARKAPLANLAR[ch.arkaplan.slice(2)] ? ch.arkaplan.slice(2) : 'soldier');
   }

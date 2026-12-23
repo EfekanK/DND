@@ -40,6 +40,7 @@ const ESYA24_YENI = [
   ['Odak asası', 'odak asası', '5 ap', 0, 'Hem büyü odağı hem de Asa (Quarterstaff) silahıdır; envantere konunca Asa silah listene de eklenir ve ağırlığı (4 lb) orada sayılır.'],
   ['Ökseotu dalı (druid odağı)', 'ökseotu dalı (druid odağı),ökseotu', '1 ap', 0, 'Druid ve korucular büyü odağı olarak kullanır.'],
   ['Porsuk değneği (druid odağı)', 'porsuk değneği', '10 ap', 1, 'Druid ve korucular büyü odağı olarak kullanır.'],
+  ['Kurşun (10)', 'kurşun,firearm bullet', '3 ap', 2, 'Tüfek ve tabanca mermisi.'],
   ['Halat', 'halat,rope', '1 ap', 5, 'KZ 10 ÇEV (El Çabukluğu) ile düğümlenir; KZ 20 GÜÇ (Atletizm) ile koparılır. Yakalanmış, Etkisiz ya da Kısıtlanmış birini bağlar; kurtulmak KZ 15 ÇEV (Akrobasi).'],
   ['Demir çivi (10)', 'demir çivi,iron spike', '1 ap', 5, 'Çekiçle çakılır; kapı sıkıştırmaya ya da halat bağlamaya yarar.'],
   ['Arbalet cıvatası kılıfı', 'cıvatası kılıfı,cıvata kılıfı', '1 ap', 1, '20 cıvata alır.'],

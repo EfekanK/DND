@@ -28,7 +28,7 @@ const BASLANGIC_ALTIN = { barbarian: [2, 10], bard: [5, 10], cleric: [5, 10], dr
   ranger: [5, 10], rogue: [4, 10], sorcerer: [3, 10], warlock: [4, 10], wizard: [4, 10] };
 
 const BS_SECIM = {
-  '@savas': ['Bir savaş silahı', () => SILAHLAR.filter(w => w.kat === 'martial')],
+  '@savas': ['Bir savaş silahı', () => SILAHLAR.filter(w => w.kat === 'martial' && !w.k24)],
   '@savasYakin': ['Bir savaş yakın dövüş silahı', () => SILAHLAR.filter(w => w.kat === 'martial' && w.tur === 'melee')],
   '@basit': ['Bir basit silah', () => SILAHLAR.filter(w => w.kat === 'simple')],
   '@basitYakin': ['Bir basit yakın dövüş silahı', () => SILAHLAR.filter(w => w.kat === 'simple' && w.tur === 'melee')],
@@ -208,7 +208,7 @@ function baslangicBolumu(s) {
 const BS = { ara: '' };
 function bsDukkanListe() {
   const L = [];
-  SILAHLAR.forEach(w => L.push({ id: 's:' + w.id, ad: w.ad, kat: w.kat === 'simple' ? 'Basit silahlar' : 'Savaş silahları', f: bsFiyatBp((SILAH_EK[w.id] || [])[0]), a: (SILAH_EK[w.id] || [])[1] }));
+  SILAHLAR.filter(w => !w.k24 || K24(ch)).forEach(w => L.push({ id: 's:' + w.id, ad: w.ad, kat: w.kat === 'simple' ? 'Basit silahlar' : 'Savaş silahları', f: bsFiyatBp((SILAH_EK[w.id] || [])[0]), a: (SILAH_EK[w.id] || [])[1] }));
   ZIRHLAR.filter(z => z.id !== 'none').forEach(z => L.push({ id: 'z:' + z.id, ad: z.ad, kat: 'Zırhlar', f: bsFiyatBp((ZIRH_EK[z.id] || [])[0]), a: (ZIRH_EK[z.id] || [])[1] }));
   L.push({ id: 'k', ad: 'Kalkan', kat: 'Zırhlar', f: 1000, a: 6 });
   ESYA_KATALOG.forEach((e, i) => e.eski || L.push({ id: 'e:' + i, ad: e.ad, kat: 'Eşyalar ve aletler', f: bsFiyatBp(e.fiyat), a: e.agirlik, fiyatMetin: e.fiyat }));

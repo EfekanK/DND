@@ -8,7 +8,7 @@ const SILAH_EK = { // id: [fiyat, ağırlık lb]
   Shortbow: ['25 ap', 2], Sling: ['1 gp', 0], Battleaxe: ['10 ap', 4], Flail: ['10 ap', 2], Glaive: ['20 ap', 6], Greataxe: ['30 ap', 7],
   Greatsword: ['50 ap', 6], Halberd: ['20 ap', 6], Lance: ['10 ap', 6], Longsword: ['15 ap', 3], Maul: ['10 ap', 10], Morningstar: ['15 ap', 4],
   Pike: ['5 ap', 18], Rapier: ['25 ap', 2], Scimitar: ['25 ap', 3], Shortsword: ['10 ap', 2], Trident: ['5 ap', 4], 'War pick': ['5 ap', 2],
-  Warhammer: ['15 ap', 2], Whip: ['2 ap', 3], Blowgun: ['10 ap', 1], 'Hand crossbow': ['75 ap', 3], 'Heavy crossbow': ['50 ap', 18], Longbow: ['50 ap', 2],
+  Warhammer: ['15 ap', 2], Whip: ['2 ap', 3], Blowgun: ['10 ap', 1], 'Hand crossbow': ['75 ap', 3], 'Heavy crossbow': ['50 ap', 18], Longbow: ['50 ap', 2], Musket: ['500 ap', 10], Pistol: ['250 ap', 3],
 };
 const ZIRH_EK = { Padded: ['5 ap', 8], Leather: ['10 ap', 10], 'Studded leather': ['45 ap', 13], Hide: ['10 ap', 12], 'Chain shirt': ['50 ap', 20],
   'Scale mail': ['50 ap', 45], Breastplate: ['400 ap', 20], 'Half plate': ['750 ap', 40], 'Ring mail': ['30 ap', 40], 'Chain mail': ['75 ap', 55],

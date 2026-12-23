@@ -69,7 +69,7 @@ function saldiriDurumModu(saldiran, hedef, yakin) {
 }
 
 /* ---------- sarf malzemeleri: iksir, cephane, parşömen, erzak... */
-const SARF_RE = /iksir|potion|parşömen|scroll|\bok\b|oklar|cıvata|iğne|mermi|erzak|meşale|\bmum\b|yağ|ration|torch|arrow|bolt|bullet|needle|dart|cirit|javelin|panzehir|antitoxin|asit|acid|kutsal su|holy water|ateş şişesi|alchemist/i;
+const SARF_RE = /iksir|potion|parşömen|scroll|\bok\b|oklar|cıvata|iğne|mermi|kurşun|erzak|meşale|\bmum\b|yağ|ration|torch|arrow|bolt|bullet|needle|dart|cirit|javelin|panzehir|antitoxin|asit|acid|kutsal su|holy water|ateş şişesi|alchemist/i;
 const trKucuk = t => String(t).toLocaleLowerCase('tr-TR');
 const IKSIR_ZAR = ad => (ad = trKucuk(ad), /destansı|supreme/i.test(ad) ? '10d4+20' : /üstün|superior/i.test(ad) ? '8d4+8' : /büyük|greater/i.test(ad) ? '4d4+4' : '2d4+2');
 const iyilesmeIksiri = ad => /iksir|potion/i.test(trKucuk(ad)) && /iyileşme|şifa|healing/i.test(trKucuk(ad));
@@ -110,7 +110,7 @@ function ozSarfKullan(i) {
   c.kaydet(); c.yenile();
 }
 /* menzilli silahla saldırınca uygun cephaneyi bir azaltır */
-const CEPHANE = [[/yay|bow/i, /\bok\b|oklar|arrow/i, 'ok'], [/arbalet|crossbow/i, /cıvata|bolt/i, 'cıvata'], [/sapan|sling/i, /mermi|bullet/i, 'mermi'], [/üfleme|blowgun/i, /iğne|needle/i, 'iğne']];
+const CEPHANE = [[/tüfek|tabanca|musket|pistol/i, /kurşun/i, 'kurşun'], [/yay|bow/i, /\bok\b|oklar|arrow/i, 'ok'], [/arbalet|crossbow/i, /cıvata|bolt/i, 'cıvata'], [/sapan|sling/i, /mermi|bullet/i, 'mermi'], [/üfleme|blowgun/i, /iğne|needle/i, 'iğne']];
 function ozCephane(c, silahAd) {
   const t = CEPHANE.find(x => x[0].test(trKucuk(silahAd))); if (!t) return '';
   const L = ozEkipmanSatirlari(c.ch); const i = L.findIndex(x => t[1].test(trKucuk(x))); if (i < 0) return '';

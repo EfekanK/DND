@@ -853,6 +853,9 @@ const SILAHLAR = [
   ['Heavy crossbow', 'Ağır arbalet', 'martial', 'ranged', '1d10', 'delme', ['heavy', 'loading', 'two-handed'], '100/400'],
   ['Longbow', 'Uzun yay', 'martial', 'ranged', '1d8', 'delme', ['heavy', 'two-handed'], '150/600'],
 ].map(a => ({ id: a[0], ad: a[1], kat: a[2], tur: a[3], zar: a[4], hasarTuru: a[5], ozl: a[6], menzil: a[7] || '' }));
+/* yalnızca 5.5 silahları (k24): 2014 listelerinde görünmez */
+SILAHLAR.push({ id: 'Musket', ad: 'Tüfek', kat: 'martial', tur: 'ranged', zar: '1d12', hasarTuru: 'delme', ozl: ['loading', 'two-handed'], menzil: '40/120', k24: true },
+  { id: 'Pistol', ad: 'Tabanca', kat: 'martial', tur: 'ranged', zar: '1d10', hasarTuru: 'delme', ozl: ['loading'], menzil: '30/90', k24: true });
 
 const OZELLIK_AD = { finesse: 'çeviklik', light: 'hafif', thrown: 'fırlatılabilir', 'two-handed': 'iki el', heavy: 'ağır', reach: 'uzun erim', loading: 'doldurma', versatile: 'çok yönlü' };
 
