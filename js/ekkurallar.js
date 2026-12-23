@@ -141,8 +141,8 @@ const MC_YETERLILIK = {
   sorcerer: {}, warlock: { zirh: ['light'], silah: ['simple'] }, wizard: {},
 };
 /* büyü yuvası için büyücü seviyesi katkısı */
-function mcBuyucuKatki(sinifId, alt, sv) {
-  const sinif = SINIFLAR[sinifId];
+function mcBuyucuKatki(sinifId, alt, sv, ch) {
+  const sinif = sinifTablo(ch)[sinifId];
   let tur = sinif.buyu ? sinif.buyu.tur : null;
   if (!tur) { const a = sinif.altsiniflar[alt]; if (a && a.buyu && sv >= sinif.altSinifSeviye) tur = a.buyu.tur; }
   if (tur === 'full') return sv;
@@ -206,6 +206,7 @@ function bicimSiniri(s) {
   const lv = s.sinifSv ? s.sinifSv('druid') : 0;
   if (!lv) return null;
   const ay = s.altVar && s.altVar('druid', 'moon');
+  if (s.k24) return { lv, kd: ay ? Math.max(1, Math.floor(lv / 3)) : lv >= 8 ? 1 : lv >= 4 ? 0.5 : 0.25, ucma: lv >= 8, yuzme: true, ay, k24: true, gecici: ay ? 3 * lv : lv };
   const kd = ay ? (lv >= 6 ? Math.floor(lv / 3) : 1) : lv >= 8 ? 1 : lv >= 4 ? 0.5 : 0.25;
   return { lv, kd, ucma: lv >= 8, yuzme: lv >= 4, ay };
 }
@@ -432,7 +433,7 @@ const ELEMENT_TURLERI = ['asit', 'soğuk', 'ateş', 'yıldırım', 'gök gürül
 const HUNER_SECIMLI = ['skilled', 'weapon master', 'elemental adept', 'magic initiate', 'ritual caster'];
 
 /* ---- Vahşi Şekil: uygun hayvanlar (PHB: KD sınırı, yüzme 4., uçma 8. seviyeden önce yok) */
-function vahsiSinir(s) { const b = bicimSiniri(s); if (!b || b.lv < 2) return null; return Object.assign({ L: b.lv, saat: Math.floor(b.lv / 2), eko: b.ay ? 'b' : 'e' }, b); }
+function vahsiSinir(s) { const b = bicimSiniri(s); if (!b || b.lv < 2) return null; return Object.assign({ L: b.lv, saat: Math.floor(b.lv / 2), eko: b.ay || b.k24 ? 'b' : 'e' }, b); }
 function vahsiUygun(s) {
   const S = vahsiSinir(s); if (!S || typeof YARATIKLAR === 'undefined') return [];
   return YARATIKLAR.filter(y => / canavar$/.test(y.tur) && kdSayi(y.kd) <= S.kd && (S.ucma || !/uçma/.test(y.hiz)) && (S.yuzme || !/yüzme/.test(y.hiz)))
@@ -444,7 +445,8 @@ function onHasarEmici(o, miktar) {
   if (kalan && o.kalkan && o.kalkan.hp > 0) { const em = Math.min(o.kalkan.hp, kalan); o.kalkan.hp -= em; kalan -= em; not.push(`🛡 Arkana Kalkanı ${em} hasar emdi (${o.kalkan.hp}/${o.kalkan.max})`); }
   if (kalan && o.form) {
     const em = Math.min(o.form.hp, kalan); o.form.hp -= em; kalan -= em;
-    if (o.form.hp <= 0) { not.push(`🐾 ${o.form.ad} biçimi bozuldu${kalan ? `, ${kalan} hasar kendi CP'ne geçti` : ''}`); o.form = null; }
+    if (o.form.k24) { if (em) not.push(`🐾 ${o.form.ad}: geçici CP ${em} hasar emdi (${o.form.hp}/${o.form.max})`); } // 5.5: biçim geçici CP bitince sona ermez
+    else if (o.form.hp <= 0) { not.push(`🐾 ${o.form.ad} biçimi bozuldu${kalan ? `, ${kalan} hasar kendi CP'ne geçti` : ''}`); o.form = null; }
     else { not.push(`🐾 ${o.form.ad} ${em} hasar aldı (${o.form.hp}/${o.form.max} CP)`); kalan = 0; }
   }
   return { kalan, not: not.join(' · ') };
@@ -486,15 +488,15 @@ function eksikSecimler(ch, s) {
   if (altS && altS.druidCantrip && !ch.druidCantrip) L.push('Druid cantrip\'ini seçmedin.');
   // sınıf seçimleri
   if (s.stilListe && !(typeof SAVAS_STILLERI !== 'undefined' && SAVAS_STILLERI[ch.stil])) L.push('Savaş stilini seçmedin.');
-  if (s.stil2 !== undefined && s.altVar && s.altVar('fighter', 'champion') && s.sinifSv && s.sinifSv('fighter') >= 10 && !ch.stil2) L.push('Ek savaş stilini seçmedin (Şampiyon 10).');
+  if (s.stil2 !== undefined && s.altVar && s.altVar('fighter', 'champion') && s.sinifSv && s.sinifSv('fighter') >= (s.k24 ? 7 : 10) && !ch.stil2) L.push(`Ek savaş stilini seçmedin (Şampiyon ${s.k24 ? 7 : 10}).`);
   if (s.manevraSayi && typeof MANEVRALAR !== 'undefined') eksik(s.manevraSayi, (ch.manevralar || []).filter(id => MANEVRALAR[id]).length, k => `Savaş manevraları: ${k} tane daha seçmedin.`);
   (s.secimGruplari || []).forEach(G => eksik(G.sayi, G.secili.length, k => `${G.ad}: ${G.sayi === 1 ? 'seçim yapmadın' : k + ' seçim eksik'}.`));
-  Object.entries(s.buyuSecim || {}).forEach(([gid, B]) => { const g = (typeof SECIMLER !== 'undefined' && SECIMLER.find(x => x.id === gid)) || {}; eksik(B.n, B.L.length, k => `${g.ad || gid}: ${k} büyü seçmedin.`); });
+  Object.entries(s.buyuSecim || {}).forEach(([gid, B]) => { const g = secGrup(gid, s.k24) || {}; eksik(B.n, B.L.length, k => `${g.ad || gid}: ${k} büyü seçmedin.`); });
   // büyüler
   (s.tumBuyu || []).forEach(b => {
     const S = b.secimSay || {}; const on = b.sinifAd ? b.sinifAd + ' büyüleri' : 'Büyüler';
     eksik(b.cantripSayisi || 0, S.cantrip || 0, k => `${on}: ${k} cantrip seçmedin.`);
-    if (b.bilinenSayisi != null) eksik(b.bilinenSayisi, S.bilinen || 0, k => `${on}: ${k} bilinen büyü seçmedin.`);
+    if (b.bilinenSayisi != null) eksik(b.bilinenSayisi, S.bilinen || 0, k => `${on}: ${k} ${s.k24 ? 'hazırlanan' : 'bilinen'} büyü seçmedin.`);
     if (b.kitapSayisi) eksik(b.kitapSayisi, S.bilinen || 0, k => `${on}: büyü kitabına ${k} büyü daha ekleyebilirsin.`);
     if (b.hazirSayisi) eksik(b.hazirSayisi, S.hazir || 0, k => `${on}: ${k} büyü daha hazırlayabilirsin.`);
   });

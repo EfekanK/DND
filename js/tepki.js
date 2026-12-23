@@ -357,10 +357,11 @@ function tpSecenekler(k, c, s) {
     if (tpOzellikIcerir(s, 'Savunmacı Düellocu') && v.nat !== 20 && v.toplam < v.zs + s.pb) L.push(['duellocu', `🤺 Savunmacı Düellocu (tepki, çevik silahla yakın saldırıya): ZS ${v.zs + s.pb} → ıskalar`]);
     const hr = tpBuyuBlok(s, 'Hellish Rebuke');
     if (hr) { const n = (tpBosYuvalar(c, s, 1).map(y => y.seviye).sort((a, b) => a - b)[0]); if (n) L.push(['rebuke:' + n, `🔥 Hellish Rebuke (${n}. sv, tepki): ${v.kim} ${n + 1}d10 ateş, KZ ${hr.dc} ÇEV`]); }
-    if ((c.ch.oyun || {}).ofkeli && ((s.kaynaklar || []).some(r => r.id === 'ofke') || (s.sinifSv ? s.sinifSv('barbarian') : (c.ch.sinif === 'barbarian' ? s.seviye : 0)) >= 20) && (s.secim && s.secim('totem', 'ayi') ? !/psiş|psych/i.test(`${v.hasarDetay || ''} ${v.tip || ''}`) : /ezme|delme|kesi|kesme|bludg|pierc|slash/i.test(`${v.hasarDetay || ''} ${v.tip || ''} ${v.ne || ''}`))) L.push(['direnc', `😠 ${s.secim && s.secim('totem', 'ayi') ? 'Ayı totemi' : 'Öfke'} direnci: hasar ${Math.floor(v.hasar / 2)} olur`]);
-    if (TP_SV(s, 'monk') >= 3 && !v.buyu) L.push(['saptir', `🏹 Ok Saptırma (tepki, menzilli silah saldırısıysa): hasar 1d10${isaret(s.mod.DEX + TP_SV(s, 'monk'))} azalır`]);
+    if ((c.ch.oyun || {}).ofkeli && ((s.kaynaklar || []).some(r => r.id === 'ofke') || (s.sinifSv ? s.sinifSv('barbarian') : (c.ch.sinif === 'barbarian' ? s.seviye : 0)) >= 20) && (s.secim && s.secim('yabanOfke', 'ayi') ? !/psiş|psych|güç|kuvvet|force|nekro|necro|ışı|radiant/i.test(`${v.hasarDetay || ''} ${v.tip || ''}`) : s.secim && s.secim('totem', 'ayi') ? !/psiş|psych/i.test(`${v.hasarDetay || ''} ${v.tip || ''}`) : /ezme|delme|kesi|kesme|bludg|pierc|slash/i.test(`${v.hasarDetay || ''} ${v.tip || ''} ${v.ne || ''}`))) L.push(['direnc', `😠 ${s.secim && s.secim('totem', 'ayi') ? 'Ayı totemi' : 'Öfke'} direnci: hasar ${Math.floor(v.hasar / 2)} olur`]);
+    if (TP_SV(s, 'monk') >= 3 && !v.buyu) L.push(['saptir', `${s.k24 ? '🖐 Saldırı Saptırma (tepki' + (TP_SV(s, 'monk') < 13 ? '; ezme/delme/kesme' : '') + ')' : '🏹 Ok Saptırma (tepki, menzilli silah saldırısıysa)'}: hasar 1d10${isaret(s.mod.DEX + TP_SV(s, 'monk'))} azalır`]);
     if (tpOzellik(s, 'Tekinsiz Kaçınma')) L.push(['tekinsiz', `🤸 Tekinsiz Kaçınma (tepki): hasar ${Math.floor(v.hasar / 2)} olur`]);
     if (s.secim && s.secim('avciAv', 'dev') && !v.buyu) L.push(['devKatili', `🗡 Dev Katili (tepki): hasarı al ve ${v.kim} Büyük ya da daha iriyse hemen ona saldır`]);
+    if (s.secim && s.secim('avciSavunma', 'coklu24')) L.push(['tamam', `🛡 Çoklu Saldırı Savunması: hasarı al; ${v.kim} bu tur sana diğer saldırılarında dezavantajlı`]);
     if (s.secim && s.secim('avciSavunma', 'coklu')) L.push(['coklu', `🛡 Çoklu Saldırı Savunması: hasarı al; bu tur ${v.kim}'in sana sonraki saldırılarına ZS +4`]);
     L.push(['tamam', 'Tamam']);
     return L;
@@ -888,6 +889,8 @@ const YK_ACIKLAMA = {
   ustad: 'Bir dakikalık yalvarışla pakt yuvalarınızı yenileyin.',
   kehanet: 'Kehanet zarlarından birini bir atışın yerine koyun.',
 };
+const YK_KI24 = { yagmur: 'Darbe Yağmuru: bonus eylemle iki silahsız vuruş (10. seviyeden sonra üç).', sabir: 'Sabırlı Savunma (1): bonus eylemle Geri Çekilme ve Kaçınma birlikte (10. sv: 2 dövüş zarı geçici CP).', ruzgar: 'Rüzgâr Adımı (1): bonus eylemle Atılma ve Geri Çekilme birlikte, zıplama iki katı.', sabirB: 'Geri Çekilme: odak harcamadan bonus eylem.', ruzgarB: 'Atılma: odak harcamadan bonus eylem.' };
+function ykKi(a, s) { return (s.k24 && YK_KI24[a]) || YK_KI[a] || ''; }
 const YK_KI = { yagmur: 'Darbe Yağmuru: Saldırı eyleminden sonra bonus eylemle iki silahsız saldırı.', sabir: 'Sabırlı Savunma: bonus eylemle Kaçınma (Dodge).', ruzgar: 'Rüzgâr Adımı: bonus eylemle Atılma ya da Geri Çekilme, zıplama mesafesi iki katı.', sersem: 'Sersemletici Darbe' };
 function ykKalan(c, r) { const o = c.ch.oyun || {}; return r.sayi ? (parseInt((o.kalan || {})[r.id]) >= 0 ? parseInt(o.kalan[r.id]) : r.max) : r.max - (((o.kaynak || {})[r.id]) || 0); }
 function ykHarca(c, r, n = 1) {
@@ -900,7 +903,7 @@ function ykPanelHTML() {
   const s = hesapla(c.ch); const cevrim = typeof ES !== 'undefined' && ES.durum === 'acik';
   const L = (s.kaynaklar || []).filter(r => !(r.id === 'vahsi' && typeof vahsiSinir === 'function' && vahsiSinir(s)) && !(r.id === 'kanal' && typeof kanalSecenek === 'function' && kanalSecenek(s).length)); void cevrim;
   const barb = s.sinifSv ? s.sinifSv('barbarian') : (c.ch.sinif === 'barbarian' ? s.seviye : 0);
-  if (barb >= 20 && !L.some(r => r.id === 'ofke')) L.unshift({ id: 'ofke', ad: 'Öfke (Rage)', max: Infinity, sinirsiz: true, not: 'hasar +4' });
+  if (barb >= 20 && !s.k24 && !L.some(r => r.id === 'ofke')) L.unshift({ id: 'ofke', ad: 'Öfke (Rage)', max: Infinity, sinirsiz: true, not: 'hasar +4' });
   const o = Object.assign({}, c.ch.oyun || {}); if (!L.some(r => r.id === 'ofke')) o.ofkeli = false; if (typeof o.ofkeli === 'boolean') OZ.ek.ofke = o.ofkeli;
   const d = (v, yazi, t, kapali, aktif) => `<button type="button" class="zp-chip${aktif ? ' aktif' : ''}" data-yk="${esc(v)}"${kapali ? ' disabled' : ''} title="${esc(t)}">${yazi}</button>`;
   const kisa = r => esc(r.ad.replace(/ \(.*\)/, ''));
@@ -912,7 +915,7 @@ function ykPanelHTML() {
       case 'ilham': return d('ilham:ilham', `🎵 Ozan İlhamı ${esc(r.not)} ver… ${kal}`, 'Bonus eylem: kime vereceğinizi seçin; oturumdaysa zar doğrudan o oyuncunun paneline gider', k < 1);
       case 'ofke': return o.ofkeli ? d('ofkeBitir', `😠 Öfkeli (${esc(r.not)}) · bitir`, 'Öfkeyi sonlandır', false, true) : d('ofke:ofke', `😠 Öfkelen ${kal}`, 'Bonus eylem: hasar bonusu, GÜÇ avantajı, ezme/delme/kesme direnci', k < 1);
       case 'ikinci': return d('ikinci:ikinci', `💚 İkinci Soluk ${esc(r.not)} ${kal}`, 'Bonus eylem: kendinizi iyileştirin', k < 1);
-      case 'ki': return `<span class="zp-yk-grup">☯ Ki ${kal}</span>` + ['yagmur', 'sabir', 'ruzgar'].concat(monk >= 5 ? ['sersem'] : []).map(a => d('ki:ki:' + a, a === 'sersem' ? `Sersemletici Darbe (${esc(r.not)})` : esc(YK_KI[a].split(':')[0]), a === 'sersem' ? 'Yakın isabetten sonra: hedef DAY kurtarması, başarısızsa sersemler. Hedef seçin.' : YK_KI[a], k < 1)).join('');
+      case 'ki': return `<span class="zp-yk-grup">☯ ${s.k24 ? 'Odak' : 'Ki'} ${kal}</span>` + [...(s.k24 ? ['sabirB', 'ruzgarB'] : []), 'yagmur', 'sabir', 'ruzgar'].concat(monk >= 5 ? ['sersem'] : []).map(a => d('ki:ki:' + a, a === 'sersem' ? `Sersemletici Darbe (${esc(r.not)})` : esc(ykKi(a, s).split(':')[0]), a === 'sersem' ? 'Yakın isabetten sonra: hedef DAY kurtarması, başarısızsa sersemler. Hedef seçin.' : ykKi(a, s), !/B$/.test(a) && k < 1)).join('');
       case 'el': return d('el:el', `🤲 Şifalı Eller… ${kal} CP`, 'Dokunarak iyileştirin: kimi iyileştireceğinizi seçin', k < 1);
       case 'ustunluk': case 'ustunlukH': { const ML = (s.manevralar || []).filter(m => MANEVRALAR[m] && MANEVRALAR[m].tur !== 'tepki');
         if (!ML.length) return d('manevra:' + r.id, `⚔ Manevra ${esc(r.not)} ${kal}`, (s.manevralar || []).length ? 'Yalnızca tepki manevralarınız var (Parry/Riposte saldırı kartında çıkar). Bu düğme zarı genel olarak atar.' : 'Manevra seçilmemiş: karakter oluşturucuda Sınıf bölümünden seçin. Bu düğme üstünlük zarını genel olarak atar.', k < 1);
@@ -935,7 +938,7 @@ function ykTik(v) {
   const s = hesapla(c.ch); const o = c.ch.oyun = c.ch.oyun || {};
   const [a, id, alt] = v.split(':');
   if (a === 'sc') { scYap(c, s, id, alt); return; }
-  OZ._ekoBekle = null; { const T = { ofke: 'b', ikinci: 'b', ilham: 'b', el: 'e', nefes: 'e', mudahale: 'e' }[a] || (a === 'manevra' && alt && typeof MANEVRALAR !== 'undefined' && MANEVRALAR[alt] && MANEVRALAR[alt].eko ? MANEVRALAR[alt].eko : a === 'ki' && alt !== 'sersem' ? 'b' : a === 'kullan' ? ({ savasrahibi: 'b', kanal: 'e', vahsi: 'e', sezgi: 'e', arinma: 'e', parlama: 't', firtina: 't' })[id] : null); if (T) { if (!ekoIzin(c, T, a)) return; OZ._ekoBekle = { tur: T, neden: a, serbest: a === 'ki' && alt === 'yagmur' ? 2 : id === 'savasrahibi' ? 1 : 0 }; } if (a === 'kullan' && id === 'atilim') OZ._ekoBekle = { atilim: true }; }
+  OZ._ekoBekle = null; { const T = { ofke: 'b', ikinci: 'b', ilham: 'b', el: s.k24 ? 'b' : 'e', nefes: 'e', mudahale: 'e' }[a] || (a === 'manevra' && alt && typeof MANEVRALAR !== 'undefined' && MANEVRALAR[alt] && MANEVRALAR[alt].eko ? MANEVRALAR[alt].eko : a === 'ki' && alt !== 'sersem' ? 'b' : a === 'kullan' ? ({ savasrahibi: 'b', kanal: 'e', vahsi: 'e', sezgi: 'e', arinma: 'e', parlama: 't', firtina: 't' })[id] : null); if (T) { if (!ekoIzin(c, T, a)) return; OZ._ekoBekle = { tur: T, neden: a, serbest: a === 'ki' && alt === 'yagmur' ? (s.k24 && TP_SV(s, 'monk') >= 10 ? 3 : 2) : id === 'savasrahibi' ? 1 : 0 }; } if (a === 'kullan' && id === 'atilim') OZ._ekoBekle = { atilim: true }; }
   let r = (s.kaynaklar || []).find(x => x.id === id);
   if (!r && id === 'ofke' && (s.sinifSv ? s.sinifSv('barbarian') : (c.ch.sinif === 'barbarian' ? s.seviye : 0)) >= 20) r = { id: 'ofke', ad: 'Öfke (Rage)', max: Infinity, sinirsiz: true, not: 'hasar +4' };
   const yok = () => alert('Bu yeteneğin hakkı kalmadı (dinlenince yenilenir).');
@@ -973,9 +976,10 @@ function ykTik(v) {
   }
   else if (a === 'ki') {
     if (alt === 'sersem' && !hedef.length) { alert('Önce inisiyatif listesinden hedefi seçin.'); return; }
-    if (!ykHarca(c, r)) return yok();
+    if (!/B$/.test(alt) && !ykHarca(c, r)) return yok();
+    if (alt === 'ruzgar' || alt === 'ruzgarB') { if (s.k24) { const E = ekoAl(c); E.ftEk = (E.ftEk || 0) + (s.hiz || 30); } }
     if (alt === 'sersem') { const kz = +((/KZ (\d+)/.exec(r.not) || [])[1]) || 10; g = { ad: `☯ Sersemletici Darbe → ${hedef.join(', ')}`, toplam: '☯', detay: esc(`KZ ${kz} DAY kurtarması, başarısızsa bir sonraki turunuzun sonuna dek Sersemlemiş${kalanYazi()}`), hedef, gid: 'yk' + Date.now().toString(36), kurtarma: { yet: 'CON', kz, durumlar: ['Sersemlemiş'], buyu: 'Sersemletici Darbe' } }; }
-    else g = { ad: '☯ ' + YK_KI[alt].split(':')[0], toplam: '☯', detay: esc(YK_KI[alt].split(': ')[1] + kalanYazi()) };
+    else g = { ad: '☯ ' + ykKi(alt, s).split(':')[0], toplam: '☯', detay: esc(ykKi(alt, s).split(': ')[1] + kalanYazi()) };
   }
   else if (a === 'manevra' && alt && typeof MANEVRALAR !== 'undefined' && MANEVRALAR[alt]) { manevraYap(c, s, r, alt, hedef, kalanYazi); return; }
   else if (a === 'manevra') {
@@ -1306,7 +1310,7 @@ function kaStatik() {
   const L = [];
   const coz = a => { try { return typeof a === 'function' ? a({ seviye: 20, sv: 20, mod: { STR: 0, DEX: 0, CON: 0, INT: 0, WIS: 0, CHA: 0 }, pb: 6 }) : a; } catch (e) { return '(seviyeye göre değişir; karakter sayfasındaki "Özellikler" bölümüne bakın)'; } };
   const ekle = (ad, metin, kaynak) => { const tr = kaYal(ad), en = (/\(([^)]+)\)/.exec(ad) || [])[1]; [ad, tr, en, ...(KA_TAKMA_TERS[tr] || [])].forEach(n => { if (n && n.length >= 4) L.push({ n, baslik: ad, alt: kaynak, metin: () => coz(metin) }); }); };
-  Object.values(typeof SINIFLAR !== 'undefined' ? SINIFLAR : {}).forEach(S => {
+  [...Object.values(typeof SINIFLAR !== 'undefined' ? SINIFLAR : {}), ...Object.values(typeof SINIFLAR24 !== 'undefined' ? SINIFLAR24 : {}).map(S => Object.assign({}, S, { ad: S.ad + ' (5.5)' }))].forEach(S => {
     (S.ozellikler || []).forEach(o => ekle(o[1], o[2], `${S.ad} · ${o[0]}. seviye`));
     Object.values(S.altsiniflar || {}).forEach(A => (A.ozellikler || []).forEach(o => ekle(o[1], o[2], `${S.ad} · ${A.ad} · ${o[0]}. seviye`)));
   });
@@ -1678,8 +1682,10 @@ const SC_DISIPLIN = {
   dagsavunma: { ki: 5, buyu: 'Stoneskin' }, anka: { ki: 4, buyu: 'Fireball' }, sis: { ki: 4, buyu: 'Gaseous Form' }, ruzgarbin: { ki: 4, buyu: 'Fly' },
   kis: { ki: 6, buyu: 'Cone of Cold' }, acalev: { ki: 5, buyu: 'Wall of Fire' }, toprakdalga: { ki: 6, buyu: 'Wall of Stone' },
 };
+const SC_META24 = Object.assign({}, SC_META, { yukseltilmis: 2, ikiz: 1, arayan: 1, donusturulmus: 1 });
+const scMetaP = (s, m) => (s.k24 ? SC_META24 : SC_META)[m];
 function scGrup(s, id) { return (s.secimGruplari || []).find(g => g.id === id) || { secili: [] }; }
-function scSecenek(id, k) { const g = SECIMLER.find(x => x.id === id); return (g && g.secenekler[k]) || { ad: k, aciklama: '' }; }
+function scSecenek(id, k) { const c = tpBaglam(); const g = secGrup(id, !!c && K24(c.ch)); return (g && g.secenekler[k]) || { ad: k, aciklama: '' }; }
 function scPanelHTML(c, s, d) {
   if (typeof SECIMLER === 'undefined' || !s.secim) return '';
   const o = c.ch.oyun || {}; const ofk = !!o.ofkeli; const L = []; const E = ekoAl(c);
@@ -1692,7 +1698,7 @@ function scPanelHTML(c, s, d) {
   if (s.secim('avciCoklu', 'yaylim')) L.push(d('sc:yaylim', '🏹 Yaylım Ateşi', 'Eylem: bir noktanın 10 ft içindeki her yaratığa ayrı menzilli saldırı. Önce hedefleri seçin; her hedef için saldırı düğmesine basın.', false));
   if (s.secim('avciCoklu', 'kasirga')) L.push(d('sc:kasirga', '🌪 Kasırga Saldırısı', 'Eylem: 5 ft içindeki her yaratığa ayrı yakın saldırı. Önce hedefleri seçin; her hedef için saldırı düğmesine basın.', false));
   const pr = (s.kaynaklar || []).find(r => r.id === 'buyuPuani');
-  if (pr) { const k = ykKalan(c, pr); scGrup(s, 'metabuyu').secili.forEach(m => { const O = scSecenek('metabuyu', m); const n = SC_META[m]; L.push(d('sc:meta:' + m, `✨ ${esc(O.ad.replace(/ \(.*\)/, ''))} <small>${n ? n + ' p' : 'sv p'}</small>`, O.aciklama + (OZ.meta === m ? ' — sıradaki büyüye uygulanacak (tekrar basınca iptal)' : ''), OZ.meta !== m && k < (n || 1), OZ.meta === m)); }); }
+  if (pr) { const k = ykKalan(c, pr); scGrup(s, 'metabuyu').secili.forEach(m => { const O = scSecenek('metabuyu', m); const n = scMetaP(s, m); L.push(d('sc:meta:' + m, `✨ ${esc(O.ad.replace(/ \(.*\)/, ''))} <small>${n ? n + ' p' : 'sv p'}</small>`, O.aciklama + (OZ.meta === m ? ' — sıradaki büyüye uygulanacak (tekrar basınca iptal)' : ''), OZ.meta !== m && k < (n || 1), OZ.meta === m)); }); }
   const kr = (s.kaynaklar || []).find(r => r.id === 'ki');
   if (kr) { const k = ykKalan(c, kr); scGrup(s, 'disiplin').secili.forEach(id => { const D = SC_DISIPLIN[id]; if (!D) return; const O = scSecenek('disiplin', id); L.push(d('sc:dis:' + id, `🌊 ${esc(O.ad.replace(/ \(.*\)/, ''))} <small>${D.ki} ki</small>`, O.aciklama, k < D.ki)); }); }
   return L.length ? `<span class="zp-yk-grup">🎯 Seçimler</span>${L.join('')}` : '';
@@ -1718,8 +1724,8 @@ function scYap(c, s, id, alt) {
   else if (id === 'meta') {
     const r = (s.kaynaklar || []).find(x => x.id === 'buyuPuani'); if (!r) return; const O = scSecenek('metabuyu', alt);
     if (OZ.meta === alt) { OZ.meta = null; ozPanel(); return; }
-    let n = SC_META[alt];
-    if (alt === 'ikiz') { n = parseInt(prompt('İkiz Büyü: büyünün seviyesi kaç? (cantrip için 1)', '1')); if (!(n > 0)) return; }
+    let n = scMetaP(s, alt);
+    if (alt === 'ikiz' && !s.k24) { n = parseInt(prompt('İkiz Büyü: büyünün seviyesi kaç? (cantrip için 1)', '1')); if (!(n > 0)) return; }
     if (!ykHarca(c, r, n)) { alert(`Yeterli büyücülük puanı yok (${n} gerekir).`); return; }
     if (alt === 'hizli' || alt === 'uzak') OZ.meta = alt;
     if (alt === 'yukseltilmis') OZ.yukselt = true;
@@ -1785,7 +1791,7 @@ document.addEventListener('click', e => {
 /* Ordu Yıkıcı: yeni turda yeniden kullanılabilir */
 if (typeof ekoSifirla === 'function') { const _es = ekoSifirla; ekoSifirla = function (c) { const r = _es.apply(this, arguments); const E = ekoAl(c); delete E.ordu; return r; }; }
 /* Susamış Bıçak: Saldırı eyleminde iki saldırı */
-if (typeof ekoEkSaldiri === 'function') { const _eks = ekoEkSaldiri; ekoEkSaldiri = function (s, ch) { const n = _eks(s, ch); return s.secim && s.secim('cagri', 'thirsting') ? Math.max(n, 2) : n; }; }
+if (typeof ekoEkSaldiri === 'function') { const _eks = ekoEkSaldiri; ekoEkSaldiri = function (s, ch) { const n = _eks(s, ch); return s.secim && s.secim('cagri', 'devouring') ? Math.max(n, 3) : s.secim && s.secim('cagri', 'thirsting') ? Math.max(n, 2) : n; }; }
 
 /* ======================= Vahşi Biçim, Açık El, Koruma stili, Karanlığın Lütfu, Arkana Kalkanı ======================= */
 function scPanel2(c, s, d) {
@@ -1794,12 +1800,12 @@ function scPanel2(c, s, d) {
   if (S) {
     if (o.form && s.form) {
       const y = s.form.y;
-      L.push(`<span class="zp-yk-grup" title="${esc((y.ozellikler || []).map(x => x[0] + ': ' + x[1]).join(' · '))}">🐾 ${esc(o.form.ad)} · CP ${o.form.hp}/${o.form.max} · ZS ${y.zs} · ${esc(y.hiz)}</span>`);
+      L.push(`<span class="zp-yk-grup" title="${esc((y.ozellikler || []).map(x => x[0] + ': ' + x[1]).join(' · '))}">🐾 ${esc(o.form.ad)} · ${o.form.k24 ? 'geçici CP' : 'CP'} ${o.form.hp}/${o.form.max} · ZS ${s.form.zs} · ${esc(y.hiz)}</span>`);
       (y.eylemler || []).forEach(a => { if (a[2] === null || a[2] === undefined) return; L.push(`<button type="button" class="zp-chip" data-r="${a[2]}" data-r-ad="🐾 ${esc(o.form.ad)}: ${esc(a[0])}" data-r-hasar="${esc(a[3] || '')}" data-r-tur="saldiri" data-r-sald="${/^Menzilli/i.test(a[1]) ? 'ranged' : 'melee'}" title="${esc(a[1])}">🐾 ${esc(a[0])} ${isaret(a[2])} · ${esc(a[3] || '')}</button>`); });
       L.push(d('sc:vahsiBitir', '↩ Normal hâline dön', 'Bonus eylem: biçimden çık (kalan biçim CP\'si kaybolur)', false));
     } else {
-      const r = (s.kaynaklar || []).find(x => x.id === 'vahsi'); const k = r ? ykKalan(c, r) : 0; const sinirsiz = S.L >= 20;
-      L.push(d('sc:vahsi', `🐾 Vahşi Biçim… <small>${sinirsiz ? 'sınırsız' : k + '/' + (r ? r.max : 2)}</small>`, `${S.ay ? 'Bonus eylem' : 'Eylem'}: en fazla KD ${S.kd < 1 ? '1/' + Math.round(1 / S.kd) : S.kd}${S.yuzme ? '' : ', yüzmesiz'}${S.ucma ? '' : ', uçmasız'} bir hayvana dönüş (${S.saat} saat)`, !sinirsiz && k < 1));
+      const r = (s.kaynaklar || []).find(x => x.id === 'vahsi'); const k = r ? ykKalan(c, r) : 0; const sinirsiz = S.L >= 20 && !s.k24;
+      L.push(d('sc:vahsi', `🐾 Vahşi Biçim… <small>${sinirsiz ? 'sınırsız' : k + '/' + (r ? r.max : 2)}</small>`, `${S.eko === 'b' ? 'Bonus eylem' : 'Eylem'}: en fazla KD ${S.kd < 1 ? '1/' + Math.round(1 / S.kd) : S.kd}${S.yuzme ? '' : ', yüzmesiz'}${S.ucma ? '' : ', uçmasız'} bir hayvana dönüş (${S.saat} saat)`, !sinirsiz && k < 1));
     }
   }
   const monk = s.sinifSv ? s.sinifSv('monk') : 0;
@@ -1836,7 +1842,7 @@ function vahsiSecAc(c, s) {
   const uygun = vahsiUygun(s);
   const dg = (yad, ad, not) => { const y = YARATIK_BUL[yad]; return `<button type="button" class="dugme" data-vahsi-sec="${esc(yad)}" data-vahsi-ad="${esc(ad)}">${esc(ad)}${ad !== yad ? ` <small>(${esc(yad)})</small>` : ''} <small>KD ${esc(y.kd)} · CP ${y.hp} · ZS ${y.zs} · ${esc(y.hiz)}${not ? ' · ' + esc(not) : ''}</small></button>`; };
   const m = document.getElementById('modal'), ic = document.getElementById('modal-icerik'); if (!m || !ic) return;
-  ic.innerHTML = `<h3>🐾 Vahşi Biçim</h3><p class="modal-alt">${S.ay ? 'Bonus eylem (Ay Çemberi)' : 'Eylem'} · en fazla KD ${S.kd < 1 ? '1/' + Math.round(1 / S.kd) : S.kd} · ${S.saat} saat · biçimdeyken büyü yapamazsın</p>
+  ic.innerHTML = `<h3>🐾 Vahşi Biçim</h3><p class="modal-alt">${S.k24 ? 'Bonus eylem · kendi CP\'n kalır, ' + S.gecici + ' geçici CP' : S.ay ? 'Bonus eylem (Ay Çemberi)' : 'Eylem'} · en fazla KD ${S.kd < 1 ? '1/' + Math.round(1 / S.kd) : S.kd} · ${S.saat} saat · biçimdeyken büyü yapamazsın</p>
     ${kayitli.length ? `<p><b>Kayıtlı biçimlerin</b></p><div class="oz-secenek">${kayitli.map(k => dg(k.yad, k.ad || k.yad, uygun.some(y => y.ad === k.yad) ? '' : '⚠ seviyen için uygun değil')).join('')}</div>` : ''}
     <p><b>Uygun hayvanlar</b></p><div class="oz-secenek">${uygun.map(y => dg(y.ad, y.ad)).join('') || '<small>Uygun hayvan yok.</small>'}</div>`;
   m.hidden = false;
@@ -1846,10 +1852,10 @@ document.addEventListener('click', e => {
   e.preventDefault(); e.stopPropagation();
   const c = tpBaglam(); if (!c) return; const s = hesapla(c.ch); const S = vahsiSinir(s); const y = YARATIK_BUL[t.dataset.vahsiSec]; if (!S || !y) return;
   if (!ekoIzin(c, S.eko, 'Vahşi Biçim')) return;
-  if (S.L < 20) { const r = (s.kaynaklar || []).find(x => x.id === 'vahsi'); if (!r || !ykHarca(c, r)) { alert('Vahşi Biçim hakkın kalmadı (kısa dinlenmede yenilenir).'); return; } }
-  const o = c.ch.oyun = c.ch.oyun || {}; o.form = { ad: t.dataset.vahsiAd || y.ad, yad: y.ad, hp: y.hp, max: y.hp };
+  if (S.L < 20 || S.k24) { const r = (s.kaynaklar || []).find(x => x.id === 'vahsi'); if (!r || !ykHarca(c, r)) { alert('Vahşi Biçim hakkın kalmadı (kısa dinlenmede yenilenir).'); return; } }
+  const o = c.ch.oyun = c.ch.oyun || {}; o.form = S.k24 ? { ad: t.dataset.vahsiAd || y.ad, yad: y.ad, hp: S.gecici, max: S.gecici, k24: true } : { ad: t.dataset.vahsiAd || y.ad, yad: y.ad, hp: y.hp, max: y.hp };
   document.getElementById('modal').hidden = true; OZ._ekoBekle = { tur: S.eko };
-  ykBitir(c, { ad: `🐾 ${o.form.ad} biçimine girdi`, toplam: y.hp + ' CP', detay: esc(`ZS ${y.zs} · ${y.hiz} · saldırılar zar panelinde · biçim CP'si 0 olunca normal hâline dönersin`) });
+  ykBitir(c, { ad: `🐾 ${o.form.ad} biçimine girdi`, toplam: o.form.max + (S.k24 ? ' geçici CP' : ' CP'), detay: esc(`ZS ${S.k24 && S.ay ? Math.max(y.zs, 13 + s.mod.WIS) : y.zs} · ${y.hiz} · saldırılar zar panelinde · ${S.k24 ? 'geçici CP bitince hasar kendi CP\'ne geçer, biçim sürer' : 'biçim CP\'si 0 olunca normal hâline dönersin'}`) });
 }, true);
 /* Arkana Kalkanı: koruma büyüsü yapınca kur / doldur */
 if (typeof ozBuyuYap === 'function') {
@@ -1890,7 +1896,7 @@ function tpOldurdu(b, ad) {
 const TP_SV = (s, k) => (s.sinifSv ? s.sinifSv(k) : 0);
 /* kritikte ek silah zarı: Yarı Ork Vahşi Saldırılar (+1), Barbar Acımasız Kritik (+1/+2/+3) */
 function kritikEkler(c, ifade, sald, kritik) {
-  if (!kritik || sald !== 'melee') return [];
+  if (!kritik || sald !== 'melee' || K24(c.ch)) return [];
   const m = /(\d*)d(\d+)/.exec(String(ifade)); if (!m) return [];
   const s = hesapla(c.ch); const L = [];
   const yuz = +m[2]; const tur = String(ifade).replace(/^\s*(\d+\s*×\s*)?\d*d?\d+(\s*[+\-−]\s*\d+)?\s*/, '').trim();
@@ -1948,7 +1954,7 @@ if (typeof ekoSifirla === 'function') { const _es2 = ekoSifirla; ekoSifirla = fu
 /* Yıkım okulu: Büyüyü Biçimlendir — alan büyüsünde müttefikleri çıkar */
 function heykelSor(c, ad, L) {
   const s = hesapla(c.ch); const bb = BUYU_BUL[ad] || {};
-  if (!OZ.heykel || bb.okul !== 'Ev' || !(s.altVar && s.altVar('wizard', 'evocation')) || TP_SV(s, 'wizard') < 2) return L;
+  if (!OZ.heykel || bb.okul !== 'Ev' || !(s.altVar && s.altVar('wizard', 'evocation')) || TP_SV(s, 'wizard') < (s.k24 ? 6 : 2)) return L;
   const ben = c.ch.ad || ''; const dost = L.filter(x => x === ben || tpOturumdaMi(x)); if (!dost.length) return L;
   const n = 1 + (bb.seviye || 0); const sec = [...dost.filter(x => x === ben), ...dost.filter(x => x !== ben)].slice(0, n);
   OZ._heykelNot = `🎯 Büyüyü Biçimlendir: ${sec.join(', ')} alandan korundu (hasar almaz)${dost.length > n ? ` · en fazla ${n} kişi korunabildi` : ''}`;
@@ -1960,7 +1966,7 @@ function scPanel3(c, s, d) {
   if (TP_SV(s, 'barbarian') >= 2) L.push(d('sc:pervasiz', E.pervasiz ? '🪓 Pervasız (bu tur)' : '🪓 Pervasız Saldırı', 'Turunun ilk saldırısından önce: bu tur GÜÇ\'lü yakın saldırıların avantajlı, ama sıradaki turuna kadar sana yapılan saldırılar da avantajlı', !!E.pervasiz, !!E.pervasiz));
   if (TP_SV(s, 'barbarian') >= 2) L.push(`<span class="zp-yk-grup" title="Görebildiğin etkilere karşı ÇEV kurtarmaları avantajlı (kör, sağır, etkisiz değilken); saldırı kartındaki ÇEV kurtarmasında kendiliğinden uygulanır">⚠ Tehlike Sezgisi</span>`);
   if (TP_SV(s, 'monk') >= 4) L.push(d('sc:dusus', '🪶 Yavaş Düşüş', `Tepki: düşme hasarını ${5 * TP_SV(s, 'monk')} azalt`, false));
-  if (o.form && s.altVar && s.altVar('druid', 'moon')) { const y = (typeof ozYuvalar === 'function' ? ozYuvalar(c.ch, s, 1) : []).filter(x => x.kul < x.max && !String(x.yol).includes('ark')); L.push(d('sc:savasBicim', '💚 Biçimi iyileştir (yuva)', 'Ay Çemberi Savaş Biçimi: bonus eylemle bir büyü yuvası harca, yuva seviyesi başına 1d8 CP kazan', !y.length)); }
+  if (o.form && !s.k24 && s.altVar && s.altVar('druid', 'moon')) { const y = (typeof ozYuvalar === 'function' ? ozYuvalar(c.ch, s, 1) : []).filter(x => x.kul < x.max && !String(x.yol).includes('ark')); L.push(d('sc:savasBicim', '💚 Biçimi iyileştir (yuva)', 'Ay Çemberi Savaş Biçimi: bonus eylemle bir büyü yuvası harca, yuva seviyesi başına 1d8 CP kazan', !y.length)); }
   return L.join('');
 }
 { const _scp2 = scPanelHTML; scPanelHTML = function (c, s, d) { return _scp2(c, s, d) + scPanel3(c, s, d); }; }
@@ -2051,6 +2057,7 @@ function tpMuttefikTik(k, a) {
 
 /* ======================= İlahi Kanal seçenekleri, Kurnaz Eylem, Koruma Aurası, Sinsi Saldırı koşulu ======================= */
 function kanalSecenek(s) {
+  if (s.k24) return kanal24(s);
   const L = []; const cl = TP_SV(s, 'cleric'), pa = TP_SV(s, 'paladin'); const alt = (k, a) => s.altVar && s.altVar(k, a);
   const dc = s.buyuDC; const kur = (yet, durum, not) => ({ yet, durum, not });
   if (cl >= 2) {
@@ -2097,7 +2104,7 @@ function scPanel4(c, s, d) {
     const K = kanalSecenek(s).find(x => x.id === alt); const r = (s.kaynaklar || []).find(x => x.id === 'kanal'); if (!K || !r) return;
     if (K.hedef && K.kur && !hedef.length) { alert('Önce hedefleri seçin (inisiyatif listesi ya da harita).'); return; }
     if (alt === 'yemin' && !hedef.length) { alert('Önce yemin edeceğin hedefi seçin.'); return; }
-    if (ykKalan(c, r) < 1) { alert('İlahi Kanal hakkın kalmadı (kısa dinlenmede yenilenir).'); return; }
+    if (ykKalan(c, r) < 1) { alert('İlahi Kanal hakkın kalmadı (dinlenince yenilenir).'); return; }
     if (K.eko && !ekoIzin(c, K.eko, K.ad)) return; if (K.eko) OZ._ekoBekle = { tur: K.eko };
     const devam = g => { ykHarca(c, r); g.detay = (g.detay || '') + esc(` · kalan ${ykKalan(c, r)}/${r.max} İlahi Kanal`); ykBitir(c, g); };
     if (alt === 'yasam') {
@@ -2213,7 +2220,7 @@ function scPanel5(c, s, d) {
   const L = [];
   if (s.altVar && s.altVar('rogue', 'assassin') && TP_SV(s, 'rogue') >= 3) {
     L.push(`<span class="zp-yk-grup" title="İlk turda henüz sırası gelmemiş hedefe saldırıların kendiliğinden avantajlı (oturumda inisiyatif sırasından anlaşılır)">🗡 Suikast</span>`);
-    L.push(d('sc:suikast', OZ.suikast ? '🗡 Hedef sürprizde: isabet = kritik · kapat' : '🗡 Hedef sürprizde', 'Açıkken sürprize uğramış hedefe yaptığın isabetli saldırılar kritik sayılır (turun sonunda kapanır)', false, !!OZ.suikast));
+    if (!s.k24 || TP_SV(s, 'rogue') >= 17) L.push(d('sc:suikast', OZ.suikast ? '🗡 Hedef sürprizde: isabet = kritik · kapat' : '🗡 Hedef sürprizde', 'Açıkken sürprize uğramış hedefe yaptığın isabetli saldırılar kritik sayılır (turun sonunda kapanır)', false, !!OZ.suikast));
   }
   if (s.altVar && s.altVar('monk', 'shadow') && TP_SV(s, 'monk') >= 6) L.push(d('sc:golge', OZ.golgeAv ? '🌑 Gölge Adımı: sıradaki yakın saldırı avantajlı' : '🌑 Gölge Adımı', 'Bonus eylem: loş ışık ya da karanlıktaki bir yerden 60 ft içindeki başka bir loş yere ışınlan; bu turdaki ilk yakın saldırın avantajlı', false, !!OZ.golgeAv));
   if (OZ.dikkatli) L.push(`<span class="zp-yk-grup">✨ Dikkatli Büyü hazır: sıradaki kurtarmalı büyü</span>`);
@@ -2247,7 +2254,7 @@ if (typeof ozAt === 'function') {
     finally {
       OZ.mod = m0; const g = OZ.gecmis[0];
       if (g && g !== once) {
-        if (suikastci && OZ.suikast && OZ.bekleyen[g.gid]) { OZ.bekleyen[g.gid].kritik = true; g.detay = String(g.detay).replace('🎲 Hasar at</button>', '🎲 Hasar at (kritik)</button>'); not.push('Suikast: hedef sürprizde → isabet kritik'); }
+        if (suikastci && !s.k24 && OZ.suikast && OZ.bekleyen[g.gid]) { OZ.bekleyen[g.gid].kritik = true; g.detay = String(g.detay).replace('🎲 Hasar at</button>', '🎲 Hasar at (kritik)</button>'); not.push('Suikast: hedef sürprizde → isabet kritik'); }
         if (not.length) { g.detay = (g.detay || '') + `<br><small>🗡 ${esc(not.join(' · '))}</small>`; }
         ozPanel();
       }
@@ -2337,11 +2344,11 @@ function tpBonusSaldiri(c, ad, yakin) {
 }
 function scPanel6(c, s, d) {
   const o = c.ch.oyun = c.ch.oyun || {}; const E = ekoAl(c); const L = [];
-  if (s.altVar && s.altVar('barbarian', 'berserker') && TP_SV(s, 'barbarian') >= 3) {
+  if (!s.k24 && s.altVar && s.altVar('barbarian', 'berserker') && TP_SV(s, 'barbarian') >= 3) {
     if (!o.ofkeli && o.cilgin) { o.cilgin = false; o.yorgunluk = Math.min(6, (+o.yorgunluk || 0) + 1); setTimeout(() => { ozEkle({ ad: '🪓 Çılgınlık bitti', toplam: '+1', detay: esc(`Öfke sona erdi: 1 yorgunluk seviyesi eklendi (şimdi ${o.yorgunluk})`) }); c.kaydet(); }, 0); }
     if (o.ofkeli) L.push(o.cilgin ? d('sc:cilginSald', '🪓 Çılgınlık saldırısı', 'Bonus eylem: bir yakın dövüş silah saldırısı (öfke bitince 1 yorgunluk)', false, true) : d('sc:cilgin', '🪓 Çılgınlığa gir', 'Öfke süresince her tur bonus eylemle bir yakın saldırı; öfke bitince 1 yorgunluk seviyesi', false));
   }
-  if (s.altVar && s.altVar('fighter', 'eldritch') && TP_SV(s, 'fighter') >= 7) {
+  if (!s.k24 && s.altVar && s.altVar('fighter', 'eldritch') && TP_SV(s, 'fighter') >= 7) {
     const ileri = TP_SV(s, 'fighter') >= 18; const hazir = ileri ? E.buyuYapti : E.cantripYapti;
     L.push(d('sc:savasBuyu', `⚔ Savaş Büyüsü${hazir ? ' (hazır)' : ''}`, `${ileri ? 'Büyü' : 'Cantrip'} yaptığın turda bonus eylemle bir silah saldırısı`, false, !!hazir));
   }
@@ -2406,12 +2413,13 @@ if (typeof ozHasarAt === 'function') {
 function scPanel7(c, s, d) {
   const o = c.ch.oyun = c.ch.oyun || {}; const L = []; const ki = (s.kaynaklar || []).find(x => x.id === 'ki'); const kiK = ki ? ykKalan(c, ki) : 0;
   if (s.altVar && s.altVar('monk', 'openhand') && TP_SV(s, 'monk') >= 17) {
-    L.push(d('sc:titreyen', '🖐 Titreyen Avuç (3 ki)', 'Silahsız vuruşla isabet ettiğin hedefe titreşim yerleştir (sonra eylemle tetiklersin)', kiK < 3));
-    if (o.titreyen) L.push(d('sc:titreyenTetik', `🖐 Titreşimi tetikle → ${esc(o.titreyen)}`, 'Eylem: hedef DAY kurtarması; başaramazsa CP 0, başarırsa 10d10 nekrotik', false, true));
+    L.push(d('sc:titreyen', s.k24 ? '🖐 Titreyen Avuç (4 odak)' : '🖐 Titreyen Avuç (3 ki)', 'Silahsız vuruşla isabet ettiğin hedefe titreşim yerleştir (sonra eylemle tetiklersin)', kiK < (s.k24 ? 4 : 3)));
+    if (o.titreyen) L.push(d('sc:titreyenTetik', `🖐 Titreşimi tetikle → ${esc(o.titreyen)}`, s.k24 ? 'Eylem: hedef DAY kurtarması; 10d12 güç, başarırsa yarı' : 'Eylem: hedef DAY kurtarması; başaramazsa CP 0, başarırsa 10d10 nekrotik', false, true));
   }
-  if (TP_SV(s, 'monk') >= 18) L.push(o.bosBeden ? d('sc:bosBedenBitir', '👻 Boş Beden · bitir', 'Görünmezlik ve direnç sona erer', false, true) : d('sc:bosBeden', '👻 Boş Beden (4 ki)', 'Eylem: 1 dk görünmez, kuvvet dışındaki tüm hasarlara direnç', kiK < 4));
-  if (s.altVar && s.altVar('warlock', 'fiend') && TP_SV(s, 'warlock') >= 14) L.push(d('sc:cehennem', '🔥 Cehenneme Fırlat', 'Saldırıyla isabet ettiğin hedef bir tur cehennemde kalır; iblis değilse 10d10 psişik (uzun dinlenmede yenilenir)', !!o.cehennemKul));
-  if (TP_SV(s, 'ranger') >= 20) L.push(d('sc:dusmanKatili', OZ.dusmanKatili ? `🎯 Düşman Katili: sıradaki saldırı +${s.mod.WIS}` : '🎯 Düşman Katili', `Turda bir kez: seçtiğin düşmana saldırı zarına +${s.mod.WIS} (BİL)`, !OZ.dusmanKatili && !!ekoAl(c).dk, !!OZ.dusmanKatili));
+  if (TP_SV(s, 'monk') >= 18 && s.k24) L.push(o.bosBeden ? d('sc:bosBedenBitir', '🛡 Üstün Savunma · bitir', 'Direnç sona erer', false, true) : d('sc:bosBeden', '🛡 Üstün Savunma (3 odak)', 'Tur başında: 1 dk güç dışındaki tüm hasarlara direnç', kiK < 3));
+  else if (TP_SV(s, 'monk') >= 18) L.push(o.bosBeden ? d('sc:bosBedenBitir', '👻 Boş Beden · bitir', 'Görünmezlik ve direnç sona erer', false, true) : d('sc:bosBeden', '👻 Boş Beden (4 ki)', 'Eylem: 1 dk görünmez, kuvvet dışındaki tüm hasarlara direnç', kiK < 4));
+  if (s.altVar && s.altVar('warlock', 'fiend') && TP_SV(s, 'warlock') >= 14) L.push(d('sc:cehennem', '🔥 Cehenneme Fırlat', 'Saldırıyla isabet ettiğin hedef bir tur cehennemde kalır; iblis değilse ' + (s.k24 ? '8d10 psişik, KAR kurtarması' : '10d10 psişik') + ' (uzun dinlenmede yenilenir)', !!o.cehennemKul));
+  if (TP_SV(s, 'ranger') >= 20 && !s.k24) L.push(d('sc:dusmanKatili', OZ.dusmanKatili ? `🎯 Düşman Katili: sıradaki saldırı +${s.mod.WIS}` : '🎯 Düşman Katili', `Turda bir kez: seçtiğin düşmana saldırı zarına +${s.mod.WIS} (BİL)`, !OZ.dusmanKatili && !!ekoAl(c).dk, !!OZ.dusmanKatili));
   return L.join('');
 }
 { const _scp6 = scPanelHTML; scPanelHTML = function (c, s, d) { return _scp6(c, s, d) + scPanel7(c, s, d); }; }
@@ -2420,16 +2428,18 @@ function scPanel7(c, s, d) {
   const kiKZ = 8 + s.pb + s.mod.WIS;
   if (id === 'titreyen') {
     if (!hedef.length) { alert('Önce silahsız vuruşla isabet ettiğin hedefi seçin.'); return; }
-    if (!ki || !ykHarca(c, ki, 3)) { alert('3 ki gerekir.'); return; }
+    const tn = s.k24 ? 4 : 3; if (!ki || !ykHarca(c, ki, tn)) { alert(`${tn} ${s.k24 ? 'odak' : 'ki'} gerekir.`); return; }
     o.titreyen = hedef[0]; c.kaydet();
-    return ykBitir(c, { ad: `🖐 Titreyen Avuç → ${hedef[0]}`, toplam: '3 ki', detay: esc(`Titreşim yerleşti (seviye gün boyu). Tetiklemek için eylem harca · kalan ${ykKalan(c, ki)} ki`) });
+    return ykBitir(c, { ad: `🖐 Titreyen Avuç → ${hedef[0]}`, toplam: s.k24 ? '4 odak' : '3 ki', detay: esc(`Titreşim yerleşti (seviye gün boyu). Tetiklemek için eylem harca · kalan ${ykKalan(c, ki)} ki`) });
   }
   if (id === 'titreyenTetik') {
     if (!ekoIzin(c, 'e', 'Titreyen Avuç')) return; OZ._ekoBekle = { tur: 'e' };
-    const ad = o.titreyen; o.titreyen = ''; const z = ozIfade('10d10');
+    const ad = o.titreyen; o.titreyen = ''; const z = ozIfade(s.k24 ? '10d12' : '10d10');
+    if (s.k24) return ykBitir(c, { ad: `🖐 Titreşim tetiklendi → ${ad}`, toplam: z.toplam, hedef: [ad], hasar: z.toplam, gid: 'tv' + Date.now().toString(36), detay: esc(`${z.detay} güç · KZ ${kiKZ} DAY kurtarması, başarıda yarı`), kurtarma: { yet: 'CON', kz: kiKZ, yari: true, durumlar: [], buyu: 'Titreyen Avuç' } });
     return ykBitir(c, { ad: `🖐 Titreşim tetiklendi → ${ad}`, toplam: '💀', hedef: [ad], hasar: 999, gid: 'tv' + Date.now().toString(36), detay: esc(`KZ ${kiKZ} DAY kurtarması: başaramazsa CP 0'a düşer; başarırsa ${z.toplam} nekrotik (${z.detay})`), kurtarma: { yet: 'CON', kz: kiKZ, yari: false, durumlar: [], buyu: 'Titreyen Avuç', basariHasar: z.toplam } });
   }
   if (id === 'bosBeden') {
+    if (s.k24) { if (!ki || !ykHarca(c, ki, 3)) { alert('3 odak gerekir.'); return; } o.bosBeden = 1; return ykBitir(c, { ad: '🛡 Üstün Savunma', toplam: '3 odak', detay: esc(`1 dk güç dışındaki hasarlara direnç (saldırı kartında seçenek çıkar) · kalan ${ykKalan(c, ki)} odak`) }); }
     if (!ki || ykKalan(c, ki) < 4) { alert('4 ki gerekir.'); return; }
     if (!ekoIzin(c, 'e', 'Boş Beden')) return; OZ._ekoBekle = { tur: 'e' }; ykHarca(c, ki, 4);
     o.bosBeden = 1; o.durumlar = [...new Set([...(Array.isArray(o.durumlar) ? o.durumlar : []), 'Görünmez'])];
@@ -2439,7 +2449,8 @@ function scPanel7(c, s, d) {
   if (id === 'cehennem') {
     if (o.cehennemKul) { alert('Cehenneme Fırlat uzun dinlenmede yenilenir.'); return; }
     if (!hedef.length) { alert('Önce isabet ettiğin hedefi seçin.'); return; }
-    o.cehennemKul = 1; const z = ozIfade('10d10');
+    o.cehennemKul = 1; const z = ozIfade(s.k24 ? '8d10' : '10d10');
+    if (s.k24) return ykBitir(c, { ad: `🔥 Cehenneme Fırlat → ${hedef[0]}`, toplam: z.toplam, hedef: [hedef[0]], hasar: z.toplam, gid: 'ch' + Date.now().toString(36), detay: esc(`${z.detay} psişik (iblisse hasar yok) · KZ ${8 + s.pb + s.mod.CHA} KAR kurtarması; başaramazsa kaybolur ve sıradaki turunun sonuna dek Etkisiz`), kurtarma: { yet: 'CHA', kz: 8 + s.pb + s.mod.CHA, yari: false, durumlar: ['Etkisiz'], buyu: 'Cehenneme Fırlat' } });
     return ykBitir(c, { ad: `🔥 Cehenneme Fırlat → ${hedef[0]}`, toplam: z.toplam, hedef: [hedef[0]], hasar: z.toplam, gid: 'ch' + Date.now().toString(36), detay: esc(`${z.detay} psişik (iblisse hasar yok: DM geri alır) · hedef bir sonraki turunun sonuna kadar yok olur`) });
   }
   if (id === 'dusmanKatili') { const E = ekoAl(c); if (OZ.dusmanKatili) { OZ.dusmanKatili = 0; ozPanel(); return; } if (E.dk) { alert('Düşman Katili turda bir kez.'); return; } OZ.dusmanKatili = Math.max(0, s.mod.WIS) || 0; ozPanel(); return; }
@@ -2474,7 +2485,7 @@ if (typeof kaynakYenile === 'function') { const _ky3 = kaynakYenile; kaynakYenil
 /* Boş Beden: saldırı kartında direnç seçeneği (kuvvet hasarı hariç) */
 { const _tps2 = tpSecenekler; tpSecenekler = function (k, c, s) {
   const L = _tps2.apply(this, arguments); const v = k.v || {};
-  if (k.tur === 'saldiri' && !k.bitti && !k.gonderildi && v.isabet && v.hasar > 0 && (c.ch.oyun || {}).bosBeden && !L.some(x => x[0] === 'direnc') && !/kuvvet|force/i.test(`${v.tip || ''} ${v.hasarDetay || ''}`)) L.push(['bosDirenc', `👻 Boş Beden direnci: hasar ${Math.floor(v.hasar / 2)} olur`]);
+  if (k.tur === 'saldiri' && !k.bitti && !k.gonderildi && v.isabet && v.hasar > 0 && (c.ch.oyun || {}).bosBeden && !L.some(x => x[0] === 'direnc') && !/kuvvet|force|\bgüç\b/i.test(`${v.tip || ''} ${v.hasarDetay || ''}`)) L.push(['bosDirenc', `${K24(c.ch) ? '🛡 Üstün Savunma' : '👻 Boş Beden'} direnci: hasar ${Math.floor(v.hasar / 2)} olur`]);
   return L;
 }; }
 { const _tpt2 = tpTik; tpTik = function (e) {
@@ -2569,15 +2580,15 @@ function hunerEkHTML(c, s, d) {
   if (id === 'hucum') { OZ.hucum = !OZ.hucum; ozPanel(); return; }
   if (id === 'savasBuyucu' || id === 'hzuBilgi') { ozPanel(); return; }
   if (id === 'sansiBuk') {
-    const r = (s.kaynaklar || []).find(x => x.id === 'buyuPuani'); if (!r || ykKalan(c, r) < 2) { alert('2 büyücülük puanı gerekir.'); return; }
-    ykHarca(c, r, 2); const z = ozIfade('1d4');
+    const r = (s.kaynaklar || []).find(x => x.id === 'buyuPuani'); const sbn = s.k24 ? 1 : 2; if (!r || ykKalan(c, r) < sbn) { alert(`${sbn} büyücülük puanı gerekir.`); return; }
+    ykHarca(c, r, sbn); const z = ozIfade('1d4');
     return ykBitir(c, { ad: '🎲 Şansı Bükme', toplam: '±' + z.toplam, detay: esc(`${z.detay}: gördüğün bir yaratığın saldırı, kontrol ya da kurtarma zarına ekle ya da çıkar (tepki) · kalan ${ykKalan(c, r)} puan`) });
   }
   return _scyH.apply(this, arguments);
 }; }
 { const _scpH = scPanelHTML; scPanelHTML = function (c, s, d) {
   let h = _scpH(c, s, d);
-  if (s.altVar && s.altVar('sorcerer', 'wildmagic') && TP_SV(s, 'sorcerer') >= 6) h += d('sc:sansiBuk', '🎲 Şansı Bükme (2 puan)', 'Tepki: bir yaratığın d20 atışına 1d4 ekle ya da çıkar', false);
+  if (s.altVar && s.altVar('sorcerer', 'wildmagic') && TP_SV(s, 'sorcerer') >= 6) h += d('sc:sansiBuk', `🎲 Şansı Bükme (${s.k24 ? 1 : 2} puan)`, 'Tepki: bir yaratığın d20 atışına 1d4 ekle ya da çıkar', false);
   return h;
 }; }
 /* tur başı: Vahşi Saldırgan hakkı yenilenir */
@@ -2590,7 +2601,10 @@ function tpBuyuHasarEk(c, s, ad, ifade) {
   const b = BUYU_BUL[ad]; if (!b) return [];
   const L = []; const tur = String(ifade).toLocaleLowerCase('tr');
   const cl = TP_SV(s, 'cleric'), wz = TP_SV(s, 'wizard'), so = TP_SV(s, 'sorcerer');
-  if (cl >= 8 && b.seviye === 0 && /C/.test(b.siniflar || '') && s.altVar && (s.altVar('cleric', 'knowledge') || s.altVar('cleric', 'light'))) L.push({ ad: 'Güçlü Büyü (BİL)', n: Math.max(0, s.mod.WIS) });
+  if (s.k24) {
+    if (b.seviye === 0 && s.secim && ((s.secim('kutsalVurus', 'guclu') && /C/.test(b.siniflar || '')) || (s.secim('elementOfke', 'guclu') && /D/.test(b.siniflar || '')))) L.push({ ad: 'Güçlü Büyü (BİL)', n: Math.max(0, s.mod.WIS) });
+    if (s.altVar('warlock', 'celestial') && TP_SV(s, 'warlock') >= 6 && /ateş|ışıltı/.test(tur) && !ekoAl(c).isilti) { ekoAl(c).isilti = 1; L.push({ ad: 'Işıltılı Ruh (KAR)', n: Math.max(0, s.mod.CHA) }); }
+  } else if (cl >= 8 && b.seviye === 0 && /C/.test(b.siniflar || '') && s.altVar && (s.altVar('cleric', 'knowledge') || s.altVar('cleric', 'light'))) L.push({ ad: 'Güçlü Büyü (BİL)', n: Math.max(0, s.mod.WIS) });
   if (wz >= 10 && b.okul === 'Ev' && /W/.test(b.siniflar || '') && s.altVar && s.altVar('wizard', 'evocation')) L.push({ ad: 'Güçlendirilmiş Yıkım (ZEK)', n: Math.max(0, s.mod.INT) });
   if (so >= 6 && s.altVar && s.altVar('sorcerer', 'draconic') && s.ejderAtasi && tur.includes(String(s.ejderAtasi.hasar || '').toLocaleLowerCase('tr'))) L.push({ ad: 'Elemental Yakınlık (KAR)', n: Math.max(0, s.mod.CHA) });
   return L.filter(x => x.n > 0);
@@ -3187,7 +3201,7 @@ if (typeof tpOldurdu === 'function') { const _toB = tpOldurdu; tpOldurdu = funct
 /* Büyüyü Biçimlendir: varsayılan kapalı (alandaki herkes hasar alır); açılırsa sen ve müttefiklerin korunur */
 { const _scpH3 = scPanelHTML; scPanelHTML = function (c, s, d) {
   let h = _scpH3.apply(this, arguments);
-  if (s.altVar && s.altVar('wizard', 'evocation') && TP_SV(s, 'wizard') >= 2) h += d('sc:heykel', OZ.heykel ? '🎯 Büyüyü Biçimlendir: AÇIK' : '🎯 Büyüyü Biçimlendir: kapalı', 'Açıkken yıkım (evocation) büyülerinin alanındaki sen ve müttefiklerin (1 + büyü seviyesi kadar kişi) hasar almaz. Kapalıyken alandaki herkes kurtarma atar ve hasar alır.', false, !!OZ.heykel);
+  if (s.altVar && s.altVar('wizard', 'evocation') && TP_SV(s, 'wizard') >= (s.k24 ? 6 : 2)) h += d('sc:heykel', OZ.heykel ? '🎯 Büyüyü Biçimlendir: AÇIK' : '🎯 Büyüyü Biçimlendir: kapalı', 'Açıkken yıkım (evocation) büyülerinin alanındaki sen ve müttefiklerin (1 + büyü seviyesi kadar kişi) hasar almaz. Kapalıyken alandaki herkes kurtarma atar ve hasar alır.', false, !!OZ.heykel);
   return h;
 }; }
 { const _scyH3 = scYap; scYap = function (c, s, id) { if (id === 'heykel') { OZ.heykel = !OZ.heykel; ozPanel(); return; } return _scyH3.apply(this, arguments); }; }
@@ -3279,7 +3293,7 @@ document.addEventListener('click', e => {
     const kay = r(a === 'elmas' ? 'ki' : a); if (!kay || !ykHarca(c, kay)) { alert('Hakkın kalmadı.'); return; }
     const z = ozZar(20); const yeni = z + K.bonus;
     if (a === 'sansli') { top = Math.max(K.toplam, yeni); detay = `🍀 ek d20[${z}] ${isaret(K.bonus)} = ${yeni} (iyisi: ${top})`; neden = '🍀 Şans puanı'; }
-    else { top = yeni; detay = `${a === 'yilmaz' ? '💪 Yılmaz' : '💎 Elmas Ruh'}: d20[${z}] ${isaret(K.bonus)} = ${yeni}`; neden = a === 'yilmaz' ? '💪 Yılmaz' : '💎 Elmas Ruh'; }
+    else { const ye = a === 'yilmaz' ? kay.ekSayi || 0 : 0; top = yeni + ye; detay = `${a === 'yilmaz' ? '💪 Yılmaz' : '💎 Elmas Ruh'}: d20[${z}] ${isaret(K.bonus)}${ye ? ' +' + ye : ''} = ${top}`; neden = a === 'yilmaz' ? '💪 Yılmaz' : '💎 Elmas Ruh'; }
   } else if (a === 'ilham') {
     if (!o.ilham) return; o.ilham = 0; const z1 = ozZar(20), z2 = ozZar(20); top = Math.max(z1, z2) + K.bonus; detay = `✨ İlham (avantaj): d20[${z1},${z2}] ${isaret(K.bonus)} = ${top}`; neden = '✨ İlham';
   } else if (a === 'ozan') {

@@ -51,7 +51,7 @@ function altirkGetir(ch) {
 
 /* Büyü kaynağını (sınıf veya alt sınıf) döndürür */
 function buyuKaynagi(ch, sv) {
-  const sinif = SINIFLAR[ch.sinif];
+  const sinif = sinifTablo(ch)[ch.sinif];
   if (sinif.buyu) return sinif.buyu;
   const alt = sinif.altsiniflar[ch.altsinif];
   if (alt && alt.buyu && sv >= sinif.altSinifSeviye) return alt.buyu;
@@ -59,20 +59,20 @@ function buyuKaynagi(ch, sv) {
 }
 
 function hesapla(ch) {
-  const s = { uyarilar: [] };
+  const s = { uyarilar: [], k24: K24(ch) };
   const sv = sinirla(parseInt(ch.seviye) || 1, 1, 20);
   s.seviye = sv; // ana sınıfın seviyesi
   const irk = IRKLAR[ch.irk] || IRKLAR.human;
   const alt = altirkGetir(ch);
-  const sinif = SINIFLAR[ch.sinif];
+  const sinif = sinifTablo(ch)[ch.sinif];
   const altS = sv >= sinif.altSinifSeviye ? sinif.altsiniflar[ch.altsinif] || null : null;
   const ap = ARKAPLANLAR[ch.arkaplan] || ARKAPLANLAR.soldier;
   s.irk = irk; s.alt = alt; s.sinif = sinif; s.altS = altS; s.ap = ap;
   if (sv >= sinif.altSinifSeviye && !altS) s.uyarilar.push(`${sinif.altSinifAd} seçilmedi.`);
   /* ---- çok sınıf */
   const gorulen = new Set([ch.sinif]);
-  const ekS = (ch.ekSiniflar || []).filter(e => e && SINIFLAR[e.sinif] && !gorulen.has(e.sinif) && gorulen.add(e.sinif)).map(e => {
-    const si = SINIFLAR[e.sinif], l = sinirla(parseInt(e.seviye) || 1, 1, 19);
+  const ekS = (ch.ekSiniflar || []).filter(e => e && sinifTablo(ch)[e.sinif] && !gorulen.has(e.sinif) && gorulen.add(e.sinif)).map(e => {
+    const si = sinifTablo(ch)[e.sinif], l = sinirla(parseInt(e.seviye) || 1, 1, 19);
     const a = l >= si.altSinifSeviye ? si.altsiniflar[e.altsinif] || null : null;
     if (l >= si.altSinifSeviye && !a) s.uyarilar.push(`${si.ad}: ${si.altSinifAd} seçilmedi.`);
     return { id: e.sinif, sinif: si, sv: l, altS: a, altKey: a ? e.altsinif : '', kayit: e };
@@ -146,7 +146,8 @@ function hesapla(ch) {
   YETENEKLER.forEach(y => {
     let p = s.temel[y] + s.irkBonus[y] + (parseInt(ch.asi[y]) || 0) + s.hunerBonus[y];
     let ust = 20;
-    if (L('barbarian') >= 20 && (y === 'STR' || y === 'CON')) { p += 4; ust = 24; }
+    if (L('barbarian') >= 20 && (y === 'STR' || y === 'CON')) { p += 4; ust = s.k24 ? 25 : 24; }
+    if (s.k24 && L('monk') >= 20 && (y === 'DEX' || y === 'WIS')) { p += 4; ust = 25; }
     if (p > ust) { s.uyarilar.push(`${YETENEK_AD[y]} ${ust} sınırını aşıyor; ${ust} olarak alındı.`); p = ust; }
     etkin.forEach(e => { if (e.yetenek && e.yetenek[y] && e.yetenek[y] > p) p = e.yetenek[y]; });
     s.puan[y] = p; s.mod[y] = modu(p);
@@ -156,23 +157,30 @@ function hesapla(ch) {
   /* ---- uzmanlıklar (zırh/silah/araç/dil) */
   const zirhP = new Set([...(sinif.zirhlar || []), ...(alt.zirhlar || []), ...((altS && altS.zirhlar) || [])]);
   const silahP = new Set([...(sinif.silahlar || []), ...(irk.silahlar || []), ...(alt.silahlar || []), ...((altS && altS.silahlar) || [])]);
-  ekS.forEach(e => { const m = MC_YETERLILIK[e.id] || {}; (m.zirh || []).forEach(z => zirhP.add(z)); (m.silah || []).forEach(w => silahP.add(w)); (e.altS && e.altS.zirhlar || []).forEach(z => zirhP.add(z)); });
+  ekS.forEach(e => { const m = mcYeterlilik(ch, e.id); (m.zirh || []).forEach(z => zirhP.add(z)); (m.silah || []).forEach(w => silahP.add(w)); (e.altS && e.altS.zirhlar || []).forEach(z => zirhP.add(z)); });
   s.hunerler.forEach(h => (h.h && h.h.zirh || []).forEach(z => zirhP.add(z)));
   { const hs = (ch.hunerSecim || {})['weapon master']; if (huner('weapon master') && hs) (hs.silah || []).filter(Boolean).slice(0, 4).forEach(w => silahP.add(w)); }
+  if (s.k24) {
+    const sc = (g, k) => ((ch.secimler || {})[g] || [])[0] === k;
+    if (L('cleric') && sc('ilahiDuzen', 'koruyucu')) { zirhP.add('heavy'); silahP.add('martial'); }
+    if (L('druid') && sc('ilkelDuzen', 'bekci')) { zirhP.add('medium'); silahP.add('martial'); }
+    ekS.forEach(e => (e.altS && e.altS.silahlar || []).forEach(w => silahP.add(w)));
+  }
   s.zirhP = zirhP; s.silahP = silahP;
   s.araclar = [...(sinif.araclar || []), ...(alt.araclar || []), ...(ap.araclar || []), ...((altS && altS.araclar) || [])];
   if (irk.araclarSecim) s.araclar.push(irk.araclarSecim);
-  ekS.forEach(e => { const m = MC_YETERLILIK[e.id] || {}; if (m.arac && !s.araclar.includes(m.arac)) s.araclar.push(m.arac); });
+  ekS.forEach(e => { const m = mcYeterlilik(ch, e.id); if (m.arac && !s.araclar.includes(m.arac)) s.araclar.push(m.arac); });
   if (ch.araclar && ch.araclar.trim()) s.araclar.push(ch.araclar.trim());
   s.dillerSabit = [...irk.diller, ...(sinif.ekDilSabit || []), ...((altS && altS.ekDilSabit) || [])];
-  s.ekDilSayisi = (irk.ekDil || 0) + (alt.ekDil || 0) + (ap.ekDil || 0) + ((altS && altS.ekDil) || 0) + (sinif.ekDil || 0) + (huner('linguist') ? 3 : 0);
+  s.ekDilSayisi = (irk.ekDil || 0) + (alt.ekDil || 0) + (ap.ekDil || 0) + ((altS && altS.ekDil) || 0) + (sinif.ekDil || 0) + (s.k24 && L('ranger') >= 2 ? 2 : 0) + (huner('linguist') ? 3 : 0);
   s.diller = [...new Set(s.dillerSabit)];
   if (ch.diller && ch.diller.trim()) s.diller.push(...ch.diller.split(',').map(x => x.trim()).filter(Boolean));
 
   /* ---- kurtarma zarları */
   s.kurtarmaP = new Set(sinif.kurtarma);
   if (L('monk') >= 14) YETENEKLER.forEach(y => s.kurtarmaP.add(y));
-  if (L('rogue') >= 15) s.kurtarmaP.add('WIS');
+  if (L('rogue') >= 15) { s.kurtarmaP.add('WIS'); if (s.k24) s.kurtarmaP.add('CHA'); }
+  if (altVar('ranger', 'gloomstalker') && L('ranger') >= 7) s.kurtarmaP.add(s.kurtarmaP.has('WIS') ? (s.kurtarmaP.has('INT') ? 'CHA' : 'INT') : 'WIS');
   s.hunerler.forEach(h => { if (h.anahtar === 'resilient' && h.yet) s.kurtarmaP.add(h.yet); });
   const esyaKurtarma = etkin.reduce((t, e) => t + (e.kurtarma || 0), 0);
   s.kurtarma = {};
@@ -185,6 +193,7 @@ function hesapla(ch) {
   (irk.beceriler || []).forEach(b => sabit.push([b, 'Irk']));
   const apBeceri = ap.ozel ? (ch.beceri.ozelArkaplan || []).slice(0, 2) : ap.beceriler;
   apBeceri.forEach(b => sabit.push([b, 'Arka plan']));
+  s.siniflar.forEach(c => ((c.altS && c.altS.beceriler) || []).forEach(b => sabit.push([b, 'Alt sınıf'])));
   sabit.forEach(([b, k]) => ekleB(b, k));
   s.sabitBeceriler = sabit.map(x => x[0]).filter(Boolean);
   // çakışan sabit beceriler için yedek seçim hakkı
@@ -197,13 +206,14 @@ function hesapla(ch) {
   s.ekAltBeceri = null;
   if (altS && altS.ekBeceri) s.ekAltBeceri = { sayi: altS.ekBeceri.filter(x => x[0] <= sv).reduce((t, x) => t + x[1], 0), liste: TUM_BECERILER };
   if (altS && altS.ekBeceriListe) s.ekAltBeceri = { sayi: 1, liste: altS.ekBeceriListe };
+  if (sinif.ekBeceri) { const n = sinif.ekBeceri.filter(x => x[0] <= sv).reduce((t, x) => t + x[1], 0); if (n) s.ekAltBeceri = { sayi: n, liste: sinif.beceriListesi }; }
   s.bilgiSayisi = (altS && altS.bilgiUzmanlik) || 0;
   (ch.beceri.sinif || []).slice(0, s.sinifBeceriSayisi).forEach(b => ekleB(b, 'Sınıf'));
   (ch.beceri.irk || []).slice(0, s.irkBeceriSayisi).forEach(b => ekleB(b, 'Irk'));
   (ch.beceri.yedek || []).slice(0, s.yedekSayisi).forEach(b => ekleB(b, 'Yedek'));
   if (s.ekAltBeceri) (ch.beceri.ekAlt || []).slice(0, s.ekAltBeceri.sayi).forEach(b => ekleB(b, 'Alt sınıf'));
-  s.mcBeceriSayisi = ekS.reduce((t, e) => t + ((MC_YETERLILIK[e.id] || {}).beceri || 0), 0);
-  s.mcBeceriListe = [...new Set(ekS.filter(e => (MC_YETERLILIK[e.id] || {}).beceri).flatMap(e => e.sinif.beceriListesi))];
+  s.mcBeceriSayisi = ekS.reduce((t, e) => t + ((mcYeterlilik(ch, e.id)).beceri || 0), 0);
+  s.mcBeceriListe = [...new Set(ekS.filter(e => (mcYeterlilik(ch, e.id)).beceri).flatMap(e => e.sinif.beceriListesi))];
   (ch.beceri.mc || []).slice(0, s.mcBeceriSayisi).forEach(b => ekleB(b, 'Çok sınıf'));
   const bilgi = (ch.beceri.bilgi || []).slice(0, s.bilgiSayisi).filter(Boolean);
   bilgi.forEach(b => ekleB(b, 'Alan'));
@@ -218,7 +228,7 @@ function hesapla(ch) {
   uzm.forEach(b => { if (b !== 'thieves' && !kaynak[b]) s.uyarilar.push(`Uzmanlık seçilen ${BECERILER[b] ? BECERILER[b].ad : b} becerisinde yeterlilik yok.`); });
 
   const hepsininUstasi = L('bard') >= 2;
-  const atlet = altVar('fighter', 'champion') && L('fighter') >= 7;
+  const atlet = !s.k24 && altVar('fighter', 'champion') && L('fighter') >= 7;
   s.yarimPB = Math.floor(s.pb / 2);
   s.beceri = {};
   TUM_BECERILER.forEach(b => {
@@ -230,6 +240,12 @@ function hesapla(ch) {
     if (uzman && uzm.has(b)) { bonus += s.pb; not = 'U'; }
     if (!uzman && hepsininUstasi) bonus += s.yarimPB;
     else if (!uzman && atlet && ['STR', 'DEX', 'CON'].includes(y)) bonus += Math.ceil(s.pb / 2);
+    if (s.k24) {
+      const sc = (g, k) => ((ch.secimler || {})[g] || [])[0] === k; const bil = Math.max(1, s.mod.WIS);
+      if (L('cleric') && sc('ilahiDuzen', 'mucize') && (b === 'arcana' || b === 'religion')) bonus += bil;
+      if (L('druid') && sc('ilkelDuzen', 'bilge') && (b === 'arcana' || b === 'nature')) bonus += bil;
+      if (altVar('ranger', 'feywanderer') && y === 'CHA') bonus += bil;
+    }
     s.beceri[b] = { bonus, uzman, uzmanlik: uzm.has(b) && uzman };
   });
   s.pasifAlgi = 10 + s.beceri.perception.bonus;
@@ -241,7 +257,7 @@ function hesapla(ch) {
   const stilSinif = s.siniflar.find(c => c.sinif.savasStili && c.sv >= c.sinif.savasStili.seviye);
   s.stilListe = stilSinif ? stilSinif.sinif.savasStili.liste : null;
   s.stil = stilSinif ? SAVAS_STILLERI[ch.stil] || null : null;
-  s.stil2 = altVar('fighter', 'champion') && L('fighter') >= 10 ? SAVAS_STILLERI[ch.stil2] || null : null;
+  s.stil2 = altVar('fighter', 'champion') && L('fighter') >= (s.k24 ? 7 : 10) ? SAVAS_STILLERI[ch.stil2] || null : null;
   const stilVar = k => (s.stil && SAVAS_STILLERI[k] === s.stil) || (s.stil2 && SAVAS_STILLERI[k] === s.stil2);
 
   /* ---- ejder */
@@ -264,9 +280,12 @@ function hesapla(ch) {
     if (L('barbarian')) { secenek.push(10 + s.mod.DEX + s.mod.CON); }
     if (L('monk') && !kalkan) { secenek.push(10 + s.mod.DEX + s.mod.WIS); }
     if (drakonik) { secenek.push(13 + s.mod.DEX); }
+    const zb24 = s.siniflar.find(c => c.altS && (c.altS.unarmored === 'draconic24' || (c.altS.unarmored === 'dance' && !kalkan)));
+    if (zb24) secenek.push(10 + s.mod.DEX + s.mod.CHA);
     zs = Math.max(...secenek);
     s.zsAciklama = zs > 10 + s.mod.DEX ? 'Zırhsız Savunma' : aciklama;
     if (drakonik && zs === 13 + s.mod.DEX) s.zsAciklama = 'Ejder Dayanıklılığı';
+    if (zb24 && zb24.altS.unarmored === 'draconic24' && zs === 10 + s.mod.DEX + s.mod.CHA && s.mod.CHA > 0) s.zsAciklama = 'Ejder Dayanıklılığı';
     if (!kalkan) etkin.forEach(e => { if (e.zsZirhsiz) { zs += e.zsZirhsiz; s.zsAciklama += ', ' + e.ad.replace(/ \(.*\)/, ''); } });
   } else {
     let sinir = zirh.cevSinir;
@@ -295,6 +314,8 @@ function hesapla(ch) {
   if (zirh.tur === 'heavy' && zirh.guc > s.puan.STR && ch.irk !== 'dwarf') { hiz -= 10; s.uyarilar.push(`${zirh.ad} için GÜÇ ${zirh.guc} gerekli: hız 10 ft azalır.`); }
   if (L('monk') >= 2 && zirh.tur === 'none' && !kalkan) hiz += cizelge([0,10,10,10,10,15,15,15,15,20,20,20,20,25,25,25,25,30,30,30], L('monk'));
   if (L('barbarian') >= 5 && zirh.tur !== 'heavy') hiz += 10;
+  if (s.k24 && L('ranger') >= 6 && zirh.tur !== 'heavy') hiz += 10;
+  if (altVar('paladin', 'glory') && L('paladin') >= 7) hiz += 10;
   if (huner('mobile')) hiz += 10;
   s.yuk = yukHesapla(ch, s);
   if (s.yuk.toplam > s.yuk.kapasite) s.uyarilar.push(`Yük ${s.yuk.toplam} lb, taşıma kapasitesi ${s.yuk.kapasite} lb: aşırı yüklü (hız 5 ft'e düşer).`);
@@ -303,7 +324,7 @@ function hesapla(ch) {
   s.hiz = Math.max(0, hiz);
 
   /* ---- inisiyatif */
-  s.inisiyatif = s.mod.DEX + (hepsininUstasi ? s.yarimPB : atlet ? Math.ceil(s.pb / 2) : 0) + (huner('alert') ? 5 : 0) + (huner('alert 2024') ? s.pb : 0);
+  s.inisiyatif = s.mod.DEX + (altVar('ranger', 'gloomstalker') ? s.mod.WIS : 0) + (hepsininUstasi && !s.k24 ? s.yarimPB : atlet ? Math.ceil(s.pb / 2) : 0) + (huner('alert') ? 5 : 0) + (huner('alert 2024') ? s.pb : 0);
 
   /* ---- can puanı */
   const ort = sinif.zar / 2 + 1;
@@ -323,9 +344,9 @@ function hesapla(ch) {
   s.saldirilar = [];
   ustalikHesapla(ch, s);
   const ustalikSatir = [];
-  const monkSilahi = w => w.id === 'Shortsword' || (w.kat === 'simple' && w.tur === 'melee' && !w.ozl.includes('two-handed') && !w.ozl.includes('heavy'));
+  const monkSilahi = w => (s.k24 && w.tur === 'melee' && (w.kat === 'simple' || w.ozl.includes('light'))) || w.id === 'Shortsword' || (w.kat === 'simple' && w.tur === 'melee' && !w.ozl.includes('two-handed') && !w.ozl.includes('heavy'));
   const monkSv = L('monk');
-  const dovusZari = monkSv >= 17 ? 10 : monkSv >= 11 ? 8 : monkSv >= 5 ? 6 : 4;
+  const dovusZari = (monkSv >= 17 ? 10 : monkSv >= 11 ? 8 : monkSv >= 5 ? 6 : 4) + (s.k24 ? 2 : 0);
   const zarMax = z => { const m = /(\d+)d(\d+)/.exec(z); return m ? +m[1] * +m[2] : parseInt(z) || 1; };
   (ch.silahlar || []).forEach(id => {
     const w = silahKural(SILAHLAR.find(x => x.id === id), ch);
@@ -367,8 +388,18 @@ function hesapla(ch) {
     const sa = s.saldirilar.find(a => ['Glaive', 'Halberd', 'Quarterstaff', 'Spear'].includes(a.en));
     if (sa) { const b = (/[+\-]\d+/.exec(sa.hasar.split(' ')[0]) || ['+0'])[0]; s.saldirilar.push({ tip: 'melee', ad: `${sa.ad.replace(/^\+\d+ /, '')}: sap ucu (bonus)`, en: sa.en, atak: sa.atak, hasar: `1d4${+b ? b : ''} ezme`, not: 'Kargı Ustası · bonus eylem', guc: sa.guc }); }
   }
+  if (altVar('rogue', 'soulknife')) {
+    const y = s.mod.DEX > s.mod.STR ? 'DEX' : 'STR';
+    [['Psişik Bıçak', 6, 'çevik, fırlatılır 60/120 ft · Ustalık: Rahatsız Et'], ['Psişik Bıçak (bonus)', 4, 'bonus eylemle ikinci bıçak']].forEach(([ad, z, not]) => s.saldirilar.push({ tip: 'melee', finesse: true, ad, en: 'Psychic Blade', atak: s.mod[y] + s.pb, hasar: `1d${z}${s.mod[y] ? isaret(s.mod[y]) : ''} psişik`, not }));
+  }
   // silahsız vuruş
-  if ((huner('tavern brawler') || huner('tavern brawler 2024')) && !monkSv) {
+  const dansSv = altVar('bard', 'dance') && zirh.tur === 'none' && !kalkan ? L('bard') : 0;
+  if (dansSv && !monkSv) {
+    s.saldirilar.push({ tip: 'melee', ad: 'Silahsız vuruş', en: 'Unarmed', atak: s.mod.DEX + s.pb, hasar: `1d${dansSv >= 15 ? 12 : dansSv >= 10 ? 10 : dansSv >= 5 ? 8 : 6}${isaret(s.mod.DEX)} ezme`, not: 'Göz Kamaştıran Adımlar' });
+  } else if (stilVar('unarmed') && !monkSv) {
+    const bos = !kalkan && !(ch.silahlar || []).length;
+    s.saldirilar.push({ tip: 'melee', ad: 'Silahsız vuruş', en: 'Unarmed', atak: s.mod.STR + s.pb, hasar: `1d${bos ? 8 : 6}${isaret(s.mod.STR)} ezme`, not: 'Silahsız Dövüş stili (eller boşsa d8)' });
+  } else if ((huner('tavern brawler') || huner('tavern brawler 2024')) && !monkSv) {
     s.saldirilar.push({ tip: 'melee', ad: 'Silahsız vuruş', en: 'Unarmed', atak: s.mod.STR + s.pb, hasar: `1d4${isaret(s.mod.STR)} ezme`, not: 'Meyhane Kavgacısı' });
   } else if (monkSv) {
     const y = s.mod.DEX > s.mod.STR ? 'DEX' : 'STR';
@@ -392,7 +423,7 @@ function hesapla(ch) {
   s.buyuSecim = {};
   if (typeof SECIMLER !== 'undefined') {
     const cs = ch.secimler || {};
-    SECIMLER.filter(g => g.tur === 'buyu').forEach(g => {
+    SECIMLER.filter(g => g.tur === 'buyu').map(g => secGrup(g.id, s.k24)).forEach(g => {
       const n = g.sayi(s, ch); if (!n) return;
       const blok = s.tumBuyu.find(b => !b.sadeceIrk && g.blok(b)); if (!blok) return;
       const aday = new Set(g.aday(blok, ch));
@@ -431,7 +462,7 @@ function hesapla(ch) {
   // birden çok yuvalı büyücü sınıfı: ortak yuva havuzu (çok sınıflı büyücü tablosu)
   const yuvali = s.tumBuyu.filter(b => !b.sadeceIrk && ['full', 'half', 'third'].includes(b.tur));
   if (yuvali.length >= 2) {
-    const bs = yuvali.reduce((t, b) => t + (b.tur === 'full' ? b.sinifSv : b.tur === 'half' ? Math.floor(b.sinifSv / 2) : Math.floor(b.sinifSv / 3)), 0);
+    const bs = yuvali.reduce((t, b) => t + (b.tur === 'full' ? b.sinifSv : b.tur === 'half' ? (s.k24 ? Math.ceil(b.sinifSv / 2) : Math.floor(b.sinifSv / 2)) : Math.floor(b.sinifSv / 3)), 0);
     yuvali.forEach(b => (b.yuvalar = []));
     yuvali[0].yuvalar = bs ? TAM_YUVA[bs - 1].slice() : [];
     yuvali[0].ortakYuva = bs;
@@ -465,7 +496,7 @@ function hesapla(ch) {
     const adept = (s.hunerler || []).some(h => h.anahtar === 'martial adept');
     s.manevraSayi = (bm >= 3 ? (bm >= 15 ? 9 : bm >= 10 ? 7 : bm >= 7 ? 5 : 3) : 0) + (adept ? 2 : 0);
     s.manevraKZ = 8 + s.pb + Math.max(s.mod.STR, s.mod.DEX);
-    s.manevralar = s.manevraSayi ? (ch.manevralar || []).filter(id => MANEVRALAR[id]).slice(0, s.manevraSayi) : [];
+    s.manevralar = s.manevraSayi ? (ch.manevralar || []).filter(id => MANEVRALAR[id] && (s.k24 || !MANEVRALAR[id].kural)).slice(0, s.manevraSayi) : [];
     if (s.manevraSayi) {
       const zr = (s.kaynaklar.find(r => r.id === 'ustunluk' || r.id === 'ustunlukH') || {}).not || 'd8';
       s.ozellikler.push({ baslik: `Savaş Manevraları (${s.manevralar.length}/${s.manevraSayi} manevra seçili · KZ ${s.manevraKZ} · üstünlük zarı ${zr})`, liste: s.manevralar.length ? s.manevralar.map(id => ({ ad: MANEVRALAR[id].ad, aciklama: MANEVRALAR[id].aciklama })) : [{ ad: 'Henüz seçilmedi', aciklama: `Karakter oluşturucuda Sınıf bölümünden ${s.manevraSayi} manevra seçin.` }] });
@@ -475,7 +506,7 @@ function hesapla(ch) {
   s.secimGruplari = [];
   if (typeof SECIMLER !== 'undefined') {
     const cs = ch.secimler || {};
-    SECIMLER.filter(g => g.tur !== 'buyu').forEach(g => {
+    SECIMLER.filter(g => g.tur !== 'buyu').map(g => secGrup(g.id, s.k24)).forEach(g => {
       const n = g.sayi(s, ch); if (!n) return;
       const secili = (cs[g.id] || []).filter(k => g.secenekler[k] && !secimOnKosul(g.secenekler[k].on, s, ch)).slice(0, n);
       s.secimGruplari.push({ id: g.id, ad: g.ad, sayi: n, secili });
@@ -484,8 +515,8 @@ function hesapla(ch) {
   }
   /* ---- Vahşi Biçim (oyunda) ve Arkana Kalkanı */
   { const o = ch.oyun || {};
-    if (o.form && typeof YARATIK_BUL !== 'undefined' && YARATIK_BUL[o.form.yad]) { const y = YARATIK_BUL[o.form.yad]; s.form = { ad: o.form.ad, y, hp: o.form.hp, max: o.form.max, zs: y.zs }; s.zsAsil = s.zs; s.zs = y.zs; }
-    if (s.altVar && s.altVar('wizard', 'abjuration') && s.sinifSv('wizard') >= 2) s.kalkanMax = 2 * s.sinifSv('wizard') + s.mod.INT; }
+    if (o.form && typeof YARATIK_BUL !== 'undefined' && YARATIK_BUL[o.form.yad]) { const y = YARATIK_BUL[o.form.yad]; const fz = s.k24 && altVar('druid', 'moon') ? Math.max(y.zs, 13 + s.mod.WIS) : y.zs; s.form = { ad: o.form.ad, y, hp: o.form.hp, max: o.form.max, zs: fz }; s.zsAsil = s.zs; s.zs = fz; }
+    if (s.altVar && s.altVar('wizard', 'abjuration') && s.sinifSv('wizard') >= (s.k24 ? 3 : 2)) s.kalkanMax = 2 * s.sinifSv('wizard') + s.mod.INT; }
   { const hs = (ch.hunerSecim || {})['elemental adept']; const g = s.ozellikler.find(x => x.baslik === 'Hünerler (Feats)'); if (hs && hs.tur && g) g.liste.forEach(o => { if (/^Element Ustası/.test(o.ad)) o.aciklama += ` Seçilen tür: ${hs.tur}.`; }); }
   { const hs = ch.hunerSecim || {}; const g = s.ozellikler.find(x => x.baslik === 'Hünerler (Feats)'); if (g) g.liste.forEach(o => {
       if (/^Yetenekli/.test(o.ad) && hs.skilled) o.aciklama += ' Seçilenler: ' + (hs.skilled.beceri || []).filter(Boolean).map(b => (BECERILER[b] || {}).ad || b).join(', ') + '.';
@@ -529,7 +560,7 @@ function buyuHesapla(ch, s, sv) {
   b.atak = s.pb + b.mod;
   // yuvalar
   if (k.tur === 'full') b.yuvalar = TAM_YUVA[sv - 1].slice();
-  else if (k.tur === 'half') b.yuvalar = sv >= 2 ? TAM_YUVA[Math.ceil(sv / 2) - 1].slice() : [];
+  else if (k.tur === 'half') b.yuvalar = sv >= (s.k24 ? 1 : 2) ? TAM_YUVA[Math.ceil(sv / 2) - 1].slice() : [];
   else if (k.tur === 'third') b.yuvalar = sv >= 3 ? TAM_YUVA[Math.ceil(sv / 3) - 1].slice() : [];
   else if (k.tur === 'pact') {
     b.pakt = { adet: cizelge([1,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3,4,4,4,4], sv), seviye: Math.min(5, Math.ceil(sv / 2)) };
@@ -537,12 +568,15 @@ function buyuHesapla(ch, s, sv) {
   }
   b.maxSeviye = k.tur === 'pact' ? Math.max(b.pakt.seviye, ...(b.arkanum.length ? b.arkanum : [0])) : b.yuvalar.length;
   b.cantripSayisi = k.cantrip ? k.cantrip[sv - 1] : 0;
-  if (ch.sinif === 'druid' && ch.altsinif === 'land' && sv >= 2) b.cantripSayisi += 1;
+  if (!s.k24 && ch.sinif === 'druid' && ch.altsinif === 'land' && sv >= 2) b.cantripSayisi += 1;
+  if (s.k24 && ((ch.sinif === 'cleric' && ((ch.secimler || {}).ilahiDuzen || [])[0] === 'mucize') || (ch.sinif === 'druid' && ((ch.secimler || {}).ilkelDuzen || [])[0] === 'bilge'))) b.cantripSayisi += 1;
+  b.ekHarf = k.ekHarf && sv >= k.ekHarf[0] ? k.ekHarf[1] : '';
   b.bilinenSayisi = k.bilinen ? k.bilinen[sv - 1] : null;
   if (k.hazirlik === 'prepared' || k.hazirlik === 'spellbook') {
     b.hazirSayisi = Math.max(1, b.mod + (k.tur === 'half' ? Math.floor(sv / 2) : sv));
   }
-  if (k.hazirlik === 'spellbook') b.kitapSayisi = 6 + 2 * (sv - 1);
+  if (k.hazir) b.hazirSayisi = k.hazir[sv - 1];
+  if (k.hazirlik === 'spellbook') b.kitapSayisi = 6 + 2 * (sv - 1) + (s.altS && s.altS.bilgin ? b.maxSeviye : 0);
   // her zaman hazır (alan / yemin / arazi büyüleri)
   b.herZaman = [];
   const altS = s.altS;
@@ -550,7 +584,8 @@ function buyuHesapla(ch, s, sv) {
     const esik = ch.sinif === 'paladin' ? [3, 5, 9, 13, 17] : [1, 3, 5, 7, 9];
     altS.buyuler.forEach((ad, i) => { if (sv >= esik[Math.floor(i / 2)]) b.herZaman.push({ ad, etiket: ch.sinif === 'paladin' ? 'Yemin' : 'Alan' }); });
   }
-  if (ch.sinif === 'druid' && ch.altsinif === 'land' && ARAZI_BUYULERI[ch.arazi]) {
+  if (s.k24) herZaman24(ch, altS, sv).forEach(h => { if (BUYU_BUL[h.ad].seviye) b.herZaman.push(h); else b.cantripler.push(h); });
+  else if (ch.sinif === 'druid' && ch.altsinif === 'land' && ARAZI_BUYULERI[ch.arazi]) {
     ARAZI_BUYULERI[ch.arazi].b.forEach((ad, i) => { if (sv >= [3, 5, 7, 9][Math.floor(i / 2)]) b.herZaman.push({ ad, etiket: 'Çember' }); });
   }
   if (altS && altS.bonusCantrip) b.cantripler.push({ ad: altS.bonusCantrip, etiket: 'Alan' });
@@ -597,7 +632,7 @@ function ozellikleriTopla(ch, s, sv) {
 
   const sinifOz = s.sinif.ozellikler.filter(o => o[0] <= sv).map(([l, ad, a]) => ({ ad, seviye: l, aciklama: aciklamaCoz(a, s) }));
   const asiL = s.sinif.asi.filter(l => l <= sv);
-  if (asiL.length) sinifOz.push({ ad: 'Yetenek Puanı Artışı', seviye: asiL[0], aciklama: `Seviye ${asiL.join(', ')}: her birinde +2 puan veya bir hüner.` });
+  if (asiL.length) sinifOz.push({ ad: 'Yetenek Puanı Artışı', seviye: asiL[0], aciklama: `Seviye ${asiL.join(', ')}: her birinde +2 puan veya bir hüner.${s.k24 && asiL.includes(19) ? ' (19: Epik Nimet)' : ''}` });
   sinifOz.sort((a, b) => a.seviye - b.seviye);
   grup.push({ baslik: `Sınıf: ${s.sinif.ad}`, liste: sinifOz });
 

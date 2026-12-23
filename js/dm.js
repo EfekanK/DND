@@ -71,8 +71,8 @@ function kartHTML(k) {
   }
   const kul = o.kaynak || {}, kal = o.kalan || {};
   const kaynakH = (s.kaynaklar || []).map(r => r.sayi
-    ? `<div class="dm-yuva"><span title="${esc(r.not)}">${esc(r.ad)}</span><input type="number" class="dm-kalan" data-kalan="${k.id}" data-r="${r.id}" value="${kal[r.id] ?? r.max}" min="0" max="${r.max}"> / ${r.max}<small>${r.yenilenme === 'kisa' ? '☕' : '🌙'}</small></div>`
-    : `<div class="dm-yuva"><span title="${esc(r.not)}">${esc(r.ad)}</span>${Array.from({ length: r.max }, (_, i) => `<span class="dm-daire${i < (kul[r.id] || 0) ? ' dolu' : ''}" data-eylem="yuva" data-id="${k.id}" data-anahtar="kaynak.${r.id}" data-i="${i}"></span>`).join('')}<small>${r.yenilenme === 'kisa' ? '☕' : '🌙'}${r.not ? ' ' + esc(r.not) : ''}</small></div>`).join('');
+    ? `<div class="dm-yuva"><span title="${esc(r.not)}">${esc(r.ad)}</span><input type="number" class="dm-kalan" data-kalan="${k.id}" data-r="${r.id}" value="${kal[r.id] ?? r.max}" min="0" max="${r.max}"> / ${r.max}<small>${r.yenilenme === 'kisa' ? '☕' : r.kisa1 ? '☕1 🌙' : '🌙'}</small></div>`
+    : `<div class="dm-yuva"><span title="${esc(r.not)}">${esc(r.ad)}</span>${Array.from({ length: r.max }, (_, i) => `<span class="dm-daire${i < (kul[r.id] || 0) ? ' dolu' : ''}" data-eylem="yuva" data-id="${k.id}" data-anahtar="kaynak.${r.id}" data-i="${i}"></span>`).join('')}<small>${r.yenilenme === 'kisa' ? '☕' : r.kisa1 ? '☕1 🌙' : '🌙'}${r.not ? ' ' + esc(r.not) : ''}</small></div>`).join('');
   const xp = parseInt(ch.xp) || 0;
   const kurtarma = YETENEKLER.map(y => `<button class="dm-zar" data-eylem="zarKurtarma" data-id="${k.id}" data-y="${y}" title="${YETENEK_AD[y]} kurtarması">${YETENEK_KISA[y]} <b>${isaret(s.kurtarma[y])}</b>${s.kurtarmaP.has(y) ? '•' : ''}</button>`).join('');
   const yetenek = YETENEKLER.map(y => `<button class="dm-zar" data-eylem="zarYetenek" data-id="${k.id}" data-y="${y}" title="${YETENEK_AD[y]} kontrolü">${YETENEK_KISA[y]} ${s.puan[y]} <b>${isaret(s.mod[y])}</b></button>`).join('');

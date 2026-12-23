@@ -41,6 +41,10 @@ function yukle() {
   return Object.assign(yeniKarakter(), g.ch);
 }
 /* ---------- karakter kütüphanesi penceresi */
+/* üst çubukta seçili sürüm yeni karaktere de uygulanır */
+function surumlu(k) { if (K24(ch) && !K24(k)) { kuralDegistir(k, '2024'); const ap = ARKAPLANLAR[k.arkaplan]; if (k.ad && ap.yetenekler) k.apBonus = { tur: '21', iki: ap.yetenekler.includes('INT') ? 'INT' : ap.yetenekler[0], bir: ap.yetenekler.find(y => y !== (ap.yetenekler.includes('INT') ? 'INT' : ap.yetenekler[0])) }; } return k; }
+function kuralCiz() { document.querySelectorAll('[data-kural-sec]').forEach(b => { const v = b.dataset.kuralSec === (ch.kural || '2014'); b.classList.toggle('aktif', v); b.setAttribute('aria-pressed', v); }); }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-kural-sec]'); if (!b || b.dataset.kuralSec === (ch.kural || '2014')) return; kuralDegistir(ch, b.dataset.kuralSec); ciz(true); });
 function yeniKayit(yeniCh) { kayitKapali = false; aktifId = null; ch = yeniCh; ciz(true); }
 function kutuphaneHTML() {
   const k = kutuphaneOku();
@@ -68,8 +72,8 @@ function kutuphaneEylem(eylem, id) {
     k.liste = k.liste.filter(x => x.id !== id); kutuphaneYaz(k);
     if (id === aktifId) { const s0 = k.liste[0]; aktifId = s0 ? s0.id : null; ch = s0 ? Object.assign(yeniKarakter(), s0.ch) : yeniKarakter(); ciz(true); }
   }
-  if (eylem === 'yeni') { document.getElementById('modal').hidden = true; yeniKayit(yeniKarakter()); return; }
-  if (eylem === 'ornek') { document.getElementById('modal').hidden = true; yeniKayit(ornekKarakter()); return; }
+  if (eylem === 'yeni') { document.getElementById('modal').hidden = true; yeniKayit(surumlu(yeniKarakter())); return; }
+  if (eylem === 'ornek') { document.getElementById('modal').hidden = true; yeniKayit(surumlu(ornekKarakter())); return; }
   if (eylem === 'ice') { document.getElementById('modal').hidden = true; document.getElementById('dosya').click(); return; }
   if (eylem === 'yedekAl') { kaydet(); tamYedekAl(); return; }
   if (eylem === 'yedekYukle') { tamYedekDosyaSec(); return; }
@@ -105,7 +109,6 @@ function formOlustur(s) {
     ${alan('Karakter adı', metin('ad', 'ör. Aelar Galanodel'))}
     ${alan('Oyuncu adı', metin('oyuncu'))}
     ${alan(s.ekSiniflar.length ? `Ana sınıf seviyesi (toplam ${s.toplamSeviye})` : 'Seviye', sec('seviye', Array.from({ length: 20 }, (_, i) => [i + 1, `${i + 1}. seviye`])))}
-    ${alan('Kural sürümü', sec('kural', [['2014', '5e (2014)'], ['2024', '5.5 (2024) — temel']]), K24(ch) ? 'Tür, geçmiş, köken hüneri ve silah ustalığı 2024; sınıflar, büyüler ve diğer hünerler şimdilik 2014 kurallarıyla.' : 'Değiştirince tür ve geçmiş karşılığına çevrilir, ilgili seçimler sıfırlanır.')}
     ${alan('Hizalanım', sec('hizalanim', HIZALANIMLAR.map(x => [x, x])))}
     ${alan('Tecrübe puanı (TP)', metin('xp'))}
   </div></section>`);
@@ -143,13 +146,13 @@ function formOlustur(s) {
   sinifEk += alan(`${sinif.altSinifAd} <em>(${sinif.altSinifSeviye}. seviyede)</em>`, sec('altsinif', altSiniflar, '— seç —'),
     s.seviye < sinif.altSinifSeviye ? `${sinif.altSinifSeviye}. seviyeye kadar etkin olmaz.` : '');
   if (s.stilListe) sinifEk += alan('Savaş stili', sec('stil', s.stilListe.map(k => [k, SAVAS_STILLERI[k].ad]), '— seç —'));
-  if (s.stil2 !== undefined && s.altVar('fighter', 'champion') && s.sinifSv('fighter') >= 10) sinifEk += alan('Ek savaş stili', sec('stil2', Object.entries(SAVAS_STILLERI).filter(([k]) => k !== ch.stil).map(([k, v]) => [k, v.ad]), '— seç —'));
+  if (s.stil2 !== undefined && s.altVar('fighter', 'champion') && s.sinifSv('fighter') >= (s.k24 ? 7 : 10)) sinifEk += alan('Ek savaş stili', sec('stil2', (s.k24 ? S24_STIL.map(k => [k, SAVAS_STILLERI[k]]) : Object.entries(SAVAS_STILLERI).filter(([, v]) => !v.kural)).filter(([k]) => k !== ch.stil).map(([k, v]) => [k, v.ad]), '— seç —'));
   if (s.manevraSayi && typeof MANEVRALAR !== 'undefined') {
     const sec2 = ch.manevralar || []; const dolu = sec2.filter(id => MANEVRALAR[id]).length >= s.manevraSayi;
-    sinifEk += `<div class="alan manevra-sec"><span class="etiket">Savaş manevraları <em>(${sec2.filter(id => MANEVRALAR[id]).length}/${s.manevraSayi} seçildi · KZ ${s.manevraKZ})</em></span><div class="manevra-liste">${Object.entries(MANEVRALAR).map(([id, M]) => { const v = sec2.includes(id); return `<label class="kutu${!v && dolu ? ' soluk' : ''}" title="${esc(M.aciklama)}"><input type="checkbox" data-manevra="${id}"${v ? ' checked' : ''}${!v && dolu ? ' disabled' : ''}> <span class="ka-link" data-manevra-bilgi="${id}" title="Açıklamayı göster">${esc(M.ad)}</span></label>`; }).join('')}</div><small class="ipucu">Savaş Ustası 3. seviyede 3, 7./10./15. seviyede 2'şer manevra daha öğrenir (Martial Adept hüneri +2). Seçtikleriniz zar panelinde düğme olarak çıkar.</small></div>`;
+    sinifEk += `<div class="alan manevra-sec"><span class="etiket">Savaş manevraları <em>(${sec2.filter(id => MANEVRALAR[id]).length}/${s.manevraSayi} seçildi · KZ ${s.manevraKZ})</em></span><div class="manevra-liste">${manevraListe(ch).map(([id, M]) => { const v = sec2.includes(id); return `<label class="kutu${!v && dolu ? ' soluk' : ''}" title="${esc(M.aciklama)}"><input type="checkbox" data-manevra="${id}"${v ? ' checked' : ''}${!v && dolu ? ' disabled' : ''}> <span class="ka-link" data-manevra-bilgi="${id}" title="Açıklamayı göster">${esc(M.ad)}</span></label>`; }).join('')}</div><small class="ipucu">Savaş Ustası 3. seviyede 3, 7./10./15. seviyede 2'şer manevra daha öğrenir (Martial Adept hüneri +2). Seçtikleriniz zar panelinde düğme olarak çıkar.</small></div>`;
   }
   (s.secimGruplari || []).forEach(G => {
-    const g = SECIMLER.find(x => x.id === G.id); const sec2 = ((ch.secimler || {})[G.id] || []); const dolu = G.secili.length >= G.sayi && G.sayi > 1;
+    const g = secGrup(G.id, s.k24); const sec2 = ((ch.secimler || {})[G.id] || []); const dolu = G.secili.length >= G.sayi && G.sayi > 1;
     sinifEk += `<div class="alan manevra-sec secim-grup"><span class="etiket">${esc(G.ad)} <em>(${G.secili.length}/${G.sayi} seçildi${G.sayi === 1 ? ' · tek seçim' : ''})</em></span><div class="manevra-liste">${Object.entries(g.secenekler).map(([k, O]) => {
       const v = G.secili.includes(k); const neden = secimOnKosul(O.on, s, ch); const kapali = !v && (dolu || !!neden);
       return `<label class="kutu${kapali ? ' soluk' : ''}" title="${esc(neden ? neden + ' — ' : '')}${esc(O.aciklama)}"><input type="${G.sayi === 1 ? 'radio' : 'checkbox'}" name="secim-${G.id}" data-secim="${G.id}:${k}"${v ? ' checked' : ''}${kapali ? ' disabled' : ''}> <span class="ka-link" data-bilgi="${esc(O.ad)}" data-bilgi-alt="${esc(G.ad + (neden ? ' · ' + neden : ''))}" data-bilgi-metin="${esc(O.aciklama)}" title="Açıklamayı göster">${esc(O.ad)}</span>${neden && !v ? ` <small>(${esc(neden)})</small>` : ''}</label>`;
@@ -157,7 +160,7 @@ function formOlustur(s) {
     if (sec2.length > G.secili.length) sinifEk += `<small class="ipucu">⚠ ${esc(G.ad)}: bazı seçimler artık geçerli değil (seviye/ön koşul) ve sayılmıyor.</small>`;
   });
   Object.entries(s.buyuSecim || {}).forEach(([gid, B]) => {
-    const g = SECIMLER.find(x => x.id === gid); const aday = g.aday(B.blok, ch);
+    const g = secGrup(gid, s.k24); const aday = g.aday(B.blok, ch);
     const gruplu = {}; aday.forEach(a => { const l = (BUYU_BUL[a] || {}).seviye || 0; (gruplu[l] = gruplu[l] || []).push(a); });
     const ops = mevcut => `<option value="">— seç —</option>${Object.keys(gruplu).sort((x, y) => x - y).map(l => `<optgroup label="${+l ? l + '. seviye' : 'Cantrip'}">${gruplu[l].sort((x, y) => x.localeCompare(y)).map(a => `<option value="${esc(a)}"${a === mevcut ? ' selected' : ''}>${esc(a)}</option>`).join('')}</optgroup>`).join('')}`;
     const kayit = (ch.secimler || {})[gid] || B.L;
@@ -165,15 +168,15 @@ function formOlustur(s) {
     for (let i = 0; i < B.n; i++) { const v = B.L.includes(kayit[i]) ? kayit[i] : (B.L[i] && !kayit.length ? B.L[i] : ''); x += `<span class="secim-buyu"><select data-secim-buyu="${gid}:${i}">${ops(v)}</select>${v ? ` <button type="button" class="buyu-ad" data-detay="${esc(v)}" title="Açıklamayı göster">ⓘ</button>` : ''}</span>`; }
     sinifEk += `<div class="alan manevra-sec secim-grup"><span class="etiket">${esc(g.ad)} <em>(${B.L.length}/${B.n} seçildi)</em></span><div class="coklu">${x}</div><small class="ipucu">${esc(g.ipucu || '')}</small></div>`;
   });
-  { const gr = (s.ozellikler || []).filter(g => /^(Sınıf:|Çok sınıf:)/.test(g.baslik) || (s.sinif && g.baslik.startsWith(s.sinif.altSinifAd + ':')) || Object.values(SINIFLAR).some(k => k.altSinifAd && g.baslik.startsWith(k.altSinifAd + ':')));
+  { const gr = (s.ozellikler || []).filter(g => /^(Sınıf:|Çok sınıf:)/.test(g.baslik) || (s.sinif && g.baslik.startsWith(s.sinif.altSinifAd + ':')) || Object.values(sinifTablo(ch)).some(k => k.altSinifAd && g.baslik.startsWith(k.altSinifAd + ':')));
     if (gr.length) sinifEk += `<div class="alan sinif-oz"><span class="etiket">Sınıf özellikleri <em>(adına tıklayın: açıklama)</em></span>${gr.map(g => `<div class="sinif-oz-grup"><b>${esc(g.baslik)}</b> ${g.liste.map(o => `<span class="ka-link oz-cip" data-bilgi="${esc(o.ad)}" data-bilgi-alt="${esc(g.baslik + (o.seviye ? ' · ' + o.seviye + '. seviye' : ''))}" data-bilgi-metin="${esc(o.aciklama || '')}">${o.seviye ? `<small>${o.seviye}</small> ` : ''}${esc(o.ad)}</span>`).join('')}</div>`).join('')}</div>`; }
   if (s.altS && s.altS.ejderAtasi) sinifEk += alan('Ejder atası', sec('ejderAtasi', Object.entries(EJDER_SOYLARI).map(([k, v]) => [k, `${v.ad} — ${v.hasar}`]), '— seç —'));
-  if (s.altS && s.altS.araziSecimi) sinifEk += alan('Çember arazisi', sec('arazi', Object.entries(ARAZI_BUYULERI).map(([k, v]) => [k, v.ad]), '— seç —'));
+  if (s.altS && s.altS.araziSecimi) sinifEk += alan('Çember arazisi', sec('arazi', Object.entries(araziTablo(ch)).map(([k, v]) => [k, v.ad]), '— seç —'));
   if (s.altS && s.altS.druidCantrip) sinifEk += alan('Druid cantrip\'i', sec('druidCantrip', BUYULER.filter(b => b.seviye === 0 && b.siniflar.includes('D')).map(b => [b.ad, b.ad]), '— seç —'));
   sinifEk += alan('Can puanı yöntemi', sec('hpYontem', [['ortalama', 'Sabit (ortalama) artış'], ['manuel', 'Elle gir (zarla atılmış)']]));
   if (ch.hpYontem === 'manuel') sinifEk += alan('Maksimum CP', sayi('hpManuel', 1, 999), `Ortalama ile: ${s.hpOrtalama}`);
   h.push(`<section class="kart"><h2><span>3</span> Sınıf</h2><div class="izgara">
-    ${alan(s.ekSiniflar.length ? 'Ana sınıf (ilk sınıf)' : 'Sınıf', sec('sinif', Object.entries(SINIFLAR).map(([k, v]) => [k, `${v.ad} (${v.en})`])))}
+    ${alan(s.ekSiniflar.length ? 'Ana sınıf (ilk sınıf)' : 'Sınıf', sec('sinif', Object.entries(sinifTablo(ch)).map(([k, v]) => [k, `${v.ad} (${v.en})`])))}
     ${sinifEk}
   </div><p class="bilgi">Can zarı: <b>${s.canZari}</b> · Kurtarma zarları: <b>${sinif.kurtarma.map(y => YETENEK_AD[y]).join(', ')}</b> · Maks. CP: <b>${s.hp}</b>${s.ekSiniflar.length ? ` · Toplam seviye: <b>${s.toplamSeviye}</b>` : ''}</p>
   ${cokSinifBolumu(s)}</section>`);
@@ -239,8 +242,8 @@ function formOlustur(s) {
     }
     becEk += alan(`Uzmanlık (Expertise) — ${s.uzmanlikSayisi} adet`, `<div class="coklu">${x}</div>`, 'Yalnızca yeterli olduğunuz beceriler listelenir.');
   }
-  h.push(`<section class="kart"><h2><span>5</span> Arka Plan ve Beceriler</h2><div class="izgara">
-    ${alan('Arka plan', sec('arkaplan', Object.entries(ARKAPLANLAR).filter(([, v]) => (v.kural || '2014') === (ch.kural || '2014')).map(([k, v]) => [k, v.ozel ? v.ad : `${v.ad} (${v.en})`])))}
+  h.push(`<section class="kart"><h2><span>5</span> ${s.k24 ? 'Geçmiş' : 'Arka Plan'} ve Beceriler</h2><div class="izgara">
+    ${alan(s.k24 ? 'Geçmiş' : 'Arka plan', sec('arkaplan', Object.entries(ARKAPLANLAR).filter(([, v]) => (v.kural || '2014') === (ch.kural || '2014')).map(([k, v]) => [k, v.ozel ? v.ad : `${v.ad} (${v.en})`])))}
     ${apEk}
   </div>
   <p class="bilgi">Sabit beceriler: <b>${sabit.map(beceriAd).join(', ') || '—'}</b>${ap.araclar.length ? ` · Araçlar: <b>${ap.araclar.join(', ')}</b>` : ''}</p>
@@ -304,19 +307,19 @@ function formOlustur(s) {
 function cokSinifBolumu(s) {
   const L = ch.ekSiniflar || [];
   const satirlar = L.map((e, i) => {
-    const si = SINIFLAR[e.sinif];
+    const si = sinifTablo(ch)[e.sinif];
     const svE = parseInt(e.seviye) || 1;
     const altOps = si ? Object.entries(si.altsiniflar).map(([k, v]) => [k, `${v.ad} (${v.en})`]) : [];
     const tamam = si && mcOnKosulTamam(e.sinif, s.puan);
     return `<div class="mc-satir">
-      ${alan('Sınıf', `<select data-k="ekSiniflar.${i}.sinif">${secenekler(Object.entries(SINIFLAR).filter(([k]) => k !== ch.sinif).map(([k, v]) => [k, `${v.ad} (${v.en})`]), e.sinif, '— seç —')}</select>`, si ? `Ön koşul: ${mcOnKosulMetin(e.sinif)} ${tamam ? '✔' : '⚠'}` : '')}
+      ${alan('Sınıf', `<select data-k="ekSiniflar.${i}.sinif">${secenekler(Object.entries(sinifTablo(ch)).filter(([k]) => k !== ch.sinif).map(([k, v]) => [k, `${v.ad} (${v.en})`]), e.sinif, '— seç —')}</select>`, si ? `Ön koşul: ${mcOnKosulMetin(e.sinif)} ${tamam ? '✔' : '⚠'}` : '')}
       ${alan('Seviye', `<select data-k="ekSiniflar.${i}.seviye">${secenekler(Array.from({ length: 19 }, (_, j) => [j + 1, j + 1]), svE)}</select>`)}
       ${si ? alan(`${si.altSinifAd} <em>(${si.altSinifSeviye}. sv)</em>`, `<select data-k="ekSiniflar.${i}.altsinif">${secenekler(altOps, e.altsinif || '', '— seç —')}</select>`) : ''}
       <button type="button" class="dugme kucuk tehlike" data-eylem="mcSil" data-i="${i}" title="Bu sınıfı kaldır">✕</button>
     </div>`;
   }).join('');
   const mcBec = s.mcBeceriSayisi ? beceriSecimleri('beceri.mc', s.mcBeceriSayisi, s.mcBeceriListe, [...s.sabitBeceriler, ...['sinif', 'irk', 'yedek', 'ekAlt', 'bilgi'].flatMap(k => (ch.beceri[k] || []).filter(Boolean))], `Çok sınıf becerisi (${s.mcBeceriSayisi})`) : '';
-  const kazanc = (s.ekSiniflar || []).map(e => { const m = MC_YETERLILIK[e.id] || {}; const p = [...(m.zirh || []).map(z => ZIRH_TUR_AD[z] || z), ...(m.silah || []).map(w => w === 'simple' ? 'basit silahlar' : w === 'martial' ? 'savaş silahları' : w)]; if (m.beceri) p.push(m.beceri + ' beceri'); if (m.arac) p.push(m.arac); return `${e.sinif.ad}: ${p.join(', ') || 'yeterlilik yok'}`; }).join(' · ');
+  const kazanc = (s.ekSiniflar || []).map(e => { const m = mcYeterlilik(ch, e.id); const p = [...(m.zirh || []).map(z => ZIRH_TUR_AD[z] || z), ...(m.silah || []).map(w => w === 'simple' ? 'basit silahlar' : w === 'martial' ? 'savaş silahları' : w)]; if (m.beceri) p.push(m.beceri + ' beceri'); if (m.arac) p.push(m.arac); return `${e.sinif.ad}: ${p.join(', ') || 'yeterlilik yok'}`; }).join(' · ');
   return `<details class="mc"${L.length ? ' open' : ''}><summary>Çok sınıf (multiclass)${L.length ? ` — ${s.siniflar.map(c => `${c.sinif.ad} ${c.sv}`).join(' / ')}` : ''}</summary>
     <p class="bilgi">Başka bir sınıftan seviye almak için sınıf ekleyin. Ana sınıfın ve eklenen sınıfın ön koşul yeteneği en az 13 olmalı. Uzmanlık bonusu, CP, büyü yuvaları ve Yetenek Puanı Artışları toplam seviyeye göre hesaplanır; kurtarma zarı yeterlilikleri yalnızca ana sınıftan gelir.</p>
     ${satirlar}
@@ -449,7 +452,7 @@ function buyuBolumu(s, bEk) {
     }
     return `<div class="buyu"><label><input type="checkbox" data-buyu="${esc(bb.ad)}"${kok} data-bk="s"${d.s ? ' checked' : ''}></label> ${etiket}</div>`;
   };
-  const uygun = bb => bb.siniflar.includes(harf) || genis.has(bb.ad) || ch.digerListeler || (secim[bb.ad] && secim[bb.ad].s);
+  const uygun = bb => bb.siniflar.includes(harf) || (b.ekHarf && bb.seviye > 0 && [...b.ekHarf].some(x => bb.siniflar.includes(x))) || genis.has(bb.ad) || ch.digerListeler || (secim[bb.ad] && secim[bb.ad].s);
   let liste = '';
   for (let l = 0; l <= b.maxSeviye; l++) {
     const bs = BUYULER.filter(x => x.seviye === l && uygun(x));
@@ -461,7 +464,7 @@ function buyuBolumu(s, bEk) {
   const say = b.secimSay;
   const sayac = [];
   if (b.cantripSayisi) sayac.push(`Cantrip: <b class="${say.cantrip > b.cantripSayisi ? 'hata' : ''}">${say.cantrip} / ${b.cantripSayisi}</b>`);
-  if (b.bilinenSayisi !== null && b.bilinenSayisi !== undefined) sayac.push(`Bilinen büyü: <b class="${say.bilinen > b.bilinenSayisi ? 'hata' : ''}">${say.bilinen} / ${b.bilinenSayisi}</b>`);
+  if (b.bilinenSayisi !== null && b.bilinenSayisi !== undefined) sayac.push(`${s.k24 ? 'Hazırlanan büyü' : 'Bilinen büyü'}: <b class="${say.bilinen > b.bilinenSayisi ? 'hata' : ''}">${say.bilinen} / ${b.bilinenSayisi}</b>`);
   if (b.kitapSayisi) sayac.push(`Büyü kitabı: <b>${say.bilinen} / ${b.kitapSayisi}</b>`);
   if (b.hazirSayisi) sayac.push(`Hazırlanan: <b class="${say.hazir > b.hazirSayisi ? 'hata' : ''}">${say.hazir} / ${b.hazirSayisi}</b>`);
   const yuva = b.pakt ? `Pakt yuvası: ${b.pakt.adet} × ${b.pakt.seviye}. seviye` : b.yuvalar.length ? 'Yuvalar: ' + b.yuvalar.map((n, i) => `${i + 1}.sv ×${n}`).join(', ') : bEk ? `En yüksek büyü seviyesi: ${b.maxSeviye}` : 'Henüz büyü yuvası yok';
@@ -525,7 +528,7 @@ function saYeniKarakter() {
     e.seviye = (parseInt(e.seviye) || 1) + 1; sinifId = e.sinif; yeniSv = e.seviye; mevcutAlt = (ch.ekSiniflar[+sa.hedef] || {}).altsinif || '';
     if (sa.alt) e.altsinif = sa.alt;
   }
-  const sinif = SINIFLAR[sinifId];
+  const sinif = sinifTablo(ch)[sinifId];
   if (sinif.asi.includes(yeniSv)) {
     if (sa.asiTur === 'asi2' && sa.y1) k.asi[sa.y1] = (parseInt(k.asi[sa.y1]) || 0) + 2;
     if (sa.asiTur === 'asi11') { if (sa.y1) k.asi[sa.y1] = (parseInt(k.asi[sa.y1]) || 0) + 1; if (sa.y2) k.asi[sa.y2] = (parseInt(k.asi[sa.y2]) || 0) + 1; }
@@ -542,7 +545,7 @@ function saBlok(s, hedef) {
 function seviyeAtlaCiz() {
   const s = hesapla(ch);
   const kYeni = saYeniKarakter(), sY = hesapla(kYeni);
-  const sinif = SINIFLAR[sa.sinifId], yeniSv = sa.yeniSv, yeni = s.toplamSeviye + 1;
+  const sinif = sinifTablo(ch)[sa.sinifId], yeniSv = sa.yeniSv, yeni = s.toplamSeviye + 1;
   const sinifY = sY.siniflar.find(c => c.id === sa.sinifId) || { altS: null };
   const conDelta = sY.mod.CON - s.mod.CON;
   const seviyeBasi = (s.alt.hpSeviyeBasi || 0) + ((sinifY.altS && sinifY.altS.hpSeviyeBasi) || 0) + (sY.huner('tough') ? 2 : 0);
@@ -560,7 +563,7 @@ function seviyeAtlaCiz() {
   if (b1 && !b1.sadeceIrk) {
     const fark = (a, b) => (b || 0) - (a || 0);
     if (fark(b0 && b0.cantripSayisi, b1.cantripSayisi) > 0) buyuSatir.push(`+${fark(b0 && b0.cantripSayisi, b1.cantripSayisi)} cantrip seç`);
-    if (b1.bilinenSayisi && fark(b0 && b0.bilinenSayisi, b1.bilinenSayisi) > 0) buyuSatir.push(`+${fark(b0 && b0.bilinenSayisi, b1.bilinenSayisi)} yeni bilinen büyü seç (istersen bir eski büyüyü değiştirebilirsin)`);
+    if (b1.bilinenSayisi && fark(b0 && b0.bilinenSayisi, b1.bilinenSayisi) > 0) buyuSatir.push(`+${fark(b0 && b0.bilinenSayisi, b1.bilinenSayisi)} yeni ${sY.k24 ? 'hazır' : 'bilinen'} büyü seç (istersen bir eski büyüyü değiştirebilirsin)`);
     if (b1.kitapSayisi) buyuSatir.push('Büyü kitabına 2 yeni büyü ekle');
     if (b1.hazirSayisi && fark(b0 && b0.hazirSayisi, b1.hazirSayisi) > 0) buyuSatir.push(`Hazırlanabilen büyü: ${b1.hazirSayisi}`);
     if (b1.maxSeviye > ((b0 && b0.maxSeviye) || 0)) buyuSatir.push(`${sinif.ad} olarak artık ${b1.maxSeviye}. seviye büyü öğrenebilirsin`);
@@ -573,10 +576,10 @@ function seviyeAtlaCiz() {
   const asiUyari = asiVar && (sa.asiTur === 'asi2' ? (sa.y1 && s.puan[sa.y1] + 2 > 20) : sa.asiTur === 'asi11' ? ((sa.y1 && s.puan[sa.y1] + 1 > 20) || (sa.y2 && s.puan[sa.y2] + 1 > 20) || (sa.y1 && sa.y1 === sa.y2)) : false);
   // sınıf seçimi
   const hedefOps = [['ana', `${s.sinif.ad} ${s.seviye} → ${s.seviye + 1}`],
-    ...(ch.ekSiniflar || []).map((e, i) => SINIFLAR[e.sinif] ? [String(i), `${SINIFLAR[e.sinif].ad} ${parseInt(e.seviye) || 1} → ${(parseInt(e.seviye) || 1) + 1}`] : null).filter(Boolean),
-    ...((ch.ekSiniflar || []).length < 3 ? Object.entries(SINIFLAR).filter(([k]) => k !== ch.sinif && !(ch.ekSiniflar || []).some(e => e.sinif === k)).map(([k, v]) => [`yeni:${k}`, `Yeni sınıf: ${v.ad} 1${mcOnKosulTamam(k, s.puan) && mcOnKosulTamam(ch.sinif, s.puan) ? '' : ' ⚠ ön koşul'}`]) : [])];
+    ...(ch.ekSiniflar || []).map((e, i) => sinifTablo(ch)[e.sinif] ? [String(i), `${sinifTablo(ch)[e.sinif].ad} ${parseInt(e.seviye) || 1} → ${(parseInt(e.seviye) || 1) + 1}`] : null).filter(Boolean),
+    ...((ch.ekSiniflar || []).length < 3 ? Object.entries(sinifTablo(ch)).filter(([k]) => k !== ch.sinif && !(ch.ekSiniflar || []).some(e => e.sinif === k)).map(([k, v]) => [`yeni:${k}`, `Yeni sınıf: ${v.ad} 1${mcOnKosulTamam(k, s.puan) && mcOnKosulTamam(ch.sinif, s.puan) ? '' : ' ⚠ ön koşul'}`]) : [])];
   const onKosul = String(sa.hedef).startsWith('yeni:') && !(mcOnKosulTamam(sa.sinifId, s.puan) && mcOnKosulTamam(ch.sinif, s.puan));
-  const mcY = String(sa.hedef).startsWith('yeni:') ? MC_YETERLILIK[sa.sinifId] || {} : null;
+  const mcY = String(sa.hedef).startsWith('yeni:') ? mcYeterlilik(ch, sa.sinifId) : null;
   document.getElementById('modal-icerik').innerHTML = `<div class="sa">
     <h3>⬆ Seviye atla: toplam ${s.toplamSeviye} → <b>${yeni}</b></h3>
     <p class="modal-alt">TP: ${xp} / ${gerek}${xp < gerek ? ' — henüz yetmiyor; DM kilometre taşıyla (milestone) seviye veriyorsa yine de devam edebilirsin.' : ' ✓'}</p>
@@ -644,6 +647,7 @@ function ciz(formuDaYenile = true) {
     form.querySelectorAll('details').forEach(d => { if (acik.has(d.querySelector('summary').textContent)) d.open = true; });
     window.scrollTo(0, kaydirma);
   }
+  kuralCiz();
   document.getElementById('ozet').innerHTML = ozetOlustur(s);
   document.getElementById('sayfa').innerHTML = sayfaOlustur(ch, s);
   document.title = (ch.ad ? ch.ad + ' — ' : '') + 'D&D 5e Karakter Oluşturucu';
@@ -671,7 +675,6 @@ function olaylariBagla() {
       if (t.type === 'number') v = t.value === '' ? 0 : Number(t.value);
       if (['seviye'].includes(t.dataset.k) || /^puanlar\./.test(t.dataset.k)) v = Number(v);
       const k = t.dataset.k;
-      if (k === 'kural') { if (v !== (ch.kural || '2014')) kuralDegistir(ch, v); ciz(true); return; }
       yolAyarla(ch, k, v);
       if (k === 'arkaplan') { ch.apBonus = { tur: '21', iki: '', bir: '' }; apFeatAyarla(ch); }
       if (k === 'sinif') sinifDegisti();
@@ -723,7 +726,7 @@ function olaylariBagla() {
   form.addEventListener('click', e => {
     const eylem = e.target.dataset && e.target.dataset.eylem;
     if (eylem === 'zar') { zarAt(); ciz(true); }
-    if (eylem === 'mcEkle') { ch.ekSiniflar = ch.ekSiniflar || []; const bos = Object.keys(SINIFLAR).find(k => k !== ch.sinif && !ch.ekSiniflar.some(e => e.sinif === k)); ch.ekSiniflar.push({ sinif: bos, seviye: 1, altsinif: '', buyuler: {} }); ciz(true); }
+    if (eylem === 'mcEkle') { ch.ekSiniflar = ch.ekSiniflar || []; const bos = Object.keys(sinifTablo(ch)).find(k => k !== ch.sinif && !ch.ekSiniflar.some(e => e.sinif === k)); ch.ekSiniflar.push({ sinif: bos, seviye: 1, altsinif: '', buyuler: {} }); ciz(true); }
     if (eylem === 'mcSil') { if (confirm('Bu sınıf ve seçtiğiniz büyüleri kaldırılsın mı?')) { ch.ekSiniflar.splice(+e.target.dataset.i, 1); ciz(true); } }
     if (eylem === 'hunerEkle') {
       const k = document.getElementById('huner-sec').value, y = document.getElementById('huner-yet').value;
@@ -760,8 +763,8 @@ function olaylariBagla() {
     if (eylem === 'onizle') { document.body.classList.add('onizleme'); window.scrollTo(0, 0); }
     if (eylem === 'pdf') pdfAl();
     if (eylem === 'kutuphane') kutuphaneAc();
-    if (eylem === 'ornek') { if (confirm('Örnek karakter (Seviye 3 Yüksek Elf Büyücü) yeni bir karakter olarak eklensin mi? Mevcut karakteriniz "Karakterlerim" listesinde kalır.')) yeniKayit(ornekKarakter()); }
-    if (eylem === 'yeni') { if (confirm('Yeni boş karakter oluşturulsun mu? Mevcut karakteriniz "Karakterlerim" listesinde kalır.')) yeniKayit(yeniKarakter()); }
+    if (eylem === 'ornek') { if (confirm('Örnek karakter (Seviye 3 Yüksek Elf Büyücü) yeni bir karakter olarak eklensin mi? Mevcut karakteriniz "Karakterlerim" listesinde kalır.')) yeniKayit(surumlu(ornekKarakter())); }
+    if (eylem === 'yeni') { if (confirm('Yeni boş karakter oluşturulsun mu? Mevcut karakteriniz "Karakterlerim" listesinde kalır.')) yeniKayit(surumlu(yeniKarakter())); }
     if (eylem === 'disa') disaAktar();
     if (eylem === 'ice') document.getElementById('dosya').click();
   });
@@ -796,7 +799,7 @@ function olaylariBagla() {
     if (e.target.closest('[data-eylem="seviyeAtla"]')) { seviyeAtlaAc(); return; }
     const se = e.target.closest('[data-sa-eylem]');
     if (!se || !sa) return;
-    if (se.dataset.saEylem === 'zar') { sa.zar = String(1 + Math.floor(Math.random() * SINIFLAR[ch.sinif].zar)); sa.hp = 'zar'; seviyeAtlaCiz(); }
+    if (se.dataset.saEylem === 'zar') { sa.zar = String(1 + Math.floor(Math.random() * sinifTablo(ch)[ch.sinif].zar)); sa.hp = 'zar'; seviyeAtlaCiz(); }
     if (se.dataset.saEylem === 'uygula') seviyeAtlaUygula();
   });
   document.getElementById('modal').addEventListener('change', e => {
@@ -909,7 +912,7 @@ function kisaDinlenme() {
   o.pakt = 0; // cadı pakt yuvaları kısa dinlenmede yenilenir
   const s = hesapla(ch);
   kaynakYenile(ch, s, 'kisa');
-  const yenilenen = s.kaynaklar.filter(r => r.yenilenme === 'kisa').map(r => r.ad);
+  const yenilenen = s.kaynaklar.filter(r => r.yenilenme === 'kisa' || r.kisa1).map(r => r.ad + (r.kisa1 ? ' (1 hak)' : ''));
   alert('Kısa dinlenme: ' + [s.buyu && s.buyu.pakt ? 'Pakt yuvaları' : '', ...yenilenen].filter(Boolean).join(', ') + (yenilenen.length || (s.buyu && s.buyu.pakt) ? ' yenilendi.' : 'yenilenen kaynak yok.') + ' Can zarı harcamak için "Kalan" sayısını azaltıp attığınız kadar "+ İyileş" ile CP ekleyin.');
 }
 

@@ -8,18 +8,18 @@ function tpSeviyesi(xp) { let l = 1; TP_ESIK.forEach((e, i) => { if ((parseInt(x
 /* Her kaynak: { id, ad, max, yenilenme: 'kisa' | 'uzun', not, sayi (true = büyük havuz, sayı kutusu ile) } */
 function kaynaklarHesapla(ch, s) {
   const k = [], M = s.mod;
-  const ekle = (id, ad, max, yenilenme, not = '', sayi = false) => {
+  const ekle = (id, ad, max, yenilenme, not = '', sayi = false, ek = null) => {
     if (!(max > 0)) return;
     const onceki = k.find(r => r.id === id);
     if (onceki) { // aynı kaynak iki sınıftan (ör. İlahi Kanal): kullanım sayısı birleşmez, ikinci ayrı gösterilir
       if (onceki.max >= max) return;
       k.splice(k.indexOf(onceki), 1);
     }
-    k.push({ id, ad, max, yenilenme, not, sayi: sayi || max > 10 });
+    k.push(Object.assign({ id, ad, max, yenilenme, not, sayi: sayi || max > 10 }, ek || {}));
   };
   const kademe = (dizi, l) => dizi.filter(x => l >= x[0]).reduce((v, x) => x[1], 0);
   const siniflar = s.siniflar || [{ id: ch.sinif, sv: s.seviye, altKey: ch.altsinif }];
-  siniflar.forEach(c => sinifKaynaklari(c.id, c.sv, c.altKey, s, M, ekle, kademe));
+  siniflar.forEach(c => (s.k24 ? sinifKaynaklari24 : sinifKaynaklari)(c.id, c.sv, c.altKey, s, M, ekle, kademe));
   const svT = s.toplamSeviye || s.seviye;
   // ırk
   if (ch.irk === 'dragonborn') ekle('nefes', 'Nefes Silahı', 1, 'kisa', `${kademe([[1, 2], [6, 3], [11, 4], [16, 5]], svT)}d6, KZ ${8 + M.CON + s.pb}`);
@@ -101,5 +101,9 @@ function kaynakYenile(ch, s, tur) {
   if (tur === 'uzun') delete o.kehanet; // Kehanet zarları her uzun dinlenmede yeniden atılır
   (s.kaynaklar || []).forEach(r => {
     if (tur === 'uzun' || r.yenilenme === 'kisa') { delete o.kaynak[r.id]; delete o.kalan[r.id]; }
+    else if (r.kisa1) { // 5.5: kısa dinlenmede bir hak döner
+      if (o.kaynak[r.id] > 0) o.kaynak[r.id]--;
+      if (parseInt(o.kalan[r.id]) >= 0) o.kalan[r.id] = Math.min(r.max, parseInt(o.kalan[r.id]) + 1);
+    }
   });
 }

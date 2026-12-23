@@ -101,7 +101,7 @@ function sayfaOlustur(ch, s) {
       const kul = ((oy.kaynak || {})[r.id]) || 0;
       const kalan = (oy.kalan || {})[r.id];
       const deger = r.sayi ? `<span class="s-kaynak-sayi">Kalan ${girdi('oyun.kalan.' + r.id, kalan ?? r.max, 'kisa')} / ${r.max}</span>` : `<span class="s-kaynak-daire">${sayac('kaynak.' + r.id, r.max, kul)}</span>`;
-      return `<div class="s-kaynak"><b>${e(r.ad)}</b>${deger}<small>${r.yenilenme === 'kisa' ? 'kısa/uzun dinlenme' : 'uzun dinlenme'}${r.not ? ' · ' + e(r.not) : ''}</small></div>`;
+      return `<div class="s-kaynak"><b>${e(r.ad)}</b>${deger}<small>${r.yenilenme === 'kisa' ? 'kısa/uzun dinlenme' : r.kisa1 ? 'kısa dinlenmede 1, uzunda tümü' : 'uzun dinlenme'}${r.not ? ' · ' + e(r.not) : ''}</small></div>`;
     }).join('')}</div><div class="s-kutu-ad">Sınıf Kaynakları (harcadıkça işaretle)</div></div>` : ''}
     ${(s.buyuluEsyalar || []).length ? `<div class="s-kutu s-buyulu">${s.buyuluEsyalar.map(be => `<p><b>✨ ${e(be.ad)}</b>${be.bagGerek ? ` <i>${be.bag ? '· bağlı' : '· bağlı değil (etkisiz)'}</i>` : ''}${be.sarj ? ` <i>· ${be.sarj} şarj${be.yenile ? ', ' + e(be.yenile) : ''}</i>` : ''}. ${e(be.aciklama)}</p>`).join('')}<div class="s-kutu-ad">Büyülü Eşyalar</div></div>` : ''}
     <div class="s-kutu s-ozellikler"><div class="s-sutunlu">${ozellik}</div><div class="s-kutu-ad">Özellikler ve Yetenekler</div></div>

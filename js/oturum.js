@@ -180,7 +180,7 @@ function ozMetin() {
   const tarih = new Date(O.bas).toLocaleDateString('tr-TR', { day: '2-digit', month: 'long', year: 'numeric' });
   const sa = t => new Date(t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
   sat.push(`Oturum ${O.no} · ${tarih} · ${sa(O.bas)}–${sa(Date.now())}`);
-  sat.push('Grup: ' + (dm.karakterler.map(k => `[[${k.ch.ad || 'Karakter'}]] (${(SINIFLAR[k.ch.sinif] && SINIFLAR[k.ch.sinif].ad) || k.ch.sinif || ''} ${(() => { try { return hesaplaK(k).toplamSeviye; } catch (e) { return ''; } })()}. sv)`).join(', ') || '—'));
+  sat.push('Grup: ' + (dm.karakterler.map(k => `[[${k.ch.ad || 'Karakter'}]] (${(sinifTablo(k.ch)[k.ch.sinif] && SINIFLAR[k.ch.sinif].ad) || k.ch.sinif || ''} ${(() => { try { return hesaplaK(k).toplamSeviye; } catch (e) { return ''; } })()}. sv)`).join(', ') || '—'));
   if (O.sahne.length) sat.push('\nGidilen yerler: ' + O.sahne.join(' → '));
   const dc = O.dusen.filter(x => !x.oyuncu), do_ = O.dusen.filter(x => x.oyuncu);
   if (dc.length) { const say = {}; dc.forEach(x => { const t = x.ad.replace(/\s+\d+$/, ''); say[t] = (say[t] || 0) + 1; }); sat.push('\nYenilen düşmanlar: ' + Object.entries(say).map(([a, n]) => n > 1 ? `${n}× ${a}` : a).join(', ')); }

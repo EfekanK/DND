@@ -129,7 +129,7 @@ function ozEkSecenek(ch) {
   const r = sv('rogue'), p = sv('paladin'), b = sv('barbarian');
   return {
     s,
-    sinsi: r ? Math.ceil(r / 2) : 0,
+    sinsi: r ? Math.max(0, Math.ceil(r / 2) - (s.k24 ? +(((ch.oyun || {}).eko || {}).sinsiDus) || 0 : 0)) : 0,
     smite: p >= 2,
     iyiSmite: p >= 11,
     hex: bilinen('Hex'),
@@ -137,14 +137,15 @@ function ozEkSecenek(ch) {
     ofke: b ? (b >= 16 ? 4 : b >= 9 ? 3 : 2) : 0,
     kolos: !!(s.secim && s.secim('avciAv', 'kolos')),
     can: s.secim && s.secim('cagri', 'lifedrinker') ? Math.max(1, s.mod.CHA) : 0,
-    ilahi: (() => { const cl = sv('cleric'); if (cl < 8 || !s.altVar) return null; const T = { life: 'ışıltı', nature: 'soğuk/ateş/yıldırım', tempest: 'gök gürültüsü', trickery: 'zehir', war: '' }; const k = Object.keys(T).find(x => s.altVar('cleric', x)); return k ? { zar: (cl >= 14 ? 2 : 1) + 'd8', tur: T[k] } : null; })(),
+    k24: !!s.k24,
+    ilahi: s.k24 ? ilahi24(s) : (() => { const cl = sv('cleric'); if (cl < 8 || !s.altVar) return null; const T = { life: 'ışıltı', nature: 'soğuk/ateş/yıldırım', tempest: 'gök gürültüsü', trickery: 'zehir', war: '' }; const k = Object.keys(T).find(x => s.altVar('cleric', x)); return k ? { zar: (cl >= 14 ? 2 : 1) + 'd8', tur: T[k] } : null; })(),
   };
 }
 /* sürekli ekler (açık/kapalı): saldırı türüne uyanları döndürür */
 function ozSurekliEkler(sec, sald) {
   const L = [];
   if (sec.hex && OZ.ek.hex && sald) L.push({ ad: 'Hex', zar: '1d6', tur: 'nekrotik' });
-  if (sec.mark && OZ.ek.mark && sald && sald !== 'buyu') L.push({ ad: "Hunter's Mark", zar: '1d6', tur: '' });
+  if (sec.mark && OZ.ek.mark && sald && sald !== 'buyu') L.push({ ad: "Hunter's Mark", zar: sec.k24 && sec.s.sinifSv('ranger') >= 20 ? '1d10' : '1d6', tur: sec.k24 ? 'güç' : '' });
   if (sec.iyiSmite && sald === 'melee') L.push({ ad: 'Gelişmiş İlahi Darbe', zar: '1d8', tur: 'ışıltı' });
   if (sec.ofke && OZ.ek.ofke && sald === 'melee') L.push({ ad: 'Öfke', sabit: sec.ofke });
   return L;
@@ -158,19 +159,26 @@ function ozEkAt(el) {
     const h = ozIfade(sec.sinsi + 'd6', kritik);
     g = { ad: 'Sinsi Saldırı' + (kritik ? ' (kritik)' : ''), toplam: h.toplam, detay: `${esc(h.detay)} · tur başına bir kez` };
   } else if (el.dataset.ozEk === 'can') {
-    g = { ad: 'Can İçici', toplam: sec.can, detay: `+${sec.can} nekrotik (KAR) · pakt silahıyla isabet` };
+    if (sec.k24) { const h = ozIfade('1d6', kritik); g = { ad: 'Can İçici', toplam: h.toplam, detay: `${esc(h.detay)} nekrotik/psişik/ışıltı · tur başına bir kez, pakt silahıyla` }; }
+    else g = { ad: 'Can İçici', toplam: sec.can, detay: `+${sec.can} nekrotik (KAR) · pakt silahıyla isabet` };
   } else if (el.dataset.ozEk === 'ilahi' && sec.ilahi) {
     const h = ozIfade(sec.ilahi.zar, kritik);
     g = { ad: 'İlahi Vuruş' + (kritik ? ' (kritik)' : ''), toplam: h.toplam, detay: `${esc(h.detay)} ${esc(sec.ilahi.tur || 'silah türünde')} · tur başına bir kez` };
   } else if (el.dataset.ozEk === 'kolos') {
     const h = ozIfade('1d8', kritik);
     g = { ad: 'Kolos Avcısı' + (kritik ? ' (kritik)' : ''), toplam: h.toplam, detay: `${esc(h.detay)} · hedefin CP'si maksimumun altındaysa, tur başına bir kez` };
+  } else if (el.dataset.ozEk === 'ek24') {
+    g = ek24At(c, sec.s, el.dataset.ozSv, kritik); if (!g) return;
   } else if (el.dataset.ozEk === 'smite') {
-    const sv = +el.dataset.ozSv;
-    const y = ozYuvalar(c.ch, sec.s, sv).filter(x => x.seviye === sv && x.kul < x.max).sort((a, b) => (a.yol === 'oyun.pakt') - (b.yol === 'oyun.pakt'))[0];
+    const sv = +el.dataset.ozSv || 1;
+    if (sec.k24 && !ekoIzin(c, 'b', 'İlahi Darbe')) return;
+    const bedava = el.dataset.ozSv === '0' ? (sec.s.kaynaklar || []).find(x => x.id === 'smite24') : null;
+    if (bedava && !ykHarca(c, bedava)) { alert('Yuvasız İlahi Darbe uzun dinlenmede yenilenir.'); return; }
+    const y = bedava ? { yol: '', kul: 0, max: 1, ad: 'Yuvasız hak' } : ozYuvalar(c.ch, sec.s, sv).filter(x => x.seviye === sv && x.kul < x.max).sort((a, b) => (a.yol === 'oyun.pakt') - (b.yol === 'oyun.pakt'))[0];
     if (!y) { alert('Bu seviyede boş yuva kalmadı.'); return; }
-    yolAyarla(c.ch, y.yol, y.kul + 1);
-    const n = Math.min(5, 1 + sv) + (OZ.ek.smiteEk ? 1 : 0);
+    if (y.yol) yolAyarla(c.ch, y.yol, y.kul + 1);
+    if (sec.k24) ekoHarca(c, 'b', 'İlahi Darbe');
+    const n = (sec.k24 ? 1 + sv : Math.min(5, 1 + sv)) + (OZ.ek.smiteEk ? 1 : 0);
     const h = ozIfade(n + 'd8', kritik);
     g = { ad: `İlahi Darbe (${sv}. sv)` + (kritik ? ' (kritik)' : ''), toplam: h.toplam, detay: `${esc(h.detay)} ışıltı${OZ.ek.smiteEk ? ' · ölümsüz/iblis +1d8' : ''} · ${esc(y.ad)} harcandı (kalan ${y.max - y.kul - 1}/${y.max})` };
   }
@@ -179,7 +187,9 @@ function ozEkAt(el) {
   if (OZ.hedefler.length) { g.hedef = OZ.hedefler.slice(); g.ad += ' → ' + g.hedef.join(', '); }
   // aynı saldırının ek düğmelerini kaldır
   const id = el.dataset.ozG;
-  OZ.gecmis.forEach(x => { if (x.gid === id && x.detay) x.detay = x.detay.replace(/<span class="zp-ekler"[^]*?<\/span><!--ek-->/, '<span class="zp-kullanildi">ek hasar eklendi ↓</span>'); });
+  // 5.5: aynı isabete birden çok ek eklenebilir, yalnızca kullanılan düğme kalkar
+  if (sec.k24) OZ.gecmis.forEach(x => { if (x.gid === id && x.detay) x.detay = x.detay.replace(/<button type="button" class="zp-at" data-oz-ek="([a-z0-9]+)"(?: data-oz-sv="([a-z0-9]+)")?[^]*?<\/button>/g, (m, a, b) => (a === el.dataset.ozEk && (a !== 'ek24' || b === el.dataset.ozSv) ? '<small>✓ eklendi</small>' : m)); });
+  else OZ.gecmis.forEach(x => { if (x.gid === id && x.detay) x.detay = x.detay.replace(/<span class="zp-ekler"[^]*?<\/span><!--ek-->/, '<span class="zp-kullanildi">ek hasar eklendi ↓</span>'); });
   ozEkle(g);
   if (c.kayit) c.kayit(g.ad, g);
   c.kaydet(); c.yenile();
@@ -266,13 +276,15 @@ function ozHasarHesapla(c, ifade, sald, finesse, kritik, gid) {
   if (sec) {
     const dg = [];
     if (sec.sinsi && (sald === 'ranged' || finesse)) dg.push(`<button type="button" class="zp-at" data-oz-ek="sinsi" data-oz-g="${gid}" data-oz-kritik="${kritik ? 1 : 0}">+ Sinsi Saldırı ${sec.sinsi}d6</button>`);
-    if (sec.can && sald === 'melee') dg.push(`<button type="button" class="zp-at" data-oz-ek="can" data-oz-g="${gid}">+ Can İçici ${sec.can} nekrotik</button>`);
+    if (sec.can && sald === 'melee') dg.push(`<button type="button" class="zp-at" data-oz-ek="can" data-oz-g="${gid}">+ Can İçici ${sec.k24 ? '1d6' : sec.can + ' nekrotik'}</button>`);
     if (sec.ilahi && (sald === 'melee' || sald === 'ranged')) dg.push(`<button type="button" class="zp-at" data-oz-ek="ilahi" data-oz-g="${gid}" data-oz-kritik="${kritik ? 1 : 0}">+ İlahi Vuruş ${sec.ilahi.zar}${sec.ilahi.tur ? ' ' + esc(sec.ilahi.tur) : ''}</button>`);
     if (sec.kolos && sald && sald !== 'buyu') dg.push(`<button type="button" class="zp-at" data-oz-ek="kolos" data-oz-g="${gid}" data-oz-kritik="${kritik ? 1 : 0}">+ Kolos Avcısı 1d8</button>`);
     if (sec.smite && sald === 'melee') {
       const sv = [...new Set(ozYuvalar(c.ch, sec.s, 1).filter(y => y.kul < y.max && !String(y.yol).includes('ark')).map(y => y.seviye))].sort((a, b) => a - b);
-      sv.forEach(l => dg.push(`<button type="button" class="zp-at" data-oz-ek="smite" data-oz-sv="${l}" data-oz-g="${gid}" data-oz-kritik="${kritik ? 1 : 0}">+ İlahi Darbe ${l}. sv (${Math.min(5, 1 + l) + (OZ.ek.smiteEk ? 1 : 0)}d8)</button>`));
+      sv.forEach(l => dg.push(`<button type="button" class="zp-at" data-oz-ek="smite" data-oz-sv="${l}" data-oz-g="${gid}" data-oz-kritik="${kritik ? 1 : 0}">+ İlahi Darbe ${l}. sv (${(sec.k24 ? 1 + l : Math.min(5, 1 + l)) + (OZ.ek.smiteEk ? 1 : 0)}d8)</button>`));
+      const sb = (sec.s.kaynaklar || []).find(x => x.id === 'smite24'); if (sb && ykKalan(c, sb) > 0) dg.push(`<button type="button" class="zp-at" data-oz-ek="smite" data-oz-sv="0" data-oz-g="${gid}" data-oz-kritik="${kritik ? 1 : 0}">+ İlahi Darbe (yuvasız, 2d8)</button>`);
     }
+    if (sec.k24 && sald) ek24Liste(c, sec.s, sald, finesse).forEach(x => dg.push(`<button type="button" class="zp-at" data-oz-ek="ek24" data-oz-sv="${x.id}" data-oz-g="${gid}" data-oz-kritik="${kritik ? 1 : 0}" title="${esc(x.not || '')}">+ ${esc(x.ad)} ${esc(x.zar)}</button>`));
     if (dg.length) detay += `<br><span class="zp-ekler">İsterseniz ekleyin: ${dg.join(' ')}</span><!--ek-->`;
   }
   return { toplam, detay };
@@ -593,7 +605,7 @@ function ozHazirAc(yol) {
   const herZaman = new Set((b.herZaman || []).map(x => x.ad));
   const kitap = b.hazirlik === 'spellbook';
   const aday = kitap ? Object.keys(harita).filter(a => harita[a] && harita[a].s && BUYU_BUL[a] && BUYU_BUL[a].seviye > 0)
-    : BUYULER.filter(x => x.seviye > 0 && x.seviye <= b.maxSeviye && (x.siniflar.includes(b.liste) || (harita[x.ad] && harita[x.ad].s))).map(x => x.ad);
+    : BUYULER.filter(x => x.seviye > 0 && x.seviye <= b.maxSeviye && (x.siniflar.includes(b.liste) || (b.ekHarf && [...b.ekHarf].some(q => x.siniflar.includes(q))) || (harita[x.ad] && harita[x.ad].s))).map(x => x.ad);
   const secili = a => kitap ? !!(harita[a] && harita[a].h) : !!(harita[a] && harita[a].s);
   const say = aday.filter(a => !herZaman.has(a) && secili(a)).length;
   const gruplar = {};

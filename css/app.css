@@ -5,6 +5,12 @@ body { margin: 0; font-family: 'Segoe UI', Ubuntu, 'Noto Sans', system-ui, sans-
 .ust-serit { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
   padding: 10px 18px; background: var(--kirmizi); color: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
 .logo { font-family: Georgia, Cambria, Gelasio, 'Noto Serif', 'Liberation Serif', serif; font-size: 20px; font-weight: bold; }
+.kural-sec { display: inline-flex; border: 1px solid rgba(246, 220, 154, .55); border-radius: 8px; overflow: hidden; flex: none; }
+.kural-sec button { font: 600 12px 'Segoe UI', Ubuntu, 'Noto Sans', sans-serif; padding: 5px 10px; border: 0; background: rgba(0, 0, 0, .22); color: #f3dfb8; cursor: pointer; }
+.kural-sec button + button { border-left: 1px solid rgba(246, 220, 154, .4); }
+.kural-sec button:hover { background: rgba(0, 0, 0, .38); }
+.kural-sec button.aktif { background: #f0cf7a; color: #3a1510; }
+.kural-sec button:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
 .logo small { font-family: 'Segoe UI', Ubuntu, 'Noto Sans', 'Liberation Sans', sans-serif; font-weight: normal; font-size: 12px; opacity: .8; margin-left: 6px; }
 #araclar { display: flex; flex-wrap: wrap; gap: 6px; }
 .dugme { border: 1px solid #b9a98c; background: #fffdf8; color: var(--koyu); border-radius: 6px; padding: 6px 12px; cursor: pointer; font: inherit; }
