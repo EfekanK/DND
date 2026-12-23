@@ -338,9 +338,10 @@ function hunerBolumu(s) {
   return `<div class="huner-alan"><span class="etiket">Hünerler (feats)</span>
     <ul class="huner-liste">${sat || '<li><small>Henüz hüner yok.</small></li>'}</ul>
     <div class="huner-ekle"><select id="huner-sec">${secenekler(ops, '', '— hüner seç —')}</select>
-      <select id="huner-yet">${secenekler(YETENEKLER.map(y => [y, YETENEK_AD[y]]), '', '(+1 yetenek)')}</select>
+      <select id="huner-yet" aria-label="+1 alacak yetenek" hidden></select>
       <button type="button" class="dugme kucuk" data-eylem="hunerEkle">Ekle</button></div>
-    <small>Hünerin etkisi (inisiyatif, CP, hız, pasif algı, +1 yetenek, zırh yeterliliği, Şans puanı...) otomatik hesaplanır. +1 veren hünerlerde yeteneği seçin.</small>
+    <p class="bilgi" id="huner-bilgi" hidden></p>
+    <small>Hünerin etkisi (inisiyatif, CP, hız, pasif algı, +1 yetenek, zırh yeterliliği, Şans puanı...) otomatik hesaplanır.</small>
     <details><summary>Elle düzenle</summary>${uzunMetin('hunerler', 'ör. Resilient (DAY)', 3)}</details></div>`;
 }
 
@@ -974,6 +975,14 @@ function hunerSecimHTML(h) {
   }
   return `<div class="huner-secim">${x}</div>`;
 }
+
+/* hüner ekleme: +1 yetenek kutusu yalnızca seçim gerektiren hünerde ve yalnızca izin verilen yeteneklerle görünür */
+document.addEventListener('change', e => {
+  if (e.target.id !== 'huner-sec') return;
+  const h = HUNERLER[e.target.value], yS = document.getElementById('huner-yet'), b = document.getElementById('huner-bilgi'), A = (h && h.artis) || [];
+  yS.hidden = A.length < 2; yS.innerHTML = A.length < 2 ? '' : secenekler(A.map(y => [y, YETENEK_AD[y]]), '', '— +1 yetenek seç —');
+  b.hidden = !h; b.textContent = h ? h.aciklama : '';
+});
 
 /* Varyant İnsan başlangıç hüneri: listeden seç */
 document.addEventListener('change', e => {
