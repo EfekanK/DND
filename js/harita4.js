@@ -550,7 +550,7 @@ const DV_TUR = {
 };
 const DV_MOD = { dvPencere: 'pencere', dvGorunmez: 'gorunmez', dvSahte: 'sahte', dvAgac: 'agac' };
 /* çizim şekli: düz · serbest el · kutu · daire ; yapis: uçlar kare köşesine yapışsın (Alt basılıyken tersi) */
-const DVC = { sekil: 'duz', yapis: true };
+const DVC = { sekil: 'duz', yapis: true, tur: 'dvDuvar' };
 const DVC_SEKIL = { duz: ['📏', 'Düz', 'Basıp sürükleyin'], serbest: ['✏️', 'Serbest', 'Elle çizer gibi sürükleyin: mağara, kaya, kıvrımlı duvar'], kutu: ['⬜', 'Kutu', 'Köşeden köşeye sürükleyin: dört duvar birden'], daire: ['⚪', 'Daire', 'Ortasından dışa sürükleyin: kule, kuyu, sütun'] };
 const dvYuv = n => Math.max(0, Math.round(n * 100) / 100);
 /* kare köşesine ya da (serbestken) yakındaki duvar ucuna yapıştır: arada boşluk kalmasın */
@@ -634,8 +634,8 @@ document.addEventListener('click', e => {
   if (typeof dm === 'undefined' || !HR.dmKok || !HR.dmKok.contains(e.target)) return;
   const t = e.target.closest('[data-dv],[data-dv-mod],[data-dv-sekil]'); if (!t) return;
   const k = HR.dmKok; const p = k.querySelector('.hx-panel'); const H = dvDm();
-  if (t.dataset.dvSekil) { DVC.sekil = t.dataset.dvSekil; if (!/^dv/.test(k._mod || '')) k._mod = 'dvDuvar'; }
-  else if (t.dataset.dvMod) { k._mod = k._mod === t.dataset.dvMod ? '' : t.dataset.dvMod; if (HR.arac) HR.arac = null; if (typeof HX !== 'undefined') HX.secEsya = null; }
+  if (t.dataset.dvSekil) { DVC.sekil = t.dataset.dvSekil; if (!/^dv/.test(k._mod || '')) k._mod = DVC.tur; }
+  else if (t.dataset.dvMod) { k._mod = k._mod === t.dataset.dvMod ? '' : t.dataset.dvMod; if (k._mod && k._mod !== 'dvSil' && k._mod !== 'dvKapi') DVC.tur = k._mod; if (HR.arac) HR.arac = null; if (typeof HX !== 'undefined') HX.secEsya = null; }
   else if (t.dataset.dv === 'panel') { if (!p.hidden && p.dataset.tur === 'dv') { p.hidden = true; if (k._mod && k._mod.startsWith('dv')) k._mod = ''; } else { p.dataset.tur = 'dv'; p.hidden = false; if (!(k._mod && k._mod.startsWith('dv'))) k._mod = 'dvDuvar'; } }
   else if (t.dataset.dv === 'temizle') { if (confirm(`Tüm duvar ve kapılar (${H.duvarlar.length}) silinsin mi?`)) { H.duvarlar = []; dvDegisti(H); } }
   p._h = ''; if (!p.hidden && p.dataset.tur === 'dv') { p._h = dvPanel(k); p.innerHTML = p._h; }
