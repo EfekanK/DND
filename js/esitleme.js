@@ -123,16 +123,20 @@ function esDmMesaj(conn, m) {
       // yeni kart açma, şu an bağlı olmayan aynı adlı kartı kullan (inisiyatifteki kart öncelikli). Böylece inisiyatif,
       // canavar saldırıları ve DM'in gördüğü kart oyuncunun güncel canıyla eşleşir.
       const aktif = new Set([...ES.baglantilar.values()].filter(x => x !== b && x.esId).map(x => x.esId));
-      const aday = dm.karakterler.filter(z => z.ch && z.ch.ad === ch.ad && !aktif.has(z.ch.esId));
+      const aday = dm.karakterler.filter(z => z.ch && z.ch.ad === ch.ad && !aktif.has(z.ch.esId) && adAyniKisi(z.ch, ch));
       k = aday.find(z => (dm.ini.liste || []).some(x => x.kid === z.id)) || aday[0] || null;
       if (k && k.ch.esId) delete ES.son[k.ch.esId];
     }
-    if (k) k.ch = ch;
+    /* aynı adlı başka karakter varsa bu karakterin adına numara eklenir; oyuncuya da bildirilir */
+    const istenenAd = ch.ad; ch.ad = adAyir(ch.ad, k); const adYeni = !!istenenAd && ch.ad !== istenenAd.trim();
+    if (!adYeni) ch.ad = istenenAd;
+    if (k) { const eskiAd = k.ch.ad; k.ch = ch; adDegisti(k, eskiAd, ch.ad); }
     else { k = { id: yeniId(), ch, durumlar: [], kons: false, dmNot: '' }; dm.karakterler.push(k); }
     ES.cizBekle = true;
     if (b.esId && b.esId !== ch.esId) delete ES.son[b.esId];
     b.esId = ch.esId;
     ES.son[ch.esId] = JSON.stringify(esDmPaket(k));
+    if (adYeni) { esGonder(conn, { t: 'ch', ...esDmPaket(k) }); esGonder(conn, { t: 'bildirim', metin: `Bu oturumda "${istenenAd.trim()}" adı kullanılıyor. Karışmasın diye karakterinin adı "${ch.ad}" oldu; istersen formdan başka bir ad verebilirsin.` }); }
     if (m.t === 'katil') {
       kayitEkle({ kim: ch.ad || 'Oyuncu', ne: 'Oturuma katıldı', detay: '', toplam: '🌐' });
       esGonder(conn, { t: 'hosgeldin', oda: dm.esOda });
@@ -167,7 +171,7 @@ function esDmMesaj(conn, m) {
     kayitCiz(); dmKaydet(); ES.cizBekle = true;
   } else if (m.t === 'zar') {
     const k = b.esId && esDmKarakter(b.esId);
-    const x = { kim: k ? (k.ch.ad || 'Oyuncu') : 'Oyuncu', ne: String(m.ad || 'Atış').slice(0, 120), detay: esMetin(m.detay), toplam: m.toplam ?? '', nat: m.nat === 20 || m.nat === 1 ? m.nat : null, oyuncu: true };
+    const x = { kim: k ? (k.ch.ad || 'Oyuncu') : 'Oyuncu', ne: String(m.ad || 'Atış').slice(0, 120), detay: esMetin(m.detay), toplam: m.toplam ?? '', nat: m.nat === 20 || m.nat === 1 ? m.nat : null, oyuncu: true, zr: /^#[0-9a-f]{6}$/i.test(m.renk || '') ? m.renk : undefined };
     const hedef = Array.isArray(m.hedef) ? m.hedef.slice(0, 30).map(a => String(a).slice(0, 60)) : [];
     if (hedef.length && typeof m.hasar === 'number' && m.hasar > 0) { x.hedef = hedef; x.hasar = Math.min(999, Math.floor(m.hasar)); x.hid = 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
     if (hedef.length && m.saldiri && typeof m.saldiri.toplam === 'number') {
@@ -268,7 +272,7 @@ function esIniGorunum() {
     }),
   };
 }
-function esKayitSatir(x) { return { kim: x.kim, ne: x.ne, detay: x.detay, toplam: x.toplam, nat: x.nat ?? null, zaman: x.zaman }; }
+function esKayitSatir(x) { return { kim: x.kim, ne: x.ne, detay: x.detay, toplam: x.toplam, nat: x.nat ?? null, zaman: x.zaman, zr: x.zr }; }
 function esHerkese(x) {
   if (x.dmOzel) return false;
   if (x.oyuncu || dm.esZarGoster) return true;
@@ -637,7 +641,7 @@ if (!ES.dmMi && typeof ozEkle === 'function') {
     if (ES.durum === 'acik' && ES.conn) {
       const nat = g.sinif === 'nat20' ? 20 : g.sinif === 'nat1' ? 1 : null;
       const satir = { kim: ch.ad || 'Ben', ne: String(g.ad || 'Atış'), detay: esMetin(g.detay), toplam: g.toplam ?? '', nat };
-      esGonder(ES.conn, { t: 'zar', ad: satir.ne, detay: satir.detay, toplam: satir.toplam, nat, gid: g.gid || '', hedef: g.hedef || [], saldiri: g.saldiri || null, hasar: typeof g.hasar === 'number' ? g.hasar : null, kaynak: g.kaynak || '', parca: g.parca || null, silah: g.silah || null, yoksay: g.yoksay || '', kurtarma: (typeof tpKurtarmaSon === 'function' ? tpKurtarmaSon(g) : g.kurtarma) || null, durumVer: g.durumVer || null });
+      esGonder(ES.conn, { t: 'zar', ad: satir.ne, detay: satir.detay, toplam: satir.toplam, nat, renk: (typeof ZG !== 'undefined' && ZG.ayar.renk) || '', gid: g.gid || '', hedef: g.hedef || [], saldiri: g.saldiri || null, hasar: typeof g.hasar === 'number' ? g.hasar : null, kaynak: g.kaynak || '', parca: g.parca || null, silah: g.silah || null, yoksay: g.yoksay || '', kurtarma: (typeof tpKurtarmaSon === 'function' ? tpKurtarmaSon(g) : g.kurtarma) || null, durumVer: g.durumVer || null });
       ES.masa.unshift(satir); ES.masa = ES.masa.slice(0, 40); esOyuncuSerit();
     }
   };

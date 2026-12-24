@@ -383,7 +383,7 @@ function iniHTML() {
     return `<tr class="${i === dm.ini.sira ? 'sirada' : ''}${x.kid ? ' oyuncu' : ''}${x.hp === 0 && !x.kid ? ' olu' : ''}">
       <td class="ini-ok">${i === dm.ini.sira ? '▶' : ''}</td>
       <td><input type="number" class="ini-deger" data-ini-deger="${i}" value="${x.deger}"></td>
-      <td class="ini-ad">${x.yad && yaratikBul(x.yad) ? `<button class="y-link" data-eylem="yGoster" data-yad="${esc(x.yad)}" data-kim="${esc(x.ad)}" title="İstatistik bloğunu aç">${esc(x.ad)}</button>` : esc(x.ad)}${x.kid ? ' <small>oyuncu</small>' : ''}${(() => { const kk = x.kid && kBul(x.kid); const dz = kk ? kDurum(kk).durumlar : (x.durumlar || []); return dz.length ? ' ' + dz.map(d => `<span class="ini-durum" title="${esc(DURUM_ACIKLAMA[d] || '')}">${esc(d)}</span>`).join('') : ''; })()}${typeof tpEtkiEtiket === 'function' ? tpEtkiEtiket(x) : ''}</td>
+      <td class="ini-ad">${x.yad && yaratikBul(x.yad) ? `<button class="y-link" data-eylem="yGoster" data-yad="${esc(x.yad)}" data-kim="${esc(x.ad)}" title="İstatistik bloğunu aç">${esc(x.ad)}</button>` : esc(x.ad)}${x.kid ? ' <small>oyuncu</small>' : ''}${(() => { const kk = x.kid && kBul(x.kid); const dz = [...(x.sasir ? ['Sürprize uğradı'] : []), ...(kk ? kDurum(kk).durumlar : (x.durumlar || []))]; return dz.length ? ' ' + dz.map(d => `<span class="ini-durum" title="${esc(DURUM_ACIKLAMA[d] || '')}">${esc(d)}</span>`).join('') : ''; })()}${typeof tpEtkiEtiket === 'function' ? tpEtkiEtiket(x) : ''}</td>
       <td>${zs}</td><td>${hpH}</td>
       <td>${x.kid ? '' : `<input type="number" class="ini-miktar" data-ini-miktar="${i}" placeholder="hasar"><button class="dugme kucuk" data-eylem="iniHasar" data-i="${i}">−</button>`}</td>
       <td><input type="text" class="ini-not" data-ini-not="${i}" value="${esc(x.not || '')}" placeholder="not / durum"></td>
@@ -762,7 +762,8 @@ function indir(ad, veri) {
 }
 function karakterEkleDM(ch) {
   if (!kuralUyar(ch)) { alert(kuralHataMetni(ch, dmKural()) + '\n\nEklemek için Karakter Oluşturucu\'da üstteki düğmeyle karakteri ' + kuralAdi(dmKural()) + ' sürümüne çevirin ya da DM panelinin üstünden oturum kurallarını değiştirin.'); return; }
-  const var_ = dm.karakterler.find(k => k.ch.ad && k.ch.ad === ch.ad);
+  const var_ = dm.karakterler.find(k => k.ch.ad && k.ch.ad === ch.ad && ((ch.esId && k.ch.esId === ch.esId) || adAyniKisi(k.ch, ch)));
+  if (!var_ && ch.ad) { const y = adAyir(ch.ad, null); if (y !== ch.ad) { alert(`Panelde "${ch.ad}" adında başka bir karakter ya da yaratık var. Karışmasın diye bu karakter "${y}" adıyla eklendi.`); ch.ad = y; } }
   if (var_ && confirm(`"${ch.ad}" zaten panelde. Yenisiyle değiştirilsin mi?`)) var_.ch = ch;
   else if (!var_) dm.karakterler.push({ id: yeniId(), ch, durumlar: [], kons: false, dmNot: '' });
   ciz();
@@ -1190,7 +1191,7 @@ function masaHTML() {
     const v = x.kid ? 'k:' + x.kid : 'm:' + x.ad;
     return `<li class="masa-ini-s${j === dm.ini.sira ? ' sirada' : ''}${x.kid ? ' oyuncu' : ' canavar'}${!x.kid && x.hp === 0 ? ' olu' : ''}${v === sec ? ' hedef' : ''}" data-masa-hedef="${esc(v)}" title="${esc(x.ad)} · tıkla: hedef olarak seç">
       <span class="masa-ini-d">${x.deger ?? ''}</span>
-      <span class="masa-ini-ad"><span>${j === dm.ini.sira ? '▶ ' : ''}${esc(x.ad)}</span><i class="masa-cp"><b style="width:${yuzde}%"></b></i></span>
+      <span class="masa-ini-ad"><span>${j === dm.ini.sira ? '▶ ' : ''}${x.sasir ? '<i title="Sürprize uğradı">😲</i> ' : ''}${esc(x.ad)}</span><i class="masa-cp"><b style="width:${yuzde}%"></b></i></span>
       <small>${mx ? `${cp}/${mx}` : ''}</small></li>`;
   }).join('');
   return `<div class="masa">

@@ -83,7 +83,7 @@ function svEtiketler(L, n = 3) {
   L = L || []; if (!L.length) return '';
   return `<span class="sv-etiketler">${L.slice(0, n).map(d => `<span class="es-etiket" title="${esc((typeof DURUM_ACIKLAMA !== 'undefined' && DURUM_ACIKLAMA[d]) || d)}">${esc(d)}</span>`).join('')}${L.length > n ? `<span class="es-etiket" title="${esc(L.slice(n).join(', '))}">+${L.length - n}</span>` : ''}</span>`;
 }
-function svBasHarf(ad) { return esc(String(ad || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toLocaleUpperCase('tr-TR')); }
+function svBasHarf(ad) { return esc(String(ad || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(x => x.replace('(', '')[0] || '').join('').toLocaleUpperCase('tr-TR')); }
 function svSiraCiz() {
   let el = document.getElementById('sv-sira');
   const I = typeof ES !== 'undefined' && ES.ini;

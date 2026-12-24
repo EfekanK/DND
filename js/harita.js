@@ -24,7 +24,7 @@ const HR_ISARET = {
 
 /* ---------- ortak çizim ---------- */
 function hrEtiket(ad) {
-  const m = String(ad || '?').trim().match(/^(.*?)\s*(\d+)$/);
+  const m = String(ad || '?').trim().match(/^(.*?)\s*\(?(\d+)\)?$/);
   const govde = m ? m[1] : String(ad || '?'); const n = m ? m[2] : '';
   return (govde.split(/\s+/).filter(Boolean).map(w => w[0]).join('').slice(0, n ? 1 : 2) || '?').toLocaleUpperCase('tr-TR') + n;
 }
@@ -173,10 +173,11 @@ function hrBas(k, e) {
       nx = Math.min(maxX, Math.max(0, Math.round((px - fx - ox) / h))); ny = Math.min(maxY, Math.max(0, Math.round((py - fy - oy) / h)));
       const ft = Math.max(Math.abs(nx - j.x), Math.abs(ny - j.y)) * 5; // 5e: her kare (çapraz dahil) 5 ft
       const r = hrRect(k);
-      olcu.hidden = false; olcu.textContent = maxFt == null ? `${ft} ft` : `${ft} ft · kalan ${Math.max(0, maxFt - ft)} ft`; olcu.classList.toggle('asim', maxFt != null && ft > maxFt);
+      olcu.hidden = false; const yb = maxFt == null && k._sec.yur ? k._sec.yur(j) : null; // bu tur yürünen + sürüklenen / hız
+      olcu.textContent = maxFt != null ? `${ft} ft · kalan ${Math.max(0, maxFt - ft)} ft` : yb ? `${ft} ft · bu tur ${yb.ft + ft} / ${yb.hiz} ft` : `${ft} ft`; const as = maxFt != null ? ft > maxFt : !!yb && yb.ft + ft > yb.hiz; olcu.classList.toggle('asim', as); el.classList.toggle('yur-asim', as);
       olcu.style.left = ((ev.clientX - r.left) / r.o + 16) + 'px'; olcu.style.top = ((ev.clientY - r.top) / r.o + 12) + 'px';
     }, () => {
-      olcu.hidden = true; olcu.classList.remove('asim'); k._suruk = false;
+      olcu.hidden = true; olcu.classList.remove('asim'); el.classList.remove('yur-asim'); k._suruk = false;
       if (!bas.oynadi) { if (k._sec.tikla) k._sec.tikla(j); return; }
       const gitFt = Math.max(Math.abs(nx - j.x), Math.abs(ny - j.y)) * 5;
       if (tas && maxFt != null && gitFt > maxFt && (nx !== j.x || ny !== j.y)) { hrJetonCiz(k); if (k._sec.fazla) k._sec.fazla(gitFt, maxFt); return; }

@@ -38,7 +38,7 @@ function zgCoz(metin) {
 function zgYakala(x, uzak) {
   if (ZG.ayar.kapali || (uzak && ZG.ayar.uzakKapali) || !x) return;
   const zarlar = zgCoz(x.detay); if (!zarlar.length) return;
-  ZG.bekleyen.push({ kim: String(x.kim || ''), ne: String(x.ne || x.ad || '').replace(/<[^>]*>/g, ''), zarlar, toplam: x.toplam, nat: x.nat || (x.sinif === 'nat20' ? 20 : x.sinif === 'nat1' ? 1 : null), uzak });
+  ZG.bekleyen.push({ kim: String(x.kim || ''), ne: String(x.ne || x.ad || '').replace(/<[^>]*>/g, ''), zarlar, renk: uzak ? x.zr : ZG.ayar.renk, toplam: x.toplam, nat: x.nat || (x.sinif === 'nat20' ? 20 : x.sinif === 'nat1' ? 1 : null), uzak });
   clearTimeout(ZG.zaman); ZG.zaman = setTimeout(zgGoster, 60);
 }
 /* değer dökümü: 6 + 1 + 4 … + 3 = 61 ve ifade (18d6 + 3) */
@@ -73,7 +73,7 @@ function zgGoster() {
     const say = g.zarlar.length; const goster = g.zarlar.slice(0, buyuk ? 14 : 8);
     const krit = g.nat === 20 ? ' k20' : g.nat === 1 ? ' k1' : '';
     const top = g.toplam !== undefined && g.toplam !== '' && g.toplam !== null ? String(g.toplam).replace(/<[^>]*>/g, '') : '';
-    return `<div class="zg-kart${buyuk ? ' buyuk' : ''}${g.uzak ? ' uzak' : ''}${krit}">
+    return `<div class="zg-kart${buyuk ? ' buyuk' : ''}${g.uzak ? ' uzak' : ''}${krit}"${typeof zrStil === 'function' ? zrStil(g.renk) : ''}>
       <div class="zg-bas"><b>${esc(g.kim)}</b><span>${esc(g.ne.slice(0, 70))}</span></div>
       <div class="zg-zarlar">${goster.map((z, i) => zgSvg(z.y, z.n, z.dus ? 'dus' : '').replace('<span class="zg-zar', `<span style="--i:${i}" data-son="${z.n}" class="zg-zar`)).join('')}${say > goster.length ? `<span class="zg-fazla">+${say - goster.length}</span>` : ''}</div>
       ${zgDokum(g, top)}
@@ -118,7 +118,7 @@ document.addEventListener('click', e => {
 /* ---------- kancalar */
 if (typeof kayitEkle === 'function' && typeof dm !== 'undefined') {
   const _ke = kayitEkle;
-  kayitEkle = function (x) { const r = _ke.apply(this, arguments); try { zgYakala(x, ZG.uzak); } catch (e) { /* yok */ } return r; };
+  kayitEkle = function (x) { if (x && !ZG.uzak && ZG.ayar.renk && /d\d+\s*\[/.test(String(x.detay || ''))) x.zr = ZG.ayar.renk; const r = _ke.apply(this, arguments); try { zgYakala(x, ZG.uzak); } catch (e) { /* yok */ } return r; };
 }
 if (typeof esDmMesaj === 'function') {
   const _dm = esDmMesaj;

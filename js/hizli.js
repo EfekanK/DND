@@ -52,7 +52,9 @@ const hzRast = L => L[Math.floor(Math.random() * L.length)];
 /* türe uygun rastgele ad; verilen ad tekrar gelmez */
 function hizliAd(irk, haric) {
   const k = String(irk || '').replace(/^y_/, ''); const L = HZ_AD[{ halfelf: 'elf', halforc: 'orc' }[k] || k] || HZ_AD.human;
-  return hzRast(L.filter(a => a !== haric));
+  /* kayıtlı karakterlerin ve oturumdaki grubun adları önerilmez */
+  const D = new Set([haric]); try { kutuphaneOku().liste.forEach(g => D.add(g.ch.ad)); ((typeof ES !== 'undefined' && ES.grup) || []).forEach(g => D.add(g.ad)); } catch (e) { /* yok */ }
+  const B = L.filter(a => !D.has(a)); return hzRast(B.length ? B : L.filter(a => a !== haric));
 }
 /* tür seçenekleri: [ 'irk/altirk', ad ] */
 function hizliTurler(kural) {

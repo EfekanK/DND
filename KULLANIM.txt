@@ -606,6 +606,12 @@ DM PANELİ
   * Sağdaki kayıt tüm atışları gösterir; Normal / Avantaj / Dezavantaj modu d20 atışlarına uygulanır.
   Not: Hasar alan, konsantrasyonda olan karakter için kayda gereken KZ uyarısı düşer.
 
+  * "Gizli atış" açıkken DM'in attığı zarın sonucunu oyuncular görmez.
+  * Sırası gelen jetonun üstünde bu tur yürüdüğü yol / hızı yazar.
+  * "Sürpriz" düğmesi Gizlilik zarını pasif Algı ile karşılaştırır.
+  * Harita penceresinden Foundry ve Dungeondraft haritaları duvarlarıyla alınabilir.
+  * Aynı adla katılan ikinci karakterin adına numara eklenir.
+
 PDF ALMAK
   "PDF olarak kaydet" düğmesine basın. Açılan yazdırma penceresinde:
     Hedef/Yazıcı: "PDF olarak kaydet" (veya "Microsoft Print to PDF")

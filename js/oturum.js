@@ -592,7 +592,7 @@ function bkGorunen() { const H = hrDm(); if (!H.sis) return null; const g = hari
   const _hg3 = haritaGorunum;
   haritaGorunum = function () {
     const r = _hg3.apply(this, arguments);
-    try { const H = hrDm(); if (r && Array.isArray(r.jetonlar) && !H.sis && (H.bekleyen || []).length) { const B = new Set(H.bekleyen.map(x => x.ad)); r.jetonlar = r.jetonlar.filter(j => !B.has(j.ad)); } } catch (e) { /* yok */ }
+    try { const H = (typeof shYayinda === 'function' && (shYayinda() || {}).h) || hrDm(); if (r && Array.isArray(r.jetonlar) && !H.sis && (H.bekleyen || []).length) { const B = new Set(H.bekleyen.map(x => x.ad)); r.jetonlar = r.jetonlar.filter(j => !B.has(j.ad)); } } catch (e) { /* yok */ }
     return r;
   };
 }

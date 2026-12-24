@@ -295,11 +295,12 @@ if (typeof hrIsaretCiz === 'function') {
 const OS_TUR = {
   kapali: { ad: 'Kapalı', ikon: '🔇' }, oto: { ad: 'Havaya göre', ikon: '🌦' },
   yagmur: { ad: 'Yağmur', ikon: '🌧' }, firtina: { ad: 'Fırtına', ikon: '⛈' }, ruzgar: { ad: 'Rüzgâr', ikon: '💨' }, kar: { ad: 'Kar / tipi', ikon: '❄' },
-  ates: { ad: 'Kamp ateşi', ikon: '🔥' }, zindan: { ad: 'Zindan / mağara', ikon: '🕳' }, meyhane: { ad: 'Meyhane', ikon: '🍺' }, orman: { ad: 'Orman', ikon: '🌲' },
+  ates: { ad: 'Kamp ateşi', ikon: '🔥' }, dere: { ad: 'Dere / şelale', ikon: '🌊' }, demirci: { ad: 'Demirci', ikon: '⚒' }, zindan: { ad: 'Zindan / mağara', ikon: '🕳' }, meyhane: { ad: 'Meyhane', ikon: '🍺' }, orman: { ad: 'Orman', ikon: '🌲' },
 };
 const OS_ANAHTAR = 'dnd5e-ses-v1';
 const OS = { ctx: null, ana: null, tur: '', dugum: [], zaman: [], ayar: { acik: false, seviye: 0.6 } };
 try { Object.assign(OS.ayar, JSON.parse(localStorage.getItem(OS_ANAHTAR) || '{}')); } catch (e) { /* yok */ }
+window._OS = OS;
 OS.ayar.acik = false; // tarayıcı, sesi ancak kullanıcı tıklayınca başlatır
 function osAyarKaydet() { try { localStorage.setItem(OS_ANAHTAR, JSON.stringify({ seviye: OS.ayar.seviye })); } catch (e) { /* yok */ } }
 function osCoz(t, hava, zindanMi) {
@@ -330,13 +331,15 @@ function osYanki(c, sn, sonum, islak) {
   return giris;
 }
 function osPan(c, x) { if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, x)); return p; } return c.createGain(); }
-function osDurdur() {
+function osDurdur(OS = window._OS) {
   OS.zaman.forEach(clearTimeout); OS.zaman = [];
   OS.dugum.forEach(n => { try { n.stop && n.stop(); } catch (e) { /* zaten */ } try { n.disconnect(); } catch (e) { /* yok */ } });
   OS.dugum = []; OS.tur = '';
 }
-function osBaslat(tur) {
-  osDurdur(); if (!OS.ctx || tur === 'kapali') return;
+function osBaslat(tur) { osMotor(tur, OS); }
+/* aynı sesler hem ortam hem harita noktaları için: OS = { ctx, ana, tur, dugum, zaman } */
+function osMotor(tur, OS) {
+  osDurdur(OS); if (!OS.ctx || tur === 'kapali') return;
   const c = OS.ctx; const ana = OS.ana; const D = OS.dugum; OS.tur = tur;
   const kaynak = (renk, filtreler, kazanc) => { const s = osGurultu(c, renk); let son = s; D.push(s); filtreler.forEach(([t, f, q]) => { const b = c.createBiquadFilter(); b.type = t; b.frequency.value = f; if (q) b.Q.value = q; son.connect(b); son = b; D.push(b); }); const g = c.createGain(); g.gain.value = kazanc; son.connect(g); g.connect(ana); D.push(g); s.start(); return g; };
   const lfo = (hedef, hiz, derinlik) => { const o = c.createOscillator(); o.frequency.value = hiz; const g = c.createGain(); g.gain.value = derinlik; o.connect(g); g.connect(hedef); o.start(); D.push(o, g); };
@@ -442,6 +445,13 @@ function osBaslat(tur) {
       OS.zaman.push(setTimeout(bar, 500));
     };
     bar();
+  } else if (tur === 'dere') {
+    kaynak('pembe', [['bandpass', 650, 0.6]], 0.42); const g = kaynak('beyaz', [['bandpass', 2400, 0.7]], 0.07); lfo(g.gain, 0.23, 0.025); const g2 = kaynak('pembe', [['bandpass', 1200, 2]], 0.12); lfo(g2.gain, 0.41, 0.06);
+    tekrar(() => { const f = 350 + Math.random() * 700; ton(f, f * (1.4 + Math.random() * 0.8), 0.06 + Math.random() * 0.05, 0.05); }, 60, 320);
+  } else if (tur === 'demirci') {
+    kaynak('kahve', [['lowpass', 260]], 0.3);
+    tekrar(() => tik(1500 + Math.random() * 3000, 0.03, 0.1), 120, 700);
+    tekrar(() => { const n = 3 + Math.floor(Math.random() * 4); for (let i = 0; i < n; i++) OS.zaman.push(setTimeout(() => { const f = 1650 + Math.random() * 120; ton(f, f * 0.995, 0.5, 0.12, 'triangle'); ton(f * 2.72, f * 2.7, 0.3, 0.05); tik(2500, 0.03, 0.2); }, i * 620)); }, 3500, 7000);
   } else if (tur === 'orman') {
     const g = kaynak('pembe', [['bandpass', 800, 0.7]], 0.12); lfo(g.gain, 0.06, 0.08);
     tekrar(() => { const f = 2500 + Math.random() * 2500; const n = 1 + Math.floor(Math.random() * 4); for (let i = 0; i < n; i++) OS.zaman.push(setTimeout(() => ton(f, f * (0.7 + Math.random() * 0.6), 0.12, 0.06), i * 160)); }, 1200, 5000);
@@ -458,7 +468,7 @@ function osKapat() { OS.ayar.acik = false; osDurdur(); if (OS.ctx) OS.ctx.suspen
 function osDenetle() {
   const t = OS.ayar.acik ? osIstenen() : 'kapali';
   if (t !== (OS.tur || 'kapali')) osBaslat(t);
-  document.querySelectorAll('.os-d').forEach(b => { const ist = osIstenen(); b.textContent = OS.ayar.acik && ist !== 'kapali' ? '🔊' : '🔇'; b.classList.toggle('bekliyor', !OS.ayar.acik && ist !== 'kapali'); b.title = ist === 'kapali' ? 'Ortam sesi: DM kapattı' : OS.ayar.acik ? `Ortam sesi: ${OS_TUR[ist].ad} (tıkla: ses ayarı)` : `Ortam sesi: ${OS_TUR[ist].ad} (tıkla: aç)`; b.hidden = ist === 'kapali' && !OS.ayar.acik && typeof dm === 'undefined'; });
+  document.querySelectorAll('.os-d').forEach(b => { const ist = osIstenen(); const nk = typeof osNoktaListe === 'function' && osNoktaListe().length > 0; const yok = ist === 'kapali' && !nk; const adi = ist === 'kapali' ? 'haritadaki sesler' : OS_TUR[ist].ad; b.textContent = OS.ayar.acik && !yok ? '🔊' : '🔇'; b.classList.toggle('bekliyor', !OS.ayar.acik && !yok); b.title = yok ? 'Ortam sesi: DM kapattı' : OS.ayar.acik ? `Ortam sesi: ${adi} (tıkla: ses ayarı)` : `Ortam sesi: ${adi} (tıkla: aç)`; b.hidden = yok && !OS.ayar.acik && typeof dm === 'undefined'; });
 }
 setInterval(() => { try { osDenetle(); } catch (e) { /* yok */ } }, 1000);
 /* oyunculara giden haritaya ses türü */
@@ -504,7 +514,7 @@ function osPopKapat() { const p = document.getElementById('os-pop'); if (p) p.re
 function osPopAc(b) {
   osPopKapat(); const p = document.createElement('div'); p.id = 'os-pop';
   const ist = osIstenen();
-  p.innerHTML = `<div class="os-p-bas">🔊 Ortam sesi<small>${ist === 'kapali' ? 'DM şu an ses seçmedi' : esc(OS_TUR[ist].ad)}</small></div>`
+  p.innerHTML = `<div class="os-p-bas">🔊 Ortam sesi<small>${ist === 'kapali' ? (typeof osNoktaListe === 'function' && osNoktaListe().length ? 'Haritadaki sesler: yaklaştıkça artar' : 'DM şu an ses seçmedi') : esc(OS_TUR[ist].ad)}</small></div>`
     + `<label class="os-p-sat"><span>🔈</span><input type="range" min="0" max="1" step="0.05" value="${OS.ayar.seviye}" data-os-seviye aria-label="Ses seviyesi"><span>🔊</span><b class="os-yuzde">${Math.round(OS.ayar.seviye * 100)}%</b></label>`
     + '<button type="button" class="dugme kucuk" data-os="kapat">🔇 Sesi kapat</button><small class="os-p-not">Bu ayar yalnızca bu cihazda geçerli.</small>';
   document.body.appendChild(p);

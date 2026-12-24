@@ -609,6 +609,9 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
     <li><b>Direnç ve zayıflık:</b> otomatik uygulanan hasarda yaratığın direnci (yarı), bağışıklığı (0) ve zayıflığı (iki kat) hesaba katılır, kayıtta 🛡 ile nedeni yazar. Türü belirsiz hasar (ör. "nekrotik/ışıltı") düşülmez, uyarı çıkar. "Hedefe uygula" düğmeleri yazan tutarı olduğu gibi uygular. Oturum penceresinden kapatılabilir.</li>
   </ul>
 
+  <h3>Aynı adlı iki karakter</h3>
+  <p>Oturumda her ad tektir. Aynı adla ikinci bir karakter katılırsa adına numara eklenir (ör. "Elara (2)") ve oyuncuya bildirilir; isterse formdan başka bir ad verebilir. Aynı karakterle başka cihazdan dönen oyuncu ise kendi kartına bağlanır.</p>
+
   <h2>👥 Grup sekmesi</h2>
   <p>Her karakter için bir kart: ZS, inisiyatif, hız, pasif algı/sezgi/araştırma, CP çubuğu, durumlar, yorgunluk, konsantrasyon, büyü KZ'si ve yuvaları, sınıf kaynakları, TP.</p>
   <ul>
@@ -699,6 +702,19 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
   <h3>Fırsat saldırısı ve geri çekilme</h3>
   <p>Haritada bir oyuncu canavarın yanından uzaklaşınca kayda <b>"⚔ Fırsat saldırısı yap"</b> düğmesi düşer; basınca canavarın ilk yakın dövüş saldırısı atılır. Canavarınız geri çekilecekse önce <b class="d">↩ Geri çekil</b>'e basın.</p>
 
+  <h3>👣 Hareket ölçer</h3>
+  <ul>
+    <li>Sırası gelen jetonun üstünde bu tur yürüdüğü yol ve hızı yazar (ör. 20/30). Sürüklerken de görünür; hız aşılınca kırmızıya döner. Sizi durdurmaz, yalnızca uyarır.</li>
+    <li>Sıradaki yaratık panelinde <b class="d">🏃 Atıl</b> bu turun hızını artırır, <b>↺</b> yanlış taşımada sayacı sıfırlar. Sıra ilerleyince kendiliğinden sıfırlanır.</li>
+    <li>Bağlı oyuncuda oyuncunun kendi sayacı gösterilir. Uçma ya da yüzme hızı yürümeden yüksekse yaratığın en yüksek hızı esas alınır.</li>
+  </ul>
+  <h3>😲 Sürpriz kontrolü</h3>
+  <ol>
+    <li>İnisiyatif atıldıktan sonra listenin altındaki <b class="d">😲 Sürpriz</b>'e basın ve pusudaki tarafı seçin.</li>
+    <li>Gizlilik zarları pasif Algı ile karşılaştırılır; pusudakilerden hiçbirini fark etmeyenler işaretli gelir. İşaretleri elle değiştirebilirsiniz.</li>
+    <li><b class="d">✔ Uygula</b>: 2014'te sürprize uğrayan ilk turu bitene kadar hareket edemez, eylem ve tepki kullanamaz. 5.5'te inisiyatifi dezavantajlı olur ve sıra yeniden dizilir.</li>
+  </ol>
+
   <h2>📏 Ölçüm, alan büyüleri ve alandan hasar</h2>
   <ol>
     <li>Sol araç çubuğunda <b class="d">📏 Ölç</b>'e basın. <b>Cetvel</b> seçiliyken haritada iki kare arasını sürükleyin: mesafe ft ve kare olarak, çapraz ağırlıklı "5-10-5" hesabıyla birlikte görünür.</li>
@@ -761,6 +777,11 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
     <li>Zar kaydının (DM) ya da zar panelinin (oyuncu) üstündeki <b>🎲</b> düğmesi: <b>açık</b> → <b>yalnızca kendi atışlarım</b> → <b>kapalı</b>. Kartın altındaki 🔕 de kapatır.</li>
   </ul>
 
+  <ul>
+    <li><b>🎨 Zar rengi:</b> 🎲 düğmesinin yanındaki 🎨 ile zarlarınızın rengini seçin; oturumdaki herkes atışlarınızı o renkte görür.</li>
+    <li><b>🙈 Gizli atış (DM):</b> zar kaydının üstündeki düğme açıkken attığınız zarın ne olduğunu ve sonucunu oyuncular görmez; en fazla "Gizli zar attı" yazar. Oyuncuya isabet eden saldırının hasarı yine işler.</li>
+  </ul>
+
   <h2>Harita</h2>
   <ol>
     <li><b class="d">🗺 Harita</b> penceresinden <b class="d">Harita resmi yükle</b> ile bir resim seçin ya da boş ızgarayı kullanın.</li>
@@ -803,6 +824,12 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
     <li><b class="d">✋</b> ile eşyaya tıklayıp <b class="d">💡</b>'ye basın. Hazır ışıklardan seçin (mum, meşale, fener, hedefli fener, büyülü mavi…) ya da kendiniz ayarlayın: parlak ve loş yarıçap, yayılma açısı, yön, güç, renk, canlandırma (titreme, nabız, yanıp sönme) ve hızı.</li>
     <li><b>🌑 Söndür / 🔥 Yak</b> ışığı kapatıp açar, <b>↺</b> ilk hâline döndürür. Işık duvarlarda ve kapalı kapılarda kesilir.</li>
   </ol>
+  <h3>🔊 Haritada bir yerden ses gelmesi</h3>
+  <ol>
+    <li><b class="d">📦</b> listesinden <b>🔊 Ses noktası</b>'nı haritaya koyun (simgesini yalnızca siz görürsünüz). Kamp ateşi, çeşme gibi herhangi bir eşya da ses verebilir.</li>
+    <li><b class="d">✋</b> ile eşyaya tıklayıp <b class="d">🔊</b>'ye basın; sesi (dere, demirci, meyhane, kamp ateşi…), duyulma uzaklığını ve seviyeyi seçin.</li>
+    <li>Her oyuncu sesi kendi jetonunun uzaklığına göre duyar: yaklaştıkça artar. Oyuncunun harita üstündeki 🔇 düğmesiyle sesi bir kez açması gerekir. Duvarlar sesi kesmez.</li>
+  </ol>
   <h3>📌 Not iğnesi koymak</h3>
   <ol>
     <li>Sol çubukta <b class="d">📦 Yerleştir</b> › <b class="d">📌 Not iğnesi</b>'ni seçip haritada bir yere tıklayın.</li>
@@ -842,6 +869,12 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
     <tr><td>🌲 Ağaçlık</td><td>İlk çizginin arkası görünür, ikincisinin görünmez</td><td>Yürünebilir</td></tr>
   </table>
   <p>Oyuncular jetonlarını duvarın ya da kapalı kapının içinden geçiremez; siz her jetonu istediğiniz yere taşıyabilirsiniz. Bu kuralı 🧱 panelindeki <b>"Oyuncular duvardan ve kapalı kapıdan geçemesin"</b> işaretinden kapatabilirsiniz.</p>
+  <h3>📥 Foundry ya da Dungeondraft haritası aktarmak</h3>
+  <ol>
+    <li><b class="d">🗺 Harita</b> penceresinde <b class="d">📥 Foundry haritası aktar</b>'a basın.</li>
+    <li><b>Foundry:</b> sahneye sağ tıklayıp Export Data ile aldığınız .json dosyasını ve harita resmini birlikte seçin (resim .json'un içinde olmaz). <b>Dungeondraft / Universal VTT</b> (.dd2vtt, .uvtt, .df2vtt): tek dosya yeter.</li>
+    <li>Harita yeni sahne olarak açılır; duvarlar, kapılar, pencereler, ışıklar, tanınan sesler ve not iğneleri (oyunculardan gizli) gelir. Yalnızca kare ızgaralı sahneler desteklenir; jetonlar aktarılmaz.</li>
+  </ol>
   <h3>🌫 Savaş sisi</h3>
   <ol>
     <li>Sol araç çubuğunda <b class="d">🌫</b>'ya basın, "Savaş sisi açık"ı işaretleyin (zindan üreticide "Savaş sisiyle başla" işaretliyse kendiliğinden açılır).</li>
