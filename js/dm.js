@@ -95,6 +95,7 @@ function kartHTML(k) {
   const yetenek = YETENEKLER.map(y => `<button class="dm-zar" data-eylem="zarYetenek" data-id="${k.id}" data-y="${y}" title="${YETENEK_AD[y]} kontrolü">${YETENEK_KISA[y]} ${s.puan[y]} <b>${isaret(s.mod[y])}</b></button>`).join('');
   const beceri = TUM_BECERILER.slice().sort((a, c) => BECERILER[a].ad.localeCompare(BECERILER[c].ad, 'tr')).map(bk => `<button class="dm-zar${s.beceri[bk].uzman ? ' uzman' : ''}" data-eylem="zarBeceri" data-id="${k.id}" data-b="${bk}">${BECERILER[bk].ad} <b>${isaret(s.beceri[bk].bonus)}</b></button>`).join('');
   const saldiri = s.saldirilar.map((a, i) => `<button class="dm-zar" data-eylem="zarSaldiri" data-id="${k.id}" data-i="${i}" title="${esc(a.not)}">${esc(a.ad)} <b>${a.atak !== null && a.atak !== undefined ? isaret(a.atak) : esc(a.kz)}</b> · ${esc(a.hasar)}</button>`).join('');
+  const kat = a => (dm.katlar || {})[a] ? ' open' : '', dugme = d => `<button class="dm-durum${durumlar.includes(d) ? ' aktif' : ''}" data-eylem="durum" data-id="${k.id}" data-d="${d}" title="${esc(((K24(k.ch) ? DURUM_ACIKLAMA24 : YARATIK_SURUM.metin14)[d]) || DURUM_ACIKLAMA[d])}">${d}</button>`;
   return `<article class="dm-kart${hp === 0 ? ' dusmus' : ''}">
     <header class="dm-kart-ust">
       ${typeof portreHTML === 'function' ? portreHTML(ch) : ''}<div class="dm-kart-ad"><h3>${esc(ch.ad || 'İsimsiz')}</h3><div class="dm-alt">${esc(s.alt.ad || s.irk.ad)} ${esc(sinifYazi(s))}${ch.oyuncu ? ' · <i>' + esc(ch.oyuncu) + '</i>' : ''}${kuralUyar(ch) ? '' : ` <span class="dm-rozet uymaz" title="${esc(kuralHataMetni(ch, dmKural()))}">⚠ ${kuralAdi(K24(ch) ? '2024' : '2014')} karakteri</span>`}</div></div>
@@ -126,17 +127,18 @@ function kartHTML(k) {
         Başarısızlık: ${[0, 1, 2].map(i => `<span class="dm-daire kirmizi${i < (o.olumF || 0) ? ' dolu' : ''}" data-eylem="olum" data-id="${k.id}" data-t="olumF" data-i="${i}"></span>`).join('')}
         <button class="dugme kucuk" data-eylem="zarOlum" data-id="${k.id}">🎲 Ölüm kurtarması</button></div>` : ''}
     </div>
-    <div class="dm-durumlar">${DURUMLAR.map(d => `<button class="dm-durum${durumlar.includes(d) ? ' aktif' : ''}" data-eylem="durum" data-id="${k.id}" data-d="${d}" title="${esc(((K24(k.ch) ? DURUM_ACIKLAMA24 : YARATIK_SURUM.metin14)[d]) || DURUM_ACIKLAMA[d])}">${d}</button>`).join('')}
+    <div class="dm-durumlar">${DURUMLAR.filter(d => durumlar.includes(d)).map(dugme).join('')}
+      <details class="dm-durum-ek" data-katlanir="gd${k.id}"${kat('gd' + k.id)}><summary>＋ Durum</summary><div>${DURUMLAR.filter(d => !durumlar.includes(d)).map(dugme).join('')}</div></details>
       <label class="dm-durum-sec">Yorgunluk <select data-yorgunluk="${k.id}">${[0, 1, 2, 3, 4, 5, 6].map(n => `<option${(kDurum(k).yorgunluk || 0) === n ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
       ${b ? `<button class="dm-durum kons${k.kons ? ' aktif' : ''}" data-eylem="kons" data-id="${k.id}" title="Konsantrasyon gerektiren bir büyü sürdürüyor">◎ Konsantrasyon</button>` : ''}</div>
     ${b ? `<div class="dm-buyu"><div>Büyü KZ <b>${b.dc}</b> · Saldırı <b>${isaret(b.atak)}</b>${k.kons ? ` · <button class="dm-zar" data-eylem="zarKons" data-id="${k.id}">🎲 Konsantrasyon (DAY ${isaret(s.kurtarma.CON)})</button>` : ''}</div>${yuvalar}</div>` : ''}
     ${kaynakH ? `<div class="dm-buyu dm-kaynaklar"><div><b>Sınıf kaynakları</b> <small>(☕ kısa, 🌙 uzun dinlenmede yenilenir)</small></div>${kaynakH}</div>` : ''}
-    <details class="dm-zarlar" open><summary>Zarlar</summary>
+    <details class="dm-zarlar" data-katlanir="gz${k.id}"${kat('gz' + k.id)}><summary>Zarlar</summary>
       <div class="dm-grup"><span>Kurtarma</span>${kurtarma}</div>
       <div class="dm-grup"><span>Yetenek</span>${yetenek}</div>
       <div class="dm-grup"><span>Saldırı</span>${saldiri}</div>
     </details>
-    <details class="dm-zarlar"><summary>Beceriler</summary><div class="dm-grup">${beceri}</div></details>
+    <details class="dm-zarlar" data-katlanir="gb${k.id}"${kat('gb' + k.id)}><summary>Beceriler</summary><div class="dm-grup">${beceri}</div></details>
     <textarea class="dm-not" data-not="${k.id}" rows="2" placeholder="DM notu (yalnızca bu panelde)">${esc(k.dmNot || '')}</textarea>
   </article>`;
 }
@@ -304,7 +306,7 @@ function siradakiPanel() {
         <button class="dugme kucuk" data-eylem="sonHasarUygula" data-k="1">Hedefe uygula</button>
         <button class="dugme kucuk" data-eylem="sonHasarUygula" data-k="0.5" title="Kurtarmayı başardıysa">Yarısını uygula</button></div>` : ''}
       ${typeof tpDmBuyuHTML === 'function' ? tpDmBuyuHTML(x, y) : ''}
-      <p class="bilgi">İsabet ederse hasar kendiliğinden düşer. Kurtarma isteyen eylemde "Hedefe uygula" ya da "Yarısını uygula" deyin.</p></div>`;
+      </div>`;
   }
   const sureler = (dm.ini.sureler || []).map((su, i) => {
     const kalan = su.bitisTur - dm.ini.tur;

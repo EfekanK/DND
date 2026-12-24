@@ -296,15 +296,15 @@ function tpDmBuyuHTML(x, y) {
   const hizli = yb && yb.length ? `<div class="sp-satir sp-ybuyu"><small>${esc(x.ad)} büyüleri:</small> ${yb.map(a => `<button class="dugme kucuk${B.ad === a ? ' ana' : ''}" data-eylem="yBuyuSec" data-ad="${esc(a)}" data-kim="${esc(x.ad)}" data-yad="${esc(y.ad)}" title="${esc(String((BUYU_DETAY[a] || [])[4] || '').slice(0, 160))}">${esc(a)}${BUYU_BUL[a].seviye ? ` <small>${BUYU_BUL[a].seviye}</small>` : ''}</button>`).join(' ')}${(() => { const Bi = tpYaratikBuyuBilgi(y); const k = Object.keys(Bi.yuva); return k.length ? ` <small>· yuvalar: ${k.map(l => `${l}. sv ${(Bi.yuva[l] - ((x.buyuYuva || {})[l] || 0))}/${Bi.yuva[l]}`).join(', ')}</small>` : ''; })()}</div>` : '';
   const kz = B.kz ?? (kzT ? kzT[1] : 13), atak = B.atak ?? (atT ? atT[1].replace('+', '') : 5);
   return `${hizli}<div class="sp-satir sp-buyu">✨ Büyü: <input data-sp-b="ad" list="sp-buyu-liste" value="${esc(B.ad || '')}" placeholder="ör. Fireball" size="14">
-    sv <input data-sp-b="sv" type="number" min="0" max="9" value="${esc(B.sv ?? '')}" style="width:44px" title="Boş: büyünün kendi seviyesi">
-    KZ <input data-sp-b="kz" type="number" min="1" max="30" value="${esc(kz)}" style="width:50px">
-    Saldırı +<input data-sp-b="atak" type="number" min="-5" max="20" value="${esc(atak)}" style="width:50px">
-    <label title="Seçili hedef yerine bağlı tüm oyunculara"><input type="checkbox" data-sp-b="hepsi"${B.hepsi ? ' checked' : ''}> tüm oyuncular</label>
+    <label class="sp-al">sv <input data-sp-b="sv" type="number" min="0" max="9" value="${esc(B.sv ?? '')}" style="width:44px" title="Boş: büyünün kendi seviyesi"></label>
+    <label class="sp-al">KZ <input data-sp-b="kz" type="number" min="1" max="30" value="${esc(kz)}" style="width:50px"></label>
+    <label class="sp-al">Saldırı + <input data-sp-b="atak" type="number" min="-5" max="20" value="${esc(atak)}" style="width:50px"></label>
+    <label class="sp-al" title="Seçili hedef yerine bağlı tüm oyunculara"><input type="checkbox" data-sp-b="hepsi"${B.hepsi ? ' checked' : ''}> tüm oyuncular</label>
     ${typeof alanBilgi === 'function' && alanBilgi(B.ad) ? `<button class="dugme kucuk" data-eylem="spAlan" title="Haritada alanı yerleştir; içinde kalanlar hedef olur">📐 Alanla hedefle</button>` : ''}
     <button class="dugme kucuk ana" data-eylem="spBuyu">✨ Yap</button>
     ${(B.alan || []).length ? `<div class="sp-alan">📐 Alandakiler (${B.alanAd ? esc(B.alanAd) : ''}): <b>${B.alan.map(esc).join(', ')}</b> <button class="dugme kucuk" data-eylem="spAlanSil" title="Alan hedeflerini temizle">✕</button></div>` : ''}
     <datalist id="sp-buyu-liste">${(typeof BUYULER !== 'undefined' ? BUYULER : []).map(b => `<option value="${esc(b.ad)}">`).join('')}</datalist></div>
-    <p class="bilgi">Bağlı oyuncuya gelen büyüde oyuncunun ekranına seçenekler çıkar (kurtarma zarı, Counterspell, Shield); cevabı gelince hasar ve durum kendiliğinden uygulanır. Cevap gelmezse kayıttaki düğmelerle elle uygulayabilirsiniz.</p>`;
+    <details class="sp-yardim" data-katlanir="spYardim"${(dm.katlar || {}).spYardim ? ' open' : ''}><summary>❓ Nasıl uygulanır?</summary><p class="bilgi">Saldırı isabet ederse hasar kendiliğinden düşer. Kurtarma isteyen eylemde "Hedefe uygula" ya da "Yarısını uygula" deyin. Bağlı oyuncuya gelen büyüde oyuncunun ekranına seçenekler çıkar (kurtarma zarı, Counterspell, Shield); cevabı gelince hasar ve durum kendiliğinden uygulanır. Cevap gelmezse kayıttaki düğmelerle elle uygulayabilirsiniz.</p></details>`;
 }
 document.addEventListener('input', e => {
   const t = e.target; if (!t.dataset || !t.dataset.spB || typeof dm === 'undefined') return;
@@ -1166,7 +1166,7 @@ function ekoPanelHTML() {
     return `<button type="button" class="eko-k ${cls}" data-eko="${kod}" title="${esc(ipucu)} · tıkla: harca, sağ tık: geri al">${ikon} ${ad}${max > 1 ? ` <b>${Math.max(0, kalan)}/${max}</b>` : kalan > 0 ? ' <b>✓</b>' : ' <b>✗</b>'}</button>`;
   };
   return `<div class="zp-eko${siram ? ' siram' : ''}">
-    ${(() => { const zor = typeof ekoZorunlu === 'function' && ekoZorunlu(); const U = OZ.ekoUyari; const u = U && Date.now() - U.zaman < 15000 ? `<div class="eko-uyari">${esc(U.metin)}</div>` : ''; return u || (zor && !siram ? '<div class="eko-uyari" style="background:#333;border-color:#666;color:#ddd">⏳ Sıra sende değil: yalnızca tepki kullanabilirsin.</div>' : ''); })()}
+    ${(() => { const zor = typeof ekoZorunlu === 'function' && ekoZorunlu(); const U = OZ.ekoUyari; const u = U && Date.now() - U.zaman < 15000 ? `<div class="eko-uyari">${esc(U.metin)}</div>` : ''; return u || (zor && !siram ? '<div class="eko-uyari sakin">⏳ Sıra sende değil: yalnızca tepki kullanabilirsin.</div>' : ''); })()}
     <div class="eko-ust"><b>${siram ? '▶ Sıra sizde' : '🕐 Bu tur'}</b>${E.sk > 0 ? ` <small>· Saldırı eylemi: ${E.sk} saldırı daha</small>` : ekS > 1 ? ` <small>· Ek Saldırı: eylem başına ${ekS} saldırı</small>` : ''}<button type="button" class="eko-yeni" data-eko="yeni" title="Yeni tur: eylem, bonus, tepki ve hareket yenilenir">↺ Yeni tur</button></div>
     <div class="eko-satir">
       ${kutu('e', '⚔', 'Eylem', E.e || 0, E.eMax || 1, 'Saldırı, büyü, Atılma, Kaçınma, Yardım, Saklanma...')}
