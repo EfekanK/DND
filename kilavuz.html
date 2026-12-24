@@ -788,7 +788,7 @@ b.d { border-color: transparent; }
   </ul>
 
   <h2>🧪 Deneme savaşı</h2>
-  <p>Paneli ilk kez kullanıyorsanız Grup sekmesindeki <b class="d">⚔ Deneme savaşı</b> düğmesine basın (sonradan: Savaş Masası'nda <b>?</b> → <b>Deneme savaşı başlat</b>). Hazır iki karakter, üç goblin ve küçük bir odayla jeton taşımayı, hedef seçmeyi, saldırmayı, sırayı ilerletmeyi ve geri almayı adım adım gösterir. <b class="d">Denemeyi bitir</b> deyince kendi haritanız ve karakterleriniz olduğu gibi geri gelir. Çevrimiçi oturum açıkken başlatılamaz.</p>
+  <p>Paneli ilk kez kullanıyorsanız Grup sekmesindeki <b class="d">⚔ Deneme savaşı</b> düğmesine basın (savaş başlamadıysa Savaş Masası'nın sol listesinde ve <b>?</b> penceresinde de vardır). Hazır iki karakter, üç goblin ve küçük bir odayla jeton taşımayı, hedef seçmeyi, saldırmayı, sırayı ilerletmeyi ve geri almayı adım adım gösterir. <b class="d">Denemeyi bitir</b> deyince kendi haritanız ve karakterleriniz olduğu gibi geri gelir. Çevrimiçi oturum açıkken başlatılamaz.</p>
 
   <h2>⌨ Jeton kısayolları: ok tuşları, kopyalama, kilit</h2>
   <p>Önce bir jetona tıklayın (birden çoğu için Shift ile seçin).</p>
@@ -800,7 +800,7 @@ b.d { border-color: transparent; }
   </ul>
 
   <h2>🐾 Oyuncuların yoldaşları</h2>
-  <p>Oyuncu yoldaşını kendi ekranından haritaya koyar ve oynatır. Siz jetona tıklayınca canını değiştirebilir, kartını açabilir ya da jetonu kaldırabilirsiniz. Bir yaratık yoldaşa saldırırsa zarı yaratığın kartından atın, hasarı bu pencereden düşürün.</p>
+  <p>Oyuncu yoldaşını kendi ekranından haritaya koyar ve oynatır. Savaşta yoldaş da öbürleri gibi hedeftir: jetonuna tıklayın, yaratığın saldırısına ya da büyüsüne basın; hasar ve durum kendiliğinden işler. Canını elle değiştirmek ya da bir durumu kaldırmak için <b>Hedef</b> satırındaki <b class="d">🐾 Yoldaş kartı</b> düğmesine basın (savaş dışında jetona tıklamak yeter).</p>
 
   <h2>Zindanda kapılar ve gizli kapılar</h2>
   <ul>
@@ -881,8 +881,8 @@ b.d { border-color: transparent; }
   </ol>
   <h3>🪜 Katlar: merdivenle bağlı haritalar</h3>
   <ol>
-    <li>Haritaya bir <b>📌 iğne</b> koyun (ya da var olana tıklayın).</li>
-    <li>Penceresindeki <b>Merdiven / geçit: şuraya götürsün</b> listesinden bir sahne ya da <b>＋ Yeni kat</b> seçin. Öbür haritaya da eş merdiven konur; yerini sürükleyip düzeltin.</li>
+    <li>Soldaki <b class="d">📦 Yerleştir</b> menüsünden <b class="d">🪜 Merdiven</b>'i seçip haritada yerine tıklayın.</li>
+    <li>Açılan pencerede merdivenin nereye çıkacağını seçin: <b class="d">＋ Yeni kat</b> ya da var olan bir sahne. Öbür haritaya da eş merdiven konur; yerini sürükleyip düzeltin.</li>
     <li>Merdivene tıklayın, geçecek oyuncuları işaretleyip <b class="d">🪜 Geçir</b> deyin. Shift ile seçtiğiniz yaratıklar da geçer.</li>
   </ol>
   <p>Grup ayrılabilir: herkes kendi bulunduğu katı görür, sahne sekmelerinde hangi katta kaç kişi olduğu yazar. <b class="d">📺 Herkesi bu haritaya getir</b> ayrılığı bitirir. Oyuncuların merdiveni kendi başlarına kullanmasını istemiyorsanız merdivenin penceresindeki kutunun işaretini kaldırın.</p>
@@ -967,17 +967,17 @@ b.d { border-color: transparent; }
   </ol>
   <h3>🌫 Savaş sisi</h3>
   <ol>
-    <li>Sol araç çubuğunda <b class="d">🌫</b>'ya basın, "Savaş sisi açık"ı işaretleyin (zindan üreticide "Savaş sisiyle başla" işaretliyse kendiliğinden açılır).</li>
+    <li>Sol araç çubuğunda <b class="d">👁 Görüş</b> → <b class="d">🌫 Savaş sisi</b>'ne basın ve seçin: <b>Sis yok</b>, <b>Grup birlikte görür</b> ya da <b>Herkes kendi gördüğünü görür</b> (zindan üreticide "Savaş sisiyle başla" işaretliyse kendiliğinden açılır).</li>
     <li>Oyuncular yalnızca açılan yerleri görür; sisin içindeki yaratıklar, eşyalar ve işaretler onlara hiç gönderilmez. Siz sisi yarı saydam görürsünüz.</li>
     <li><b>👁 Alan aç</b> / <b>🌑 Alan kapat</b>: haritada sürükleyerek dikdörtgen alanı açın ya da yeniden sisleyin.</li>
     <li><b>🚪 Oda aç / kapat</b>: zindanda bir odaya tıklayın; tüm oda açılır (açıksa kapanır). Resimli haritalarda tıkladığınız yerin 30 ft çevresini açar.</li>
-    <li>"Oyuncu jetonları bulundukları yeri kendiliğinden açsın" işaretliyse oyuncu jetonu bir odaya girince o oda (koridorda çevresi) açılır.</li>
+    <li><b>Gelişmiş ayarlar</b>'da "Oyuncu jetonları bulundukları yeri kendiliğinden açsın" işaretliyse oyuncu jetonu bir odaya girince o oda (koridorda çevresi) açılır.</li>
     <li><b>Tümünü aç / Tümünü kapat</b> ile hepsini birden değiştirin.</li>
-    <li><b>Görüş: Görüş hattı (duvarlar keser)</b> seçilirse oyuncular jetonlarının o an gördüğü yeri açık, önceden gördükleri yeri loş görür; loş yerdeki yaratıklar görünmez. Görüş mesafesi grubun ışığı (mum / meşale / fener) ya da karakterin karanlık görüşüdür (ırktan otomatik); zindan dışında gündüz 120 ft. Haritaya koyduğunuz 🔥 kamp ateşi, 🏮 fener ve 🕯 mum çevresini aydınlatır.</li>
+    <li><b>Gelişmiş ayarlar</b>'da <b>Görüş: Görüş hattı (duvarlar keser)</b> seçilirse oyuncular jetonlarının o an gördüğü yeri açık, önceden gördükleri yeri loş görür; loş yerdeki yaratıklar görünmez. Görüş mesafesi grubun ışığı (mum / meşale / fener) ya da karakterin karanlık görüşüdür (ırktan otomatik); zindan dışında gündüz 120 ft. Haritaya koyduğunuz 🔥 kamp ateşi, 🏮 fener ve 🕯 mum çevresini aydınlatır.</li>
   </ol>
   <p>Gizli (👁 ile gizlenmiş) ya da sis altında kalan yaratıklar oyuncuların inisiyatif listesinde de görünmez; sırası gelirse "❓ Bilinmeyen" yazar.</p>
   <h3>👤 Oyuncuya özel sis</h3>
-  <p>Sis penceresinde <b>Her oyuncu yalnızca kendi gördüğünü görsün</b> kutusunu işaretleyin. Gruptan ayrılan oyuncu, diğerlerinin gördüğü yerleri ve yaratıkları görmez; yoldaşının gördüğünü görür. <b>Kimin gözünden bakayım</b> listesiyle bir oyuncunun ekranında ne göründüğüne bakabilirsiniz.</p>
+  <p>Sis penceresinde <b>Herkes kendi gördüğünü görür</b>'ü seçin. Gruptan ayrılan oyuncu, diğerlerinin gördüğü yerleri ve yaratıkları görmez; yoldaşının gördüğünü görür. <b>Kimin gözünden bakayım</b> listesiyle bir oyuncunun ekranında ne göründüğüne bakabilirsiniz.</p>
 
   <h3>🖼 Yaratık ve NPC görselleri</h3>
   <ul>

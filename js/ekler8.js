@@ -17,6 +17,22 @@ function yjBilgi(c) {
   const s = hesapla(Object.assign(yeniKarakter(), c)); const L = (c.yoldaslar || []).map(y => (yjUygun(y) ? yoldasHesapla(c, s, y) : null)); YJ.bellek.set(c, { an, L }); return L;
 }
 if (E8_DM) {
+  /* yoldaş hedef olarak yaratık gibi davranır: can, durum ve direnç doğrudan karakterin yoldaş kaydına işler */
+  window.yjHedef = function (ad) {
+    const j = hrDmJetonlar().find(z => z.yoldas && z.ad === ad); const k = j && dm.karakterler.find(z => z.ch && (z.ch.esId || 'ad:' + z.ch.ad) === j.sahip); const y = k && k.ch.yoldaslar[j.yi], b = y && yjBilgi(k.ch)[j.yi]; if (!b) return null;
+    const x = { ad, yad: j.yad, zs: b.zs, maxhp: b.hpMax, yoldas: true }; ['durumlar', 'buyuDurum'].forEach(a => Object.defineProperty(x, a, { get: () => (y[a] = Array.isArray(y[a]) ? y[a] : []), set: v => { y[a] = v; } }));
+    Object.defineProperty(x, 'hp', { get: () => (y.hp == null || y.hp === '' ? b.hpMax : Math.max(0, Math.min(b.hpMax, +y.hp || 0))), set: v => { y.hp = v; } }); return { x, ad, zs: b.zs };
+  };
+  { const _ih = iniHedefler; iniHedefler = function () { const h = _ih.apply(this, arguments); hrDmJetonlar().forEach(j => { if (j.yoldas) h.push({ v: 'm:' + j.ad, ad: '🐾 ' + j.ad }); }); return h; }; }
+  { const _hc = hedefCoz; hedefCoz = function (v) { return _hc.apply(this, arguments) || (String(v || '').startsWith('m:') ? yjHedef(v.slice(2)) : null); }; }
+  { const _ha = hedefAdla; hedefAdla = function (ad) { return _ha.apply(this, arguments) || yjHedef(ad); }; }
+  { const _mv = masaHedefV; masaHedefV = function (ad) { return _mv.apply(this, arguments) || (yjHedef(ad) ? 'm:' + ad : ''); }; }
+  /* yoldaşa verilen büyü durumu: konsantrasyon bitince kalkar, sahibinin turu sonunda kurtarma yinelenir */
+  const yjTum = () => hrDmJetonlar().filter(j => j.yoldas).map(j => Object.assign({ sahip: j.sahip }, yjHedef(j.ad))).filter(h => h.x && h.x.buyuDurum.length);
+  { const _kk = buyuDurumKonsKontrol; buyuDurumKonsKontrol = function () { const L = dm.ini.liste, Y = dm.karakterler.some(k => k.ch && (k.ch.yoldaslar || []).some(y => y && (y.buyuDurum || []).length)) ? yjTum() : []; if (!Y.length) return _kk.apply(this, arguments); dm.ini.liste = L.concat(Y.map(h => h.x)); try { return _kk.apply(this, arguments); } finally { dm.ini.liste = L; } }; }
+  { const _ts = buyuDurumTurSonu; buyuDurumTurSonu = function (ie) { const r = _ts.apply(this, arguments); const k = ie && ie.kid && kBul(ie.kid); if (k) yjTum().filter(h => h.sahip === (k.ch.esId || 'ad:' + k.ch.ad)).forEach(h => _ts(h.x)); return r; }; }
+  /* savaşta jetona tıklamak hedef seçer; kartı Hedef satırındaki düğme açar */
+  { const _sp = siradakiPanel; siradakiPanel = function () { const h = _sp.apply(this, arguments), v = dm.ini.sonHedef || ''; const j = v.startsWith('m:') && !dm.ini.liste.some(x => x.ad === v.slice(2)) && hrDmJetonlar().find(z => z.yoldas && z.ad === v.slice(2)); return j ? h.replace(/(<select id="sp-hedef">[\s\S]*?<\/select>)/, m => `${m} <button type="button" class="dugme kucuk" data-yj="dmAc" data-kim="${esc(j.sahip)}" data-yi="${j.yi}">🐾 Yoldaş kartı</button>`) : h; }; }
   /* hrDmJetonlar içinden çağrılır */
   window.yjEkle = function (L) {
     dm.karakterler.forEach(k => {
@@ -50,7 +66,7 @@ if (E8_DM) {
       const j = J.find(z => z.ad === ad); if (!j || !j.yoldas) return _fk8.call(this, J.filter(z => !z.yoldas), ad, eski);
       if (!eski || !dm.ini.liste.length || j.dustu) return; const yr = yaratikBul(j.yad); if (yr && (yr.ozellikler || []).some(o => /fırsat saldırısı almaz/.test(o[1]))) return; const once = Object.assign({}, j, { x: eski[0], y: eski[1] });
       J.filter(z => !z.oyuncu && !z.yoldas && !z.bekle && !z.npc && !z.dustu && dm.ini.liste.some(x => x.ad === z.ad) && tpYakin(once, z) && !tpYakin(j, z))
-        .forEach(z => { kayitEkle({ kim: z.ad, ne: `⚡ Fırsat saldırısı fırsatı: ${ad} yanından ayrıldı`, detay: 'yoldaşa saldırıyı yaratığın kartından atın, hasarı jetona tıklayıp düşürün', toplam: '⚡' }); ES.cizBekle = true; });
+        .forEach(z => { kayitEkle({ kim: z.ad, ne: `⚡ Fırsat saldırısı fırsatı: ${ad} yanından ayrıldı`, detay: 'Geri Çekilme (Disengage) yaptıysa yok sayın', toplam: '⚡', firsat: { y: z.ad, h: ad } }); ES.cizBekle = true; });
       kayitCiz();
     };
   }
@@ -61,8 +77,9 @@ function yjBul() {
 }
 function yjSatir(c, i, h, dmMi) {
   const y = c.yoldaslar[i]; const zincir = c.sinif === 'warlock' || (c.ekSiniflar || []).some(e => e && e.sinif === 'warlock'); const oran = Math.max(0, Math.min(100, h.hp / Math.max(1, h.hpMax) * 100));
+  const dz = Array.isArray(y.durumlar) ? y.durumlar : [];
   return `<div class="yj-kart" data-yi="${i}"><div class="yj-ad"><b>${esc(h.ad)}</b> <small>${h.ad !== h.y.ad ? esc(h.y.ad) + ' · ' : ''}ZS ${h.zs} · hız ${esc(h.hiz)}</small></div>
-    <div class="yj-can"><i style="width:${oran}%"></i><span>${h.hp} / ${h.hpMax} CP</span></div>
+    <div class="yj-can"><i style="width:${oran}%"></i><span>${h.hp} / ${h.hpMax} CP</span></div>${dz.length ? `<div class="hx-p-sat">${dz.map(d => (dmMi ? `<button type="button" class="dugme kucuk" data-yj="durum" data-d="${esc(d)}" title="Durumu kaldır">${esc(d)} ✕</button>` : `<b class="yj-durum">${esc(d)}</b>`)).join('')}</div>` : ''}
     <div class="hx-p-sat"><input type="number" min="1" max="999" value="${YJ.n || 1}" data-yj-n aria-label="Miktar"><button type="button" class="dugme kucuk" data-yj="hasar">− Hasar</button><button type="button" class="dugme kucuk" data-yj="iyi">＋ İyileştir</button>
       ${dmMi ? `<button type="button" class="dugme kucuk" data-eylem="yGoster" data-yad="${esc(h.y.ad)}" data-kim="${esc(h.ad)}">📖 Kartı aç</button>` : ''}</div>
     ${!dmMi && (y.tur !== 'familiar' || zincir) && h.saldirilar.some(a => a.atak !== null) ? `<div class="hx-p-sat">${h.saldirilar.map((a, n) => (a.atak === null ? '' : `<button type="button" class="dugme kucuk" data-yj="at" data-n="${n}" title="${esc(a.metin)}">🎲 ${esc(a.ad)} <small>${isaret(a.atak)}${a.hasar ? ' · ' + esc(a.hasar) : ''}</small></button>`)).join('')}</div>` : ''}
@@ -93,6 +110,7 @@ if (typeof ozDurumlar === 'function') { const _od8 = ozDurumlar; ozDurumlar = fu
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-yj]'); if (!b) return; const is = b.dataset.yj;
   if (is === 'ac') { const k = e8Harita(), p = k.querySelector('.hx-panel'); if (!p.hidden && p.dataset.tur === 'yj') p.hidden = true; else { k._alt = ''; yjPanelAc(k); } return; }
+  if (is === 'dmAc') { YJ.kim = b.dataset.kim; YJ.yi = +b.dataset.yi; yjPanelAc(HR.dmKok); return; }
   if (is === 'dmKaldir') { YJ.kim = b.dataset.kim; const V = yjBul(); const y = V && V.c.yoldaslar[+b.dataset.yi]; if (y) { y.harita = false; dmKaydet(); hrDmYenile(); ciz(); } const p = HR.dmKok && HR.dmKok.querySelector('.hx-panel'); if (p && p.dataset.tur === 'yj') p.hidden = true; return; }
   if (is === 'ekle') {
     const p = b.closest('.yj-ekle'); const yad = p.querySelector('[data-yj-yad]').value; if (!yad) return;
@@ -100,6 +118,7 @@ document.addEventListener('click', e => {
   }
   const V = yjBul(); if (!V) return; const kart = b.closest('.yj-kart'); const i = +(kart || b).dataset.yi; const y = (V.c.yoldaslar || [])[i]; if (!y) return; const h = yjBilgi(V.c)[i]; if (!h) return;
   if (is === 'harita') { y.harita = !y.harita; yjKaydet(); if (y.harita && !ES.harita) esBildirimGoster('🐾 Yoldaşın, DM haritayı açtığında haritada görünecek.'); return; }
+  if (is === 'durum') { y.durumlar = (y.durumlar || []).filter(d => d !== b.dataset.d); yjKaydet(); return; }
   if (is === 'at') { yjAt(h, h.saldirilar[+b.dataset.n]); return; }
   const n = Math.max(1, Math.min(999, parseInt(kart.querySelector('[data-yj-n]').value) || 1)); YJ.n = n;
   y.hp = is === 'hasar' ? Math.max(0, h.hp - n) : Math.min(h.hpMax, h.hp + n); yjKaydet();
@@ -264,18 +283,25 @@ if (E8_DM) {
   ignPanel = function (n) {
     const L = shListe().filter(s => s.id !== dm.sahneAktif); const g = n.git && shListe().find(s => s.id === n.git.s);
     const J = hrDmJetonlar().filter(j => j.oyuncu); const S = jkSecili(HR.dmKok).filter(j => !j.oyuncu && !j.yoldas); const cs = HR.dmKok._cs && HR.dmKok._cs.size ? S : [];
-    const k = `<div class="kat-kutu"><label class="ign-et">🪜 Merdiven / geçit: şuraya götürsün <select data-kat-git><option value="">— geçit değil —</option>${L.map(s => `<option value="${s.id}"${g === s ? ' selected' : ''}>${esc(s.ad)}</option>`).join('')}<option value="+">＋ Yeni kat (boş harita)</option></select></label>
+    const merdiven = n.ikon === '🪜' || !!n.git;
+    const sor = merdiven && !g ? `<p><b>Bu merdiven nereye çıksın?</b></p><div class="hx-p-sat"><button type="button" class="dugme kucuk ana" data-kat-bag="+">＋ Yeni kat (boş harita)</button>${L.slice(0, 8).map(s => `<button type="button" class="dugme kucuk" data-kat-bag="${s.id}">🗺 ${esc(s.ad)}</button>`).join('')}</div>` : '';
+    const k = `<div class="kat-kutu">${sor}<label class="ign-et"${sor && L.length <= 8 ? ' hidden' : ''}>${merdiven ? 'Gittiği yer' : '🪜 Bu iğne bir merdiven olsun, şuraya götürsün'} <select data-kat-git><option value="">— geçit değil —</option>${L.map(s => `<option value="${s.id}"${g === s ? ' selected' : ''}>${esc(s.ad)}</option>`).join('')}<option value="+">＋ Yeni kat (boş harita)</option></select></label>
       ${n.git && !g ? '<p class="hx-p-not">⚠ Bağlı olduğu sahne silinmiş.</p>' : ''}
       ${g ? `<div class="kat-kim">${J.map(j => `<label><input type="checkbox" data-kat-kim="${esc(hsKimlik(j))}" checked> ${esc(j.ad)}</label>`).join('') || '<small>Bu katta oyuncu jetonu yok.</small>'}</div>
       ${cs.length ? `<p class="hx-p-not">Seçili ${cs.length} yaratık da geçer: ${esc(cs.map(j => j.ad).join(', '))}</p>` : ''}
       <div class="hx-p-sat"><button type="button" class="dugme kucuk ana" data-kat="gec">🪜 Geçir: ${esc(g.ad)}</button><button type="button" class="dugme kucuk" data-kat="bak">👁 Yalnızca ben gideyim</button></div>
       <label class="kat-serbest"><input type="checkbox" data-kat-serbest${n.serbest === false ? '' : ' checked'}> Oyuncular merdivenin yanındayken kendileri geçebilsin</label>` : ''}</div>`;
-    return _ip8.apply(this, arguments).replace('<label class="ign-et">📖 Defter kaydı', k + '<label class="ign-et">📖 Defter kaydı');
+    const h = _ip8.apply(this, arguments); if (!merdiven) return h.replace('<label class="ign-et">📖 Defter kaydı', k + '<label class="ign-et">📖 Defter kaydı');
+    /* merdivende önce geçiş, not ayarları altta */
+    const i = h.indexOf('<div class="hx-p-sat ign-ikon">'), s = h.lastIndexOf('<div class="hx-p-sat">'); if (i < 0 || s < i) return h + k;
+    return h.slice(0, i).replace('Not iğnesi</b>', 'Merdiven</b>') + k + `<details class="kat-not"${n.not || n.acik || n.df ? ' open' : ''}><summary>Not ve görünüm</summary>${h.slice(i, s)}</details>` + h.slice(s).replace('İğneyi sil', 'Merdiveni sil');
   };
   const katIgne = () => ignBul(HR.dmKok && HR.dmKok._ign);
+  const katBagYap = v => { const n = katIgne(); if (!n) return; const id = n.id; const S = katBagla(n, v); grKaydet(); ciz(); hrDmYenile(); const n2 = ignBul(id); if (n2) ignAc(HR.dmKok, n2); if (S) e8Bilgi(`🪜 "${S.ad}" bağlandı; orada da bir merdiven var, yerini sürükleyip düzeltin`); };
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-kat-bag]'); if (b) katBagYap(b.dataset.katBag); });
   document.addEventListener('change', e => {
     const t = e.target; if (!t.matches) return;
-    if (t.matches('[data-kat-git]')) { const n = katIgne(); if (!n) return; const id = n.id; const S = katBagla(n, t.value); grKaydet(); ciz(); hrDmYenile(); const n2 = ignBul(id); if (n2) ignAc(HR.dmKok, n2); if (S) e8Bilgi(`🪜 "${S.ad}" bağlandı; orada da bir merdiven var, yerini sürükleyip düzeltin`); }
+    if (t.matches('[data-kat-git]')) katBagYap(t.value);
     else if (t.matches('[data-kat-serbest]')) { const n = katIgne(); if (n) { n.serbest = t.checked; dmKaydet(); } }
   });
   document.addEventListener('click', e => {
@@ -305,7 +331,7 @@ if (E8_DM) {
   };
   /* sahne sekmelerinde: grup ayrıldıysa hangi katta kaç kişi var */
   if (typeof shSekmeHTML === 'function') { const _sk8 = shSekmeHTML; shSekmeHTML = function () { let h = _sk8.apply(this, arguments); const S = {}; Object.keys(dm.kisiSahne || {}).forEach(k => { const c = dm.karakterler.find(x => x.ch && (x.ch.esId || 'ad:' + x.ch.ad) === k); if (c) (S[dm.kisiSahne[k]] = S[dm.kisiSahne[k]] || []).push(c.ch.ad); }); Object.entries(S).forEach(([id, L]) => { h = h.replace(new RegExp(`(data-shs="${id}"[^>]*>\\s*<span class="sh-kucuk">)`), `$1<i class="sh-kisi" title="Bu katta: ${esc(L.join(', '))}">🧑${L.length}</i>`); }); return h; }; }
-  document.addEventListener('DOMContentLoaded', () => { const _t8 = hrDmSec.tikla; hrDmSec.tikla = function (j) { if (j && j.yoldas) { YJ.kim = j.sahip; YJ.yi = j.yi; yjPanelAc(HR.dmKok); return; } return _t8 && _t8.apply(this, arguments); }; });
+  document.addEventListener('DOMContentLoaded', () => { const _t8 = hrDmSec.tikla; hrDmSec.tikla = function (j) { if (j && j.yoldas) { if (dm.sekme === 'masa' && dm.ini.liste.length) return _t8 && _t8.apply(this, arguments); YJ.kim = j.sahip; YJ.yi = j.yi; yjPanelAc(HR.dmKok); return; } return _t8 && _t8.apply(this, arguments); }; });
 } else {
   const _io8 = ignOyPanel;
   ignOyPanel = function (n) { const h = _io8.apply(this, arguments); return n.git ? h.replace('<small>DM bu yer için not yazmamış.</small>', '') + `<div class="hx-p-sat"><button type="button" class="dugme ana" data-kat-oy="${esc(n.id)}">🪜 Buradan geç</button></div>` : h; };

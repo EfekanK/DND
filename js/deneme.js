@@ -59,4 +59,5 @@ document.addEventListener('click', e => {
   if (is === 'basla') dnBasla(); else if (is === 'atla') dnIlerle(); else if (is === 'bitir') dnBitir();
 });
 { const _sb = sadeDmBasla; sadeDmBasla = function () { return _sb.apply(this, arguments).replace('Tek başınıza denemek için: ', 'Tek başınıza denemek için: <button type="button" class="dugme kucuk ana" data-dn="basla">⚔ Deneme savaşı</button> '); }; }
+{ const _mh = masaHTML; masaHTML = function () { const h = _mh.apply(this, arguments); return dm.ini.liste.length || dm.esAcik || dm.deneme ? h : h.replace('<div class="masa-alt">', '<p class="dn-satir"><button type="button" class="dugme kucuk" data-dn="basla" title="Hazır karakterler ve goblinlerle adım adım alıştırma; kendi haritanız geri gelir">🧪 Deneme savaşı</button></p><div class="masa-alt">'); }; }
 { const _my = masaYardimHTML; masaYardimHTML = function () { return _my.apply(this, arguments).replace('<p class="masa-yardim-alt">', `<p class="masa-yardim-alt"><button type="button" class="dugme kucuk ana" data-dn="${dm.deneme ? 'bitir' : 'basla'}">🧪 ${dm.deneme ? 'Denemeyi bitir' : 'Deneme savaşı başlat'}</button> `); }; }

@@ -361,6 +361,7 @@ if (typeof hxBas === 'function') {
     if (dmMi && k._mod === 'igne' && !el && !e.target.closest('.hx-arac, .hx-panel, .hv-rozet, .hr-zoom, .hr-esya-arac')) {
       e.preventDefault(); const H = hrDm(); H.igneler = ignListe(H); if (H.igneler.length >= 200) { alert('En fazla 200 iğne konabilir.'); return true; }
       hrBirakinca(e, ev => { const [x, y] = yer(ev); const n = { id: 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), x, y, ad: '', not: '', acik: '', ikon: '📌', renk: IGN_RENK[0], gizli: true, df: '' };
+      if (k._merdiven) Object.assign(n, { ikon: '🪜', ad: 'Merdiven', gizli: false }); k._merdiven = false;
       H.igneler.push(n); k._mod = ''; dmKaydet(); hrDmYenile(); ignAc(k, n); }); return true;
     }
     if (!el || (k._mod && k._mod !== 'igne') || (typeof HR !== 'undefined' && (HR.sablon || (dmMi && HR.arac)))) return _b8.apply(this, arguments);
@@ -375,7 +376,7 @@ if (typeof hxBas === 'function') {
 if (E5_DM) {
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-ign]'); if (!b) return; const k = HR.dmKok; const a = b.dataset.ign;
-    if (a === 'koy') { k._mod = 'igne'; HR.arac = null; HX.secEsya = null; hxPanelKapat(k); hxCiz(k); if (typeof gaBilgi === 'function') gaBilgi('📌 İğneyi koymak için haritaya tıklayın (Esc: vazgeç)'); return; }
+    if (a === 'koy' || a === 'merdiven') { k._merdiven = a === 'merdiven'; k._mod = 'igne'; HR.arac = null; HX.secEsya = null; hxPanelKapat(k); hxCiz(k); if (typeof gaBilgi === 'function') gaBilgi(k._merdiven ? '🪜 Merdivenin yerine tıklayın (Esc: vazgeç)' : '📌 İğneyi koymak için haritaya tıklayın (Esc: vazgeç)'); return; }
     const n = ignBul(k && k._ign); if (!n) return;
     if (a === 'ikon' || a === 'renk') { n[a] = b.dataset.v; ignKaydet(); ignAc(k, n); }
     else if (a === 'sil') { if (!confirm(`"${n.ad || (ignDf(n) || {}).ad || 'İğne'}" silinsin mi? (Ctrl+Z ile geri alabilirsiniz.)`)) return; const H = hrDm(); H.igneler = ignListe(H).filter(z => z !== n); hxPanelKapat(k); dmKaydet(); hrDmYenile(); }

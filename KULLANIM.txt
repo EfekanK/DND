@@ -623,9 +623,9 @@ DM PANELİ
   * Jetona tıkladıktan sonra: ok tuşları yürütür, Ctrl+C / Ctrl+V yaratığı çoğaltır, L kilitler.
     "?" tuşu bütün kısayolları listeler (oyuncuda da çalışır).
   * Yoldaş jetonları: oyuncu haritadaki 🐾 düğmesiyle familiarını, bineğini ya da çağırdığı
-    yaratığı haritaya koyar, kendisi oynatır ve saldırtır.
-  * Oyuncuya özel sis: sis penceresinde "Her oyuncu yalnızca kendi gördüğünü görsün".
-  * Katlar: bir iğneyi başka sahneye bağlayınca merdiven olur. Grup ayrılabilir, herkes kendi
+    yaratığı haritaya koyar, kendisi oynatır ve saldırtır. DM yoldaşı hedef seçebilir.
+  * Oyuncuya özel sis: sis penceresinde "Herkes kendi gördüğünü görür".
+  * Katlar: Yerleştir > Merdiven ile haritalar birbirine bağlanır. Grup ayrılabilir, herkes kendi
     katını görür. Oyuncu merdivenin yanındayken kendisi de geçebilir.
   * Araçlar > Kendi içeriğin: kendi büyüleriniz, eşya ve silahlarınız, rastgele tablolarınız.
     Oyuncu da kendi büyüsünü ve eşyasını karakter sayfasından yazabilir.

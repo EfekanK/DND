@@ -281,17 +281,20 @@ if (typeof hxAracHTML === 'function') {
 function hsPanel(k) {
   const H = hsDm(); const m = k._mod;
   const mod = (v, a, t) => `<button type="button" class="dugme kucuk${m === v ? ' ana' : ''}" data-hs-mod="${v}" title="${t}">${a}</button>`;
-  return `<div class="hx-p-bas"><b>🌫 Savaş sisi ve oda numaraları</b><button type="button" data-hx="kapat" title="Kapat">×</button></div>
-    <label class="hx-p-sat"><input type="checkbox" data-hs-ayar="sis"${H.sis ? ' checked' : ''}> Savaş sisi açık <small>(oyuncular yalnızca açılan yerleri görür)</small></label>
-    ${H.sis ? `<div class="hx-p-sat">${mod('sisAc', '👁 Alan aç', 'Sürükleyerek dikdörtgen alanı aç')}${mod('sisKapat', '🌑 Alan kapat', 'Sürükleyerek alanı yeniden sisle')}${mod('sisOda', H.zindan ? '🚪 Oda aç / kapat' : '🔦 Çevreyi aç', H.zindan ? 'Odaya tıklayın: tüm odayı açar (açıksa kapatır)' : 'Tıkladığınız yerin 30 ft çevresini açar')}</div>
+  const sec = !H.sis ? 'yok' : H.sisKisi ? 'kisi' : 'grup';
+  const sis = (v, ad, ac) => `<label class="hs-sec${sec === v ? ' secili' : ''}"><input type="radio" name="hs-sis" data-hs-ayar="sisSec" value="${v}"${sec === v ? ' checked' : ''}><span><b>${ad}</b><small>${ac}</small></span></label>`;
+  return `<div class="hx-p-bas"><b>🌫 Savaş sisi</b><button type="button" data-hx="kapat" title="Kapat">×</button></div>
+    <div class="hs-secler" role="radiogroup" aria-label="Oyuncular ne görsün">${sis('yok', 'Sis yok', 'Oyuncular haritanın tamamını görür.')}${sis('grup', 'Grup birlikte görür', 'Birinin gördüğünü herkes görür.')}${sis('kisi', 'Herkes kendi gördüğünü görür', 'Ayrılan oyuncu diğerlerinin gördüğünü görmez.')}</div>
+    ${H.sis ? `${H.sisKisi ? `<div class="hx-p-sat"><label>Kimin gözünden bakayım: <select data-hs-goz><option value="">Herkes birlikte</option>${hrDmJetonlar().filter(j => j.oyuncu).map(j => `<option value="${esc(hsKimlik(j))}"${HS.goz === hsKimlik(j) ? ' selected' : ''}>${esc(j.ad)}</option>`).join('')}</select></label></div>` : ''}
+    <b class="hs-bas">Elle aç, kapat</b>
+    <div class="hx-p-sat">${mod('sisAc', '👁 Alan aç', 'Sürükleyerek dikdörtgen alanı aç')}${mod('sisKapat', '🌑 Alan kapat', 'Sürükleyerek alanı yeniden sisle')}${mod('sisOda', H.zindan ? '🚪 Oda aç / kapat' : '🔦 Çevreyi aç', H.zindan ? 'Odaya tıklayın: tüm odayı açar (açıksa kapatır)' : 'Tıkladığınız yerin 30 ft çevresini açar')}</div>
     <div class="hx-p-sat"><button type="button" class="dugme kucuk" data-hs="hepsiAc">Tümünü aç</button><button type="button" class="dugme kucuk" data-hs="hepsiKapat">Tümünü kapat</button></div>
-    <label class="hx-p-sat"><input type="checkbox" data-hs-ayar="sisKisi"${H.sisKisi ? ' checked' : ''}> 👤 Her oyuncu yalnızca kendi gördüğünü görsün <small>(gruptan ayrılan, diğerlerinin gördüğünü görmez)</small></label>
-    ${H.sisKisi ? `<div class="hx-p-sat"><label>Kimin gözünden bakayım: <select data-hs-goz><option value="">Herkes birlikte</option>${hrDmJetonlar().filter(j => j.oyuncu).map(j => `<option value="${esc(hsKimlik(j))}"${HS.goz === hsKimlik(j) ? ' selected' : ''}>${esc(j.ad)}</option>`).join('')}</select></label></div>` : ''}
-    <div class="hx-p-sat"><label>Görüş: <select data-hs-sec="gorusModu"><option value="oda"${hsHat(H) ? '' : ' selected'}>${H.zindan ? 'Oda bazlı' : 'Çevre (30 ft)'}</option><option value="hat"${hsHat(H) ? ' selected' : ''}>Görüş hattı (duvarlar keser)</option></select></label>
+    <p class="hx-p-not">Siz sisi yarı saydam görürsünüz; oyuncular için tamamen kapalıdır.</p>` : ''}
+    ${H.sis || H.odaEtiket.length ? `<details class="hs-gel"${HS.gel ? ' open' : ''}><summary data-hs="gel">Gelişmiş ayarlar</summary>
+    ${H.sis ? `<div class="hx-p-sat"><label>Görüş: <select data-hs-sec="gorusModu"><option value="oda"${hsHat(H) ? '' : ' selected'}>${H.zindan ? 'Oda bazlı' : 'Çevre (30 ft)'}</option><option value="hat"${hsHat(H) ? ' selected' : ''}>Görüş hattı (duvarlar keser)</option></select></label>
       ${hsHat(H) ? `<label>Grubun ışığı: <select data-hs-sec="isikFt">${[[0, 'Yok'], [10, 'Mum (10 ft)'], [40, 'Meşale (40 ft)'], [60, 'Fener (60 ft)']].map(([v, a]) => `<option value="${v}"${(H.isikFt == null ? 40 : +H.isikFt) === v ? ' selected' : ''}>${a}</option>`).join('')}</select></label>` : ''}</div>
     ${hsHat(H) ? `<p class="hx-p-not">Oyuncular jetonlarının gördüğü yeri açık, daha önce gördükleri yeri loş görür; loş yerdeki yaratıklar görünmez. Görüş: grubun ışığı ya da karanlık görüş (ırktan otomatik), hangisi uzunsa${H.zindan ? '' : '; gündüz 120 ft'}. 🔥 kamp ateşi, 🏮 fener, 🕯 mum ve 💡 ışık kaynağı çevresini aydınlatır (eşyaya tıklayıp 💡 ile ayarlayın). Bulunmamış gizli kapılar görüşü keser.</p>` : `<label class="hx-p-sat"><input type="checkbox" data-hs-ayar="sisOto"${H.sisOto !== false ? ' checked' : ''}> Oyuncu jetonları bulundukları ${H.zindan ? 'odayı ve koridoru' : 'yerin 30 ft çevresini'} kendiliğinden açsın</label>`}` : ''}
-    ${H.odaEtiket.length ? `<label class="hx-p-sat"><input type="checkbox" data-hs-ayar="odaNoGoster"${H.odaNoGoster ? ' checked' : ''}> Oda numaralarını oyunculara göster${H.sis ? ' <small>(yalnızca açık odalarda)</small>' : ''}</label>` : ''}
-    <p class="hx-p-not">${H.sis ? 'Siz sisi yarı saydam görürsünüz; oyuncular için sis tamamen kapalıdır. Sisin içindeki yaratıklar, eşyalar ve işaretler oyunculara gönderilmez.' : 'Sis kapalıyken oyuncular haritanın tamamını görür.'}${H.odaEtiket.length ? ' Oda numaralarını siz her zaman görürsünüz.' : ''}</p>`;
+    ${H.odaEtiket.length ? `<label class="hx-p-sat"><input type="checkbox" data-hs-ayar="odaNoGoster"${H.odaNoGoster ? ' checked' : ''}> Oda numaralarını oyunculara göster${H.sis ? ' <small>(yalnızca açık odalarda)</small>' : ''}</label>` : ''}</details>` : ''}`;
 }
 if (typeof hxTik === 'function') {
   const _t = hxTik;
@@ -301,6 +304,7 @@ if (typeof hxTik === 'function') {
     const H = hsDm(); const p = k.querySelector('.hx-panel');
     if (t.dataset.hsMod) { k._mod = k._mod === t.dataset.hsMod ? '' : t.dataset.hsMod; HX.secEsya = null; if (HR.arac) { HR.arac = null; } }
     else if (t.dataset.hs === 'panel') { if (!p.hidden && p.dataset.tur === 'sis') { p.hidden = true; if (k._mod.startsWith('sis')) k._mod = ''; } else { p.dataset.tur = 'sis'; p.hidden = false; p._h = ''; } }
+    else if (t.dataset.hs === 'gel') { e.preventDefault(); HS.gel = !HS.gel; }
     else if (t.dataset.hs === 'hepsiAc') { const [c, r] = hsBoyut(H); const S = new Set(); for (let y = 0; y < r; y++) for (let x = 0; x < c; x++) S.add(y * 1000 + x); hsYaz(H, S); dmKaydet(); }
     else if (t.dataset.hs === 'hepsiKapat') { if (confirm('Haritanın tamamı yeniden sisle kaplansın mı? (Oyuncuların bulunduğu yer, otomatik açma açıksa hemen yeniden açılır.)')) { if (H.sisK) H.sisK = {}; hsYaz(H, new Set()); HS.sonKonum = ''; dmKaydet(); } }
     if (p.dataset.tur === 'sis' && !p.hidden) { p._h = hsPanel(k); p.innerHTML = p._h; }
@@ -311,10 +315,9 @@ function hsDegisim(k, e) {
   if (e.target.matches && e.target.matches('[data-hs-goz]') && hxDmMi(k)) { HS.goz = e.target.value; hrDmYenile(); return; }
   const t = e.target; if (!t.dataset || !(t.dataset.hsAyar || t.dataset.hsSec) || !hxDmMi(k)) return;
   const H = hsDm();
-  if (t.dataset.hsAyar === 'sisKisi') hsKisiDegis(H, t.checked);
+  if (t.dataset.hsAyar === 'sisSec') { H.sis = t.value !== 'yok'; if (H.sis && (t.value === 'kisi') !== !!H.sisKisi) hsKisiDegis(H, t.value === 'kisi'); HS.sonKonum = ''; HS.goz = ''; if (!H.sis && k._mod.startsWith('sis')) k._mod = ''; }
   else if (t.dataset.hsSec) H[t.dataset.hsSec] = t.dataset.hsSec === 'isikFt' ? +t.value : t.value; else H[t.dataset.hsAyar] = t.checked;
   HS.gorA = '';
-  if (t.dataset.hsAyar === 'sis') { HS.sonKonum = ''; if (!t.checked && k._mod.startsWith('sis')) k._mod = ''; }
   if (t.dataset.hsAyar === 'sisOto') HS.sonKonum = '';
   dmKaydet(); const p = k.querySelector('.hx-panel'); p._h = hsPanel(k); p.innerHTML = p._h; hrDmYenile();
 }

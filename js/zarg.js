@@ -23,21 +23,23 @@ function zgSvg(y, n, sinif) {
   return `<span class="zg-zar d${y}${sinif ? ' ' + sinif : ''}"><svg viewBox="0 0 64 64" aria-hidden="true">${sek}<text x="32" y="${ty}" font-size="${fs}">${n}</text></svg><small>d${y}</small></span>`;
 }
 /* metinden zarları çıkar */
-function zgCoz(metin) {
+function zgCoz(metin, ne, nat) {
   const t = String(metin || '').replace(/<[^>]*>/g, ' ');
   const L = []; let m; const re = /(\d*)d(\d+)\s*\[([\d,\s]+)\]/g;
   while ((m = re.exec(t)) && L.length < 30) {
     const y = +m[2]; const v = m[3].split(',').map(s => parseInt(s)).filter(n => n >= 1 && n <= y);
     if (!v.length || y < 2 || y > 100) continue;
     let dus = -1;
-    if (y === 20 && v.length === 2 && !m[1]) { const dez = /dezavantaj/i.test(t), av = !dez && /avantaj/i.test(t); if (av) dus = v[0] >= v[1] ? 1 : 0; else if (dez) dus = v[0] <= v[1] ? 1 : 0; }
+    if (y === 20 && v.length === 2 && !m[1]) { const dez = /dezavantaj/i.test(t), av = !dez && /avantaj/i.test(t); if (av) dus = v[0] >= v[1] ? 1 : 0; else if (dez) dus = v[0] <= v[1] ? 1 : 0;
+      /* DM kaydında mod adın sonunda yazar; o da yoksa seçilen zar (nat) */
+      if (dus < 0) { const s = /\((dez)?avantaj\)/i.exec(String(ne || '')); if (s) dus = (s[1] ? v[0] <= v[1] : v[0] >= v[1]) ? 1 : 0; else if (v.includes(+nat)) dus = v[0] === +nat ? 1 : 0; } }
     v.forEach((n, i) => L.push({ y, n, dus: i === dus }));
   }
   return L;
 }
 function zgYakala(x, uzak) {
   if (ZG.ayar.kapali || (uzak && ZG.ayar.uzakKapali) || !x) return;
-  const zarlar = zgCoz(x.detay); if (!zarlar.length) return;
+  const zarlar = zgCoz(x.detay, x.ne || x.ad, x.nat); if (!zarlar.length) return;
   ZG.bekleyen.push({ kim: String(x.kim || ''), ne: String(x.ne || x.ad || '').replace(/<[^>]*>/g, ''), zarlar, renk: uzak ? x.zr : ZG.ayar.renk, toplam: x.toplam, nat: x.nat || (x.sinif === 'nat20' ? 20 : x.sinif === 'nat1' ? 1 : null), uzak });
   clearTimeout(ZG.zaman); ZG.zaman = setTimeout(zgGoster, 60);
 }

@@ -266,3 +266,8 @@
 @media print { #dn-kart { display: none !important; } }
 @media screen { :root:root:root #es-elden .el-kutu { background: var(--y-yuzey); color: var(--y-yazi); border: 1px solid var(--y-cizgi2); box-shadow: var(--y-golge2); } :root:root:root #es-elden .el-ust, :root:root:root #es-elden .el-ic small { color: var(--y-soluk); } }
 @media screen { .kat-serbest { display: block; margin-top: 8px; font-size: 13px; } }
+@media screen {
+.hs-secler { display: grid; gap: 6px; margin: 6px 0 10px; } .hs-sec { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--y-cizgi2); border-radius: 10px; cursor: pointer; } .hs-sec.secili { border-color: var(--y-vurgu); background: var(--y-vurgu-hafif); } .hs-sec input { margin: 3px 0 0; accent-color: var(--y-vurgu); } .hs-sec b, .hs-sec small { display: block; } .hs-sec small { color: var(--y-soluk); } .hs-bas { display: block; margin: 10px 0 4px; font-size: 13px; }
+.hs-gel, .kat-not { margin-top: 8px; border-top: 1px solid var(--y-cizgi); padding-top: 8px; } .hs-gel summary, .kat-not summary { cursor: pointer; font-weight: 600; } .kat-kutu p { margin: 0 0 6px; } .kat-kutu [hidden] { display: none !important; }
+.yj-durum { padding: 2px 8px; border-radius: 8px; background: var(--y-yuzey3); font-size: 12.5px; } .dn-satir { margin: 6px 0; }
+}
