@@ -565,7 +565,7 @@ const DV_TUR = {
 const DV_MOD = { dvPencere: 'pencere', dvGorunmez: 'gorunmez', dvSahte: 'sahte', dvAgac: 'agac' };
 /* çizim şekli: düz · serbest el · kutu · daire ; yapis: uçlar kare köşesine yapışsın (Alt basılıyken tersi) */
 const DVC = { sekil: 'duz', yapis: true, tur: 'dvDuvar' };
-const DVC_SEKIL = { duz: ['📏', 'Düz', 'Basıp sürükleyin'], serbest: ['✏️', 'Serbest', 'Elle çizer gibi sürükleyin: mağara, kaya, kıvrımlı duvar'], kutu: ['⬜', 'Kutu', 'Köşeden köşeye sürükleyin: dört duvar birden'], daire: ['⚪', 'Daire', 'Ortasından dışa sürükleyin: kule, kuyu, sütun'] };
+const DVC_SEKIL = { duz: ['📏', 'Düz', 'Basıp sürükleyin'], serbest: ['✏', 'Serbest', 'Elle çizer gibi sürükleyin: mağara, kaya, kıvrımlı duvar'], kutu: ['⬜', 'Kutu', 'Köşeden köşeye sürükleyin: dört duvar birden'], daire: ['⚪', 'Daire', 'Ortasından dışa sürükleyin: kule, kuyu, sütun'] };
 const dvYuv = n => Math.max(0, Math.round(n * 100) / 100);
 /* kare köşesine ya da (serbestken) yakındaki duvar ucuna yapıştır: arada boşluk kalmasın */
 function dvYapis(H, x, y, kare) {
@@ -641,7 +641,7 @@ function dvPanel(k) {
     ${DV_MOD[m] ? `<p class="hx-p-not"><b>${DV_TUR[DV_MOD[m]][0]} ${DV_TUR[DV_MOD[m]][1]}:</b> ${DV_TUR[DV_MOD[m]][2]}.</p>` : ''}
     <div class="hx-p-sat"><small>${new Set(H.duvarlar.filter(d => !d.k).map(d => d.g || d.id)).size} duvar · ${kapi} kapı</small>${H.duvarlar.length ? '<button type="button" class="dugme kucuk" data-dv="temizle">Tümünü sil</button>' : ''}</div>
     <label class="hx-p-sat" title="Siz jetonları her zaman istediğiniz yere taşıyabilirsiniz"><input type="checkbox" data-dv-engel${H.duvarEngel === false ? '' : ' checked'}> Oyuncular duvardan ve kapalı kapıdan geçemesin</label>
-    <p class="hx-p-not">Duvarı haritadaki duvar çizgisinin üstünden geçerek çizin; mağara gibi düzensiz yerlerde ✏️ Serbest'i seçin. Görüş hattı (🌫 panelinde) çizdiğiniz duvarların arkasını göstermez. Kapalı kapı görüşü keser; ✋ modunda kapıya tıklayınca açılır ya da kapanır. Duvarları yalnızca siz görürsünüz.</p>
+    <p class="hx-p-not">Duvarı haritadaki duvar çizgisinin üstünden geçerek çizin; mağara gibi düzensiz yerlerde ✏ Serbest'i seçin. Görüş hattı (🌫 panelinde) çizdiğiniz duvarların arkasını göstermez. Kapalı kapı görüşü keser; ✋ modunda kapıya tıklayınca açılır ya da kapanır. Duvarları yalnızca siz görürsünüz.</p>
     ${H.gorusModu === 'hat' && H.sis ? '' : '<p class="hx-p-not"><b>Not:</b> Duvarların işe yaraması için 🌫 panelinde savaş sisini açıp Görüş: "Görüş hattı" seçin.</p>'}`;
 }
 document.addEventListener('click', e => {
@@ -742,7 +742,7 @@ document.addEventListener('change', e => { if (typeof dm !== 'undefined' && e.ta
 /* ======================= sol araç çubuğu: 4 yazılı grup + yanda açılan alt menü ======================= */
 const HXG = {
   tasi: ['✋', 'Taşı', 'Jetonları sürükleyin, boş yeri sürükleyerek haritayı kaydırın.'],
-  ciz: ['✏️', 'Çiz', 'Haritaya serbest çizin; oyuncular da çizebilir.'],
+  ciz: ['✏', 'Çiz', 'Haritaya serbest çizin; oyuncular da çizebilir.'],
   olc: ['📏', 'Ölç', 'Mesafe ölçün ya da büyü alanı şablonu koyun.'],
   koy: ['📦', 'Yerleştir', 'Sandık, çadır gibi eşyalar ve işaretler koyun.'],
   gor: ['👁', 'Görüş', 'Savaş sisi, duvar ve kapılar. Ayarları yalnızca siz görürsünüz.']

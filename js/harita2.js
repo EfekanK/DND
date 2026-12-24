@@ -195,7 +195,7 @@ function hxYol(p) { if (!Array.isArray(p) || p.length < 2) return ''; let s = `M
 function hxAracHTML(k, dmMi) {
   const m = k._mod;
   const d = (mod, ikon, ad) => `<button type="button" class="${m === mod ? 'aktif' : ''}" data-hx="mod" data-mod="${mod}" title="${ad}">${ikon}</button>`;
-  return `${d('', '✋', 'Taşı / seç (çizimi bırak)')}${d('kalem', '✏️', 'Serbest çizim')}${d('silgi', '🧽', 'Silgi: çizginin üstünden geçin')}
+  return `${d('', '✋', 'Taşı / seç (çizimi bırak)')}${d('kalem', '✏', 'Serbest çizim')}${d('silgi', '🧽', 'Silgi: çizginin üstünden geçin')}
     <button type="button" class="hx-renk" data-hx="renkler" title="Renk" style="--r:${k._renk}"><i></i></button>
     <button type="button" data-hx="kalin" title="Kalınlık: ${k._kalin}px"><i class="hx-kalin" style="width:${Math.min(16, k._kalin + 2)}px;height:${Math.min(16, k._kalin + 2)}px"></i></button>
     ${dmMi ? d('esya', '📦', 'Eşya yerleştir') : ''}
