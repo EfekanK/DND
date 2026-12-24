@@ -282,7 +282,7 @@ if (typeof esIniGorunum === 'function') {
     const v = _i.apply(this, arguments); if (!v || typeof dm === 'undefined') return v;
     const H = hrDm(); const I = dm.ini;
     let J = null; try { J = hrDmJetonlar(); } catch (e) { return v; }
-    const gizli = new Set(J.filter(j => !j.oyuncu && (j.gizli || (H.paylas !== false && typeof hsGorunurMu === 'function' && H.sis && !hsGorunurMu(H, j)))).map(j => j.ad));
+    const gizli = new Set(hsDonuk(H, () => J.filter(j => !j.oyuncu && (j.gizli || (H.paylas !== false && typeof hsGorunurMu === 'function' && H.sis && !hsGorunurMu(H, j))))).map(j => j.ad));
     I.liste.forEach(x => { if (!x.kid && x.kat && x.kat !== shBu() && shListe().some(s => s.id === x.kat)) gizli.add(x.ad); }); // başka kattaki yaratık
     if (!gizli.size) return v;
     const yeni = []; let sira = -1;
@@ -526,6 +526,13 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.matches && e.target.matches('[data-os-seviye]')) { OS.ayar.seviye = +e.target.value; osSeviye(); osAyarKaydet(); document.querySelectorAll('[data-os-seviye]').forEach(i => { if (i !== e.target) i.value = OS.ayar.seviye; }); const y = document.querySelector('#os-pop .os-yuzde'); if (y) y.textContent = Math.round(OS.ayar.seviye * 100) + '%'; } });
 /* ses düğmesinin açılır ayarı: seviye kaydırıcısı ve kapat */
 function osPopKapat() { const p = document.getElementById('os-pop'); if (p) p.remove(); }
+/* küçük pencereyi düğmenin yanına koyar: altta yer yoksa üstüne, hep ekranın içinde; ekran büyütmesi hesaba katılır */
+function popYerles(p, b, orta) {
+  const r = b.getBoundingClientRect(), q = p.getBoundingClientRect(), o = q.width / (p.offsetWidth || 1) || 1;
+  const x = Math.max(6, Math.min(innerWidth - q.width - 6, orta ? r.left + r.width / 2 - q.width / 2 : r.left));
+  const y = r.bottom + 6 + q.height <= innerHeight - 6 ? r.bottom + 6 : Math.max(6, r.top - q.height - 6);
+  p.style.left = x / o + 'px'; p.style.top = y / o + 'px';
+}
 function osPopAc(b) {
   osPopKapat(); const p = document.createElement('div'); p.id = 'os-pop';
   const ist = osIstenen();
@@ -533,8 +540,7 @@ function osPopAc(b) {
     + `<label class="os-p-sat"><span>🔈</span><input type="range" min="0" max="1" step="0.05" value="${OS.ayar.seviye}" data-os-seviye aria-label="Ses seviyesi"><span>🔊</span><b class="os-yuzde">${Math.round(OS.ayar.seviye * 100)}%</b></label>`
     + '<button type="button" class="dugme kucuk" data-os="kapat">🔇 Sesi kapat</button><small class="os-p-not">Bu ayar yalnızca bu cihazda geçerli.</small>';
   document.body.appendChild(p);
-  const r = b.getBoundingClientRect(); const w = p.offsetWidth;
-  p.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width / 2 - w / 2)) + 'px'; p.style.top = (r.bottom + 6) + 'px';
+  popYerles(p, b, true);
 }
 document.addEventListener('pointerdown', e => { const p = document.getElementById('os-pop'); if (p && !p.contains(e.target) && !(e.target.closest && e.target.closest('.os-d'))) osPopKapat(); }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') osPopKapat(); });

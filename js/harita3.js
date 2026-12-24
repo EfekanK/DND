@@ -80,7 +80,13 @@ function hsYaricap(H, j) {
   return Math.max(1, Math.min(24, Math.round(Math.max(dv, isik, 5) / 5)));
 }
 /* oyuncu jetonlarının şu an gördüğü kareler (görüş hattı + ışık kaynakları) */
+/* bir görünüm hazırlanırken jetonlar değişmez: görüş her jeton için yeniden hesaplanmasın */
+function hsDonuk(H, f) { const once = HS.don; HS.don = { H, M: new Map() }; try { return f(); } finally { HS.don = once; } }
 function hsGorusHesap(H) {
+  const D = HS.don && HS.don.H === H ? HS.don.M : null, kd = D && hsKisi(H); if (D && D.has(kd)) return D.get(kd);
+  const V = hsGorusBul(H); if (D) D.set(kd, V); return V;
+}
+function hsGorusBul(H) {
   const J = hsBakan(H);
   const isiklar = typeof isListe === 'function' ? isListe(H) : (H.esyalar || []).filter(x => HS_ISIK[x.t]).map(x => ({ t: x.t, x: x.x, y: x.y, r: HS_ISIK[x.t] })).concat(typeof hsJetonIsiklar === 'function' ? hsJetonIsiklar(H) : []);
   const gk = (H.isaretler || []).filter(m => m.t === 'gkapi' && m.gizli).map(m => m.x + ',' + m.y).join(';');
@@ -217,7 +223,7 @@ if (typeof haritaGorunum === 'function') {
     const H = hsDm(); hsOto(H);
     const d = _g.apply(this, arguments); if (!d) return d;
     if (H.sis) {
-      const kim = hsKisi(H); d.jetonlar = d.jetonlar.filter(j => ((j.oyuncu || j.yoldas) && (!kim || hsKimlik(j) === kim)) || hsGorunurMu(H, j));
+      const kim = hsKisi(H); d.jetonlar = hsDonuk(H, () => d.jetonlar.filter(j => ((j.oyuncu || j.yoldas) && (!kim || hsKimlik(j) === kim)) || hsGorunurMu(H, j)));
       d.esyalar = (d.esyalar || []).filter(x => hsAlanAcik(H, x.x, x.y, x.w || 1, x.h || 1));
       d.isaretler = (d.isaretler || []).filter(m => hsAlanAcik(H, m.x, m.y, m.w || 1, m.h || 1));
       d.alanlar = (d.alanlar || []).map(z => Object.assign({}, z, { hucreler: (z.hucreler || []).filter(c => hsAcikMi(H, c[0], c[1], 1)) })).filter(z => z.hucreler.length);

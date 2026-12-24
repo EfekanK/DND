@@ -1198,6 +1198,13 @@ document.addEventListener('click', e => {
   const g = e.target.closest && e.target.closest('[data-sekme-git]');
   if (g) { dm.sekme = g.dataset.sekmeGit; ciz(); }
 });
+/* kalabalık savaşta sıra listesi kendi içinde kayar; sıra değişince sıradaki satır görünür kalır */
+{ const _c = ciz; let son = ''; ciz = function () {
+  const e = document.querySelector('.masa-ini'), st = e ? e.scrollTop : 0, r = _c.apply(this, arguments), l = document.querySelector('.masa-ini'); if (!l) { son = ''; return r; }
+  const a = dm.ini.tur + ':' + dm.ini.sira; l.scrollTop = st;
+  if (a !== son) { son = a; const s = l.querySelector('.sirada'); if (s && l.scrollHeight > l.clientHeight) { const y = s.getBoundingClientRect(), k = l.getBoundingClientRect(); if (y.top < k.top || y.bottom > k.bottom) l.scrollTop += (y.top - k.top) / (k.height / l.offsetHeight || 1) - 50; } }
+  return r;
+}; }
 /* Savaş Masası: harita önde; panel ve araçlar üstteki düğmelerden açılan pencerelerde */
 const MASA_POP = {
   hazir: ['📋', 'Karşılaşma', 'Yaratık seç, zorluğu gör, savaşı başlat ve bitir'],

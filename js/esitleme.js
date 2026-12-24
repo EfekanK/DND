@@ -509,12 +509,14 @@ function esIniSatir(x, i, I) {
   const can = x.can ? `<span class="es-can" title="${+x.can[0]}/${+x.can[1]} CP"><span style="width:${Math.max(0, Math.min(100, x.can[0] / (x.can[1] || 1) * 100))}%"></span></span><small>${+x.can[0]}/${+x.can[1]}</small>` : (x.saglik ? ` <i>${esc(x.saglik)}</i>` : '');
   return `<li class="${i === I.sira ? 'sirada' : ''}${x.esId && x.esId === ch.esId ? ' ben' : ''}${hedef ? ' hedefte' : ''}${x.oyuncu ? ' oyuncu' : ' canavar'}" data-es="hedef" data-ad="${esc(x.ad)}" title="Hedef olarak seç / bırak"><span class="es-ini-no">${i === I.sira ? '▶' : i + 1}</span><span class="es-ini-ad">${hedef ? '🎯 ' : ''}${esc(x.ad)}</span>${x.deger != null ? `<span class="es-ini-deger">${+x.deger}</span>` : ''}${can}${(x.durumlar || []).map(d => ` <span class="es-etiket">${esc(d)}</span>`).join('')}</li>`;
 }
+/* telefonda liste haritanın yarısını kapatır: kapalı başlar */
+function esIniKapali() { return ES.iniKapali === undefined ? innerWidth <= 820 : !!ES.iniKapali; }
 function esIniYan() {
   let p = document.getElementById('es-ini-yan');
   const I = ES.ini;
   if (!I || !I.liste.length) { if (p) p.remove(); return; }
   if (!p) { p = document.createElement('div'); p.id = 'es-ini-yan'; document.body.appendChild(p); }
-  const kapali = ES.iniKapali;
+  const kapali = esIniKapali();
   p.classList.toggle('kapali', !!kapali);
   p.innerHTML = `<div class="es-ini-yan-ust"><b>⚔ İnisiyatif</b> <small>Tur ${+I.tur || 1}</small><button type="button" class="es-kucult" data-es="iniKucult" title="${kapali ? 'Aç' : 'Küçült'}">${kapali ? '▸' : '▾'}</button></div>${kapali ? '' : `<ol class="es-ini-dikey">${I.liste.map((x, i) => esIniSatir(x, i, I)).join('')}</ol><small class="es-not">Bir ada tıklayın: hedef seçilir.</small>`}`;
 }
@@ -626,7 +628,7 @@ document.addEventListener('click', e => {
     case 'oyBitir': esOyBitir(); break;
     case 'hedef': { const a = t.dataset.ad; OZ.hedefler = OZ.hedefler.includes(a) ? OZ.hedefler.filter(x => x !== a) : [...OZ.hedefler, a].slice(-30); esOyuncuSerit(); ozPanel(); return; }
     case 'harita': if (typeof hrOyAc === 'function') hrOyAc(); return;
-    case 'iniKucult': ES.iniKapali = !ES.iniKapali; esIniYan(); return;
+    case 'iniKucult': ES.iniKapali = !esIniKapali(); esIniYan(); return;
     case 'masa': { const s = document.getElementById('es-serit'); if (s) s.dataset.acik = s.dataset.acik === '1' ? '' : '1'; esOyuncuSerit(); return; }
     default: return;
   }

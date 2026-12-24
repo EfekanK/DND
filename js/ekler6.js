@@ -67,8 +67,8 @@ function zrPopAc(b) {
   zrPopKapat(); const p = document.createElement('div'); p.id = 'zr-pop'; const s = ZG.ayar.renk || '';
   p.innerHTML = `<b>🎨 Zar rengi</b><div class="zr-liste">${ZR_RENK.map(r => `<button type="button" data-zr="${r}" class="${r === s ? 'aktif' : ''}" style="background:${r}" title="${r}" aria-label="Renk ${r}"></button>`).join('')}<label title="Başka renk">＋<input type="color" data-zr-ozel value="${s || '#8e1c1c'}"></label></div>
     <div class="zr-ornek zg-kart"${zrStil(s)}>${zgSvg(20, 20)}${zgSvg(6, 6)}</div><button type="button" class="dugme kucuk" data-zr="">Varsayılan</button><small>Oturumdaki herkes zarlarınızı bu renkte görür.</small>`;
-  document.body.appendChild(p); const r = b.getBoundingClientRect();
-  p.style.left = Math.max(6, Math.min(innerWidth - p.offsetWidth - 6, r.left)) + 'px'; p.style.top = Math.max(6, r.bottom + 6 + p.offsetHeight > innerHeight ? r.top - p.offsetHeight - 6 : r.bottom + 6) + 'px'; p._b = b;
+  document.body.appendChild(p);
+  popYerles(p, b); p._b = b;
 }
 function zrSec(v) {
   ZG.ayar.renk = zrGecerli(v); zgAyarKaydet(); const p = document.getElementById('zr-pop'); if (!p) return;
