@@ -212,6 +212,7 @@ document.addEventListener('click', e => {
   const H = hrDm(); H.jetonIsik = H.jetonIsik || {}; const ad = b.dataset.jtIsik;
   const i = ISIK_TUR.findIndex(x => x[0] === (H.jetonIsik[ad] || '')); const y = ISIK_TUR[(i + 1) % ISIK_TUR.length];
   if (y[0]) H.jetonIsik[ad] = y[0]; else delete H.jetonIsik[ad];
+  if (H.jetonIsikA) delete H.jetonIsikA[ad];
   if (typeof HS !== 'undefined') HS.gorA = '';
   kayitEkle({ kim: ad, ne: y[0] ? `${y[1]} taşıyor` : 'Işığı söndü', detay: '', toplam: y[0] ? y[1].split(' ')[0] : '🌑' });
   dmKaydet(); ciz();

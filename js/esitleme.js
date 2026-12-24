@@ -152,6 +152,7 @@ function esDmMesaj(conn, m) {
   } else if ((m.t === 'jeton' || m.t === 'haritaIste' || m.t === 'gorselIste' || m.t === 'cizim' || m.t === 'cizimSil') && typeof haritaDmMesaj === 'function') { haritaDmMesaj(b, m);
   } else if (m.t === 'oyCevap' && ES.oy && m.id === ES.oy.id && b.esId) {
     if (ES.oy.secenekler.includes(m.secim)) { ES.oy.cevaplar[b.esId] = m.secim; }
+  } else if (m.t === 'zarCevap' && b.esId) { if (typeof ziDmMesaj === 'function') ziDmMesaj(b, m);
   } else if (m.t === 'siraBitti' && b.esId) {
     const I = dm.ini; const x = I && I.liste[I.sira]; const k = x && x.kid && kBul(x.kid);
     if (k && k.ch.esId === b.esId) { kayitEkle({ kim: k.ch.ad || 'Oyuncu', ne: 'Sırasını bitirdi', detay: '', toplam: '✔', oyuncu: true }); iniIlerle(); ES.cizBekle = true; }
@@ -269,6 +270,7 @@ function esIniGorunum() {
 }
 function esKayitSatir(x) { return { kim: x.kim, ne: x.ne, detay: x.detay, toplam: x.toplam, nat: x.nat ?? null, zaman: x.zaman }; }
 function esHerkese(x) {
+  if (x.dmOzel) return false;
   if (x.oyuncu || dm.esZarGoster) return true;
   // gizli modda bile oyuncuyu ilgilendiren satırlar (kendi atışı, ona yapılan saldırı, aldığı hasar) gider
   return dm.karakterler.some(k => k.ch && k.ch.esId && k.ch.ad && (k.ch.ad === x.kim || String(x.ne || '').includes(k.ch.ad)));
@@ -404,6 +406,8 @@ function esOyuncuMesaj(m) {
     esArayuz();
   } else if ((m.t === 'tpSaldiri' || m.t === 'tpTehdit' || m.t === 'tpSonuc' || m.t === 'tpFirsat' || m.t === 'tpMuttefik' || m.t === 'tpBilgi') && typeof tpOyMesaj === 'function') { tpOyMesaj(m);
   } else if ((m.t === 'harita' || m.t === 'haritaResim' || m.t === 'gorsel') && typeof haritaOyMesaj === 'function') { haritaOyMesaj(m);
+  } else if (m.t === 'zarIste' || m.t === 'zarIsteBitti') { if (typeof ziOyMesaj === 'function') ziOyMesaj(m);
+  } else if (m.t === 'jetonRed') { if (typeof hrJetonRed === 'function') hrJetonRed(m);
   } else if (m.t === 'grup') { ES.grup = Array.isArray(m.liste) ? m.liste.slice(0, 30).map(x => ({ ad: String(x.ad || '').slice(0, 60), esId: x.esId ? String(x.esId) : null, bagli: !!x.bagli, can: Array.isArray(x.can) && x.can.length >= 2 ? x.can.slice(0, 3).map(n => +n || 0) : null, durumlar: Array.isArray(x.durumlar) ? x.durumlar.slice(0, 12).map(d => String(d).slice(0, 30)) : [] })).filter(x => x.ad) : []; if (typeof svPlanla === 'function') svPlanla();
   } else if (m.t === 'ini') { ES.ini = m.ini && Array.isArray(m.ini.liste) ? m.ini : null; if (typeof ekoIniKontrol === 'function') ekoIniKontrol(); if (typeof OZ !== 'undefined') { const adlar = ES.ini ? ES.ini.liste.map(x => x.ad) : []; const once = OZ.hedefler.length; OZ.hedefler = OZ.hedefler.filter(a => adlar.includes(a)); if (once !== OZ.hedefler.length) ozPanel(); } esArayuz(); }
   else if (m.t === 'isabet' && m.gid && typeof ozIsabetIsle === 'function') { const L = (m.sonuc || []).slice(0, 30).map(x => ({ ad: String(x.ad || '').slice(0, 60), vurdu: !!x.vurdu, kritik: !!x.kritik, kurtarma: !!x.kurtarma, basari: !!x.basari, yari: !!x.yari, toplam: Number.isFinite(+x.toplam) && x.toplam !== null ? +x.toplam : null, yet: typeof YETENEK_KISA !== 'undefined' && YETENEK_KISA[x.yet] ? x.yet : '', oto: String(x.oto || '').slice(0, 40), durumlar: Array.isArray(x.durumlar) ? x.durumlar.slice(0, 2).map(d => String(d).slice(0, 20)) : [] })); ozIsabetIsle(String(m.gid), L); const v = L.filter(x => x.vurdu).length; esBildirimGoster(L.some(x => x.kurtarma) ? `🛡 Kurtarma: ${L.map(x => x.ad + (x.toplam != null ? ` (${x.toplam})` : '') + (x.basari ? ' kurtardı' : ' kurtaramadı')).join(', ')}` : v ? `🎯 İsabet! Hasar zarını atın.` : '✗ Iskaladınız.'); }

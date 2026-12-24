@@ -540,8 +540,15 @@ if (typeof hrGuncelle === 'function') {
 }
 
 /* ======================= duvar ve kapı çizme (DM) =======================
-   H.duvarlar = [{ id, x1, y1, x2, y2, k: kapı mı, a: açık mı }] — kare köşesi koordinatlarında.
+   H.duvarlar = [{ id, x1, y1, x2, y2, k: kapı mı, a: açık mı, t: tür }] — kare köşesi koordinatlarında (t yoksa düz duvar).
    Oyunculara gönderilmez; yalnızca görüş hattı ve sis hesabında kullanılır. */
+const DV_TUR = {
+  pencere: ['🪟', 'Pencere', 'Ötesinde yalnızca 10 ft görünür; içinden geçilemez'],
+  gorunmez: ['🫧', 'Görünmez duvar', 'Ötesi görünür ama içinden geçilemez (güç alanı, camdan duvar)'],
+  sahte: ['👻', 'Sahte duvar', 'Görüşü keser ama içinden yürünebilir (illüzyon)'],
+  agac: ['🌲', 'Ağaçlık', 'İlk çizginin arkası görünür, ikincisinin görünmez; içinden yürünebilir']
+};
+const DV_MOD = { dvPencere: 'pencere', dvGorunmez: 'gorunmez', dvSahte: 'sahte', dvAgac: 'agac' };
 function dvDm() { const H = hrDm(); H.duvarlar = Array.isArray(H.duvarlar) ? H.duvarlar : []; return H; }
 function dvDegisti(H) { H.duvarSurum = (H.duvarSurum || 0) + 1; if (typeof HS !== 'undefined') HS.gorA = ''; dmKaydet(); hrDmYenile(); }
 function dvUzaklik(px, py, d) {
@@ -571,8 +578,8 @@ function dvCiz(k) {
   const arac = !!(k._mod && k._mod.startsWith('dv'));
   const html = H.duvarlar.map(s => {
     const x1 = ox + s.x1 * h, y1 = oy + s.y1 * h, x2 = ox + s.x2 * h, y2 = oy + s.y2 * h;
-    const sinif = s.k ? (s.a ? 'kapi acik' : 'kapi') : 'duvar';
-    return `<line class="${sinif}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><title>${s.k ? (s.a ? 'Açık kapı (✋ ile tıkla: kapat)' : 'Kapalı kapı (✋ ile tıkla: aç)') : 'Duvar'}</title></line>`;
+    const T = !s.k && DV_TUR[s.t]; const sinif = s.k ? (s.a ? 'kapi acik' : 'kapi') : T ? 'duvar dv-' + s.t : 'duvar';
+    return `<line class="${sinif}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><title>${s.k ? (s.a ? 'Açık kapı (✋ ile tıkla: kapat)' : 'Kapalı kapı (✋ ile tıkla: aç)') : T ? T[1] + ': ' + T[2] : 'Duvar'}</title></line>`;
   }).join('') + (arac ? H.duvarlar.flatMap(s => [[s.x1, s.y1], [s.x2, s.y2]]).map(([x, y]) => `<circle cx="${ox + x * h}" cy="${oy + y * h}" r="${Math.max(3, h * 0.08)}"/>`).join('') : '');
   const anahtar = W + 'x' + Hh + h + ':' + html + (arac ? 'a' : '');
   if (sv._h !== anahtar) { sv._h = anahtar; sv.setAttribute('width', W); sv.setAttribute('height', Hh); sv.setAttribute('viewBox', `0 0 ${W} ${Hh}`); sv.innerHTML = html; }
@@ -597,7 +604,10 @@ function dvPanel(k) {
   const kapi = H.duvarlar.filter(d => d.k).length;
   return `<div class="hx-p-bas"><b>🧱 Duvar ve kapı</b><button type="button" data-hx="kapat" title="Kapat">×</button></div>
     <div class="hx-p-sat">${mod('dvDuvar', '🧱 Duvar çiz', 'Kare köşesinden köşesine sürükleyin')}${mod('dvKapi', '🚪 Kapı çiz', 'Kapı parçası çizin; ✋ modunda tıklayınca açılıp kapanır')}${mod('dvSil', '✂ Sil', 'Silmek için duvara / kapıya tıklayın')}</div>
+    <div class="hx-p-sat dv-turler">${Object.entries(DV_MOD).map(([v, t]) => mod(v, `<i class="dv-renk ${t}"></i>${DV_TUR[t][0]} ${DV_TUR[t][1]}`, DV_TUR[t][2])).join('')}</div>
+    ${DV_MOD[m] ? `<p class="hx-p-not"><b>${DV_TUR[DV_MOD[m]][0]} ${DV_TUR[DV_MOD[m]][1]}:</b> ${DV_TUR[DV_MOD[m]][2]}.</p>` : ''}
     <div class="hx-p-sat"><small>${H.duvarlar.length - kapi} duvar · ${kapi} kapı</small>${H.duvarlar.length ? '<button type="button" class="dugme kucuk" data-dv="temizle">Tümünü sil</button>' : ''}</div>
+    <label class="hx-p-sat" title="Siz jetonları her zaman istediğiniz yere taşıyabilirsiniz"><input type="checkbox" data-dv-engel${H.duvarEngel === false ? '' : ' checked'}> Oyuncular duvardan ve kapalı kapıdan geçemesin</label>
     <p class="hx-p-not">Duvarı haritadaki duvar çizgisinin üstüne, kare köşesinden köşesine sürükleyerek çizin; uçlar köşelere yapışır, art arda çizerek bağlayın. Görüş hattı (🌫 panelinde) çizdiğiniz duvarların arkasını göstermez. Kapalı kapı görüşü keser; ✋ modunda kapıya tıklayınca açılır ya da kapanır. Duvarları yalnızca siz görürsünüz.</p>
     ${H.gorusModu === 'hat' && H.sis ? '' : '<p class="hx-p-not"><b>Not:</b> Duvarların işe yaraması için 🌫 panelinde savaş sisini açıp Görüş: "Görüş hattı" seçin.</p>'}`;
 }
@@ -634,7 +644,7 @@ if (typeof hxBas === 'function') {
     const yapis = ([x, y]) => [Math.round(x), Math.round(y)];
     const [x1, y1] = yapis(nokta(e)); let x2 = x1, y2 = y1;
     const sv = k.querySelector('.hr-duvar');
-    const on = document.createElementNS('http://www.w3.org/2000/svg', 'line'); on.setAttribute('class', 'on ' + (m === 'dvKapi' ? 'kapi' : 'duvar'));
+    const on = document.createElementNS('http://www.w3.org/2000/svg', 'line'); on.setAttribute('class', 'on ' + (m === 'dvKapi' ? 'kapi' : DV_MOD[m] ? 'duvar dv-' + DV_MOD[m] : 'duvar'));
     const guncelle = () => { on.setAttribute('x1', ox + x1 * h); on.setAttribute('y1', oy + y1 * h); on.setAttribute('x2', ox + x2 * h); on.setAttribute('y2', oy + y2 * h); };
     guncelle(); sv.appendChild(on);
     const hareket = ev => { [x2, y2] = yapis(nokta(ev)); guncelle(); };
@@ -643,7 +653,8 @@ if (typeof hxBas === 'function') {
       on.remove();
       if (x1 === x2 && y1 === y2) return;
       if (H.duvarlar.length >= 2000) { alert('En fazla 2000 duvar parçası çizilebilir.'); return; }
-      H.duvarlar.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), x1, y1, x2, y2, k: m === 'dvKapi', a: false });
+      const yd = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), x1, y1, x2, y2, k: m === 'dvKapi', a: false }; if (DV_MOD[m]) yd.t = DV_MOD[m];
+      H.duvarlar.push(yd);
       dvDegisti(H);
     };
     window.addEventListener('pointermove', hareket); window.addEventListener('pointerup', son); window.addEventListener('pointercancel', son);
@@ -696,7 +707,7 @@ const HXG = {
   koy: ['📦', 'Yerleştir', 'Sandık, çadır gibi eşyalar ve işaretler koyun.'],
   gor: ['👁', 'Görüş', 'Savaş sisi, duvar ve kapılar. Ayarları yalnızca siz görürsünüz.']
 };
-function hxGrupAktif(k) { const m = k._mod || ''; return m === 'olc' || (typeof HR !== 'undefined' && HR.sablon && HR.sablon.kok === k) ? 'olc' : m === 'kalem' || m === 'silgi' ? 'ciz' : m === 'esya' ? 'koy' : /^(sis|dv)/.test(m) ? 'gor' : 'tasi'; }
+function hxGrupAktif(k) { const m = k._mod || ''; return m === 'olc' || (typeof HR !== 'undefined' && HR.sablon && HR.sablon.kok === k) ? 'olc' : m === 'kalem' || m === 'silgi' ? 'ciz' : m === 'esya' || m === 'igne' ? 'koy' : /^(sis|dv)/.test(m) ? 'gor' : 'tasi'; }
 if (typeof hxAracHTML === 'function') {
   const _a7 = hxAracHTML;
   hxAracHTML = function (k, dmMi) {
@@ -709,13 +720,13 @@ if (typeof hxAracHTML === 'function') {
     const renk = HV_RENKLER.map(r => `<button type="button" class="hx-alt-renk${r === k._renk ? ' aktif' : ''}" data-hx-renk="${r}" style="background:${r}" title="Renk ${r}"></button>`).join('');
     const kalin = HV_KALIN.map(n => `<button type="button" class="hx-alt-kalin${n === k._kalin ? ' aktif' : ''}" data-hx-kalin="${n}" title="${n}px"><i style="width:${n + 2}px;height:${n + 2}px"></i></button>`).join('');
     const ciz = sat(al('[data-mod="kalem"]'), 'Kalem') + sat(al('[data-mod="silgi"]'), 'Silgi') + `<div class="hx-alt-sat">${renk}</div><div class="hx-alt-sat">Kalınlık ${kalin}</div>` + sat(al('[data-hx="temizle"]'), dmMi ? 'Tüm çizimleri sil' : 'Çizimlerimi sil');
-    const koy = dmMi ? sat(al('[data-mod="esya"]'), 'Eşya (sandık, çadır…)') + (typeof masaPopAc === 'function' ? '<button type="button" data-hxs="1" data-masa-pop="harita">📍 <em>İşaretler (Harita penceresi)</em></button>' : '') : '';
+    const koy = dmMi ? sat(al('[data-mod="esya"]'), 'Eşya (sandık, çadır…)') + '<button type="button" data-hxs="1" data-ign="koy">📌 <em>Not iğnesi</em></button>' + (typeof masaPopAc === 'function' ? '<button type="button" data-hxs="1" data-masa-pop="harita">📍 <em>İşaretler (Harita penceresi)</em></button>' : '') : '';
     const gor = dmMi ? sat(al('[data-hs="panel"]'), 'Savaş sisi') + sat(al('[data-dv="panel"]'), 'Duvar ve kapı') + sat(al('[data-zo="panel"]'), 'Zindan odaları') : '';
     return `${tasi ? tasi.outerHTML : ''}${g('ciz', ciz)}${g('olc', typeof olcAltHTML === 'function' ? olcAltHTML(k, dmMi) : '')}${g('koy', koy)}${g('gor', gor)}${al('[data-jg-oy]').replace('>🖼<', ' class="hx-g"><span>🖼</span><small>Görselim</small><')}`;
   };
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest && e.target.closest('[data-hxg], .hx-arac [data-mod=""], .hx-alt [data-hs], .hx-alt [data-dv], .hx-alt [data-zo], .hx-alt [data-mod="esya"], .hx-alt [data-masa-pop]');
+  const b = e.target.closest && e.target.closest('[data-hxg], .hx-arac [data-mod=""], .hx-alt [data-hs], .hx-alt [data-dv], .hx-alt [data-zo], .hx-alt [data-mod="esya"], .hx-alt [data-masa-pop], .hx-alt [data-ign]');
   if (!b) return; const k = b.closest('.hr-alan'); if (!k) return;
   const key = b.dataset.hxg;
   if (key) {

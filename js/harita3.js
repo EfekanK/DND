@@ -26,9 +26,23 @@ function hsKesisir(p1x, p1y, p2x, p2y, q1x, q1y, q2x, q2y) {
   return a !== b && c !== d;
 }
 function hsKesici(H, x0, y0, R) {
-  const L = (H.duvarlar || []).filter(d => !(d.k && d.a) && Math.max(d.x1, d.x2) >= x0 - R && Math.min(d.x1, d.x2) <= x0 + R + 1 && Math.max(d.y1, d.y2) >= y0 - R && Math.min(d.y1, d.y2) <= y0 + R + 1);
+  const L = (H.duvarlar || []).filter(d => !(d.k && d.a) && d.t !== 'gorunmez' && Math.max(d.x1, d.x2) >= x0 - R && Math.min(d.x1, d.x2) <= x0 + R + 1 && Math.max(d.y1, d.y2) >= y0 - R && Math.min(d.y1, d.y2) <= y0 + R + 1);
   if (!L.length) return null;
-  return (ax, ay, bx, by) => L.some(d => hsKesisir(ax, ay, bx, by, d.x1, d.y1, d.x2, d.y2));
+  if (!L.some(d => d.t === 'pencere' || d.t === 'agac')) return (ax, ay, bx, by) => L.some(d => hsKesisir(ax, ay, bx, by, d.x1, d.y1, d.x2, d.y2));
+  /* pencere: ötesinde yalnızca 10 ft görünür · ağaçlık: ilk çizginin arkası görünür, ikincisinin görünmez */
+  return (ax, ay, bx, by) => {
+    const uz = Math.max(Math.abs(bx - ax), Math.abs(by - ay)); const agac = [];
+    for (const d of L) {
+      if (!hsKesisir(ax, ay, bx, by, d.x1, d.y1, d.x2, d.y2)) continue;
+      if (d.t !== 'pencere' && d.t !== 'agac') return true;
+      const ex = d.x2 - d.x1, ey = d.y2 - d.y1; const pay = (bx - ax) * ey - (by - ay) * ex; if (!pay) continue;
+      const t = ((d.x1 - ax) * ey - (d.y1 - ay) * ex) / pay;
+      if (d.t === 'pencere') { if ((1 - t) * uz > 2) return true; continue; }
+      if (!agac.some(z => Math.abs(z - t) < 1e-6)) agac.push(t);
+      if (agac.length > 1) return true;
+    }
+    return false;
+  };
 }
 function hsLOS(x0, y0, R, opak, out, kes) {
   const R2 = R * R + R;
@@ -64,12 +78,15 @@ function hsYaricap(H, j) {
 /* oyuncu jetonlarının şu an gördüğü kareler (görüş hattı + ışık kaynakları) */
 function hsGorusHesap(H) {
   const J = hrDmJetonlar().filter(j => j.oyuncu);
-  const isiklar = (H.esyalar || []).filter(x => HS_ISIK[x.t]).map(x => ({ t: x.t, x: x.x, y: x.y, r: HS_ISIK[x.t] })).concat(typeof hsJetonIsiklar === 'function' ? hsJetonIsiklar(H) : []);
+  const isiklar = typeof isListe === 'function' ? isListe(H) : (H.esyalar || []).filter(x => HS_ISIK[x.t]).map(x => ({ t: x.t, x: x.x, y: x.y, r: HS_ISIK[x.t] })).concat(typeof hsJetonIsiklar === 'function' ? hsJetonIsiklar(H) : []);
   const gk = (H.isaretler || []).filter(m => m.t === 'gkapi' && m.gizli).map(m => m.x + ',' + m.y).join(';');
-  const anahtar = [H.resimId, H.isikFt, H.duvarSurum || 0, H.zaman && H.zaman.dk, J.map(j => j.ad + ':' + j.x + ',' + j.y).join(';'), isiklar.map(x => x.t + x.r + ':' + x.x + ',' + x.y).join(';'), gk].join('|');
+  const anahtar = [H.resimId, H.isikFt, H.duvarSurum || 0, H.zaman && H.zaman.dk, J.map(j => j.ad + ':' + j.x + ',' + j.y).join(';'), isiklar.map(x => x.t + x.r + ':' + x.x + ',' + x.y + (x.aci < 360 ? 'a' + x.aci + 'y' + x.yon : '')).join(';'), gk].join('|');
   if (HS.gorA === anahtar && HS.gor) return HS.gor;
   const opak = hsOpak(H); const V = new Set();
-  const isikli = new Set(); isiklar.forEach(x => hsLOS(x.x, x.y, x.r, opak, isikli, hsKesici(H, x.x, x.y, x.r)));
+  const isikli = new Set(); isiklar.forEach(x => {
+    if (!(x.aci < 360)) { hsLOS(x.x, x.y, x.r, opak, isikli, hsKesici(H, x.x, x.y, x.r)); return; }
+    hsLOS(x.x, x.y, x.r, opak, new Set(), hsKesici(H, x.x, x.y, x.r)).forEach(n => { const a = n % 1000, b = (n - a) / 1000; if (isKoniIcinde(x, a - x.x, b - x.y)) isikli.add(n); });
+  });
   J.forEach(j => {
     const b = j.boy || 1;
     for (let a = 0; a < b; a++) for (let c = 0; c < b; c++) {
@@ -235,7 +252,7 @@ function hsPanel(k) {
     <div class="hx-p-sat"><button type="button" class="dugme kucuk" data-hs="hepsiAc">Tümünü aç</button><button type="button" class="dugme kucuk" data-hs="hepsiKapat">Tümünü kapat</button></div>
     <div class="hx-p-sat"><label>Görüş: <select data-hs-sec="gorusModu"><option value="oda"${hsHat(H) ? '' : ' selected'}>${H.zindan ? 'Oda bazlı' : 'Çevre (30 ft)'}</option><option value="hat"${hsHat(H) ? ' selected' : ''}>Görüş hattı (duvarlar keser)</option></select></label>
       ${hsHat(H) ? `<label>Grubun ışığı: <select data-hs-sec="isikFt">${[[0, 'Yok'], [10, 'Mum (10 ft)'], [40, 'Meşale (40 ft)'], [60, 'Fener (60 ft)']].map(([v, a]) => `<option value="${v}"${(H.isikFt == null ? 40 : +H.isikFt) === v ? ' selected' : ''}>${a}</option>`).join('')}</select></label>` : ''}</div>
-    ${hsHat(H) ? `<p class="hx-p-not">Oyuncular jetonlarının gördüğü yeri açık, daha önce gördükleri yeri loş görür; loş yerdeki yaratıklar görünmez. Görüş: grubun ışığı ya da karanlık görüş (ırktan otomatik), hangisi uzunsa${H.zindan ? '' : '; gündüz 120 ft'}. 🔥 kamp ateşi, 🏮 fener ve 🕯 mum eşyaları çevrelerini aydınlatır. Bulunmamış gizli kapılar görüşü keser.</p>` : `<label class="hx-p-sat"><input type="checkbox" data-hs-ayar="sisOto"${H.sisOto !== false ? ' checked' : ''}> Oyuncu jetonları bulundukları ${H.zindan ? 'odayı ve koridoru' : 'yerin 30 ft çevresini'} kendiliğinden açsın</label>`}` : ''}
+    ${hsHat(H) ? `<p class="hx-p-not">Oyuncular jetonlarının gördüğü yeri açık, daha önce gördükleri yeri loş görür; loş yerdeki yaratıklar görünmez. Görüş: grubun ışığı ya da karanlık görüş (ırktan otomatik), hangisi uzunsa${H.zindan ? '' : '; gündüz 120 ft'}. 🔥 kamp ateşi, 🏮 fener, 🕯 mum ve 💡 ışık kaynağı çevresini aydınlatır (eşyaya tıklayıp 💡 ile ayarlayın). Bulunmamış gizli kapılar görüşü keser.</p>` : `<label class="hx-p-sat"><input type="checkbox" data-hs-ayar="sisOto"${H.sisOto !== false ? ' checked' : ''}> Oyuncu jetonları bulundukları ${H.zindan ? 'odayı ve koridoru' : 'yerin 30 ft çevresini'} kendiliğinden açsın</label>`}` : ''}
     ${H.odaEtiket.length ? `<label class="hx-p-sat"><input type="checkbox" data-hs-ayar="odaNoGoster"${H.odaNoGoster ? ' checked' : ''}> Oda numaralarını oyunculara göster${H.sis ? ' <small>(yalnızca açık odalarda)</small>' : ''}</label>` : ''}
     <p class="hx-p-not">${H.sis ? 'Siz sisi yarı saydam görürsünüz; oyuncular için sis tamamen kapalıdır. Sisin içindeki yaratıklar, eşyalar ve işaretler oyunculara gönderilmez.' : 'Sis kapalıyken oyuncular haritanın tamamını görür.'}${H.odaEtiket.length ? ' Oda numaralarını siz her zaman görürsünüz.' : ''}</p>`;
 }

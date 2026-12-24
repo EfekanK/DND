@@ -23,7 +23,7 @@ const HE_ESYA = {
   cadir: { ad: 'Çadır', ikon: '⛺', w: 2, h: 2 }, ates: { ad: 'Kamp ateşi', ikon: '🔥' }, odun: { ad: 'Kütük / odun', ikon: '🪵', w: 2, h: 1 },
   yatak: { ad: 'Yatak', ikon: '🛏', w: 1, h: 2 }, sandalye: { ad: 'Sandalye', ikon: '🪑' }, kapi: { ad: 'Kapı', ikon: '🚪' },
   merdiven: { ad: 'Merdiven', ikon: '🪜' }, testi: { ad: 'Testi', ikon: '🏺' }, tabut: { ad: 'Tabut', ikon: '⚰', w: 1, h: 2 },
-  mum: { ad: 'Mum / ışık', ikon: '🕯' }, fener: { ad: 'Fener', ikon: '🏮' }, heykel: { ad: 'Heykel', ikon: '🗿', w: 1, h: 1 },
+  mum: { ad: 'Mum / ışık', ikon: '🕯' }, isik: { ad: 'Işık kaynağı (simgesini yalnızca siz görürsünüz)', ikon: '💡' }, fener: { ad: 'Fener', ikon: '🏮' }, heykel: { ad: 'Heykel', ikon: '🗿', w: 1, h: 1 },
   cesme: { ad: 'Çeşme', ikon: '⛲', w: 2, h: 2 }, agac: { ad: 'Ağaç', ikon: '🌳', w: 2, h: 2 }, cam: { ad: 'Çam', ikon: '🌲', w: 2, h: 2 },
   calı: { ad: 'Çalı', ikon: '🌿' }, kaya: { ad: 'Kaya', ikon: '🪨' }, araba: { ad: 'Araba', ikon: '🛒', w: 2, h: 2 },
   at: { ad: 'At', ikon: '🐴' }, kemik: { ad: 'Kemikler', ikon: '🦴' }, kafatasi: { ad: 'Kafatası', ikon: '💀' },
@@ -74,7 +74,7 @@ if (typeof haritaGorunum === 'function') {
     const H = hxDm(); const J = hrDmJetonlar();
     d.jetonlar.forEach(j => { const t = J.find(z => z.ad === j.ad); const id = t && t.resim ? hxPaylas(t.resim) : ''; if (id) j.g = id; else if (t && t.jr) j.jr = t.jr; });
     return Object.assign(d, {
-      esyalar: H.esyalar.filter(x => !x.gizli).map(({ t, x, y, w, h, r }) => ({ t, x, y, w, h, r })),
+      esyalar: H.esyalar.filter(x => !x.gizli && x.t !== 'isik').map(({ t, x, y, w, h, r }) => ({ t, x, y, w, h, r })),
       cizimler: H.cizimler.map(c => ({ id: c.id, s: c.s, c: c.c, w: c.w, p: c.p })),
       zaman: H.zaman, hava: H.hava, isikEtki: H.isikEtki !== false,
     });
@@ -166,7 +166,7 @@ function hxCiz(k) {
     const sec = dmMi && HX.secEsya === x.id;
     return `<div class="hr-esya${x.gizli ? ' gizli' : ''}${sec ? ' secili' : ''}" data-hxe="${i}" style="left:${ox + x.x * h}px;top:${oy + x.y * h}px;width:${W}px;height:${Hh}px" title="${esc(T.ad)}${x.gizli ? ' (oyunculardan gizli)' : ''}">
       <span style="width:${yan[0]}px;height:${yan[1]}px;font-size:${Math.max(10, Math.min(yan[0], yan[1]) * 0.86)}px;transform:translate(-50%,-50%) rotate(${r * 90}deg)">${T.ikon}</span>
-      ${sec ? `<div class="hr-esya-arac"><button type="button" data-ex="kucult" title="Küçült">−</button><button type="button" data-ex="buyut" title="Büyüt">+</button><button type="button" data-ex="dondur" title="90° döndür">⟳</button><button type="button" data-ex="gizle" title="Oyunculardan gizle / göster">${x.gizli ? '🚫' : '👁'}</button><button type="button" data-ex="sil" title="Sil (Delete)">🗑</button></div><i class="hr-esya-tut" title="Sürükleyerek boyutlandır"></i>` : ''}
+      ${sec ? `<div class="hr-esya-arac"><button type="button" data-ex="kucult" title="Küçült">−</button><button type="button" data-ex="buyut" title="Büyüt">+</button><button type="button" data-ex="dondur" title="90° döndür">⟳</button><button type="button" data-ex="isik" title="Işık: renk, yarıçap, açı, titreme">💡</button><button type="button" data-ex="gizle" title="Oyunculardan gizle / göster">${x.gizli ? '🚫' : '👁'}</button><button type="button" data-ex="sil" title="Sil (Delete)">🗑</button></div><i class="hr-esya-tut" title="Sürükleyerek boyutlandır"></i>` : ''}
     </div>`;
   }).join('');
   /* çizimler */

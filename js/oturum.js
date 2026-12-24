@@ -329,7 +329,7 @@ if (typeof haritaDmHTML === 'function') {
 }
 
 /* ---------- haritada geri al (Ctrl+Z) */
-const GA_ALAN = ['konum', 'cizimler', 'esyalar', 'duvarlar', 'isaretler', 'gizli', 'sisA', 'boyEk', 'jetonIsik', 'npcJeton', 'alanlar', 'odaEtiket'];
+const GA_ALAN = ['konum', 'cizimler', 'esyalar', 'duvarlar', 'isaretler', 'gizli', 'sisA', 'boyEk', 'jetonIsik', 'npcJeton', 'alanlar', 'odaEtiket', 'jetonIsikA', 'igneler', 'duvarEngel'];
 const GA = { yigin: [], son: null, sahne: undefined, zaman: 0, geri: false };
 function gaAnlik() { const H = dm.harita || {}; return JSON.stringify(GA_ALAN.map(k => H[k] === undefined ? null : H[k])); }
 {

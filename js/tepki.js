@@ -404,6 +404,7 @@ function tpCiz() {
   const c = tpBaglam(); const s = c ? hesapla(c.ch) : null;
   p.innerHTML = goster.map(k => {
     const v = k.v; let govde = '';
+    if (k.tur === 'iste') return ziKartHTML(k, c, s);
     if (k.tur === 'kons') return tpKonsKartHTML(k, c, s);
     if (k.tur === 'firsat') return tpFirsatHTML(k);
     if (k.tur === 'muttefik') return tpMuttefikHTML(k, c, s);
@@ -429,6 +430,7 @@ function tpTik(e) {
   const b = e.target.closest('[data-tp-sec]'); if (!b) return;
   const kart = b.closest('[data-tp]'); const k = TP.kartlar.find(z => z.id === kart.dataset.tp); if (!k) return;
   const a = b.dataset.tpSec; const v = k.v;
+  if (k.tur === 'iste' && a !== 'kapat') { ziKartTik(k); return; }
   if (k.tur === 'muttefik' && a !== 'kapat') { tpMuttefikTik(k, a); return; }
   if (a === 'kapat') { k.kapali = true; if (!k.bitti && k.tur === 'saldiri') esGonder(ES.conn, { t: 'tpCevap', id: k.id, secim: 'tamam' }); tpCiz(); return; }
   const c = tpBaglam(); if (!c) return; const s = hesapla(c.ch);

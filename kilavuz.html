@@ -495,6 +495,15 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
     <tr><td>CP, harcanan yuva ve kaynaklar, konsantrasyon, seviye ve ekipman değişiklikleri, zar atışları, dinlenmeler</td><td>Aldığınız hasar ve iyileştirme, durumlar (Zehirlenmiş, Felçli...), yorgunluk, canavar saldırıları, verilen eşya, para ve TP, sorular/oylamalar</td></tr>
   </table>
 
+  <h2>DM zar isterse</h2>
+  <p>Ekranınızın üstünde <b>📨 DM zar istiyor</b> kartı açılır (ör. Algı, Çeviklik kurtarması). <b class="d">🎲 At</b>'a basın: zar kendi bonusunuz, durumlarınız ve DM'in verdiği avantaj / dezavantajla atılır, sonuç DM'e gider. İlhamınız varsa zar panelindeki "✨ İlhamla yeniden at" bu atışta da çalışır; DM yeni sonucu görür.</p>
+
+  <h2>Haritadaki iğneler ve kapalı yollar</h2>
+  <ul>
+    <li><b>📌 İğneler:</b> DM'in haritaya bıraktığı notlardır. Üzerine tıklayınca yerin adı ve DM'in yazdığı bilgi açılır.</li>
+    <li><b>🧱 Yol kapalı:</b> jetonunuzu duvarın ya da kapalı kapının öte yanına bırakırsanız eski yerine döner, harcanan hareket geri verilir. Çevresinden dolaşan kısa bir yol varsa geçebilirsiniz.</li>
+  </ul>
+
   <h2>DM soru sorarsa</h2>
   <p>Şeritte seçenek düğmeleri çıkar (ör. "Kısa dinlenme yapalım mı? Evet / Hayır"). Yanıtınızı sonradan değiştirebilirsiniz.</p>
 
@@ -612,6 +621,14 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
   </ul>
   <p><b>Üst araçlar:</b> ⚔ Grup inisiyatifi at, herkese aynı zar (ör. Algı ya da DAY kurtarması), herkese kısa / uzun dinlenme, 💾 Tümünü indir.</p>
 
+  <h3>📨 Oyuncudan zar istemek</h3>
+  <ol>
+    <li>Grup sekmesinde <b class="d">📨 Oyuncudan zar iste</b>'ye ya da Savaş Masası'nda <b class="d">📨 Zar iste</b>'ye basın.</li>
+    <li>Beceri, kurtarma zarı ya da yetenek kontrolünü seçin. İsterseniz zorluk (KZ), avantaj / dezavantaj ve kısa bir açıklama yazın; "Zorluğu oyuncular da görsün" işaretli değilse KZ'yi yalnızca siz görürsünüz.</li>
+    <li>Kimlerin atacağını işaretleyip <b class="d">📨 Gönder</b>'e basın. İstek oyuncunun ekranında kart olarak açılır, zarı kendisi atar.</li>
+    <li>Küçük takip penceresinde kimin attığını, sonucu ve başarıyı görürsünüz. <b>🔁</b> isteği yeniden gönderir, <b>🎲</b> onun yerine siz atarsınız. Bağlı olmayan oyuncunun zarı hemen sizin tarafınızda atılır.</li>
+  </ol>
+
   <h2>🎲 Zar sekmesi ve zar kaydı</h2>
   <p>"2d6+3" gibi ifadeler ve d4–d100 düğmeleri. Sağdaki kayıt tüm atışları gösterir; Normal / Avantaj / Dezavantaj modu sizin d20 atışlarınıza uygulanır. Kayıttaki altı çizili adlara tıklayınca açıklama açılır.</p>
 
@@ -640,6 +657,7 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
     <li><b class="d">👁 Görüş</b>: savaş sisi, duvar ve kapı, zindan odaları.</li>
   </ul>
   <p>Düğmelerin altında <b>sahne sekmeleri</b> yan yana, küçük resimleriyle dizilir: bir sekmeye tıklayınca o sahne açılır, <b>＋ Yeni sahne</b> şu anki haritayı kaydedip boş bir sahne açar, çift tıklama adını değiştirir. Klavyede <kbd>Alt</kbd> + <kbd>←</kbd> / <kbd>→</kbd> ile önceki ya da sonraki sahneye geçilir. Telefonda pencereler ekranın altından açılır.</p>
+  <p><b>Pencereleri taşımak:</b> açılan her pencereyi (Karşılaşma, Jetonlar, Harita, duvar, ışık, iğne, zar takibi, oyuncunun inisiyatif listesi ve tepki kartları…) başlığından tutup sürükleyin. Çoğunun yeri hatırlanır; <b>başlığa çift tıklayınca</b> ilk yerine döner. Telefon genişliğinde pencereler sabittir.</p>
 
   <h2>Savaşa hazırlık (📋 Karşılaşma)</h2>
   <ol>
@@ -692,7 +710,7 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
   <h2>Jetonda durum simgeleri ve taşınan ışık</h2>
   <ul>
     <li>Bir jetonun durumu (Zehirlenmiş 🤢, Yerde ⤵, Korkmuş 😱, Bilinçsiz 💤…) ve konsantrasyonu 🔮 jetonun altında küçük simgelerle görünür; oyuncular da görür. Üzerine gelince tam liste çıkar.</li>
-    <li><b class="d">👥 Jetonlar</b> penceresinde her jetonun yanındaki <b>🔦</b> düğmesi taşıdığı ışığı değiştirir: 🕯 mum (5 ft) → 🔥 meşale (40 ft) → 🏮 fener (60 ft) → yok. Savaş sisi açıksa ışık jetonla birlikte yürür, çevresini oyunculara açar.</li>
+    <li><b class="d">👥 Jetonlar</b> penceresinde her jetonun yanındaki <b>🔦</b> düğmesi taşıdığı ışığı değiştirir: 🕯 mum (5 ft) → 🔥 meşale (40 ft) → 🏮 fener (60 ft) → yok. Savaş sisi açıksa ışık jetonla birlikte yürür, çevresini oyunculara açar. Işık yanınca beliren <b>💡</b> düğmesi rengini, yarıçapını, açısını ve titremesini ayarlar.</li>
   </ul>
 
   <h2>Birden çok jetonu birlikte taşımak ve geri almak</h2>
@@ -779,6 +797,19 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
     <li>Haritada kareye tıklayın; art arda birden çok koyabilirsiniz.</li>
     <li><b class="d">✋</b> moduna dönüp eşyaya tıklayın: <b>− / +</b> boyut, <b>⟳</b> 90° döndür, <b>👁 / 🚫</b> oyunculardan gizle, <b>🗑</b> sil (ya da Delete). Köşedeki mavi tutamağı sürükleyerek istediğiniz boyuta getirin; eşyayı sürükleyerek taşıyın.</li>
   </ol>
+  <h3>💡 Işığı ayarlamak</h3>
+  <ol>
+    <li>Kamp ateşi, fener, mum ya da <b>💡 Işık kaynağı</b> eşyasını haritaya koyun (Işık kaynağının simgesini yalnızca siz görürsünüz; oyuncular ışığını görür). Kutu, kristal gibi başka eşyalar da ışık verebilir.</li>
+    <li><b class="d">✋</b> ile eşyaya tıklayıp <b class="d">💡</b>'ye basın. Hazır ışıklardan seçin (mum, meşale, fener, hedefli fener, büyülü mavi…) ya da kendiniz ayarlayın: parlak ve loş yarıçap, yayılma açısı, yön, güç, renk, canlandırma (titreme, nabız, yanıp sönme) ve hızı.</li>
+    <li><b>🌑 Söndür / 🔥 Yak</b> ışığı kapatıp açar, <b>↺</b> ilk hâline döndürür. Işık duvarlarda ve kapalı kapılarda kesilir.</li>
+  </ol>
+  <h3>📌 Not iğnesi koymak</h3>
+  <ol>
+    <li>Sol çubukta <b class="d">📦 Yerleştir</b> › <b class="d">📌 Not iğnesi</b>'ni seçip haritada bir yere tıklayın.</li>
+    <li>Ad, simge, renk ve <b>size özel not</b> yazın ya da iğneyi Kampanya defterindeki bir kayda bağlayın; <b>＋ Bu iğneden defter kaydı oluştur</b> yeni kayıt açar.</li>
+    <li><b>👁 İğneyi oyunculara göster</b> işaretliyse oyuncular iğneyi ve onlar için yazdığınız metni (bağlı kayıt paylaşılıyorsa "oyuncuların bildiği" kısmını) görür. Size özel not ve DM notu hiç gönderilmez; sisin altındaki iğneler de gönderilmez.</li>
+    <li>İğneyi sürükleyerek taşıyın, tıklayarak açın. <kbd>Ctrl+Z</kbd> iğnelerde de çalışır.</li>
+  </ol>
   <h3>✏️ Serbest çizim</h3>
   <p>Aynı araç çubuğunda kalem, silgi, renk ve kalınlık vardır. DM'in silgisi ve 🗑 düğmesi oyuncuların çizimlerini de siler.</p>
   <h3>🏰 Rastgele zindan üretici</h3>
@@ -800,6 +831,15 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
     <li><b>✂ Sil</b> ile tıkladığınız duvarı siler, <b>Tümünü sil</b> hepsini kaldırır.</li>
     <li>Duvarların işe yaraması için 🌫 panelinde savaş sisini açıp Görüş: <b>Görüş hattı</b> seçin. Duvarlar ve kapalı kapılar görüşü keser. Duvarları yalnızca siz görürsünüz.</li>
   </ol>
+  <table>
+    <tr><th>Tür</th><th>Görüş</th><th>Geçiş</th></tr>
+    <tr><td>🧱 Duvar, 🚪 kapalı kapı</td><td>Keser</td><td>Geçilmez</td></tr>
+    <tr><td>🪟 Pencere</td><td>Ötesinde yalnızca 10 ft görünür</td><td>Geçilmez</td></tr>
+    <tr><td>🫧 Görünmez duvar</td><td>Ötesi görünür</td><td>Geçilmez</td></tr>
+    <tr><td>👻 Sahte duvar (illüzyon)</td><td>Keser</td><td>Yürünebilir</td></tr>
+    <tr><td>🌲 Ağaçlık</td><td>İlk çizginin arkası görünür, ikincisinin görünmez</td><td>Yürünebilir</td></tr>
+  </table>
+  <p>Oyuncular jetonlarını duvarın ya da kapalı kapının içinden geçiremez; siz her jetonu istediğiniz yere taşıyabilirsiniz. Bu kuralı 🧱 panelindeki <b>"Oyuncular duvardan ve kapalı kapıdan geçemesin"</b> işaretinden kapatabilirsiniz.</p>
   <h3>🌫 Savaş sisi</h3>
   <ol>
     <li>Sol araç çubuğunda <b class="d">🌫</b>'ya basın, "Savaş sisi açık"ı işaretleyin (zindan üreticide "Savaş sisiyle başla" işaretliyse kendiliğinden açılır).</li>

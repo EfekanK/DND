@@ -321,6 +321,8 @@ function haritaDmMesaj(b, m) {
   if (m.t !== 'jeton' || !b.esId) return;
   const H = hrDm(); const J = hrDmJetonlar(); const j = J.find(z => z.ad === m.ad);
   const x = Math.round(+m.x), y = Math.round(+m.y);
+  const engel = j && j.esId === b.esId && typeof dvYolEngel === 'function' && dvYolEngel(H, H.konum[j.ad], [x, y], j.boy || 1);
+  if (engel) { esGonder(b.conn, { t: 'jetonRed', ad: j.ad, x: H.konum[j.ad][0], y: H.konum[j.ad][1] }); return; }
   if (j && j.esId === b.esId && Number.isFinite(x) && Number.isFinite(y) && x >= 0 && y >= 0 && x < 500 && y < 500) {
     const eski = H.konum[j.ad]; H.konum[j.ad] = [x, y]; dmKaydet(); hrDmYenile();
     if (typeof tpFirsatKontrol === 'function') tpFirsatKontrol(hrDmJetonlar(), j.ad, eski);

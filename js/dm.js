@@ -148,7 +148,8 @@ function grupHTML() {
       <button class="dugme" data-eylem="ktListe" title="Bu tarayıcıda Karakter Oluşturucu'da kayıtlı karakterler">📚 Kayıtlı karakterlerden ekle</button>
       <button class="dugme" data-eylem="grupIni">⚔ Grup inisiyatifi at</button>
       <span class="dm-arac-grup">Herkese: <select id="grup-beceri">${TUM_BECERILER.map(b => `<option value="${b}"${b === 'perception' ? ' selected' : ''}>${BECERILER[b].ad}</option>`).join('')}${YETENEKLER.map(y => `<option value="kurtarma:${y}">${YETENEK_AD[y]} kurtarması</option>`).join('')}</select>
-        <button class="dugme" data-eylem="grupZar">🎲 At</button></span>
+        <button class="dugme" data-eylem="grupZar" title="Zarları oyuncuların yerine siz atarsınız">🎲 At</button></span>
+      <button class="dugme" data-zi="ac" title="Oyuncunun ekranına zar isteği gönder; zarı kendisi atar, sonucu size gelir">📨 Oyuncudan zar iste</button>
       <button class="dugme" data-eylem="grupKisa">☕ Herkese kısa dinlenme</button>
       <button class="dugme" data-eylem="grupUzun">🌙 Herkese uzun dinlenme</button>
       <button class="dugme" data-eylem="hepsiniIndir">💾 Tümünü indir</button>
