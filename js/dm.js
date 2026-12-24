@@ -100,13 +100,13 @@ function kartHTML(k) {
       ${typeof portreHTML === 'function' ? portreHTML(ch) : ''}<div class="dm-kart-ad"><h3>${esc(ch.ad || 'İsimsiz')}</h3><div class="dm-alt">${esc(s.alt.ad || s.irk.ad)} ${esc(sinifYazi(s))}${ch.oyuncu ? ' · <i>' + esc(ch.oyuncu) + '</i>' : ''}${kuralUyar(ch) ? '' : ` <span class="dm-rozet uymaz" title="${esc(kuralHataMetni(ch, dmKural()))}">⚠ ${kuralAdi(K24(ch) ? '2024' : '2014')} karakteri</span>`}</div></div>
       <div class="dm-kart-dugmeler">
         <button class="dugme kucuk" data-eylem="sayfa" data-id="${k.id}" title="Karakter sayfasını aç">📄</button>
-        <button class="dugme kucuk" data-eylem="indir" data-id="${k.id}" title="Güncel JSON'u indir">💾</button>
+        <button class="dugme kucuk" data-eylem="indir" data-id="${k.id}" title="Karakterin güncel hâlini dosya olarak indir">💾</button>
         <button class="dugme kucuk" data-eylem="kisaK" data-id="${k.id}" title="Kısa dinlenme">☕</button>
         <button class="dugme kucuk" data-eylem="uzunK" data-id="${k.id}" title="Uzun dinlenme">🌙</button>
         <button class="dugme kucuk" data-eylem="kaldir" data-id="${k.id}" title="Panelden kaldır">✕</button>
       </div>
     </header>
-    <div class="dm-tp">TP <b>${xp}</b>${s.sonrakiTP ? ` / ${s.sonrakiTP}` : ''}${s.seviyeAtlayabilir ? ' <span class="dm-rozet" title="Oyuncu Karakter Oluşturucu\'da \'Seviye atla\' ile yükseltir, sonra yeni JSON\'u size verir.">⬆ Seviye atlayabilir</span>' : ''}</div>
+    <div class="dm-tp">TP <b>${xp}</b>${s.sonrakiTP ? ` / ${s.sonrakiTP}` : ''}${s.seviyeAtlayabilir ? ' <span class="dm-rozet" title="Oyuncu Karakter Oluşturucu\'da \'Seviye atla\' ile yükseltir, çevrimiçiyse yeni hâli kendiliğinden gelir.">⬆ Seviye atlayabilir</span>' : ''}</div>
     <div class="dm-istat">
       <div class="dm-kutu zs"><small>ZS</small><b>${s.zs}</b></div>
       <div class="dm-kutu"><small>İnisiyatif</small><b>${isaret(s.inisiyatif)}</b></div>
@@ -142,9 +142,10 @@ function kartHTML(k) {
 }
 
 function grupHTML() {
+  if (!dm.karakterler.length && typeof sadeDmBasla === 'function') return sadeDmBasla();
   const kartlar = dm.karakterler.map(kartHTML).join('');
   return `<section class="dm-arac">
-      <button class="dugme ana" data-eylem="ice">📂 Oyuncu JSON'larını yükle</button>
+      <button class="dugme" data-eylem="ice" title="Oyuncunun 'Dosyaya kaydet' ile verdiği dosyalar">📂 Dosyadan karakter ekle</button>
       <button class="dugme" data-eylem="ktListe" title="Bu tarayıcıda Karakter Oluşturucu'da kayıtlı karakterler">📚 Kayıtlı karakterlerden ekle</button>
       <button class="dugme" data-eylem="grupIni">⚔ Grup inisiyatifi at</button>
       <span class="dm-arac-grup">Herkese: <select id="grup-beceri">${TUM_BECERILER.map(b => `<option value="${b}"${b === 'perception' ? ' selected' : ''}>${BECERILER[b].ad}</option>`).join('')}${YETENEKLER.map(y => `<option value="kurtarma:${y}">${YETENEK_AD[y]} kurtarması</option>`).join('')}</select>
@@ -154,7 +155,7 @@ function grupHTML() {
       <button class="dugme" data-eylem="grupUzun">🌙 Herkese uzun dinlenme</button>
       <button class="dugme" data-eylem="hepsiniIndir">💾 Tümünü indir</button>
     </section>
-    ${dm.karakterler.length ? `<div class="dm-kartlar">${kartlar}</div>` : `<div class="dm-bos"><h3>Henüz oyuncu yok</h3><p>Oyuncularınızdan Karakter Oluşturucu'daki <b>"Dışa aktar (.json)"</b> dosyalarını isteyin ve <b>"Oyuncu JSON'larını yükle"</b> ile ekleyin (birden çok dosya seçebilir ya da bu sayfaya sürükleyip bırakabilirsiniz).</p>
+    ${dm.karakterler.length ? `<div class="dm-kartlar">${kartlar}</div>` : `<div class="dm-bos"><h3>Henüz oyuncu yok</h3><p>Oyuncularınızdan Karakter Oluşturucu'daki <b>"Dosyaya kaydet"</b> dosyalarını isteyin ve <b>"Dosyadan karakter ekle"</b> ile ekleyin (birden çok dosya seçebilir ya da bu sayfaya sürükleyip bırakabilirsiniz).</p>
       <p>Oyun sonunda her kartın 💾 düğmesiyle güncel hâli (CP, harcanan yuvalar, eşyalar) indirilip oyuncuya geri verilebilir.</p></div>`}`;
 }
 
@@ -560,7 +561,7 @@ function tpVer(miktar, tur, neden) {
     if (!once && hesaplaK(k).seviyeAtlayabilir) atlayan.push(k.ch.ad);
   });
   kayitEkle({ kim: 'Grup', ne: `+${kisi} TP her oyuncuya`, detay: neden, toplam: '🏆' });
-  if (atlayan.length) kayitEkle({ kim: atlayan.join(', '), ne: 'Seviye atlayabilir!', detay: 'Güncel JSON\'u oyuncuya verin; Karakter Oluşturucu\'da "Seviye atla".', toplam: '⬆' });
+  if (atlayan.length) kayitEkle({ kim: atlayan.join(', '), ne: 'Seviye atlayabilir!', detay: 'Oyuncu Karakter Oluşturucu\'da "Seviye atla" ile yükseltir.', toplam: '⬆' });
 }
 /* ---- otomatik karşılaşma */
 const OTO_TURLER = {

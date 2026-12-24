@@ -57,7 +57,7 @@ function kutuphaneHTML() {
   };
   return `<h3>📚 Karakterlerim</h3><p class="modal-alt">${k.liste.length} karakter bu tarayıcıda kayıtlı. Her değişiklik otomatik kaydedilir.${kayitKapali ? ' <b>Örnek modundasınız: şu an açık karakter kaydedilmiyor.</b>' : ''}</p>
     <ul class="kt-liste">${k.liste.slice().sort((a, b) => (b.guncel || 0) - (a.guncel || 0)).map(satir).join('') || '<li class="kt-satir">Henüz karakter yok.</li>'}</ul>
-    <div class="kt-alt"><button type="button" class="dugme ana" data-kt="yeni">+ Yeni karakter</button><button type="button" class="dugme" data-kt="ornek">⚡ Hızlı karakter</button><button type="button" class="dugme" data-kt="ice">+ Dosyadan ekle (.json)</button></div>
+    <div class="kt-alt"><button type="button" class="dugme ana" data-kt="ornek">✚ Yeni karakter</button><button type="button" class="dugme" data-kt="ice">📂 Dosyadan yükle</button></div>
     <div class="kt-yedek"><b>Tam yedek</b><p>Tüm karakterleri ve DM paneli verilerini tek dosyaya kaydeder; başka bilgisayara taşımak ya da tarayıcı verisi silinmeden önce saklamak için kullanın.</p>
       <button type="button" class="dugme" data-kt="yedekAl">💾 Tüm verileri yedekle</button><button type="button" class="dugme" data-kt="yedekYukle">📂 Yedekten geri yükle</button></div>`;
 }
@@ -68,7 +68,7 @@ function kutuphaneEylem(eylem, id) {
   if (eylem === 'ac' && g) { kayitKapali = false; aktifId = id; ch = Object.assign(yeniKarakter(), g.ch); document.getElementById('modal').hidden = true; ciz(true); return; }
   if (eylem === 'kopya' && g) { k.liste.push({ id: kutuphaneId(), ch: Object.assign(JSON.parse(JSON.stringify(g.ch)), { ad: (g.ch.ad || 'Adsız') + ' (kopya)' }), guncel: Date.now() }); kutuphaneYaz(k); }
   if (eylem === 'sil' && g) {
-    if (!confirm(`"${g.ch.ad || 'Adsız karakter'}" silinsin mi? Bu geri alınamaz (önce "Dışa aktar" ya da tam yedek alabilirsiniz).`)) return;
+    if (!confirm(`"${g.ch.ad || 'Adsız karakter'}" silinsin mi? Bu geri alınamaz (önce "Dosyaya kaydet" ya da tam yedek alabilirsiniz).`)) return;
     k.liste = k.liste.filter(x => x.id !== id); kutuphaneYaz(k);
     if (id === aktifId) { const s0 = k.liste[0]; aktifId = s0 ? s0.id : null; ch = s0 ? Object.assign(yeniKarakter(), s0.ch) : yeniKarakter(); ciz(true); }
   }
@@ -633,7 +633,7 @@ function seviyeAtlaUygula() {
   document.getElementById('modal-icerik').innerHTML = `<div class="sa"><h3>🎉 ${esc(ch.ad || 'Karakter')} artık ${sY.toplamSeviye}. seviye!</h3>
     <p>${sY.siniflar.map(c => `${esc(c.sinif.ad)} ${c.sv}`).join(' / ')} · Maksimum CP <b>${sY.hp}</b> · Uzmanlık ${isaret(sY.pb)}${sY.buyu ? ` · Büyü KZ ${sY.buyu.dc}` : ''}</p>
     ${sY.uyarilar.length ? `<p><b>Formda tamamlanacaklar:</b></p><ul class="sa-liste">${sY.uyarilar.map(u => `<li>${esc(u)}</li>`).join('')}</ul>` : '<p class="tamam">✔ Her şey tamam görünüyor.</p>'}
-    <p class="bilgi">Oyundaysan güncel karakteri DM'e vermek için "Dışa aktar (.json)" kullan.</p>
+    <p class="bilgi">Çevrimiçi oturumdaysan DM yeni hâlini kendiliğinden görür; değilsen "📁 Dosya → Dosyaya kaydet" ile verebilirsin.</p>
     <div class="sa-dugmeler"><button type="button" class="dugme ana" data-eylem="kapat">Tamam</button></div></div>`;
 }
 

@@ -1,4 +1,4 @@
-/* Hızlı karakter: sınıfı seç, gerisini program doldursun (2014 ve 5.5).
+/* Yeni karakter penceresi (hızlı karakter): sınıfı seç, gerisini program doldursun (2014 ve 5.5).
    - HZ_SINIF: her sınıf için önerilen yetenek sırası, tür, geçmiş, beceri, ekipman ve seçim tercihleri
    - hizliKarakter({ kural, sinif, seviye, altsinif, tur, ad }) → oynanmaya hazır karakter
    Doldurma genel bir döngüdür: hesapla() neyin kaç tane seçileceğini söyler, tercihler uygun değilse listedeki ilk uygun seçenek alınır.
@@ -87,7 +87,15 @@ function hizliKarakter(sec) {
       const y = p === 0 ? bos[0] : bos.find(q => s.puan[q] % 2) || bos[0]; if (y) ch.asi[y] = (ch.asi[y] || 0) + 1;
     }
   }
-  /* alt seçimler: her adım bir sonrakinin hakkını değiştirebilir (ör. 5.5 Büyü Bilgesi bir cantrip daha verir), o yüzden döner */
+  hzAltSecimler(ch, C, k24, zihin);
+  hzEkipman(ch, C, k24);
+  hzUstalik(ch, C);
+  /* kişilik: program tablolarından */
+  const K = KISILIK_TABLOLARI[ch.arkaplan] || KISILIK_TABLOLARI.custom; KISILIK_ALANLARI.forEach(([t, alanAd]) => { ch[alanAd] = hzRast(K[t]); });
+  return ch;
+}
+/* alt seçimler: her adım bir sonrakinin hakkını değiştirebilir (ör. 5.5 Büyü Bilgesi bir cantrip daha verir), o yüzden döner. Yapılmış seçimler korunur. */
+function hzAltSecimler(ch, C, k24, zihin) {
   const pay = (a, n) => { a = (a || []).filter(Boolean); return a.slice(0, n); };
   for (let tur = 0; tur < 8; tur++) {
     let s = hesapla(ch); const once = JSON.stringify(ch);
@@ -96,19 +104,18 @@ function hizliKarakter(sec) {
     if (s.stilListe && s.altVar('fighter', 'champion') && s.sinifSv('fighter') >= (k24 ? 7 : 10) && !ch.stil2) ch.stil2 = ['defense', 'archery'].find(x => x !== ch.stil);
     if (s.altS && s.altS.ejderAtasi && !ch.ejderAtasi) ch.ejderAtasi = C.ejder || 'Red';
     if (s.altS && s.altS.araziSecimi && !ch.arazi) ch.arazi = araziTablo(ch).forest ? 'forest' : 'temperate';
-    if (s.manevraSayi) ch.manevralar = pay([...new Set([...HZ_MANEVRA, ...manevraListe(ch).map(x => x[0])])], s.manevraSayi);
+    if (s.manevraSayi) ch.manevralar = pay([...new Set([...(ch.manevralar || []), ...HZ_MANEVRA, ...manevraListe(ch).map(x => x[0])])], s.manevraSayi);
     hzHuner(ch, C, s, zihin); s = hesapla(ch);
     hzBuyuler(ch, C, s); s = hesapla(ch);
     hzSecimler(ch, s); // büyülerden sonra: bazı çağrılar Eldritch Blast ister
     if (JSON.stringify(ch) === once) break;
   }
-  const dil = hesapla(ch); ch.diller = HZ_DIL.filter(d => !dil.dillerSabit.includes(d)).slice(0, dil.ekDilSayisi).join(', ');
-  hzEkipman(ch, C, k24);
-  /* 5.5 silah ustalığı: önce eldeki silahlar */
-  { const s = hesapla(ch); if (s.ustalikSayi) ch.ustalik = [...new Set([...(C.ust || '').split(' ').filter(w => ch.silahlar.includes(w) && s.ustalikAday.includes(w)), ...ch.silahlar.filter(w => s.ustalikAday.includes(w)), ...['Greataxe', 'Longsword', 'Longbow', 'Handaxe', 'Shortsword', 'Rapier'].filter(w => s.ustalikAday.includes(w)), ...s.ustalikAday])].slice(0, s.ustalikSayi); }
-  /* kişilik: program tablolarından */
-  const K = KISILIK_TABLOLARI[ch.arkaplan] || KISILIK_TABLOLARI.custom; KISILIK_ALANLARI.forEach(([t, alanAd]) => { ch[alanAd] = hzRast(K[t]); });
-  return ch;
+  const dil = hesapla(ch), var_ = String(ch.diller || '').split(',').map(x => x.trim()).filter(Boolean);
+  ch.diller = [...var_, ...HZ_DIL.filter(d => !dil.dillerSabit.includes(d) && !var_.includes(d)).slice(0, Math.max(0, dil.ekDilSayisi - var_.length))].join(', ');
+}
+/* 5.5 silah ustalığı: önce eldeki silahlar */
+function hzUstalik(ch, C) {
+  { const s = hesapla(ch); if (s.ustalikSayi) ch.ustalik = [...new Set([...(ch.ustalik || []).filter(w => s.ustalikAday.includes(w)), ...(C.ust || '').split(' ').filter(w => ch.silahlar.includes(w) && s.ustalikAday.includes(w)), ...ch.silahlar.filter(w => s.ustalikAday.includes(w)), ...['Greataxe', 'Longsword', 'Longbow', 'Handaxe', 'Shortsword', 'Rapier'].filter(w => s.ustalikAday.includes(w)), ...s.ustalikAday])].slice(0, s.ustalikSayi); }
 }
 
 /* boş kalan beceri haklarını doldur: zaten sahip olunan beceri ikinci kez seçilmez */
@@ -128,7 +135,7 @@ function hzBeceri(ch, C, s) {
   if (s.uzmanlikSayisi) {
     const bilgin = s.k24 && ch.sinif === 'wizard' ? ['arcana', 'history', 'investigation', 'medicine', 'nature', 'religion'] : TUM_BECERILER;
     const v = hesapla(ch), zaten = new Set((ch.beceri.bilgi || [])), sira = [...(C.uz || C.bec).split(' '), ...tercih];
-    ch.beceri.uzmanlik = [...new Set(sira)].filter(b => v.beceriKaynak[b] && bilgin.includes(b) && !zaten.has(b)).slice(0, s.uzmanlikSayisi);
+    ch.beceri.uzmanlik = [...new Set([...(ch.beceri.uzmanlik || []).filter(b => BECERILER[b]), ...sira])].filter(b => v.beceriKaynak[b] && bilgin.includes(b) && !zaten.has(b)).slice(0, s.uzmanlikSayisi);
   }
 }
 /* sınıf / alt sınıf seçimleri (totem, çağrı, metabüyü…) */
@@ -189,7 +196,7 @@ function hzBuyuler(ch, C, s) {
 }
 /* başlangıç ekipmanı: normal "Seçilenleri envantere ekle" ile aynı kurallar */
 function hzEkipman(ch, C, k24) {
-  const d = bsDurum(ch); if (!k24) { Object.assign(d.g, C.bs || {}); Object.assign(d.s, C.sil || {}); }
+  const d = bsDurum(ch); if (!k24) { d.g = Object.assign({}, C.bs, d.g); d.s = Object.assign({}, C.sil, d.s); }
   const s = hesapla(ch), L = bsSecilenler(ch, s);
   L.filter(x => !x.para).forEach(x => bsEnvantereKoy(ch, x.ad));
   ch.para.gp = (+ch.para.gp || 0) + L.reduce((t, x) => t + (x.para || 0), 0) + (+s.ap.para || 0);
@@ -214,19 +221,19 @@ function hizliCiz() {
   const kural = HZ.kural, T = sinifTablo({ kural }), S = T[HZ.sinif], C = HZ_SINIF[HZ.sinif], alt = kural === '2024' ? C.alt24 : C.alt14, turler = hizliTurler(kural), tt = kural === '2024' ? C.t24 : C.t14;
   const oturumda = typeof ES !== 'undefined' && !ES.dmMi && ES.durum === 'acik'; // oturumda kuralı DM belirler
   const altVar = HZ.seviye >= S.altSinifSeviye;
-  document.getElementById('modal-icerik').innerHTML = `<h3>⚡ Hızlı karakter</h3>
-    <p class="modal-alt">Sınıfını seç; yetenekler, beceriler, büyüler ve ekipman senin için doldurulsun. Sonra istediğin her şeyi değiştirebilirsin.</p>
+  document.getElementById('modal-icerik').innerHTML = `<h3>✚ Yeni karakter</h3>
+    <p class="modal-alt">Nasıl oynamak istediğini seç; gerisi senin için doldurulsun. Sonra istediğin her şeyi değiştirebilirsin.</p>
     <div class="hz-siniflar" role="group" aria-label="Sınıf">${Object.entries(HZ_SINIF).map(([k, v]) => `<button type="button" class="hz-sinif${k === HZ.sinif ? ' secili' : ''}" data-hz-sinif="${k}" aria-pressed="${k === HZ.sinif}"><span class="hz-ikon" aria-hidden="true">${v.ikon}</span><b>${esc(T[k].ad)}</b><small>${esc(v.oz)}</small>${v.kolay ? '<em>Yeni başlayana uygun</em>' : ''}</button>`).join('')}</div>
     <div class="hz-ayar"><label>Kurallar <select data-hz="kural"${oturumda ? ' disabled title="Bir oturuma bağlısın: kuralları DM belirler"' : ''}>${secenekler([['2014', '5e (2014)'], ['2024', '5.5 (2024)']], kural)}</select></label><label>Seviye <select data-hz="seviye">${secenekler(Array.from({ length: 20 }, (_, i) => [i + 1, i + 1]), HZ.seviye)}</select></label>
     <label>${kural === '2024' ? 'Tür' : 'Irk'} <select data-hz="tur">${secenekler([['', `Önerilen (${(turler.find(x => x[0] === tt) || [])[1]})`], ...turler], HZ.tur)}</select></label>
     <label>${esc(S.altSinifAd || 'Alt sınıf')} ${altVar ? `<select data-hz="alt">${secenekler([['', `Önerilen (${S.altsiniflar[alt].ad})`], ...Object.entries(S.altsiniflar).map(([k, v]) => [k, v.ad])], HZ.alt)}</select>` : `<select disabled><option>${S.altSinifSeviye}. seviyede seçilir</option></select>`}</label></div>
     ${hizliOnizleme()}
-    <p class="hz-alt"><button type="button" class="dugme ana" data-hz-olustur>✔ ${esc(S.ad)} oluştur</button> <button type="button" class="dugme" data-hz-rastgele>🎲 Rastgele sınıf</button> <small>Şu anki karakterin "Karakterlerim" listesinde kalır.</small></p>`;
+    <p class="hz-alt"><button type="button" class="dugme ana" data-hz-olustur>✔ ${esc(S.ad)} oluştur</button> <button type="button" class="dugme" data-hz-rastgele>🎲 Rastgele sınıf</button> <button type="button" class="dugme" data-hz-bos title="Boş form açılır; her şeyi kendin seçersin">✍ Kendim yapacağım</button> <small>Şu anki karakterin "Karakterlerim" listesinde kalır.</small></p>`;
   hesapla(ch); // önizleme öbür sürümdeyse büyü ve eşya listelerini açık karakterinkine geri al
 }
 /* yenilenince odak kaybolmasın */
 function hizliYenile(sec) { hizliKur(); hizliCiz(); const e = sec && document.querySelector('#modal ' + sec); if (e) e.focus({ preventScroll: true }); }
-function hizliOlustur() { const c = HZ.ch; document.getElementById('modal').hidden = true; yeniKayit(c); window.scrollTo(0, 0); }
+function hizliOlustur() { const c = HZ.ch; document.getElementById('modal').hidden = true; yeniKayit(c); window.scrollTo(0, 0); if (typeof sadeHazir === 'function') sadeHazir(); }
 document.addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('[data-hz-sinif],[data-hz-olustur],[data-hz-rastgele],[data-hz-ad]'); if (!t) return;
   const sinifSec = k => { HZ.sinif = k; HZ.alt = ''; hizliYenile(`[data-hz-sinif="${k}"]`); };

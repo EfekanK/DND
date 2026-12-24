@@ -6,7 +6,7 @@ EN KOLAYI: İNTERNETTEN AÇIN (indirme/kurulum yok, hep son sürüm)
   DM Paneli:           https://efekank.github.io/DND/dm.html
   Masaüstüne eklemek için tarayıcı menüsünde "Uygulama olarak yükle" / "Kısayol oluştur" seçin.
   Karakterler yalnızca sizin tarayıcınızda saklanır. Bu klasördeki sürümden siteye geçerken
-  karakterleri "Dışa aktar (.json)" ile kaydedip sitede "İçe aktar" ile yükleyin.
+  karakterleri "Dosya > Dosyaya kaydet" ile kaydedip sitede "Dosya > Dosyadan yükle" ile yükleyin.
 
 AÇMAK (bu klasörden, internetsiz)
   İnternet ve kurulum gerekmez; her şey bu klasörde çalışır. Klasörü (zip'ten çıkarıp)
@@ -36,7 +36,7 @@ AÇMAK (bu klasörden, internetsiz)
   * Kırmızı "Sayfa yüklenemedi" kutusu çıkarsa ekran görüntüsünü geliştiriciye gönderin; kutuda
     sorunun sebebi ve tarayıcı sürümü yazar.
   Klasörü taşırsanız kısayolları yeniden oluşturun.
-  Kayıtlar tarayıcıda tutulur; karakteri başka bilgisayara "Dışa aktar (.json)" ile taşıyın.
+  Kayıtlar tarayıcıda tutulur; karakteri başka bilgisayara "Dosya > Dosyaya kaydet" ile taşıyın.
   EKRAN BOYUTU: Arayüz ekran çözünürlüğüne göre kendini otomatik büyütür (2K/4K ekranlarda
   yazılar küçük kalmaz). Yine de küçük/büyük gelirse üst şeritteki "🔍" seçicisinden boyutu
   elle seçin (seçim kaydedilir; "Oto" ile otomatiğe döner). Ctrl + / Ctrl - de çalışır.
@@ -122,7 +122,7 @@ EŞYA AÇIKLAMALARI
   "PDF'e ekipman açıklamaları sayfasını ekle" kutusuyla kapatılabilir).
 
 OYUN SAYFASI (OYUN SIRASINDA)
-  "🎲 Oyun sayfası / önizle" ile karakter sayfasını açın. Sarı alanlar düzenlenebilir:
+  "🎲 Oyun sayfası" ile karakter sayfasını açın. Sarı alanlar düzenlenebilir:
     * OYUN DÜZENİ (geniş ekran, 1200 px ve üstü): oyun sayfası kendiliğinden oyun tarzı düzende
       açılır. Ortada karakter sayfası, sağda zar kaydı, altta eylem çubuğu durur.
       Çubukta CP, Eylem/Bonus/Tepki/Hareket, saldırılar, genel eylemler (Kaçın, Geri çekil,
@@ -373,12 +373,12 @@ TELEFONDA KULLANIM
 
 ÇEVRİMİÇİ OTURUM (UZAKTAN OYUN)
   Uzaktan oynarken DM paneli ile oyuncuların karakterleri internet üzerinden anlık eşitlenir.
-  Hesap açmak gerekmez; bağlantı tarayıcılar arasında doğrudan (WebRTC / PeerJS) kurulur.
+  Hesap açmak gerekmez; bağlantı tarayıcılar arasında doğrudan kurulur.
   DM:
     * DM Panelinde "🌐 Çevrimiçi oturum" -> "Oturumu başlat". Çıkan 6 karakterlik ODA KODUNU
       oyunculara verin (Discord vb. üzerinden).
-    * Bağlanan oyuncunun karakteri panele kendiliğinden eklenir (JSON alıp vermeye gerek yok).
-      Panelde aynı adlı bir karakter zaten varsa (ör. önceden JSON ile yüklediyseniz ya da oyuncu
+    * Bağlanan oyuncunun karakteri panele kendiliğinden eklenir (dosya alıp vermeye gerek yok).
+      Panelde aynı adlı bir karakter zaten varsa (ör. önceden dosyadan yüklediyseniz ya da oyuncu
       başka cihazdan bağlandıysa) yeni kart açılmaz, o kart oyuncuya bağlanır; inisiyatifteki kart
       önceliklidir. Eski sürümden kalma çift kartları "Panelden kaldır" ile silebilirsiniz.
     * Verdiğiniz hasar, iyileştirme, durumlar (Zehirlenmiş...), yorgunluk ve canavar saldırıları
@@ -401,7 +401,7 @@ TELEFONDA KULLANIM
       oda aynı kodla kendiliğinden yeniden açılır, oyuncular birkaç saniye içinde geri bağlanır.
     * "Oturumu kapat" herkesin bağlantısını keser.
   OYUNCU:
-    * Karakter Oluşturucu'da "🌐 Oturuma katıl" -> oda kodunu yazın -> "Bağlan". O an açık olan
+    * Karakter Oluşturucu'da "🌐 Oturuma katıl" -> karakterinizi seçin, oda kodunu yazın -> "Katıl" (ya da DM'in davet bağlantısına tıklayın). O an açık olan
       karakteriniz gönderilir.
     * Altta bir şerit inisiyatif sırasını, canavarların durumunu (sağlam / yaralı / ağır yaralı)
       ve size verilen durumları gösterir; sıra size gelince "🔔 Sıra sende!" yazar ve sekme
@@ -485,7 +485,7 @@ TELEFONDA KULLANIM
 
 DM PANELİ
   Üstteki "🛡 DM Paneli" bağlantısı (veya dm.html) ile açılır.
-  * Oyuncular "Dışa aktar (.json)" dosyalarını size verir; "Oyuncu JSON'larını yükle" ile
+  * Oyuncular "Dosya > Dosyaya kaydet" dosyalarını size verir; "Dosyadan karakter ekle" ile
     (birden çok dosya seçerek ya da sürükleyip bırakarak) panele eklersiniz. Panel kendini saklar.
     Aynı bilgisayarda oluşturulan karakterler "📚 Kayıtlı karakterlerden ekle" ile doğrudan eklenir.
   * 📄 ile açılan karakter sayfasında da tıkla-zar at ve ⚡ büyü yapma çalışır; atışlar zar kaydına düşer.
@@ -493,7 +493,7 @@ DM PANELİ
     (hasar/iyileş/geçici CP, 0 CP'de ölüm kurtarmaları), durumlar (Kör, Zehirlenmiş... üzerine
     gelince açıklama), yorgunluk, konsantrasyon, büyü KZ/saldırı ve tıklanabilir büyü yuvaları.
     Kurtarma, yetenek, saldırı (hasar zarıyla) ve beceri düğmelerine basınca zar atılır.
-    📄 tam karakter sayfasını açar, 💾 güncel JSON'u oyuncuya geri vermek için indirir,
+    📄 tam karakter sayfasını açar, 💾 güncel hâlini dosya olarak oyuncuya geri vermek için indirir,
     ☕ kısa, 🌙 uzun dinlenme yaptırır (uzun dinlenme CP'yi, yuvaları ve ölüm dairelerini
     sıfırlar, Yerde / Bilinçsiz durumlarını kaldırır; süreli durumlar DM'de kalır). Kartta sınıf kaynakları ve TP görünür; TP yeten oyuncuda
     "⬆ Seviye atlayabilir" rozeti çıkar (seviyeyi oyuncu kendi programında atlar).
@@ -630,16 +630,16 @@ PDF ALMAK
 KAYDETME, KARAKTERLERİM VE YEDEK
   Seçimler tarayıcıda otomatik saklanır. "📚 Karakterlerim" penceresinde istediğiniz kadar
   karakter tutulur: Aç (geçiş), Kopyala, Sil, Yeni, Örnek, Dosyadan ekle. "Yeni" ve
-  "Hızlı karakter" mevcut karakteri silmez, listeye yeni karakter ekler.
-  Tek karakteri başkasına vermek için "Dışa aktar (.json)", almak için "İçe aktar".
+  "Yeni karakter" mevcut karakteri silmez, listeye yeni karakter ekler.
+  Tek karakteri başkasına vermek için "Dosya > Dosyaya kaydet", almak için "Dosya > Dosyadan yükle".
   TAM YEDEK: Karakterlerim penceresinde (DM Panelinde "📚 Kayıtlı karakterlerden ekle"
   penceresinde) "💾 Tüm verileri yedekle" bütün karakterleri ve DM verilerini tek .json
   dosyasına kaydeder; "📂 Yedekten geri yükle" bu dosyayı geri yükler (o tarayıcıdaki mevcut
   verilerin yerini alır). Tarayıcı verisini silmeden ya da bilgisayar değiştirmeden önce
-  yedek almanız önerilir. Tam yedek dosyası "İçe aktar" ile de açılabilir.
+  yedek almanız önerilir. Tam yedek dosyası "Dosya > Dosyadan yükle" ile de açılabilir.
 
 HIZLI KARAKTER
-  "Hızlı karakter" düğmesiyle kuralları (2014 / 5.5), sınıfı ve seviyeyi seçin;
+  "Yeni karakter" düğmesiyle kuralları (2014 / 5.5), sınıfı ve seviyeyi seçin;
   yetenekler, beceriler, büyüler, ekipman ve kişilik hazır gelir, sonra değiştirilebilir.
   Ornek_Aelar_Galanodel.pdf örnek bir karakter çıktısıdır.
 

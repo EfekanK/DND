@@ -425,9 +425,9 @@ function esOyuncuMesaj(m) {
   else if (m.t === 'kuralHata') {
     const ad = v => v === '2024' ? '5.5 (2024)' : '2014';
     clearTimeout(ES.yeniden); esAyarYaz({ kod: ES.kod, aktif: false }); esKapat(true); ES.ini = null; ES.grup = null; ES.harita = null; if (typeof hrOyKapat === 'function') hrOyKapat();
-    ES.kuralHata = { kural: m.kural === '2024' ? '2024' : '2014', kod: ES.kod };
-    ES.hata = `Oturuma katılamadın: DM bu oturumu ${ad(m.kural)} kurallarıyla açtı, karakterin ise ${ad(m.karakter)} karakteri. Üstteki "${ad(m.kural)}" düğmesiyle karakterini çevir ya da o sürümde bir karakter seç, sonra yeniden bağlan.`;
-    esArayuz(); alert(ES.hata);
+    ES.katiliyor = false; ES.kuralHata = { kural: m.kural === '2024' ? '2024' : '2014', kod: ES.kod };
+    ES.hata = `Oturuma katılamadın: DM bu oturumu ${ad(m.kural)} kurallarıyla açtı, karakterin ise ${ad(m.karakter)} karakteri. Aşağıdaki düğmeyle çevirebilir ya da o sürümde başka bir karakter seçebilirsin.`;
+    esArayuz(); esPanelAc();
   }
   else if (m.t === 'kapandi') { esAyarYaz({ kod: ES.kod, aktif: false }); esKapat(); ES.hata = 'DM oturumu kapattı.'; ES.ini = null; ES.grup = null; ES.harita = null; if (typeof hrOyKapat === 'function') hrOyKapat(); esArayuz(); }
 }
@@ -462,28 +462,28 @@ function esDugmeYazi() {
   return ES.dmMi ? '🌐 Çevrimiçi oturum' : '🌐 Oturuma katıl';
 }
 function esPanelHTML() {
-  const yardim = '<p class="es-not">Bağlantı PeerJS ile eşler arası kurulur; hesap gerekmez. İnternet gerekir. Veriler yalnızca bu odadaki kişilerle paylaşılır.</p>';
+  const yardim = '<p class="es-not">Hesap gerekmez, yalnızca internet gerekir. Bilgiler yalnızca bu odadaki kişilerle paylaşılır.</p>';
   if (ES.dmMi) {
     if (ES.durum === 'kapali' || (ES.durum === 'hata' && !dm.esAcik)) {
       return `<h3>🌐 Çevrimiçi oturum</h3>${ES.hata ? `<p class="es-hata">${esc(ES.hata)}</p>` : ''}
-        <p>Oturumu açın, çıkan <b>oda kodunu</b> oyunculara verin. Oyuncular Karakter Oluşturucu'da "🌐 Oturuma katıl" ile bağlanır; karakterleri panele kendiliğinden eklenir.</p>
-        <p>Siz hasar verdikçe, durum ekledikçe oyuncunun sayfası anında güncellenir; oyuncunun harcadığı yuva, CP, zarlar size anında gelir.</p>
-        <div class="es-kural"><b>Oturumun kuralları</b><div class="es-kural-dg">${['2014', '2024'].map(v => `<button type="button" class="dugme${dmKural() === v ? ' ana' : ''}" data-dm-kural="${v}" aria-pressed="${dmKural() === v}">${kuralAdi(v)}</button>`).join('')}</div><small>Yalnızca ${kuralAdi(dmKural())} karakterleri katılabilir; diğerleri hata alır.</small></div>
+        <p>Oturumu başlatın, çıkan <b>davet bağlantısını</b> oyunculara gönderin. Bağlantıya tıklayan oyuncu karakterini seçip katılır; kartı panele kendiliğinden gelir.</p>
+        <div class="es-kural"><b>Oturumun kuralları</b><div class="es-kural-dg">${['2014', '2024'].map(v => `<button type="button" class="dugme${dmKural() === v ? ' ana' : ''}" data-dm-kural="${v}" aria-pressed="${dmKural() === v}">${kuralAdi(v)}</button>`).join('')}</div><small>Yalnızca ${kuralAdi(dmKural())} karakterleri oynayabilir; öbür sürümle gelen oyuncu katılırken karakterini tek tıkla çevirebilir.</small></div>
         <button class="dugme ana" data-es="dmBaslat">Oturumu başlat</button>${dm.esOda ? ` <button class="dugme" data-es="dmBaslatEski">Önceki kodla aç (${esc(dm.esOda)})</button>` : ''}${yardim}`;
     }
     const oyuncular = [...ES.baglantilar.values()].filter(b => b.esId).map(b => { const k = esDmKarakter(b.esId); return `<li>🟢 ${esc(k ? k.ch.ad || 'Adsız' : 'Bağlanıyor…')}</li>`; }).join('');
     return `<h3>🌐 Çevrimiçi oturum</h3>
-      ${ES.durum === 'acik' ? `<p>Oda kodu (oyunculara verin):</p><div class="es-kod">${esc(dm.esOda)}</div><button class="dugme kucuk" data-es="kopyala">Kopyala</button>` : `<p>${ES.durum === 'baglaniyor' ? 'Oda açılıyor…' : ''}</p>`}
+      ${ES.durum === 'acik' ? `<p>Oyunculara bu bağlantıyı gönderin:</p><p><button class="dugme ana" data-es="davet">🔗 Davet bağlantısını kopyala</button></p><p>ya da oda kodunu söyleyin:</p><div class="es-kod">${esc(dm.esOda)}</div><button class="dugme kucuk" data-es="kopyala">Kodu kopyala</button>` : `<p>${ES.durum === 'baglaniyor' ? 'Oda açılıyor…' : ''}</p>`}
       ${ES.hata ? `<p class="es-hata">${esc(ES.hata)}</p>` : ''}
-      <div class="es-kural"><b>Oturumun kuralları</b><div class="es-kural-dg">${['2014', '2024'].map(v => `<button type="button" class="dugme${dmKural() === v ? ' ana' : ''}" data-dm-kural="${v}" aria-pressed="${dmKural() === v}">${kuralAdi(v)}</button>`).join('')}</div><small>Yalnızca ${kuralAdi(dmKural())} karakterleri katılabilir; diğerleri hata alır.</small></div>
+      <div class="es-kural"><b>Oturumun kuralları</b><div class="es-kural-dg">${['2014', '2024'].map(v => `<button type="button" class="dugme${dmKural() === v ? ' ana' : ''}" data-dm-kural="${v}" aria-pressed="${dmKural() === v}">${kuralAdi(v)}</button>`).join('')}</div><small>Yalnızca ${kuralAdi(dmKural())} karakterleri oynayabilir; öbür sürümle gelen oyuncu katılırken karakterini tek tıkla çevirebilir.</small></div>
       <h4>Bağlı oyuncular</h4><ul class="es-liste">${oyuncular || '<li><small>Henüz kimse bağlanmadı.</small></li>'}</ul>
       ${esOyHTML()}
+      <details class="es-ayarlar"${ES.ayarAcik ? ' open' : ''}><summary data-es="ayarAc">⚙ Oturum ayarları</summary>
       <label class="es-sec"><input type="checkbox" data-es-ayar="otoHasar"${dm.esOtoHasar !== false ? ' checked' : ''}> Oyuncuların hedefli hasarını kendiliğinden uygula (zar kaydındaki ↶ ile geri alınır)</label>
       <label class="es-sec"><input type="checkbox" data-es-ayar="direncOto"${dm.direncOto !== false ? ' checked' : ''}> Yaratıkların direnç, bağışıklık ve zayıflığını hasara kendiliğinden yansıt</label>
       <label class="es-sec"><input type="checkbox" data-es-ayar="canGoster"${dm.esCanGoster ? ' checked' : ''}> Canavarların canını oyunculara göster (inisiyatif ve harita)</label>
       <label class="es-sec"><input type="checkbox" data-es-ayar="turKurali"${dm.turKurali !== false ? ' checked' : ''}> Tur kurallarını uygula (sırası olmayan / eylemi, hareketi bitmiş oyuncu saldıramaz, büyü yapamaz, yürüyemez)</label>
       <label class="es-sec"><input type="checkbox" data-es-ayar="zarGoster"${dm.esZarGoster ? ' checked' : ''}> Kendi zar atışlarımı (canavar saldırıları vb.) oyunculara göster</label>
-      <p class="es-not">Kapalıyken oyuncular yalnızca kendi atışlarını, diğer oyuncuların atışlarını ve kendileriyle ilgili satırları görür.</p>
+      <p class="es-not">Kapalıyken oyuncular yalnızca kendi atışlarını, diğer oyuncuların atışlarını ve kendileriyle ilgili satırları görür.</p></details>
       <button class="dugme" data-es="dmKapat">Oturumu kapat</button>${yardim}`;
   }
   const a = esAyarOku();
@@ -493,8 +493,10 @@ function esPanelHTML() {
       <button class="dugme" data-es="ayril">Oturumdan ayrıl</button>${yardim}`;
   }
   return `<h3>🌐 Oturuma katıl</h3>${ES.hata ? `<p class="es-hata">${esc(ES.hata)}</p>` : ''}
-    <p>DM'in verdiği 6 karakterlik oda kodunu girin. Şu anki karakteriniz (<b>${esc(ch.ad || 'Adsız')}</b>) DM paneline gönderilir.</p>
-    <div class="es-satir"><input id="es-kod" maxlength="7" placeholder="ör. K7M2QX" value="${esc(a.kod || '')}" autocomplete="off"><button class="dugme ana" data-es="katil">Bağlan</button></div>
+    ${ES.kuralHata ? `<p><button class="dugme ana" data-es="cevir">🔄 Karakterimi ${ES.kuralHata.kural === '2024' ? "5.5 (2024)'e" : "2014'e"} çevir ve katıl</button></p><p class="es-not">Öbür sürümde olmayan seçimlerin yerine sınıfına uygun olanlar konur; sonra değiştirebilirsin.</p>` : ''}
+    ${typeof sadeKatilHTML === 'function' ? sadeKatilHTML() : ''}
+    <p>DM'in verdiği 6 karakterlik oda kodunu yaz:</p>
+    <div class="es-satir"><input id="es-kod" maxlength="7" placeholder="ör. K7M2QX" value="${esc((typeof SADE !== 'undefined' && SADE.oda) || a.kod || '')}" autocomplete="off" autocapitalize="characters" aria-label="Oda kodu"><button class="dugme${ES.kuralHata ? '' : ' ana'}" data-es="katil">Katıl</button></div>
     ${ES.durum === 'baglaniyor' ? '<p>Bağlanıyor…</p>' : ''}${ES.durum === 'hata' && a.aktif ? '<button class="dugme" data-es="ayril">Denemeyi bırak</button>' : ''}${yardim}`;
 }
 function esIniSatir(x, i, I) {
@@ -606,7 +608,11 @@ document.addEventListener('click', e => {
     case 'dmBaslatEski': esDmBaslat(dm.esOda); break;
     case 'dmKapat': if (confirm('Çevrimiçi oturum kapatılsın mı? Oyuncuların bağlantısı kesilir.')) esDmKapat(); break;
     case 'kopyala': try { navigator.clipboard.writeText(dm.esOda); t.textContent = 'Kopyalandı ✓'; } catch (er) { /* yok */ } return;
-    case 'katil': esOyuncuKatil((document.getElementById('es-kod') || {}).value); break;
+    case 'davet': try { navigator.clipboard.writeText(davetBaglantisi()).then(() => { t.textContent = 'Kopyalandı ✓ Oyunculara gönderin'; }, () => prompt('Bağlantıyı kopyalayın:', davetBaglantisi())); } catch (er) { prompt('Bağlantıyı kopyalayın:', davetBaglantisi()); } return;
+    case 'ayarAc': ES.ayarAcik = !t.parentNode.open; return;
+    case 'cevir': { const h = ES.kuralHata; if (!h) return; ES.kuralHata = null; kuralDegistir(ch, h.kural); if (typeof sadeDoldur === 'function') sadeDoldur(ch); ciz(true); ES.katiliyor = true; esOyuncuKatil(h.kod); break; }
+    case 'karakterYap': p.hidden = true; hizliAc(); return;
+    case 'katil': ES.katiliyor = true; esOyuncuKatil((document.getElementById('es-kod') || {}).value); break;
     case 'ayril': esOyuncuAyril(); break;
     case 'defter': esPanelAc(); ES.panelDefter = true; document.querySelector('#es-panel .es-ic').innerHTML = esDefterHTML(); return;
     case 'siraBitti': esGonder(ES.conn, { t: 'siraBitti' }); t.disabled = true; t.textContent = 'Bildirildi…'; return;
@@ -622,7 +628,7 @@ document.addEventListener('click', e => {
   esArayuz();
   if (p && !p.hidden) p.querySelector('.es-ic').innerHTML = esPanelHTML();
 });
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'es-kod') { e.preventDefault(); esOyuncuKatil(e.target.value); const p = document.getElementById('es-panel'); if (p) p.querySelector('.es-ic').innerHTML = esPanelHTML(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'es-kod') { e.preventDefault(); ES.katiliyor = true; esOyuncuKatil(e.target.value); const p = document.getElementById('es-panel'); if (p) p.querySelector('.es-ic').innerHTML = esPanelHTML(); } });
 document.addEventListener('change', e => {
   if (e.target.dataset.esAyar === 'direncOto') { dm.direncOto = e.target.checked; dmKaydet(); }
   if (e.target.dataset.esAyar === 'otoHasar') { dm.esOtoHasar = e.target.checked; dmKaydet(); }

@@ -490,6 +490,7 @@ function eksikSecimler(ch, s) {
   bec('bilgi', s.bilgiSayisi, 'Bilginin Kutsaması');
   bec('mc', s.mcBeceriSayisi, 'Çok sınıf becerisi');
   bec('uzmanlik', s.uzmanlikSayisi, 'Uzmanlık (Expertise)');
+  if ((ch.yontem || 'pointbuy') === 'pointbuy') eksik(27, s.pointBuyHarcanan || 0, k => `Yetenek puanları: ${k} puan dağıtmadın.`);
   // yetenek puanı artışı
   const asiT = Object.values(ch.asi || {}).reduce((t, n) => t + (+n || 0), 0);
   eksik(s.asiButce || 0, asiT, k => `Yetenek Puanı Artışı: ${k} puan dağıtmadın (ya da onun yerine hüner seç).`);
