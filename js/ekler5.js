@@ -360,8 +360,8 @@ if (typeof hxBas === 'function') {
     const yer = ev => { const [px, py] = hrSahneNokta(k, ev); return [Math.round(Math.max(0, (px - ox) / h) * 10) / 10, Math.round(Math.max(0, (py - oy) / h) * 10) / 10]; };
     if (dmMi && k._mod === 'igne' && !el && !e.target.closest('.hx-arac, .hx-panel, .hv-rozet, .hr-zoom, .hr-esya-arac')) {
       e.preventDefault(); const H = hrDm(); H.igneler = ignListe(H); if (H.igneler.length >= 200) { alert('En fazla 200 iğne konabilir.'); return true; }
-      const [x, y] = yer(e); const n = { id: 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), x, y, ad: '', not: '', acik: '', ikon: '📌', renk: IGN_RENK[0], gizli: true, df: '' };
-      H.igneler.push(n); k._mod = ''; dmKaydet(); hrDmYenile(); ignAc(k, n); return true;
+      hrBirakinca(e, ev => { const [x, y] = yer(ev); const n = { id: 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), x, y, ad: '', not: '', acik: '', ikon: '📌', renk: IGN_RENK[0], gizli: true, df: '' };
+      H.igneler.push(n); k._mod = ''; dmKaydet(); hrDmYenile(); ignAc(k, n); }); return true;
     }
     if (!el || (k._mod && k._mod !== 'igne') || (typeof HR !== 'undefined' && (HR.sablon || (dmMi && HR.arac)))) return _b8.apply(this, arguments);
     e.preventDefault(); const bas = [e.clientX, e.clientY]; let oynadi = false; const n = dmMi ? ignBul(el.dataset.igne) : (d.igneler || []).find(z => z.id === el.dataset.igne); if (!n) return true;

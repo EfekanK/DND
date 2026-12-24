@@ -949,6 +949,7 @@ window.addEventListener('DOMContentLoaded', () => {
   ozBagla(() => ({ ch, kaydet, yenile: () => ciz(false) }));
   ciz(true);
   if (p.has('onizle')) document.body.classList.add('onizleme');
+  if (!kayitKapali && aktifId) { kaliciIste(); yedekHatirlat(30, 'Karakterleriniz yalnızca bu tarayıcıda duruyor ve bir süredir yedek alınmadı.'); }
 });
 
 /* hüner seçenekleri (Skilled, Weapon Master, Elemental Adept, Magic Initiate, Ritual Caster) */

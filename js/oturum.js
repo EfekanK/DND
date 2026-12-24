@@ -425,9 +425,10 @@ if (typeof hxBas === 'function') {
       grup.forEach(t => { const x = els.get(t.ad); if (x) { x.classList.add('suruk'); x.style.left = (ox + (t.x + dx) * h) + 'px'; x.style.top = (oy + (t.y + dy) * h) + 'px'; } });
       const o = k.querySelector('.hr-olcu'); if (o) { const r = hrRect(k); o.hidden = false; o.classList.remove('asim'); o.textContent = `${grup.length} jeton · ${Math.max(Math.abs(dx), Math.abs(dy)) * 5} ft`; o.style.left = ((ev.clientX - r.left) / r.o + 16) + 'px'; o.style.top = ((ev.clientY - r.top) / r.o + 12) + 'px'; }
     };
-    const son = () => {
+    const son = ev => {
       window.removeEventListener('pointermove', hr); window.removeEventListener('pointerup', son); window.removeEventListener('pointercancel', son);
       k._suruk = false; const o = k.querySelector('.hr-olcu'); if (o) o.hidden = true;
+      if (ev.type === 'pointercancel') { hrJetonCiz(k); return; }
       if (!oynadi) { S.delete(j.ad); csBoya(k); return; }
       if (dx || dy) { const H = hrDm(); grup.forEach(t => { H.konum[t.ad] = [t.x + dx, t.y + dy]; t.x += dx; t.y += dy; }); dmKaydet(); if (typeof hrDmYenile === 'function') hrDmYenile(); }
       hrJetonCiz(k);
@@ -529,10 +530,10 @@ if (typeof hxBas === 'function') {
     const ciz = () => Object.assign(on.style, { left: Math.min(ax, bx) + 'px', top: Math.min(ay, by) + 'px', width: Math.abs(bx - ax) + 'px', height: Math.abs(by - ay) + 'px' });
     ciz();
     const hr = ev => { [bx, by] = hrSahneNokta(k, ev); ciz(); };
-    const son = () => {
+    const son = ev => {
       window.removeEventListener('pointermove', hr); window.removeEventListener('pointerup', son); window.removeEventListener('pointercancel', son);
       const w = Math.abs(bx - ax), h = Math.abs(by - ay);
-      if (w < 8 || h < 8) { on.remove(); return; }
+      if (w < 8 || h < 8 || ev.type === 'pointercancel') { on.remove(); return; }
       const g = +hrDm().hucre || 50;
       IZ.kutu = { x: Math.min(ax, bx), y: Math.min(ay, by), w, h, nx: Math.max(1, Math.round(w / g)), ny: Math.max(1, Math.round(h / g)) };
       setTimeout(() => on.remove(), 1200);

@@ -946,6 +946,8 @@ b.d { border-color: transparent; }
     <li>Oyuncuların kendi karakter görselleri jetonlarında kendiliğinden görünür. Görseli olmayan oyuncu jetonuna (ör. dosyadan yüklediğiniz karakter) listedeki 🖼 ile siz görsel koyabilirsiniz; oyuncu kendi görselini yüklerse onunki kullanılır.</li>
     <li>Kare görsel seçerken jeton düzenleyici açılır: sürükleyerek kaydırın, tekerlekle yakınlaştırın.</li>
     <li>Görseller, sahneler ve harita resimleri tarayıcının geniş deposunda (IndexedDB) durur; eski 5 MB sınırı yoktur. Tam yedek alırken hepsi yedeğe girer.</li>
+    <li>Büyük harita resimleri oyunculara parça parça gider; oyuncu inerken <b>Harita yükleniyor… %</b> yazısını görür.</li>
+    <li><b>Telefon ve tablette:</b> iki parmakla haritayı yakınlaştırıp kaydırın; tek parmakla jeton taşıyın. Büyü alanını parmağınızla sürükleyip bırakınca yerleştirirsiniz.</li>
   </ul>
   <h3>Jetonlar ve alanlar</h3>
   <p>Haritanın altındaki bölümde jeton boyutunu −/+ ile değiştirin (Enlarge/Reduce, Polymorph...) ve haritadaki büyü alanlarını ✕ ile kaldırın.</p>
@@ -1008,7 +1010,8 @@ b.d { border-color: transparent; }
   <ul>
     <li>Aynı tarayıcıda ve aynı adreste misiniz? Veriler tarayıcıya ve site adresine bağlıdır; başka tarayıcıda, gizli pencerede ya da başka bilgisayarda görünmez.</li>
     <li><b>📚 Karakterlerim</b> penceresine bakın; açık olan karakter değişmiş olabilir.</li>
-    <li>Tarayıcı verileri silindiyse yalnızca yedekten (.json) geri gelir. Düzenli olarak <b>💾 Tüm verileri yedekle</b> kullanın.</li>
+    <li>Tarayıcı verileri silindiyse yalnızca yedekten (.json) geri gelir. Düzenli olarak <b>💾 Tüm verileri yedekle</b> kullanın; uzun süre yedek almazsanız site hatırlatır.</li>
+    <li>Ekranın üstünde <b>Son değişiklikler kaydedilemedi</b> yazıyorsa tarayıcı belleği dolmuştur: sayfayı kapatmadan yedek alın, sonra kullanmadığınız karakterleri silin.</li>
   </ul>
 
   <h2>Oturuma bağlanamıyorum</h2>

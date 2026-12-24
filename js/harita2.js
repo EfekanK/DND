@@ -305,8 +305,8 @@ function hxBas(k, e) {
     const P = []; const esik = 2.5 / (k._g.z || 1);
     const ekle = ev => { const [x, y] = hrSahneNokta(k, ev); const n = P.length; if (n && Math.hypot(x - P[n - 2], y - P[n - 1]) < esik) return; if (n >= 1600) return; P.push(Math.round(x), Math.round(y)); yol.setAttribute('d', hxYol(P)); };
     k._ciziyor = true; ekle(e);
-    dinle(ekle, () => {
-      k._ciziyor = false;
+    dinle(ekle, ev => {
+      k._ciziyor = false; if (ev.type === 'pointercancel') { yol.remove(); return; }
       const c = { c: k._renk, w: k._kalin, p: P };
       if (dmMi) { hxCizimEkle(c, 'dm'); return; }
       const t = hxCizimTemiz(c); if (!t) { yol.remove(); return; }
@@ -331,8 +331,9 @@ function hxBas(k, e) {
       });
     };
     yok(e);
-    dinle(yok, () => {
+    dinle(yok, ev => {
       if (!silinen.size) return;
+      if (ev.type === 'pointercancel') { if (dmMi) hrDmYenile(); else hrOyYenile(); return; }
       const ids = [...silinen];
       if (dmMi) { hxCizimSil(ids, 'dm'); return; }
       const yerel = ids.filter(i => i.startsWith('yerel')); const uzak = ids.filter(i => !i.startsWith('yerel'));
@@ -345,11 +346,12 @@ function hxBas(k, e) {
   if (!dmMi) return false;
   if (k._mod === 'esya') {
     e.preventDefault();
-    const [px, py] = hrSahneNokta(k, e); const T = HE_ESYA[HX.esyaTur] || HE_ESYA.kutu;
+    hrBirakinca(e, ev => {
+    const [px, py] = hrSahneNokta(k, ev); const T = HE_ESYA[HX.esyaTur] || HE_ESYA.kutu;
     const x = Math.max(0, Math.floor((px - ox) / h)), y = Math.max(0, Math.floor((py - oy) / h));
     const H = hxDm(); const yeni = { id: hxYeniId(), t: HX.esyaTur || 'kutu', x, y, w: T.w || 1, h: T.h || 1, r: 0 };
     H.esyalar.push(yeni); if (H.esyalar.length > 300) H.esyalar = H.esyalar.slice(-300);
-    dmKaydet(); hrDmYenile();
+    dmKaydet(); hrDmYenile(); });
     return true;
   }
   /* eşyayı seç / taşı / boyutlandır */
@@ -368,7 +370,7 @@ function hxBas(k, e) {
       const [px, py] = hrSahneNokta(k, ev); const n = el2(); if (!n) return;
       if (tutamak) { x.w = Math.max(1, Math.min(20, w0 + Math.round((px - sx) / h))); x.h = Math.max(1, Math.min(20, h0 + Math.round((py - sy) / h))); n.style.width = x.w * h + 'px'; n.style.height = x.h * h + 'px'; }
       else { x.x = Math.max(0, x0 + Math.round((px - sx) / h)); x.y = Math.max(0, y0 + Math.round((py - sy) / h)); n.style.left = ox + x.x * h + 'px'; n.style.top = oy + x.y * h + 'px'; }
-    }, () => { if (bas.oynadi) { dmKaydet(); hrDmYenile(); } });
+    }, ev => { if (ev.type === 'pointercancel') Object.assign(x, { x: x0, y: y0, w: w0, h: h0 }); if (bas.oynadi) { dmKaydet(); hrDmYenile(); } });
     return true;
   }
   if (HX.secEsya) { HX.secEsya = null; hrDmYenile(); }

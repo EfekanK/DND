@@ -18,7 +18,33 @@ function kutuphaneOku() {
   }
   return k;
 }
-function kutuphaneYaz(k) { try { localStorage.setItem(KUTUPHANE_ANAHTAR, JSON.stringify(k)); return true; } catch (e) { return false; } }
+function kutuphaneYaz(k) { try { localStorage.setItem(KUTUPHANE_ANAHTAR, JSON.stringify(k)); kayitDurum(true); return true; } catch (e) { kayitDurum(false); return false; } }
+
+/* ---------- kayıt uyarısı ve yedek hatırlatması */
+/* tarayıcı belleği dolunca kayıt sessizce kaybolmasın: sorun sürdükçe üstte uyarı durur */
+function serit(id, metin, dugmeler) {
+  let d = document.getElementById(id); if (d) return d;
+  d = document.createElement('div'); d.id = id; d.className = 'kayit-serit'; d.setAttribute('role', 'status');
+  const s = document.createElement('span'); s.textContent = metin; d.appendChild(s);
+  dugmeler.forEach(([ad, f]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'dugme kucuk'; b.textContent = ad; b.addEventListener('click', f); d.appendChild(b); });
+  document.body.appendChild(d); return d;
+}
+function kayitDurum(iyi) {
+  const d = document.getElementById('kayit-uyari');
+  if (iyi) { if (d) d.remove(); return; }
+  if (!d && document.body) { const u = serit('kayit-uyari', '⚠ Son değişiklikler kaydedilemedi: tarayıcı belleği dolu. Sayfayı kapatmadan yedek alın, sonra kullanmadığınız karakter ya da kayıtları silin.', [['💾 Yedek al', () => tamYedekAl()]]); u.classList.add('hata'); }
+}
+/* tarayıcı yer açmak için verileri silmesin (Chrome sormadan karar verir; Firefox sorduğu için yalnızca yedek alınırken istenir) */
+function kaliciIste(elle) { try { if (navigator.storage && navigator.storage.persist && (elle || !/firefox/i.test(navigator.userAgent))) navigator.storage.persist().catch(() => {}); } catch (e) { /* yok */ } }
+const YEDEK_ZAMAN = 'dnd-yedek-zaman'; // { yedek, sor }: yedek dosyasına girmez
+function yedekZaman(v) { try { const e = JSON.parse(localStorage.getItem(YEDEK_ZAMAN) || '{}') || {}; if (!v) return e; localStorage.setItem(YEDEK_ZAMAN, JSON.stringify(Object.assign(e, v))); } catch (e) { /* yok */ } return {}; }
+function yedekHatirlat(gun, metin) {
+  const G = 86400000, z = yedekZaman(), simdi = Date.now();
+  if (!z.yedek && !z.sor) { yedekZaman({ sor: simdi + 3 * G }); return; } // ilk günlerde rahatsız etme
+  if (simdi < (z.sor || 0) || simdi - (z.yedek || 0) < gun * G) return;
+  const kapat = n => { yedekZaman({ sor: Date.now() + n * G }); const d = document.getElementById('yedek-hatirlat'); if (d) d.remove(); };
+  serit('yedek-hatirlat', metin, [['💾 Yedek al', () => { kapat(1); tamYedekAl(); }], ['Sonra', () => kapat(7)]]);
+}
 function kutuphaneId() { return 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
 /* ---------- tam yedek */
@@ -37,6 +63,7 @@ async function tamYedekAl() {
   a.download = 'dnd_yedek_' + new Date().toISOString().slice(0, 10) + '.json';
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  yedekZaman({ yedek: Date.now() }); kaliciIste(true);
 }
 function tamYedekMi(obj) { return obj && obj.tur === 'dnd5e-tam-yedek' && obj.veriler && typeof obj.veriler === 'object'; }
 function tamYedekYukle(obj) {

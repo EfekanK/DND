@@ -9,7 +9,7 @@ let acikSayfa = null;
 
 /* kayıtlı veri okunmadan önce kaydetme: açılışta erken bir çizim boş veriyle eski kaydı ezmesin */
 let DM_OKUNDU = false;
-function dmKaydet() { if (!DM_OKUNDU) return; try { localStorage.setItem(DM_ANAHTAR, JSON.stringify(dm)); } catch (e) { /* yoksay */ } }
+function dmKaydet() { if (!DM_OKUNDU) return; try { localStorage.setItem(DM_ANAHTAR, JSON.stringify(dm)); kayitDurum(true); } catch (e) { kayitDurum(false); } }
 function dmYukle() { DM_OKUNDU = true; try { const v = localStorage.getItem(DM_ANAHTAR); if (v) dm = Object.assign(dm, JSON.parse(v)); } catch (e) { /* yoksay */ } dm.karsilasma = dm.karsilasma || { liste: [], kisi: 4, seviye: 1 }; dm.ozelYaratiklar = dm.ozelYaratiklar || []; }
 /* durumlar ve yorgunluk karakterin oyun verisinde (ch.oyun) tutulur; böylece JSON ve çevrimiçi oturumla birlikte gider */
 function kDurum(k) {
@@ -1146,6 +1146,7 @@ window.addEventListener('DOMContentLoaded', () => {
   dmYukle();
   if (new URLSearchParams(location.search).has('ornek') && !dm.karakterler.length) dm.karakterler.push({ id: yeniId(), ch: ornekKarakter(), durumlar: [], kons: false, dmNot: '' });
   ciz();
+  if (dm.karakterler.length || dm.kayit.length) { kaliciIste(); yedekHatirlat(14, 'Oyun verileriniz yalnızca bu tarayıcıda duruyor ve bir süredir yedek alınmadı. Yedek dosyası bir dakikanızı almaz.'); }
 });
 
 /* sayfa görünümünde tıkla-zar at ve büyü yapma */

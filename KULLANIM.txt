@@ -411,7 +411,8 @@ TELEFONDA KULLANIM
     * Sıra sizdeyken "✔ Sıramı bitirdim" inisiyatifi sıradakine geçirir.
     * 🗺 HARİTA: DM haritayı paylaşınca şeritte "🗺 Harita" düğmesi çıkar. Kendi jetonunuzu
       (mavi halka) sürükleyerek taşırsınız; sürüklerken mesafe ft olarak görünür (her kare 5 ft).
-      Canavar jetonuna tıklamak onu hedef seçer. Boş alanı sürükleyin: kayar; tekerlek: yakınlaştırır.
+      Canavar jetonuna tıklamak onu hedef seçer. Boş alanı sürükleyin: kayar; tekerlek ya da iki
+      parmak: yakınlaştırır.
     * SİZE SALDIRI GELİNCE ekranın üstünde kart çıkar: önce saldırı zarı ve ZS'nize karşı
       sonucu (İSABET / ISKA), ardından hasar ve kalan CP'niz. İsabette uygun tepkiler düğme
       olarak çıkar: 🛡 Shield (ZS +5 yetiyorsa, yuva harcar, hasar geri alınır; +5 bir sonraki
@@ -634,7 +635,7 @@ KAYDETME, KARAKTERLERİM VE YEDEK
   penceresinde) "💾 Tüm verileri yedekle" bütün karakterleri ve DM verilerini tek .json
   dosyasına kaydeder; "📂 Yedekten geri yükle" bu dosyayı geri yükler (o tarayıcıdaki mevcut
   verilerin yerini alır). Tarayıcı verisini silmeden ya da bilgisayar değiştirmeden önce
-  yedek almanız önerilir. Tam yedek dosyası "Dosya > Dosyadan yükle" ile de açılabilir.
+  yedek almanız önerilir (uzun süre almazsanız site hatırlatır). Tam yedek dosyası "Dosya > Dosyadan yükle" ile de açılabilir.
 
 HIZLI KARAKTER
   "Yeni karakter" düğmesiyle kuralları (2014 / 5.5), sınıfı ve seviyeyi seçin;

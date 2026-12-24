@@ -293,22 +293,22 @@ if (typeof hxBas === 'function') {
     const H = hsDm(); const d = k._d, h = Math.max(10, +d.hucre || 50), ox = +d.ox || 0, oy = +d.oy || 0;
     const hucre = ev => { const [px, py] = hrSahneNokta(k, ev); return [Math.max(0, Math.floor((px - ox) / h)), Math.max(0, Math.floor((py - oy) / h))]; };
     const [x0, y0] = hucre(e);
-    if (k._mod === 'sisOda') {
+    if (k._mod === 'sisOda') { hrBirakinca(e, () => {
       const C = hsGorunen(H, x0, y0);
       const oi = H.zindan ? hsOdaHar(H.zindan).get(y0 * 1000 + x0) : undefined;
       const ic = oi !== undefined ? H.zindan.oda[oi] : null;
       const S = hsSet(H);
       if (ic && ic.every(n => S.has(n))) hsKapat(H, new Set(ic)); else hsAc(H, C);
-      dmKaydet(); hrDmYenile(); return true;
+      dmKaydet(); hrDmYenile(); }); return true;
     }
     let x1 = x0, y1 = y0;
     const on = document.createElement('div'); on.className = 'hs-on' + (k._mod === 'sisKapat' ? ' kapat' : ''); k.querySelector('.hr-odano').appendChild(on);
     const kutu = () => { const x = Math.min(x0, x1), y = Math.min(y0, y1), w = Math.abs(x1 - x0) + 1, hh = Math.abs(y1 - y0) + 1; Object.assign(on.style, { left: ox + x * h + 'px', top: oy + y * h + 'px', width: w * h + 'px', height: hh * h + 'px' }); return { x, y, w, h: hh }; };
     kutu();
     const hareket = ev => { [x1, y1] = hucre(ev); kutu(); };
-    const son = () => {
+    const son = ev => {
       window.removeEventListener('pointermove', hareket); window.removeEventListener('pointerup', son); window.removeEventListener('pointercancel', son);
-      const r = kutu(); on.remove(); const C = new Set();
+      const r = kutu(); on.remove(); if (ev.type === 'pointercancel') return; const C = new Set();
       for (let a = 0; a < Math.min(r.w, 300); a++) for (let b = 0; b < Math.min(r.h, 300); b++) C.add((r.y + b) * 1000 + r.x + a);
       if (k._mod === 'sisKapat') { hsKapat(H, C); HS.sonKonum = 'elle'; } else hsAc(H, C);
       dmKaydet(); hrDmYenile();

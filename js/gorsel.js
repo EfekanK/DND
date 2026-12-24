@@ -27,7 +27,9 @@ function grKaydet() {
   try { localStorage.setItem(GR_ANAHTAR, JSON.stringify(GR.depo)); return true; }
   catch (e) { alert('Görsel tarayıcı belleğine sığmadı. Bu oturumda görünür ama sayfa yenilenince kaybolabilir. Kullanmadığınız görselleri kaldırmayı deneyin.'); return false; }
 }
-function grEkle(v) { if (!grGecerli(v)) return ''; const id = grId(v); GR.depo[id] = v; grKaydet(); return id; }
+/* sahne haritaları büyük olabilir: geniş depo (IndexedDB) varsa sınır yüksek */
+function grHaritaGecerli(v) { return typeof v === 'string' && v.length < (typeof DP !== 'undefined' && DP.var ? 20000000 : 600000) && /^data:image\/(jpeg|png|webp);base64,/.test(v); }
+function grEkle(v, harita) { if (!(harita ? grHaritaGecerli(v) : grGecerli(v))) return ''; const id = grId(v); GR.depo[id] = v; grKaydet(); return id; }
 /* dosyayı küçültür: kare=true ise ortadan kare kırpar (jeton/portre), değilse en uzun kenar <= boyut */
 function grKucult(dosya, boyut, kare) {
   return new Promise((ok, red) => {

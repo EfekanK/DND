@@ -13,10 +13,12 @@ const SH = {};
 function shListe() { dm.sahneler = Array.isArray(dm.sahneler) ? dm.sahneler : []; return dm.sahneler; }
 function shKopya(o) { return JSON.parse(JSON.stringify(o || {})); }
 function shAktif() { return shListe().find(s => s.id === dm.sahneAktif) || null; }
+function shUyar(t) { if (typeof esBildirimGoster === 'function') esBildirimGoster(t); }
 function shKaydet(s) {
   const H = hrDm(); s.h = shKopya(H); s.guncel = Date.now();
-  s.g = HR.resim && HR.resimId === H.resimId ? grEkle(HR.resim) : '';
+  s.g = HR.resim && HR.resimId === H.resimId ? grEkle(HR.resim, true) : '';
   if (s.g && !GR.depo[s.g]) s.g = '';
+  if (!s.g && HR.resim && HR.resimId === H.resimId) shUyar(`⚠ "${s.ad}" sahnesinin harita resmi bu tarayıcıya sığmadı: sahne resimsiz kaydedildi. Resim dosyasını saklayın.`);
 }
 function shYeni(ad) { const s = { id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ad: String(ad || 'Sahne').slice(0, 60) }; shKaydet(s); shListe().push(s); dm.sahneAktif = s.id; return s; }
 function shYukle(s) {
@@ -24,7 +26,7 @@ function shYukle(s) {
   dm.harita = Object.keys(h).length ? h : null; const H = hrDm();
   const v = s.g && GR.depo[s.g];
   if (v) { HR.resim = v; HR.resimId = H.resimId || ('s' + s.g); H.resimId = HR.resimId; try { hrResimSakla(HR.resimId, v); } catch (e) { /* sığmadı: oturumda kalır */ } }
-  else { HR.resim = ''; HR.resimId = ''; Object.assign(H, { resimId: '', gen: 0, yuk: 0 }); try { hrResimSilDepo(); } catch (e) { /* yok */ } }
+  else { if (H.resimId) shUyar(`⚠ "${s.ad}" sahnesinin resmi kayıtlı değil: 🖼 ile yeniden yükleyin. Jetonlar ve duvarlar duruyor.`); HR.resim = ''; HR.resimId = ''; Object.assign(H, { resimId: '', gen: 0, yuk: 0 }); try { hrResimSilDepo(); } catch (e) { /* yok */ } }
   dm.sahneAktif = s.id;
   if (HR.dmKok) HR.dmKok._g = null;
   if (typeof HX !== 'undefined') HX.secEsya = null;
@@ -668,13 +670,13 @@ if (typeof hxBas === 'function') {
       if (e.target.closest && e.target.closest('.hr-jeton, .hr-esya')) return _b5.apply(this, arguments);
       if (HR.arac) return _b5.apply(this, arguments);
       const [gx, gy] = nokta(e); const kp = dvYakin(H, gx, gy, 0.3, true);
-      if (kp) { e.preventDefault(); kp.a = !kp.a; kayitEkle({ kim: 'DM', ne: kp.a ? '🚪 Kapı açıldı' : '🚪 Kapı kapandı', detay: '', toplam: '🚪' }); dvDegisti(H); return true; }
+      if (kp) { e.preventDefault(); hrBirakinca(e, ev => { if (Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) > 14) return; kp.a = !kp.a; kayitEkle({ kim: 'DM', ne: kp.a ? '🚪 Kapı açıldı' : '🚪 Kapı kapandı', detay: '', toplam: '🚪' }); dvDegisti(H); }); return true; }
       return _b5.apply(this, arguments);
     }
     if (!m.startsWith('dv')) return _b5.apply(this, arguments);
     if (e.pointerType === 'mouse' && e.button !== 0) return true;
     e.preventDefault();
-    if (m === 'dvSil') { const [gx, gy] = nokta(e); const s = dvYakin(H, gx, gy, 0.4, false); if (s) { H.duvarlar = H.duvarlar.filter(x => x !== s && (e.shiftKey || !s.g || x.g !== s.g)); dvDegisti(H); } return true; }
+    if (m === 'dvSil') { hrBirakinca(e, () => { const [gx, gy] = nokta(e); const s = dvYakin(H, gx, gy, 0.4, false); if (s) { H.duvarlar = H.duvarlar.filter(x => x !== s && (e.shiftKey || !s.g || x.g !== s.g)); dvDegisti(H); } }); return true; }
     const kapi = m === 'dvKapi'; const S = kapi ? 'duz' : DVC.sekil; const [b0, b1] = nokta(e);
     const nk = ev => { const [x, y] = nokta(ev); return dvYapis(H, x, y, S !== 'serbest' && DVC.yapis !== !!ev.altKey); };
     const bas = S === 'serbest' ? dvYapis(H, b0, b1, false) : nk(e); let P = [bas];

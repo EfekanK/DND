@@ -83,6 +83,40 @@ function hrZoom(k, f, cx, cy) {
   g.x = px - (px - g.x) * nz / g.z; g.y = py - (py - g.y) * nz / g.z; g.z = nz;
   k._elle = true; hrUygula(k);
 }
+/* dokunmada iş parmak kalkınca yapılır (ikinci parmak gelirse vazgeçilir); farede hemen */
+function hrBirakinca(e, f) {
+  if (e.pointerType !== 'touch') { f(e); return; }
+  const son = ev => { if (ev.pointerId !== e.pointerId) return; window.removeEventListener('pointerup', son); window.removeEventListener('pointercancel', son); if (ev.type === 'pointerup') f(ev); };
+  window.addEventListener('pointerup', son); window.addEventListener('pointercancel', son);
+}
+/* iki parmak: yakınlaştır / uzaklaştır ve kaydır. İkinci parmak değince ilk parmağın başlattığı iş iptal edilir. */
+const HR_PM = { k: null, P: new Map(), aktif: false, iptal: false };
+window.addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'touch') return; const M = HR_PM;
+  const k = e.target.closest && e.target.closest('.hr-alan');
+  if (e.isPrimary || M.k !== k) { if (M.aktif && !e.isPrimary) return; M.P.clear(); M.aktif = false; M.k = null; }
+  if (!k || !k._g || e.target.closest('button, input, select, textarea, label, .hr-zoom, .hx-panel, .hx-arac, .es-ini-yan')) return;
+  M.k = k; M.P.set(e.pointerId, [e.clientX, e.clientY]);
+  if (M.P.size < 2) return;
+  if (!M.aktif) {
+    M.aktif = true; const ilk = [...M.P.keys()][0], n = M.P.get(ilk);
+    M.iptal = true; try { window.dispatchEvent(new PointerEvent('pointercancel', { pointerId: ilk, pointerType: 'touch', clientX: n[0], clientY: n[1] })); } finally { M.iptal = false; }
+  }
+  e.stopPropagation(); e.preventDefault();
+}, { capture: true, passive: false });
+window.addEventListener('pointermove', e => {
+  const M = HR_PM; if (!M.P.has(e.pointerId)) return; const yeni = [e.clientX, e.clientY];
+  if (!M.aktif) { M.P.set(e.pointerId, yeni); return; }
+  const olc = () => { const [a, b] = [...M.P.values()]; return b ? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.hypot(a[0] - b[0], a[1] - b[1])] : [a[0], a[1], 0]; };
+  const o = olc(); M.P.set(e.pointerId, yeni); const s = olc(); const k = M.k;
+  e.stopImmediatePropagation(); if (!k || !k._g) return;
+  const r = hrRect(k); k._g.x += (s[0] - o[0]) / r.o; k._g.y += (s[1] - o[1]) / r.o;
+  hrZoom(k, o[2] > 10 && s[2] > 10 ? s[2] / o[2] : 1, s[0], s[1]);
+}, true);
+['pointerup', 'pointercancel'].forEach(t => window.addEventListener(t, e => {
+  const M = HR_PM; if (M.iptal || !M.P.has(e.pointerId)) return;
+  M.P.delete(e.pointerId); if (M.aktif) e.stopImmediatePropagation(); if (!M.P.size) { M.aktif = false; M.k = null; }
+}, true));
 /* pencere / panel boyutu değişince: elle kaydırılmadıysa yeniden sığdır, kaydırıldıysa ortayı koru */
 function hrBoyutDegisti(k) {
   const w = k.offsetWidth, h = k.offsetHeight; if (!w || !h || !k._d) return;
@@ -142,7 +176,10 @@ function hrBas(k, e) {
   if (e.target.closest('.hr-zoom') || !k._g || !k._d) return;
   if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 1) return;
   e.preventDefault();
-  if (HR.sablon && HR.sablon.kok === k && e.button === 0) { const P = hrSahneNokta(k, e); const r = hrSablonCiz(k, P); const S = HR.sablon; hrSablonKapat(); if (S.bitir) S.bitir(r ? r.adlar : [], r); return; }
+  if (HR.sablon && HR.sablon.kok === k && e.button === 0) {
+    if (e.pointerType === 'touch') hrSablonCiz(k, hrSahneNokta(k, e)); // parmakla: sürükleyip nişan al, bırakınca yerleşir
+    hrBirakinca(e, ev => { if (!HR.sablon || HR.sablon.kok !== k) return; const r = hrSablonCiz(k, hrSahneNokta(k, ev)); const S = HR.sablon; hrSablonKapat(); if (S.bitir) S.bitir(r ? r.adlar : [], r); }); return;
+  }
   const bas = { x: e.clientX, y: e.clientY, oynadi: false };
   const dinle = (hareket0, bit) => {
     const hareket = ev => { if (ev.pointerId === e.pointerId) hareket0(ev); }; // ikinci parmak jetonu sıçratmasın
@@ -156,7 +193,7 @@ function hrBas(k, e) {
     const on = document.createElement('div'); on.className = 'hr-isaret-on'; k.querySelector('.hr-isaretler').appendChild(on);
     const kutu = () => { const x = Math.min(x0, x1), y = Math.min(y0, y1), w = Math.abs(x1 - x0) + 1, hh = Math.abs(y1 - y0) + 1; Object.assign(on.style, { left: ox + x * h + 'px', top: oy + y * h + 'px', width: w * h + 'px', height: hh * h + 'px' }); return { x, y, w, h: hh }; };
     kutu();
-    dinle(ev => { [x1, y1] = hucre(ev); kutu(); }, () => { const r = kutu(); on.remove(); k._sec.boyaBitir(r); });
+    dinle(ev => { [x1, y1] = hucre(ev); kutu(); }, ev => { const r = kutu(); on.remove(); if (ev.type !== 'pointercancel') k._sec.boyaBitir(r); });
     return;
   }
   const el = e.button === 0 && e.target.closest('.hr-jeton');
@@ -183,8 +220,9 @@ function hrBas(k, e) {
       olcu.hidden = false; const yb = maxFt == null && k._sec.yur ? k._sec.yur(j) : null; // bu tur yürünen + sürüklenen / hız
       olcu.textContent = maxFt != null ? `${ft} ft · kalan ${Math.max(0, maxFt - ft)} ft` : yb ? `${ft} ft · bu tur ${yb.ft + ft} / ${yb.hiz} ft` : `${ft} ft`; const as = maxFt != null ? ft > maxFt : !!yb && yb.ft + ft > yb.hiz; olcu.classList.toggle('asim', as); el.classList.toggle('yur-asim', as);
       olcu.style.left = ((ev.clientX - r.left) / r.o + 16) + 'px'; olcu.style.top = ((ev.clientY - r.top) / r.o + 12) + 'px';
-    }, () => {
+    }, ev => {
       olcu.hidden = true; olcu.classList.remove('asim'); el.classList.remove('yur-asim'); k._suruk = false;
+      if (ev.type === 'pointercancel') { hrJetonCiz(k); return; } // iptal (ör. ikinci parmak): jeton yerine döner
       if (!bas.oynadi) { if (k._isrOldu) return; if (k._sec.tikla) k._sec.tikla(j); return; }
       const gitFt = Math.max(Math.abs(nx - j.x), Math.abs(ny - j.y)) * 5;
       if (tas && maxFt != null && gitFt > maxFt && (nx !== j.x || ny !== j.y)) { hrJetonCiz(k); if (k._sec.fazla) k._sec.fazla(gitFt, maxFt); return; }
@@ -321,9 +359,23 @@ function haritaDmTik() {
   const j = JSON.stringify(haritaGorunum());
   if (ES.son._harita !== j) { ES.son._harita = j; ES.baglantilar.forEach(b => { if (b.esId) esGonder(b.conn, { t: 'harita', h: JSON.parse(j) }); }); }
 }
+/* büyük harita resmi parça parça gider: araya jeton hareketleri girebilir, oyuncu yüzdesini görür */
+const HR_PARCA = 48000;
+function hrResimGonder(b, id, veri, parcali) {
+  if (!parcali || veri.length < 150000) { esGonder(b.conn, { t: 'haritaResim', id, veri }); return; }
+  if (b._hrGon && b._hrGon.id === id) return;
+  const G = b._hrGon = { id, i: 0, n: Math.ceil(veri.length / HR_PARCA) };
+  const tik = () => {
+    if (b._hrGon !== G) return; if (!b.conn || !b.conn.open) { b._hrGon = null; return; }
+    const dc = b.conn.dataChannel; let adet = document.hidden ? 60 : 4;
+    while (G.i < G.n && adet-- > 0 && !(dc && dc.bufferedAmount > 400000)) { esGonder(b.conn, { t: 'haritaParca', id, i: G.i, n: G.n, v: veri.slice(G.i * HR_PARCA, (G.i + 1) * HR_PARCA) }); G.i++; }
+    if (G.i < G.n) setTimeout(tik, 30); else b._hrGon = null;
+  };
+  tik();
+}
 function haritaDmMesaj(b, m) {
   if (m.t === 'haritaIste') {
-    if (m.id && m.id === HR.resimId && HR.resim && hrDm().paylas !== false) esGonder(b.conn, { t: 'haritaResim', id: HR.resimId, veri: HR.resim });
+    if (m.id && m.id === HR.resimId && HR.resim && hrDm().paylas !== false) hrResimGonder(b, HR.resimId, HR.resim, !!m.p);
     return;
   }
   if (m.t !== 'jeton' || !b.esId) return;
@@ -373,9 +425,24 @@ function hrBekleBitir(ad, b) {
   const j = b.g && ES.harita && ES.harita.jetonlar.find(z => z.ad === ad); if (j) { j.x = b.g[0]; j.y = b.g[1]; hrOyYenile(); }
 }
 function hrResimIste(id) {
-  if (!id || id === HR.resimId || (HR.istenen === id && Date.now() - HR.istenZaman <= 30000)) return;
-  HR.istenen = id; HR.istenZaman = Date.now(); esGonder(ES.conn, { t: 'haritaIste', id });
-  setTimeout(() => { if (ES.harita && ES.harita.resimId === id) hrResimIste(id); }, 30500);
+  if (!id || id === HR.resimId) return;
+  const eski = HR.onbellek.get(id); if (eski) { HR.resim = eski; HR.resimId = id; hrOyYenile(); return; }
+  if (HR.istenen !== id || Date.now() - HR.istenZaman > 15000) { HR.istenen = id; HR.istenZaman = Date.now(); esGonder(ES.conn, { t: 'haritaIste', id, p: 1 }); }
+  clearTimeout(HR.isteT); HR.isteT = setTimeout(() => { if (ES.harita && ES.harita.resimId === id) hrResimIste(id); }, 5000); // yarım kaldıysa yeniden iste
+}
+/* gösterilen son haritalar bellekte tutulur: DM sahneler arasında gidip gelince yeniden inmez */
+HR.onbellek = new Map();
+function hrOyResimGeldi(id, veri) {
+  HR.resim = veri; HR.resimId = id; HR.parca = null;
+  HR.onbellek.delete(id); HR.onbellek.set(id, veri); while (HR.onbellek.size > 5) HR.onbellek.delete(HR.onbellek.keys().next().value);
+  hrOyYenile();
+}
+function hrYukYaz() {
+  const k = HR.oyKok; if (!k) return; const h = ES.harita; const bekle = !!(h && h.resimId && HR.resimId !== h.resimId);
+  let e = k.querySelector('.hr-yuk'); if (!bekle) { if (e) e.remove(); return; }
+  if (!e) { e = document.createElement('div'); e.className = 'hr-yuk'; e.setAttribute('role', 'status'); e.innerHTML = '<span></span><i><b></b></i>'; k.appendChild(e); }
+  const P = HR.parca && HR.parca.id === h.resimId ? HR.parca : null; const y = P ? Math.round(P.al / P.n * 100) : 0;
+  e.firstChild.textContent = '🗺 Harita yükleniyor…' + (P ? ' %' + y : ''); e.querySelector('b').style.width = y + '%';
 }
 function haritaOyMesaj(m) {
   if (m.t === 'harita') {
@@ -384,7 +451,15 @@ function haritaOyMesaj(m) {
     if (!ES.harita) hrOyKapat();
     esOyuncuSerit();
   } else if (m.t === 'haritaResim' && typeof m.veri === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(m.veri)) {
-    HR.resim = m.veri; HR.resimId = String(m.id || ''); hrOyYenile();
+    hrOyResimGeldi(String(m.id || ''), m.veri);
+  } else if (m.t === 'haritaParca' && typeof m.v === 'string') {
+    const id = String(m.id || ''), n = +m.n, i = +m.i;
+    if (!id || !ES.harita || id !== ES.harita.resimId || id === HR.resimId || !Number.isInteger(n) || !Number.isInteger(i) || n < 1 || n > 600 || i < 0 || i >= n) return;
+    let P = HR.parca; if (!P || P.id !== id || P.n !== n) P = HR.parca = { id, n, L: new Array(n), al: 0 };
+    if (P.L[i] === undefined) { P.L[i] = m.v; P.al++; } HR.istenZaman = Date.now();
+    if (P.al < n) { hrYukYaz(); return; }
+    const veri = P.L.join(''); HR.parca = null;
+    if (/^data:image\/(jpeg|png|webp);base64,/.test(veri)) hrOyResimGeldi(id, veri);
   }
 }
 const hrOySec = {
@@ -423,7 +498,7 @@ function hrOyYenile() {
   p.querySelector('.hr-oy-bilgi').innerHTML = s ? `· Tur ${+I.tur || 1} · Sıra: <b>${esc(s.ad)}</b>${s.esId && s.esId === ch.esId ? ' 🔔' : ''}` : '';
   const d = { ...h, jetonlar: h.jetonlar.map(j => ({ ...j, resim: typeof hxOyResim === 'function' ? hxOyResim(j) : '', ben: !!(j.esId && j.esId === ch.esId), hedef: typeof OZ !== 'undefined' && OZ.hedefler.includes(j.ad) })) };
   if (HR.oyKok._g && !HR.oyKok._elle && !HR.oyKok._suruk && Math.abs(hrSolPay(HR.oyKok, hrRect(HR.oyKok)) - (HR.oyKok._sol || 0)) > 20) HR.oyKok._g = null;
-  hrGuncelle(HR.oyKok, d, HR.resimId === h.resimId ? HR.resim : '', hrOySec);
+  hrGuncelle(HR.oyKok, d, HR.resimId === h.resimId ? HR.resim : '', hrOySec); hrYukYaz();
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') hrOyKapat(); });
 

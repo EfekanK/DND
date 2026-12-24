@@ -54,7 +54,7 @@ function esSurumKarsilastir(conn, v, ad) {
   if (v > ben) { const t = '⚠ ' + ad + ' daha yeni bir sürüm kullanıyor: DM sayfasını yenileyin (Ctrl+F5), yoksa bazı otomatik kurallar çalışmaz.'; esBildirimGoster(t); if (typeof kayitEkle === 'function') kayitEkle({ kim: 'Sistem', ne: t, detay: '', toplam: '⚠' }); }
   else esGonder(conn, { t: 'bildirim', metin: '⚠ DM daha yeni bir sürüm kullanıyor: sayfanı yenile (Ctrl+F5).' });
 }
-function esGecerli(m) { return m && typeof m === 'object' && typeof m.t === 'string' && JSON.stringify(m).length < 600000; }
+function esGecerli(m, sinir) { return m && typeof m === 'object' && typeof m.t === 'string' && JSON.stringify(m).length < (sinir || 600000); }
 function esPeerHata(err) {
   const t = err && err.type;
   return t === 'peer-unavailable' ? 'Oda bulunamadı. Kodu kontrol edin; DM oturumu açık mı?'
@@ -272,7 +272,9 @@ function esIniGorunum() {
     }),
   };
 }
-function esKayitSatir(x) { return { kim: x.kim, ne: x.ne, detay: x.detay, toplam: x.toplam, nat: x.nat ?? null, zaman: x.zaman, zr: x.zr }; }
+/* oyuncunun saldırdığı hedefin ZS'si yalnızca DM'in kaydında görünür */
+const esZsGizle = t => typeof t === 'string' ? t.replace(/(isabet|ıska) \(ZS \d+\)/g, '$1') : t;
+function esKayitSatir(x) { return { kim: x.kim, ne: x.ne, detay: esZsGizle(x.detay), toplam: x.toplam, nat: x.nat ?? null, zaman: x.zaman, zr: x.zr }; }
 function esHerkese(x) {
   if (x.dmOzel) return false;
   if (x.oyuncu || dm.esZarGoster) return true;
@@ -377,7 +379,7 @@ function esOyuncuKatil(kod) {
       esGonder(conn, { t: 'katil', ch });
       esArayuz();
     });
-    conn.on('data', m => { if (esGecerli(m)) esOyuncuMesaj(m); });
+    conn.on('data', m => { if (esGecerli(m, 4000000)) esOyuncuMesaj(m); });
     conn.on('close', () => { if (ES.conn !== conn) return; ES.durum = 'hata'; ES.hata = 'DM ile bağlantı koptu, yeniden deneniyor…'; esArayuz(); esYenidenDene(); });
   });
   peer.on('error', err => {
@@ -409,7 +411,7 @@ function esOyuncuMesaj(m) {
     if (j !== JSON.stringify(ch)) { ch = yeni; ES.son.ch = j; kaydet(); ES.cizBekle = true; }
     esArayuz();
   } else if ((m.t === 'tpSaldiri' || m.t === 'tpTehdit' || m.t === 'tpSonuc' || m.t === 'tpFirsat' || m.t === 'tpMuttefik' || m.t === 'tpBilgi') && typeof tpOyMesaj === 'function') { tpOyMesaj(m);
-  } else if ((m.t === 'harita' || m.t === 'haritaResim' || m.t === 'gorsel') && typeof haritaOyMesaj === 'function') { haritaOyMesaj(m);
+  } else if ((m.t === 'harita' || m.t === 'haritaResim' || m.t === 'haritaParca' || m.t === 'gorsel') && typeof haritaOyMesaj === 'function') { haritaOyMesaj(m);
   } else if (m.t === 'zarIste' || m.t === 'zarIsteBitti') { if (typeof ziOyMesaj === 'function') ziOyMesaj(m);
   } else if (m.t === 'jetonRed') { if (typeof hrJetonRed === 'function') hrJetonRed(m);
   } else if (m.t === 'grup') { ES.grup = Array.isArray(m.liste) ? m.liste.slice(0, 30).map(x => ({ ad: String(x.ad || '').slice(0, 60), esId: x.esId ? String(x.esId) : null, bagli: !!x.bagli, can: Array.isArray(x.can) && x.can.length >= 2 ? x.can.slice(0, 3).map(n => +n || 0) : null, durumlar: Array.isArray(x.durumlar) ? x.durumlar.slice(0, 12).map(d => String(d).slice(0, 30)) : [] })).filter(x => x.ad) : []; if (typeof svPlanla === 'function') svPlanla();
