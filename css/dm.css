@@ -336,3 +336,8 @@ span.sb-yuva { cursor: default; }
 .dm-rozet.uymaz { background: #b3261e; color: #fff; }
 .es-kural { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .es-kural-dg { display: inline-flex; gap: 6px; }
+/* taşınabilir masa pencereleri (300, telefonda 950) iletişim pencerelerinin üstünde kalmasın */
+#modal { z-index: 960; } #es-panel { z-index: 970; } #es-bildirim { z-index: 990; }
+.sd-hr-sec { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; } .sd-hr-sec > * { flex: 1 1 150px; text-align: center; justify-content: center; }
+.sd-hr-sat { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.hr-arac > .ks-kat { width: 100%; margin: 0; } .hr-arac .ks-kat .hr-arac, .hr-arac > .ks-kat > .sd-hr-sat { margin-top: 8px; }

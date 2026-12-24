@@ -533,9 +533,13 @@ if (typeof hrGuncelle === 'function') {
     try {
       if (k === HR.oyKok && d && d.sis && k._g && (!d.resimId || resim)) {
         const anahtar = (d.resimId || '-') + (resim ? '+' : '');
+        const benJ = (d.jetonlar || []).find(j => j.ben), yer = benJ ? benJ.x + ',' + benJ.y : '';
         if (k._odak !== anahtar) k._serbest = false;
+        /* küçük harita kendi jetonunu izler */
+        const p = document.getElementById('hr-oy'); if (p && p.classList.contains('mini') && k._benYer !== yer && !k._suruk) k._odak = '';
+        k._benYer = yer;
         if (k._odak !== anahtar || (k._g !== k._odakG && !k._serbest)) {
-          const ben = (d.jetonlar || []).find(j => j.ben); const R = hrRect(k);
+          const ben = benJ; const R = hrRect(k);
           if (ben && R.width > 50) {
             const hc = Math.max(10, +d.hucre || 50); const z = Math.max(k._g.z, Math.min(1.2, 0.9 * Math.min(R.width, R.height) / (hc * 14)));
             k._g.z = z; k._g.x = R.width / 2 - ((+d.ox || 0) + (ben.x + 0.5) * hc) * z; k._g.y = R.height / 2 - ((+d.oy || 0) + (ben.y + 0.5) * hc) * z;

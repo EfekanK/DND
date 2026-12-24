@@ -101,6 +101,7 @@ function svSiraCiz() {
   el.innerHTML = `<div class="sv-sira-bas${benim ? ' sende' : ''}"><b>${benim ? '🔔 Sıra sende' : '⚔ Sıra: ' + esc(sira.ad || '—')}</b><small>Tur ${+I.tur || 1}</small><small>Hedef için karta tıkla</small></div><div class="sv-sira-kartlar">${kartlar}</div>`;
   const s = el.querySelector('.sv-kart.sirada'); const k = el.querySelector('.sv-sira-kartlar');
   if (s && k) k.scrollLeft = Math.max(0, s.offsetLeft - k.offsetLeft - 40);
+  svGrupYanKonum(); // şerit yeni çıktıysa grup kutusu altına insin
 }
 function svGrup(c, s) {
   if (typeof ES === 'undefined' || ES.durum !== 'acik' || !(ES.grup || []).length) return '';

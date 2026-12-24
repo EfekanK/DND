@@ -18,6 +18,7 @@ const ZN_SECENEK = {
 };
 const ZN_VARSAYILAN = { boyut: 'orta', oda: 'biraz', odaBoy: 'standart', koridor: 'normal', koridorGen: '2', duzen: 'denge', kapi: 'biraz', sekil: ['kare', 'duzensiz'], puruz: 'yok', icerik: 'normal', isik: 'az', gizli: 'az' };
 const ZN = { son: null };
+const ZN_ANA = ['boyut', 'oda', 'icerik', 'isik']; // öbürleri "Daha fazla ayar"da
 
 function znRastgele(tohum) { let a = tohum >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function znSecenek() { const s = Object.assign({}, ZN_VARSAYILAN, dm.zindanSecenek || {}); if (!Array.isArray(s.sekil) || !s.sekil.length) s.sekil = ['kare']; return s; }
@@ -285,17 +286,18 @@ function znPanelHTML() {
   const grup = (k, T) => `<div class="zn-grup"><div class="zn-et">${T.ad}</div><div class="zn-sec">${T.s.map(([v, a]) => { const ac = T.coklu ? S[k].includes(v) : S[k] === v; return `<button type="button" class="${ac ? 'aktif' : ''}" data-zn="${k}" data-v="${v}">${a}</button>`; }).join('')}</div></div>`;
   const Z = ZN.son;
   return `<h3>🏰 Rastgele zindan üretici</h3>
-    <div class="zn-duzen"><div class="zn-secenekler">${Object.entries(ZN_SECENEK).map(([k, T]) => grup(k, T)).join('')}
+    <div class="zn-duzen"><div class="zn-secenekler">${ZN_ANA.map(k => grup(k, ZN_SECENEK[k])).join('')}
+      <div class="zn-dugmeler"><button type="button" class="dugme" data-zn-eylem="uret">🎲 Başka bir tane</button><button type="button" class="dugme ana" data-zn-eylem="uygula"${Z ? '' : ' disabled'}>✔ Haritaya koy</button></div>
+      <details class="ks-kat" data-katlanir="zindan"${(dm.katlar || {}).zindan ? ' open' : ''}><summary>⚙ Daha fazla ayar</summary>${Object.entries(ZN_SECENEK).filter(([k]) => !ZN_ANA.includes(k)).map(([k, T]) => grup(k, T)).join('')}
       <label class="zn-k"><input type="checkbox" data-zn-yer${dm.zindanYerlestir !== false ? ' checked' : ''}> Oyuncuları girişe (G), inisiyatifteki yaratıkları diğer odalara yerleştir</label>
       <label class="zn-k"><input type="checkbox" data-zn-ayar="zindanBekle"${dm.zindanBekle !== false ? ' checked' : ''}> Üretilen yaratıkları odalarına ⏸ beklemede koy (siz sokana kadar savaşa girmezler)</label>
       <label class="zn-k"><input type="checkbox" data-zn-ayar="zindanSes"${dm.zindanSes !== false ? ' checked' : ''}> Çeşme ve çukura yaklaşınca su sesi duyulsun</label>
-      <label class="zn-k"><input type="checkbox" data-zn-not${dm.zindanNot !== false ? ' checked' : ''}> Oda içeriğini Kampanya defterine not olarak yaz</label>
+      <label class="zn-k"><input type="checkbox" data-zn-defter${dm.zindanNot !== false ? ' checked' : ''}> Oda içeriğini Kampanya defterine not olarak yaz</label>
       <label class="zn-k"><input type="checkbox" data-zn-sis${dm.zindanSis !== false ? ' checked' : ''}> Savaş sisiyle başla (oyuncular yalnızca gördükleri yerleri bilir)</label>
-      <label class="zn-k"><input type="checkbox" data-zn-ayar="zindanHat"${dm.zindanHat !== false ? ' checked' : ''}> Sisliyken duvarlar ve kapalı kapılar görüşü kessin (kapalıysa girilen oda tümüyle açılır)</label>
-      <div class="zn-dugmeler"><button type="button" class="dugme" data-zn-eylem="uret">🎲 ${Z ? 'Yeniden üret' : 'Zindan üret'}</button><button type="button" class="dugme ana" data-zn-eylem="uygula"${Z ? '' : ' disabled'}>✔ Haritaya uygula</button></div></div>
+      <label class="zn-k"><input type="checkbox" data-zn-ayar="zindanHat"${dm.zindanHat !== false ? ' checked' : ''}> Sisliyken duvarlar ve kapalı kapılar görüşü kessin (kapalıysa girilen oda tümüyle açılır)</label></details></div>
       <div class="zn-onizleme">${Z ? `<img src="${Z.cizim.veri}" alt="Zindan önizlemesi"><small>${Z.odalar.length} oda · ${Z.kapilar.length} kapı · ${Z.W}×${Z.H} kare (${Z.W * 5}×${Z.H * 5} ft) · tohum ${Z.tohum}. <b>G</b> giriş odası, sayılar oda numarası (haritada yalnızca DM görür; isterseniz oyunculara açabilirsiniz).${Z.gizliKapi.length || Z.tuzaklar.length ? ` Sarı kesikli kare: gizli kapı (${Z.gizliKapi.length}), ⚠: koridor tuzağı (${Z.tuzaklar.length}); oyunculara görünmezler.` : ''}</small><p class="zn-not-ipucu">✎ Oda notlarına tıklayıp kendi notunuzu yazabilir ya da değiştirebilirsiniz; haritaya uygulayınca bunlar kullanılır.</p><ol class="zn-icerik">${Z.odalar.map((o, i) => { const x = (Z.icerik || [])[i]; return `<li><b>${i ? i : 'G'}</b><textarea data-zn-not="${i}" rows="1" maxlength="600" placeholder="${i ? 'Oda ' + i : 'Giriş'} için not yazın…" aria-label="${i ? 'Oda ' + i : 'Giriş'} notu">${esc((x && x.metin) || '')}</textarea></li>`; }).join('')}</ol>` : '<p class="bilgi">Seçenekleri ayarlayıp <b>Zindan üret</b> düğmesine basın. Beğenmezseniz yeniden üretin; beğendiğinizi haritaya uygulayın.</p>'}</div></div>`;
 }
-function znAc() { modalAc(znPanelHTML()); const k = document.querySelector('#modal .modal-kutu'); if (k) k.classList.add('zn-modal'); }
+function znAc() { if (!ZN.son) znUretVeCiz(); modalAc(znPanelHTML()); const k = document.querySelector('#modal .modal-kutu'); if (k) k.classList.add('zn-modal'); }
 function znYenile() { const ic = document.getElementById('modal-icerik'); if (ic && document.querySelector('.zn-duzen')) ic.innerHTML = znPanelHTML(); }
 function znUretVeCiz() {
   const tohum = (Math.random() * 1e9) >>> 0;
@@ -372,7 +374,7 @@ function znUygula() {
   if (dm.zindanNot !== false && Z.icerik && Z.icerik.length && typeof dfYeni === 'function') {
     const satir = Z.icerik.map((x, i) => `${i ? 'Oda ' + i : 'G (giriş)'}: ${x.metin}`);
     const tz = (Z.tuzaklar || []).map(t => '• ' + t.metin);
-    const df = dfYeni('yer', `🏰 Zindan #${Z.tohum % 10000}`, satir.join('\n') + (Z.gizliKapi.length ? `\n\nGizli kapı: ${Z.gizliKapi.length} (haritada sarı kesikli; yalnızca DM görür).` : '') + (tz.length ? '\n\nKoridor tuzakları:\n' + tz.join('\n') : ''));
+    const df = dfYeni('yer', `Zindan #${Z.tohum % 10000}`, satir.join('\n') + (Z.gizliKapi.length ? `\n\nGizli kapı: ${Z.gizliKapi.length} (haritada sarı kesikli; yalnızca DM görür).` : '') + (tz.length ? '\n\nKoridor tuzakları:\n' + tz.join('\n') : ''));
     H.zindan.defter = df.id;
   }
   H.sisA = []; H.sis = dm.zindanSis !== false; H.gorusModu = dm.zindanHat !== false ? 'hat' : 'oda';
@@ -393,6 +395,7 @@ function znUygula() {
     J.filter(j => !j.oyuncu).forEach((j, i) => { const s = diger.length ? (i * 7 + 3) % diger.length : 0; yerles(j, diger.length ? [...diger.slice(s), ...diger.slice(0, s)] : Z.odalar); });
   }
   if (HR.dmKok) HR.dmKok._g = null;
+  dm.masaPop = ''; // yeni harita pencerenin altında kalmasın
   document.getElementById('modal').hidden = true;
   kayitEkle({ kim: 'DM', ne: '🏰 Rastgele zindan haritaya uygulandı', detay: `${Z.odalar.length} oda, ${Z.kapilar.length} kapı${bekSay ? `, ${bekSay} yaratık odalarında bekliyor` : ''}`, toplam: '🗺' });
   dmKaydet(); if (dm.sekme !== 'masa' && dm.sekme !== 'harita') dm.sekme = 'masa'; ciz();
@@ -404,12 +407,12 @@ document.addEventListener('click', e => {
   if (s) {
     const S = znSecenek(); const k = s.dataset.zn, v = s.dataset.v;
     if (ZN_SECENEK[k].coklu) { const L = S[k].includes(v) ? S[k].filter(x => x !== v) : [...S[k], v]; S[k] = L.length ? L : [v]; } else S[k] = v;
-    dm.zindanSecenek = S; dmKaydet(); znYenile(); return;
+    dm.zindanSecenek = S; dmKaydet(); if (k !== 'isik' && !(ZN.son && ZN.son.elle)) znUretVeCiz(); else znYenile(); return; // notları elle yazılmış zindan korunur
   }
   const a = e.target.closest('[data-zn-eylem]');
   if (a) { if (a.dataset.znEylem === 'uret') znUretVeCiz(); else znUygula(); }
 });
-document.addEventListener('change', e => { if (typeof dm === 'undefined' || !e.target.matches) return; if (e.target.matches('[data-zn-yer]')) { dm.zindanYerlestir = e.target.checked; dmKaydet(); } if (e.target.matches('[data-zn-ayar]')) { dm[e.target.dataset.znAyar] = e.target.checked; dmKaydet(); } if (e.target.matches('[data-zn-sis]')) { dm.zindanSis = e.target.checked; dmKaydet(); } if (e.target.matches('[data-zn-not]')) { dm.zindanNot = e.target.checked; dmKaydet(); } });
+document.addEventListener('change', e => { if (typeof dm === 'undefined' || !e.target.matches) return; if (e.target.matches('[data-zn-yer]')) { dm.zindanYerlestir = e.target.checked; dmKaydet(); } if (e.target.matches('[data-zn-ayar]')) { dm[e.target.dataset.znAyar] = e.target.checked; dmKaydet(); } if (e.target.matches('[data-zn-sis]')) { dm.zindanSis = e.target.checked; dmKaydet(); } if (e.target.matches('[data-zn-defter]')) { dm.zindanNot = e.target.checked; dmKaydet(); } });
 
 /* DM oda notlarını düzenler: üretici önizlemesi (henüz uygulanmamış) ve haritadaki Zindan odaları paneli */
 function znNotBoy(t) { t.style.height = 'auto'; t.style.height = Math.min(160, t.scrollHeight + 2) + 'px'; }
@@ -418,7 +421,7 @@ document.addEventListener('input', e => {
   if (t.matches('[data-zn-not]')) {
     const Z = ZN.son; if (!Z) return; const i = +t.dataset.znNot; Z.icerik = Z.icerik || [];
     while (Z.icerik.length <= i) Z.icerik.push({ tur: Z.icerik.length ? 'bos' : 'giris', metin: '' });
-    Z.icerik[i].metin = t.value; znNotBoy(t);
+    Z.icerik[i].metin = t.value; Z.elle = true; znNotBoy(t);
   } else if (t.matches('[data-zo-not]') && typeof dm !== 'undefined') {
     const H = hrDm(); const x = H.zindan && H.zindan.icerik && H.zindan.icerik[+t.dataset.zoNot]; if (!x) return;
     x.metin = t.value; znNotBoy(t); clearTimeout(znNotBoy._z); znNotBoy._z = setTimeout(dmKaydet, 400);

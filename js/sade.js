@@ -106,6 +106,7 @@ if (typeof ozPanel === 'function' && sadeOyuncu()) {
   ozPanel = function () {
     const p = _op.apply(this, arguments) || document.getElementById('zar-panel'); if (!p) return p;
     if (!p.querySelector('.zp-bas')) p.insertAdjacentHTML('afterbegin', `<button type="button" class="zp-bas" data-sd="zp" aria-expanded="${SADE.zp}">🎲 Zarlar ve yetenekler <span>${SADE.zp ? '▾ küçült' : '▴ aç'}</span></button>`);
+    p.querySelectorAll(':scope > .oz-hedefler').forEach(x => x.remove()); p.querySelector('.zp-bas').insertAdjacentHTML('afterend', ozHedefSec());
     p.classList.toggle('kucuk', !SADE.zp);
     return p;
   };
@@ -209,5 +210,39 @@ if (sadeOyuncu()) {
     const L = kutuphaneOku().liste, yeni = !L.some(g => !sadeBosMu(g.ch)), a = esAyarOku();
     if (yeni && (SADE.oda || !sadeOku('dnd_hosgeldin'))) sadeKarsila();
     else if (SADE.oda && !(a.aktif && a.kod === SADE.oda)) esPanelAc();
+  });
+}
+
+/* ------------------------------------------------------------ DM: HARİTA PENCERESİ (önce harita seç, ayrıntılar kapalı) */
+if (typeof haritaDmHTML === 'function') {
+  const _hs = haritaDmHTML;
+  // eslint-disable-next-line no-global-assign
+  haritaDmHTML = function () {
+    const h = _hs.apply(this, arguments), i = h.indexOf('<div class="hr-duzen">'); if (i < 0) return h;
+    const t = document.createElement('template'); t.innerHTML = h.slice(0, i);
+    const a = t.content.querySelector('.hr-arac'), isaret = t.content.querySelector('.hr-isaret-arac'); if (!a) return h;
+    const al = sec => { const e = a.querySelector(sec); return e ? e.closest('label') || e : null; };
+    const kat = (k, ad, L, acik) => { const e = document.createElement('details'); e.className = 'ks-kat'; e.dataset.katlanir = k; if (acik || (dm.katlar || {})[k]) e.setAttribute('open', ''); e.innerHTML = `<summary>${ad}</summary><div class="sd-hr-sat"></div>`; e.lastChild.append(...L.filter(Boolean)); return e; };
+    const secim = document.createElement('div'); secim.className = 'sd-hr-sec';
+    secim.append(...['[data-hr="resim"]', '[data-zn-ac]', '[data-sh-ac]'].map(al).filter(Boolean));
+    const gor = document.createElement('div'); gor.className = 'sd-hr-sat'; gor.append(...['[data-hr-ayar="paylas"]', '[data-es-ayar="canGoster"]'].map(al).filter(Boolean));
+    const izgara = kat('izgara', '📐 Izgara (kareler resme oturmuyorsa)', ['[data-izo]', '[data-hr-ayar="izgara"]', '[data-hr-ayar="hucre"]', '[data-hr-ayar="ox"]', '[data-hr-ayar="oy"]'].map(al));
+    const diger = kat('haritaDiger', '⚙ Diğer', [...a.children]);
+    a.append(secim, gor, izgara); if (diger.lastChild.children.length) a.append(diger);
+    if (isaret) { const e = kat('isaret', '🔥 Yer işaretleri (alev, su, tuzak…)', [], !!HR.arac); isaret.before(e); e.lastChild.replaceWith(isaret); a.append(e); }
+    return t.innerHTML + h.slice(i);
+  };
+}
+
+/* ------------------------------------------------------------ OYUN SAYFASI: açılınca savaş düzeni hemen çizilir, sayfa yenilenince geri gelir */
+if (sadeOyuncu()) {
+  let onceki = document.body.classList.contains('onizleme');
+  new MutationObserver(() => {
+    const a = document.body.classList.contains('onizleme'); if (a === onceki) return; onceki = a;
+    try { sessionStorage.setItem('dnd_oyunsayfasi', a ? '1' : ''); } catch (h) { /* yok */ }
+    if (typeof svCiz === 'function') svCiz();
+  }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  window.addEventListener('DOMContentLoaded', () => {
+    try { if (sessionStorage.getItem('dnd_oyunsayfasi') === '1' && !kayitKapali) document.body.classList.add('onizleme'); } catch (h) { /* yok */ }
   });
 }

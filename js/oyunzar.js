@@ -428,7 +428,7 @@ function ozAt(el) {
     else if (saldiriZari) {
       // iki adım: önce isabet, isabet ettiyse hasar zarı
       OZ.bekleyen[sonuc.gid] = { ad, hasar: el.dataset.rHasar, sald: el.dataset.rSald || '', finesse: el.dataset.rFinesse !== undefined, kritik, hedef: sonuc.hedef || [] };
-      if (!OZ.hedefler.length && OZ.hedefBilgi && OZ.hedefBilgi().length) sonuc.detay += '<br><small class="zp-iska">🎯 Hedef seçilmedi: DM hasarı elle uygulamalı. Hedef için alttaki inisiyatif listesinde ada tıklayın.</small>';
+      if (!OZ.hedefler.length && OZ.hedefBilgi && OZ.hedefBilgi().length) sonuc.detay += '<br><small class="zp-iska">🎯 Hedef seçilmedi: DM hasarı elle uygulamalı. Önce inisiyatif sırasından hedefinizi seçin.</small>';
       sonuc.detay += `<br><span class="zp-hasar-bekle"><button type="button" class="zp-at ana" data-oz-hasar="${sonuc.gid}">🎲 Hasar at${kritik ? ' (kritik)' : ''}</button> <small>isabet ettiyse</small></span><!--hs-->`;
     } else {
       // kurtarma zarlı etkiler (ör. Sacred Flame): hasar hemen atılır
@@ -455,6 +455,13 @@ function ozYuvalar(ch, s, seviye) {
   });
   return L;
 }
+/* hedef düğmeleri: büyü penceresinde ve telefonda zar panelinde */
+function ozHedefSec() {
+  const L = OZ.hedefBilgi ? OZ.hedefBilgi() : []; if (!L.length) return '';
+  const ben = OZ.baglam && OZ.baglam() ? OZ.baglam().ch.esId : '', I = typeof ES !== 'undefined' && ES.ini ? ES.ini.sira : -1;
+  return `<div class="oz-hedefler" role="group" aria-label="Hedef"><small>🎯 Hedef:</small>${L.map((x, i) => { const s = OZ.hedefler.includes(x.ad); return `<button type="button" class="${s ? 'secili' : ''}${x.oyuncu ? ' oyuncu' : ''}" data-es="hedef" data-ad="${esc(x.ad)}" aria-pressed="${s}">${i === I ? '▶ ' : ''}${ben && x.esId === ben ? 'Sen' : esc(x.ad)}${x.saglik && x.saglik !== 'sağlam' ? ` <i>${esc(x.saglik)}</i>` : ''}</button>`; }).join('')}</div>`;
+}
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#modal .oz-hedefler button')) setTimeout(() => { const k = document.querySelector('#modal .oz-hedefler'); if (k) k.outerHTML = ozHedefSec(); }, 0); });
 function ozBuyuAc(ad) {
   const c = OZ.baglam && OZ.baglam(); if (!c) return;
   const bb = BUYU_BUL[ad]; if (!bb) return;
@@ -468,7 +475,7 @@ function ozBuyuAc(ad) {
   document.getElementById('modal-icerik').innerHTML = `<h3>⚡ ${esc(ad)}</h3><p class="modal-alt">${bb.seviye}. seviye · ${OKUL_AD[bb.okul]}${bb.kons ? ' · konsantrasyon' : ''}${bb.ritual ? ' · ritüel' : ''}</p>
     ${bb.kons && o.kons ? `<p class="oz-uyari">Şu an <b>${esc(o.kons)}</b> için konsantre oluyorsunuz; bu büyü onu bitirir.</p>` : ''}
     ${bos.length ? '' : '<p class="oz-uyari">Bu büyü için boş yuva kalmadı.</p>'}
-    ${OZ.hedefBilgi ? (OZ.hedefler.length ? `<p class="zp-hedef">🎯 Hedef: <b>${OZ.hedefler.map(esc).join(', ')}</b> <small>(değiştirmek için alttaki inisiyatif listesinde adlara tıklayın)</small></p>` : (OZ.hedefBilgi().length ? '<p><small>🎯 Hedef seçmek için alttaki inisiyatif listesinde adlara tıklayın (birden çok seçilebilir).</small></p>' : '')) : ''}
+    ${ozHedefSec()}
     <p>Hangi yuvayla yapılsın? Yüksek seviyeli yuva büyüyü güçlendirebilir (açıklamadaki "yüksek seviyede" kısmına bakın).</p>
     <div class="oz-secenek">${secenek.join('')}</div>`;
   document.getElementById('modal').hidden = false;

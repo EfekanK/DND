@@ -57,17 +57,17 @@ DP.yuklendi = DP.hazir.then(async var_ => {
     if (eskiG) { const o = JSON.parse(eskiG) || {}; await dpIslem('readwrite', s => { Object.entries(o).forEach(([id, v]) => { if (typeof v === 'string') s.put(v, 'g:' + id); }); }); localStorage.removeItem(DP_ESKI_GORSEL); }
     if (eskiH) { const o = JSON.parse(eskiH); if (o && o.veri) await dpYaz('harita-resim', o); localStorage.removeItem(DP_ESKI_HARITA); }
   } catch (e) { console.error('Depo taşıma', e); }
-  if (typeof dm === 'undefined') return true;
+  /* depo, kalan betiklerden (GR, HR) ve DM verisinden önce yanıt verebilir: hepsi yüklensin */
+  if (document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', () => setTimeout(r, 0), { once: true }));
+  if (typeof dm === 'undefined' || typeof GR === 'undefined') return true;
   const hepsi = await dpHepsi();
   Object.entries(hepsi).forEach(([k, v]) => { if (k.startsWith('g:') && typeof v === 'string') { const id = k.slice(2); DP.yazili.add(id); if (!GR.depo[id]) GR.depo[id] = v; } });
   const h = hepsi['harita-resim'];
   if (h && h.veri && typeof HR !== 'undefined' && (!HR.resim || HR.resimId !== h.id)) { HR.resim = h.veri; HR.resimId = h.id; }
   GR.hazir = true;
-  /* DM verisi DOMContentLoaded'da okunur; ondan önce çizmeyelim */
-  if (document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', () => setTimeout(r, 0), { once: true }));
   try { if (typeof ciz === 'function') ciz(); } catch (e) { console.error(e); }
   return true;
-}).catch(e => { console.error(e); GR.hazir = true; return false; });
+}).catch(e => { console.error(e); if (typeof GR !== 'undefined') GR.hazir = true; return false; });
 
 /* tam yedek: depodaki görseller ve harita resmi eski anahtar adlarıyla yedeğe girer (yedek biçimi değişmez) */
 async function dpYedekVeri() {

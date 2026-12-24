@@ -304,7 +304,7 @@ function siradakiPanel() {
         <button class="dugme kucuk" data-eylem="sonHasarUygula" data-k="1">Hedefe uygula</button>
         <button class="dugme kucuk" data-eylem="sonHasarUygula" data-k="0.5" title="Kurtarmayı başardıysa">Yarısını uygula</button></div>` : ''}
       ${typeof tpDmBuyuHTML === 'function' ? tpDmBuyuHTML(x, y) : ''}
-      <p class="bilgi">İsabet bonusu olan eylemlerde hedefin ZS'si ile karşılaştırılır; isabet ederse hasar otomatik düşülür (doğal 20 = kritik, zarlar iki kat). Kurtarma isteyen eylemlerde hasar atılır, sonra "Hedefe uygula" / "Yarısını uygula" kullanılır.</p></div>`;
+      <p class="bilgi">İsabet ederse hasar kendiliğinden düşer. Kurtarma isteyen eylemde "Hedefe uygula" ya da "Yarısını uygula" deyin.</p></div>`;
   }
   const sureler = (dm.ini.sureler || []).map((su, i) => {
     const kalan = su.bitisTur - dm.ini.tur;
@@ -312,12 +312,13 @@ function siradakiPanel() {
   }).join('');
   const geriV = x && x.geriCekil === `${dm.ini.tur}:${dm.ini.sira}`;
   const kalkD = x && !x.kid ? `<div class="sp-satir">${(x.durumlar || []).includes('Yerde') ? `<b>${esc(x.ad)} yerde.</b> <button class="dugme kucuk" data-eylem="iniKalk">🧍 Ayağa kalk</button> <small>hızının yarısı kadar hareket harcar</small> · ` : ''}<button class="dugme kucuk${geriV ? ' ana' : ''}" data-eylem="iniGeri" title="Geri Çekilme (Disengage): bu tur hareketi fırsat saldırısı tetiklemez (Nöbetçi hariç)">↩ Geri çekil${geriV ? ' ✓' : ''}</button></div>` : '';
-  return `${kalkD}${eylem}<div class="sp-durum"><b>Süreli durum:</b> ${hSecim('sd-hedef', '')}
+  const surVar = sureler || (dm.ini.dotlar || []).length;
+  return `${kalkD}${eylem}<details class="ks-kat" data-katlanir="sureli"${(dm.katlar || {}).sureli || surVar ? ' open' : ''}><summary>⏱ Süreli durum ve hasar</summary><div class="sp-durum"><b>Süreli durum:</b> ${hSecim('sd-hedef', '')}
       <select id="sd-durum">${DURUMLAR.map(d => `<option>${d}</option>`).join('')}</select>
       <input id="sd-tur" type="number" min="1" max="100" value="1" title="Kaç tur"> tur
       <button class="dugme kucuk" data-eylem="sureEkle">Ekle</button>
       <small>Sıradaki yaratığın (${x ? esc(x.ad) : '—'}) turunda başlar, o kadar tur sonra aynı sırada otomatik kalkar.</small>
-      ${sureler ? `<div class="sp-sureler">${sureler}</div>` : ''}</div>${dotPanelHTML(hSecim, x)}`;
+      ${sureler ? `<div class="sp-sureler">${sureler}</div>` : ''}</div>${dotPanelHTML(hSecim, x)}</details>`;
 }
 /* ---- süreli hasar (zehir, yanma, Searing Smite...): sahibinin turunun başında ya da sonunda otomatik */
 const DOT_HAZIR = {
@@ -795,7 +796,7 @@ function buyuDetayAc(ad) {
   modalAc(`<h3>${esc(ad)}</h3><p class="modal-alt">${bb.seviye === 0 ? 'Cantrip' : bb.seviye + '. seviye'} · ${OKUL_AD[bb.okul]}${bb.ritual ? ' · ritüel' : ''}${bb.kons ? ' · konsantrasyon' : ''}</p>
     ${d ? `<dl class="modal-dl"><dt>Yapılış</dt><dd>${esc(d[0])}</dd><dt>Menzil</dt><dd>${esc(d[1])}</dd><dt>Bileşenler</dt><dd>${esc(d[2])}</dd><dt>Süre</dt><dd>${esc(d[3])}</dd></dl><p class="modal-metin">${esc(d[4])}</p>` : ''}`);
 }
-function modalAc(html) { document.getElementById('modal-icerik').innerHTML = html; document.getElementById('modal').hidden = false; }
+function modalAc(html) { const kt = document.querySelector('#modal .modal-kutu'); if (kt) kt.classList.remove('zn-modal', 'sh-modal', 'gn-modal'); document.getElementById('modal-icerik').innerHTML = html; document.getElementById('modal').hidden = false; }
 function sayfaGoster(k) {
   acikSayfa = k.id;
   k.ch = Object.assign(yeniKarakter(), k.ch);
@@ -1166,7 +1167,7 @@ function masaHTML() {
     <aside class="masa-sol">
       <section class="masa-kutu">
         <div class="masa-ust"><b>⚔ Tur ${dm.ini.tur || 1}</b><span><button class="dugme kucuk" data-eylem="iniOnceki" title="Önceki sıra">◀</button> <button class="dugme ana kucuk" data-eylem="iniSonraki">Sıradaki ▶</button></span></div>
-        ${L.length ? `<ol class="masa-ini">${satir}</ol>` : '<p class="bilgi">İnisiyatif listesi boş. Haritanın üstündeki <b>📋 Karşılaşma</b> düğmesinden yaratık ekleyip inisiyatif atın.</p>'}
+        ${L.length ? `<ol class="masa-ini">${satir}</ol>` : `<p class="bilgi">${(hrDm().bekleyen || []).length ? 'Savaş başlamadı. Yaratıklar haritada bekliyor; oyuncular onları görünce <b>⚔ Görünenleri savaşa sok</b>, ardından <b>⚔ Oyuncu inisiyatifi</b> deyin.' : 'Savaş başlamadı. Haritanın üstündeki <b>📋 Karşılaşma</b> düğmesinden yaratık seçin.'}</p>`}
         <div class="masa-alt"><button class="dugme kucuk" data-eylem="grupIni">⚔ Oyuncu inisiyatifi</button> <button class="dugme kucuk" data-masa-pop="hazir" title="Yaratık hazırla, savaş listesini düzenle, TP paylaştır">📋 Karşılaşma</button></div>
       </section>
       ${L.length ? `<section class="dm-arac sp masa-sp">${siradakiPanel()}</section>` : ''}

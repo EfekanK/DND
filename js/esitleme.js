@@ -476,7 +476,7 @@ function esPanelHTML() {
       ${ES.hata ? `<p class="es-hata">${esc(ES.hata)}</p>` : ''}
       <div class="es-kural"><b>Oturumun kuralları</b><div class="es-kural-dg">${['2014', '2024'].map(v => `<button type="button" class="dugme${dmKural() === v ? ' ana' : ''}" data-dm-kural="${v}" aria-pressed="${dmKural() === v}">${kuralAdi(v)}</button>`).join('')}</div><small>Yalnızca ${kuralAdi(dmKural())} karakterleri oynayabilir; öbür sürümle gelen oyuncu katılırken karakterini tek tıkla çevirebilir.</small></div>
       <h4>Bağlı oyuncular</h4><ul class="es-liste">${oyuncular || '<li><small>Henüz kimse bağlanmadı.</small></li>'}</ul>
-      ${esOyHTML()}
+      ${oyuncular || ES.oy ? esOyHTML() : ''}
       <details class="es-ayarlar"${ES.ayarAcik ? ' open' : ''}><summary data-es="ayarAc">⚙ Oturum ayarları</summary>
       <label class="es-sec"><input type="checkbox" data-es-ayar="otoHasar"${dm.esOtoHasar !== false ? ' checked' : ''}> Oyuncuların hedefli hasarını kendiliğinden uygula (zar kaydındaki ↶ ile geri alınır)</label>
       <label class="es-sec"><input type="checkbox" data-es-ayar="direncOto"${dm.direncOto !== false ? ' checked' : ''}> Yaratıkların direnç, bağışıklık ve zayıflığını hasara kendiliğinden yansıt</label>

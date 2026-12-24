@@ -639,6 +639,7 @@ KAYDETME, KARAKTERLERİM VE YEDEK
 HIZLI KARAKTER
   "Yeni karakter" düğmesiyle kuralları (2014 / 5.5), sınıfı ve seviyeyi seçin;
   yetenekler, beceriler, büyüler, ekipman ve kişilik hazır gelir, sonra değiştirilebilir.
+  Karakterin adını aynı pencerede kendiniz yazabilirsiniz.
   Ornek_Aelar_Galanodel.pdf örnek bir karakter çıktısıdır.
 
 KAPSAM / NOTLAR

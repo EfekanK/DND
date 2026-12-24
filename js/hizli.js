@@ -211,7 +211,7 @@ function hizliKur() { HZ.ch = hizliKarakter({ kural: HZ.kural, sinif: HZ.sinif, 
 function hizliOnizleme() {
   const c = HZ.ch, s = hesapla(c); const bu = [...new Set((s.tumBuyu || []).flatMap(b => [...b.cantripler, ...b.seviyeli].map(x => x.ad)))];
   const sat = (a, m) => (m ? `<div><dt>${a}</dt><dd>${m}</dd></div>` : '');
-  return `<div class="hz-on" aria-live="polite"><div class="hz-on-ad"><b>${esc(c.ad)}</b> <button type="button" class="dugme kucuk" data-hz-ad title="Başka bir ad öner">🎲 Başka ad</button></div>
+  return `<div class="hz-on" aria-live="polite"><div class="hz-on-ad"><input type="text" data-hz-adyaz value="${esc(c.ad)}" maxlength="40" aria-label="Karakterin adı" title="Kendi adını yazabilirsin"> <button type="button" class="dugme kucuk" data-hz-ad title="Başka bir ad öner">🎲 Başka ad</button></div>
     <p class="hz-on-kim">${esc(`${!s.alt.ad || s.alt.ad === 'Standart' ? s.irk.ad : s.alt.ad.toLocaleLowerCase('tr').includes(s.irk.ad.toLocaleLowerCase('tr')) ? s.alt.ad : `${s.irk.ad} (${s.alt.ad})`} · ${sinifYazi(s)} · ${s.ap.ad}`)}</p>
     <p class="hz-on-say"><span>❤ ${s.hp} CP</span><span>🛡 ZS ${s.zs}</span><span>👟 ${s.hiz} ft</span>${YETENEKLER.map(y => `<span>${YETENEK_KISA[y]} <b>${s.puan[y]}</b></span>`).join('')}</p>
     <dl>${sat('Saldırı', s.saldirilar.filter(a => a.en !== 'Unarmed' || c.sinif === 'monk').sort((a, b) => b.atak - a.atak).slice(0, 3).map(a => `${esc(a.ad)} ${isaret(a.atak)} (${esc(a.hasar)})`).join(', '))}
@@ -233,13 +233,14 @@ function hizliCiz() {
 }
 /* yenilenince odak kaybolmasın */
 function hizliYenile(sec) { hizliKur(); hizliCiz(); const e = sec && document.querySelector('#modal ' + sec); if (e) e.focus({ preventScroll: true }); }
-function hizliOlustur() { const c = HZ.ch; document.getElementById('modal').hidden = true; yeniKayit(c); window.scrollTo(0, 0); if (typeof sadeHazir === 'function') sadeHazir(); }
+function hizliOlustur() { const c = HZ.ch; if (HZ.ad) c.ad = HZ.ad; document.getElementById('modal').hidden = true; yeniKayit(c); window.scrollTo(0, 0); if (typeof sadeHazir === 'function') sadeHazir(); }
 document.addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('[data-hz-sinif],[data-hz-olustur],[data-hz-rastgele],[data-hz-ad]'); if (!t) return;
   const sinifSec = k => { HZ.sinif = k; HZ.alt = ''; hizliYenile(`[data-hz-sinif="${k}"]`); };
   if (t.dataset.hzSinif) sinifSec(t.dataset.hzSinif);
   else if (t.matches('[data-hz-rastgele]')) sinifSec(hzRast(Object.keys(HZ_SINIF).filter(k => k !== HZ.sinif)));
-  else if (t.matches('[data-hz-ad]')) { HZ.ch.ad = hizliAd(HZ.ch.irk, HZ.ch.ad); hizliCiz(); const b = document.querySelector('#modal [data-hz-ad]'); if (b) b.focus({ preventScroll: true }); }
+  else if (t.matches('[data-hz-ad]')) { HZ.ad = ''; HZ.ch.ad = hizliAd(HZ.ch.irk, HZ.ch.ad); hizliCiz(); const b = document.querySelector('#modal [data-hz-ad]'); if (b) b.focus({ preventScroll: true }); }
   else hizliOlustur();
 });
+document.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.hzAdyaz !== undefined) HZ.ad = e.target.value.trim(); });
 document.addEventListener('change', e => { const t = e.target; if (!t.dataset || !t.dataset.hz) return; if (t.dataset.hz === 'kural') { HZ.tur = ''; HZ.alt = ''; } HZ[t.dataset.hz] = t.dataset.hz === 'seviye' ? +t.value : t.value; hizliYenile(`[data-hz="${t.dataset.hz}"]`); });
