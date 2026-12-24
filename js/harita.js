@@ -178,7 +178,7 @@ function hrBas(k, e) {
       olcu.style.left = ((ev.clientX - r.left) / r.o + 16) + 'px'; olcu.style.top = ((ev.clientY - r.top) / r.o + 12) + 'px';
     }, () => {
       olcu.hidden = true; olcu.classList.remove('asim'); el.classList.remove('yur-asim'); k._suruk = false;
-      if (!bas.oynadi) { if (k._sec.tikla) k._sec.tikla(j); return; }
+      if (!bas.oynadi) { if (k._isrOldu) return; if (k._sec.tikla) k._sec.tikla(j); return; }
       const gitFt = Math.max(Math.abs(nx - j.x), Math.abs(ny - j.y)) * 5;
       if (tas && maxFt != null && gitFt > maxFt && (nx !== j.x || ny !== j.y)) { hrJetonCiz(k); if (k._sec.fazla) k._sec.fazla(gitFt, maxFt); return; }
       if (tas && (nx !== j.x || ny !== j.y) && k._sec.birak) { j.x = nx; j.y = ny; k._sec.birak(j, nx, ny); const g2 = k._d.jetonlar.find(z => z.ad === j.ad && !!z.oyuncu === !!j.oyuncu); if (g2) { g2.x = nx; g2.y = ny; } }

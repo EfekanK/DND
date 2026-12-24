@@ -763,3 +763,41 @@ html.koyu .hz-alt { background: #1b1410; }
 .fv-adim { padding-left: 20px; line-height: 1.55; } .fv-sis { display: flex; gap: 6px; align-items: center; }
 @media (max-width: 560px) { .srp-iki { grid-template-columns: 1fr; } }
 }
+
+/* ================= İŞARET, GİZLİ MESAJ, EFSANEVİ SAYAÇ, SAVAŞ SONU, YOLCULUK, ZAR DÜĞMELERİ ================= */
+@media screen {
+.hr-isr { position: absolute; width: 0; height: 0; z-index: 60; pointer-events: none; }
+.hr-isr i, .hr-isr > b { position: absolute; left: calc(var(--ib) / -2); top: calc(var(--ib) / -2); width: var(--ib); height: var(--ib); border-radius: 50%; box-sizing: border-box; }
+.hr-isr i { border: calc(4px * var(--iz)) solid var(--ir); box-shadow: 0 0 0 calc(1.5px * var(--iz)) rgba(0, 0, 0, .55); animation: isrHalka 1.05s ease-out 4 both; }
+.hr-isr i + i { animation-delay: .35s; }
+.hr-isr > b { transform: scale(.22); background: var(--ir); border: calc(9px * var(--iz)) solid #fff; }
+.hr-isr small { position: absolute; left: 0; top: calc(var(--ib) / 2); transform: translateX(-50%) scale(var(--iz)); transform-origin: top center; padding: 2px 8px; border-radius: 10px; background: rgba(20, 14, 8, .88); color: #fff; font-size: 13px; font-weight: 700; white-space: nowrap; }
+@keyframes isrHalka { from { transform: scale(.2); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .hr-isr i { animation: none; } .hr-isr i + i { display: none; } }
+.ozm-n { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px; background: #c62828; color: #fff; font-size: 12px; line-height: 18px; text-align: center; }
+.gz-d.ozm-d.yeni { border-color: #c62828; font-weight: 700; }
+.ozm-kisi { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.ozm-l { list-style: none; margin: 8px 0; padding: 10px; height: min(46vh, 380px); overflow-y: auto; border: 1px solid rgba(160, 120, 40, .35); border-radius: 10px; display: flex; flex-direction: column; gap: 8px; }
+.ozm-l li { max-width: 82%; overflow-wrap: anywhere; } .ozm-l li > div { padding: 7px 11px; border-radius: 12px; background: rgba(160, 120, 40, .18); line-height: 1.45; }
+.ozm-l li.ben { align-self: flex-end; text-align: right; } .ozm-l li.ben > div { background: #6a3fb5; color: #fff; text-align: left; }
+.ozm-l li small { opacity: .75; font-size: 11.5px; } .ozm-l li.bos { margin: auto; max-width: none; opacity: .8; text-align: center; }
+.ozm-yaz { display: flex; gap: 8px; align-items: flex-end; } .ozm-yaz textarea { flex: 1; min-width: 0; resize: vertical; }
+.efs { display: grid; gap: 6px; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px dashed rgba(160, 120, 40, .45); }
+.efs-s { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; font-size: 13.5px; } .dm-arac .efs-s label input[type=checkbox], .efs-s label input[type=checkbox], .gi-sec input[type=checkbox] { width: auto; margin: 0; padding: 0; }
+.efs-s details { flex-basis: 100%; } .efs-s p { margin: 4px 0 0; }
+.efs-n { letter-spacing: 2px; color: #b8860b; } html.koyu .efs-n { color: #ffd54f; }
+.efs-in { padding: 6px 8px; border-radius: 8px; background: rgba(230, 150, 30, .22); }
+.svs-l { list-style: none; margin: 6px 0; padding: 0; max-height: 220px; overflow-y: auto; } .svs-l li { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border-bottom: 1px solid rgba(160, 120, 40, .2); }
+.svs-alt select { width: auto; }
+.svs-alt { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.gi-sec { display: inline-flex; gap: 5px; align-items: center; font-size: 13px; cursor: pointer; }
+.masa-ini-s.gi { cursor: default; align-items: start; } .masa-ini-s.gi > small { text-align: right; line-height: 1.7; }
+.gi-u { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.gi-c { min-width: 28px; height: 28px; padding: 0 5px; border-radius: 7px; border: 1px solid rgba(139, 30, 30, .6); cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 700; color: inherit; background: linear-gradient(0deg, rgba(200, 60, 55, .38) var(--o), transparent var(--o)); }
+.gi-c.simdi { outline: 2px solid #d79b22; outline-offset: 1px; } .gi-c.olu { opacity: .45; text-decoration: line-through; } .gi-c.hedef { border-color: #e53935; box-shadow: 0 0 0 2px #e53935; }
+.yol-kutu .ar-satir label { display: inline-flex; gap: 5px; align-items: center; flex-wrap: wrap; } .yol-kutu input[type=number] { width: 64px; } .yol-kutu select { max-width: 100%; }
+.yol-l { padding-left: 0; list-style: none; display: grid; gap: 6px; } .yol-l .yol-k { padding: 6px 8px; border-radius: 8px; background: rgba(200, 60, 55, .16); }
+.zd { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; } .zd .zp-chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .zd-ek { border-style: dashed !important; }
+.zd-l { list-style: none; margin: 8px 0; padding: 0; } .zd-l li { display: flex; gap: 6px; align-items: center; padding: 5px 0; border-bottom: 1px solid rgba(160, 120, 40, .25); } .zd-l li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.zd-f { display: grid; gap: 8px; margin-bottom: 10px; } .zd-f label:not(.zd-m) { display: grid; gap: 3px; } .zd-f label[hidden] { display: none; } .zd-f input:not([type=checkbox]), .zd-f select { width: 100%; box-sizing: border-box; }
+}
