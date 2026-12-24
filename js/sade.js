@@ -246,3 +246,11 @@ if (sadeOyuncu()) {
     try { if (sessionStorage.getItem('dnd_oyunsayfasi') === '1' && !kayitKapali) document.body.classList.add('onizleme'); } catch (h) { /* yok */ }
   });
 }
+
+/* ------------------------------------------------------------ DM: Savaş Masası'nın yan paneli kapanabilir */
+if (typeof dm !== 'undefined' && typeof kayitCiz === 'function') window.addEventListener('DOMContentLoaded', () => {
+  const b = document.createElement('button'); b.id = 'sag-kapat'; b.type = 'button';
+  const uygula = () => { document.body.classList.toggle('sag-kapali', !!dm.sagKapali); b.textContent = dm.sagKapali ? '‹' : '›'; b.title = dm.sagKapali ? 'Zar kaydını aç' : 'Zar kaydını kapat'; b.setAttribute('aria-label', b.title); };
+  b.onclick = () => { dm.sagKapali = !dm.sagKapali; dmKaydet(); uygula(); window.dispatchEvent(new Event('resize')); };
+  document.body.appendChild(b); uygula();
+});

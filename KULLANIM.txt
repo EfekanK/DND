@@ -128,7 +128,7 @@ OYUN SAYFASI (OYUN SIRASINDA)
       Çubukta CP, Eylem/Bonus/Tepki/Hareket, saldırılar, genel eylemler (Kaçın, Geri çekil,
       Yardım, Saklan), hazırlanmış büyüler ve büyü yuvası noktaları, sınıf yetenekleri ve sarf
       eşyalar tek tıkla kullanılır. Fare tekerleği çubuğu yana kaydırır.
-      Çevrimiçi oturumda üstte inisiyatif şeridi çıkar: sırası gelen kart altın çerçeveli,
+      Çevrimiçi oturumda üstte inisiyatif şeridi çıkar: sırası gelen kart turuncu çerçeveli,
       oyuncular yeşil, canavarlar kırmızı kenarlıdır; karta tıklayınca hedef seçilir/bırakılır.
       Eylem çubuğunun başındaki "Grup" kısmında diğer oyuncuların CP'si ve durumları görünür.
       DM haritayı paylaşınca sağ üstte mini harita çıkar; tıklayınca tam ekran büyür (jetonunu

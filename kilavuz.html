@@ -70,6 +70,19 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
   section.sayfa { padding: 16px 16px 24px; }
   #ara { width: 100%; order: 5; }
 }
+/* yeni görünüm (css/modern.css ile aynı renkler) */
+@font-face { font-family: 'Simge'; src: local('Segoe UI Symbol'); unicode-range: U+2600-27BF, U+2B00-2BFF, U+1F000-1FAFF; }
+@font-face { font-family: 'Simge'; src: url(data:font/ttf;base64,AAEAAAAKAIAAAwAgT1MvMih5KTkAAACsAAAAYGNtYXAAEueZAAABDAAAAChnbHlmDCYTMQAAATQAAADYaGVhZGL/Q94AAAIMAAAANmhoZWEHWgNzAAACRAAAACRobXR4B9AARQAAAmgAAAAIbG9jYQAAANgAAAJwAAAADG1heHAADgAmAAACfAAAACBuYW1lBGYYnAAAApwAAABscG9zdAADAAAAAAMIAAAAIAAEA+gBkAAFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgICAgAED/////A3D/iAAAA3AAeAAAAAAAAAAAAfQCvAAAACAAAQAAAAEAAwAKAAAADAAMAAAAAAAcAAAAAAAAAAEAAfOyAAHzsgAAAAEACwBF/4oDowNuAAUACAALAA4AEQAUABcAGgAdACAAIwAAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAfQBrwAA/lH+UQAAAa//QAGA/xT+uQCLACwAvAC8ACwAi/65/7wAAP7qAUYBFv7q/t//igAAAI7/igEWAUL/YAEW/6IAdgAAA27/B/4O/wcA+QHy/+X+swAAAWH/5P7X/7T+8wENAEwBKQAcADIAiP9gABj/6ACg/dcA/P7AABr/vP9gAOT/HACgAG7/vAFAAAAAAQAAAAEAAE7zjBdfDzz1AAMD6AAAAAAAAAAAAAAAAAAAAAAARf+KA6MDbgAAAAgAAgABAAAAAAABAAADcP+IAAAD6ABFAAADowABAAAAAAAAAAAAAAAAAAAAAgPoAAAD6ABFAAAAAAAAAAAAAADYAAEAAAACACQACwAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAFAEIAAwABBAkAAQAGAAAAAwABBAkAAgAOAAYAAwABBAkAAwAKABQAAwABBAkABAAGAB4AAwABBAkABgAGACQAWgBhAHIAUgBlAGcAdQBsAGEAcgBaAGEAcgAtADEAWgBhAHIAWgBhAHIAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==) format('truetype'); unicode-range: U+1F3B2; }
+:root { --zemin: #f4f2f6; --kart: #ffffff; --yazi: #221d2b; --soluk: #675f74; --cizgi: rgba(38,26,56,.13); --vurgu: #a8361b; --vurgu2: #f3b49f; --ipucu: #e7f2ec; --ipucuc: #23774a; --dikkat: #fbeae5; --dikkatc: #bd4226; --kod: #f1eef4; --yazitipi: 'Simge', 'Segoe UI Variable Text', 'Segoe UI', system-ui, Roboto, sans-serif; }
+html.koyu { --zemin: #141217; --kart: #1d1a22; --yazi: #edeaf2; --soluk: #a59eb2; --cizgi: rgba(255,255,255,.1); --vurgu: #ff9a78; --vurgu2: #f0744f; --ipucu: #1b2a24; --ipucuc: #5fc48c; --dikkat: #33201c; --dikkatc: #f0744f; --kod: #27232e; }
+body { font-family: var(--yazitipi); font-variant-emoji: text; }
+header, html.koyu header { background: var(--kart); border-bottom: 1px solid var(--cizgi); box-shadow: none; }
+header .logo { color: var(--yazi); font-family: var(--yazitipi); font-size: 17px; letter-spacing: -.01em; text-shadow: none; } header .logo small { color: var(--soluk); font-family: var(--yazitipi); }
+header a, header button { color: var(--soluk); background: transparent; border: 0; box-shadow: none; text-shadow: none; } header a:hover, header button:hover { background: var(--kod); color: var(--yazi); }
+#ara { background: var(--kod); border: 1px solid transparent; color: var(--yazi); } #ara::placeholder { color: var(--soluk); } #ara:focus { outline: 2px solid var(--vurgu); }
+h1, h2 { font-family: var(--yazitipi); letter-spacing: -.01em; } h1 { color: var(--yazi); }
+section.sayfa { box-shadow: none; } nav#sekmeler button.secili { border-color: transparent; background: var(--kart); } nav#sekmeler button:hover { border-color: transparent; }
+b.d { border-color: transparent; }
 </style>
 </head>
 <body>
@@ -480,7 +493,7 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
 
   <h2>Ekranda ne görürsünüz?</h2>
   <ul>
-    <li><b>İnisiyatif şeridi:</b> sıra, inisiyatif değerleri, canavarların durumu (sağlam / yaralı / ağır yaralı; DM izin verdiyse CP çubuğu) ve size verilen durumlar. Sırası gelen kart altın çerçevelidir.</li>
+    <li><b>İnisiyatif şeridi:</b> sıra, inisiyatif değerleri, canavarların durumu (sağlam / yaralı / ağır yaralı; DM izin verdiyse CP çubuğu) ve size verilen durumlar. Sırası gelen kart turuncu çerçevelidir.</li>
     <li><b>Grup:</b> eylem çubuğunun başında diğer oyuncuların CP'si ve durumları.</li>
     <li><b>🗺 Harita:</b> DM paylaşınca sağ üstte mini harita çıkar; tıklayınca büyür. Kendi jetonunuzu (mavi halka) sürükleyin, canavar jetonuna tıklayıp hedef seçin. Esc ya da "▾ Küçült" ile köşeye döner.</li>
     <li><b>Masa kaydı:</b> zar panelinin en altında herkesin atışları.</li>
@@ -645,7 +658,7 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
 <!-- ============================ SAVAŞ MASASI ============================ -->
 <section class="sayfa" id="masa">
   <h1>🗺 Savaş Masası ve harita</h1>
-  <p class="giris">DM Paneli'ndeki <b>⚔ Savaş Masası</b> sekmesi savaşın tamamını tek ekranda toplar: solda inisiyatif ve sıradaki yaratık, ortada harita, haritanın üstünde pencere açan düğmeler.</p>
+  <p class="giris">DM Paneli'ndeki <b>⚔ Savaş Masası</b> sekmesi savaşın tamamını tek ekranda toplar: harita bütün ekranı kaplar; araçlar ve inisiyatif listesi solda, pencere açan düğmeler üstte, sahneler altta haritanın üzerinde durur. Sağdaki zar kaydını kenarındaki <b class="d">›</b> düğmesiyle kapatıp haritaya daha çok yer açabilirsiniz. Telefonda bölümler alt alta dizilir.</p>
 
   <h2>Savaş Masası düzeni</h2>
   <p>Harita ortadadır. Haritanın üstünde dört düğme vardır; birine basınca haritanın üzerinde bir pencere açılır, aynı düğmeye tekrar basınca, ✕ ile ya da <kbd>Esc</kbd> ile kapanır:</p>
@@ -662,7 +675,7 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
     <li><b class="d">📦 Yerleştir</b>: sandık, çadır gibi eşyalar ve işaretler.</li>
     <li><b class="d">👁 Görüş</b>: savaş sisi, duvar ve kapı, zindan odaları.</li>
   </ul>
-  <p>Düğmelerin altında <b>sahne sekmeleri</b> yan yana, küçük resimleriyle dizilir: bir sekmeye tıklayınca o sahne açılır, <b>＋ Yeni sahne</b> şu anki haritayı kaydedip boş bir sahne açar, çift tıklama adını değiştirir. Klavyede <kbd>Alt</kbd> + <kbd>←</kbd> / <kbd>→</kbd> ile önceki ya da sonraki sahneye geçilir. Telefonda pencereler ekranın altından açılır.</p>
+  <p>Haritanın altında (telefonda üstünde) <b>sahne sekmeleri</b> yan yana, küçük resimleriyle dizilir: bir sekmeye tıklayınca o sahne açılır, <b>＋ Yeni sahne</b> şu anki haritayı kaydedip boş bir sahne açar, çift tıklama adını değiştirir. Klavyede <kbd>Alt</kbd> + <kbd>←</kbd> / <kbd>→</kbd> ile önceki ya da sonraki sahneye geçilir. Telefonda pencereler ekranın altından açılır.</p>
   <p><b>Pencereleri taşımak:</b> açılan her pencereyi (Karşılaşma, Jetonlar, Harita, duvar, ışık, iğne, zar takibi, oyuncunun inisiyatif listesi ve tepki kartları…) başlığından tutup sürükleyin. Çoğunun yeri hatırlanır; <b>başlığa çift tıklayınca</b> ilk yerine döner. Telefon genişliğinde pencereler sabittir.</p>
 
   <h2>Savaşa hazırlık (📋 Karşılaşma)</h2>

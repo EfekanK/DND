@@ -55,14 +55,21 @@ function hrSolPay(k, r) {
   const q = p.getBoundingClientRect(); if (!q.width || !q.height || q.height < 90) return 0;
   const sag = (q.right - r.left) / r.o + 8; return q.left - r.left < 60 && sag > 0 && sag < r.width * 0.4 ? sag : 0;
 }
+/* DM masası (geniş ekran): haritanın üstünde yüzen panellerin payı [sol, üst, alt] */
+function hrMasaPay(k, r) {
+  const m = k.closest('.masa'), l = m && m.querySelector('.masa-sol'); if (!l || getComputedStyle(l).position !== 'absolute') return [0, 0, 0];
+  const a = l.getBoundingClientRect(), c = m.querySelector('.masa-cubuk'), s = m.querySelector('.sh-sekmeler');
+  const sol = a.width ? (a.right - r.left) / r.o + 8 : 0, ust = c ? (c.getBoundingClientRect().bottom - r.top) / r.o + 6 : 0, alt = s ? r.height - (s.getBoundingClientRect().top - r.top) / r.o + 6 : 0;
+  return sol < r.width * .5 && ust + alt < r.height * .5 ? [sol, ust, alt] : [0, 0, 0];
+}
 function hrUygula(k) {
   const d = k._d; if (!d) return;
   const [W, H] = hrSahneBoyut(d);
   if (!k._g) {
     const r = hrRect(k); if (!r.width || !r.height) return;
-    const sol = k._sol = hrSolPay(k, r); const gen = r.width - sol;
-    const z = Math.min(gen / W, r.height / H, 1.5) || 1; k._boyut = [k.offsetWidth, k.offsetHeight];
-    k._g = { z, x: sol + (gen - W * z) / 2, y: Math.max(0, (r.height - H * z) / 2) }; k._elle = false;
+    const [ms, ust, alt] = hrMasaPay(k, r); const sol = k._sol = ms || hrSolPay(k, r); const gen = r.width - sol, yuk = r.height - ust - alt;
+    const z = Math.min(gen / W, yuk / H, 1.5) || 1; k._boyut = [k.offsetWidth, k.offsetHeight];
+    k._g = { z, x: sol + (gen - W * z) / 2, y: ust + Math.max(0, (yuk - H * z) / 2) }; k._elle = false;
   }
   const s = k.querySelector('.hr-sahne');
   s.style.width = W + 'px'; s.style.height = H + 'px';
