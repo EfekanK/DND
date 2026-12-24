@@ -207,7 +207,7 @@ if (E5_DM) {
       else { const I = S.filter(z => !/(^|\s)canavar$/.test(z.tur.split('(')[0].trim())); if (!I.length) { alert('İşaretli yaratıklar vahşi hayvan; üstlerinden ganimet çıkmaz. İsterseniz "Hazine istifi" seçin.'); return; } I.slice(0, 40).forEach(z => topla(ganimetUret(bant(z.kd), 'bireysel'))); }
       gnAc({ para, esyalar, kaynak: 'savaş ganimeti' }); return;
     }
-    if (a === 'kapat') { if (!SVS.verildi && svsToplam() && dm.karakterler.length && !confirm('TP henüz dağıtılmadı. Savaş yine de kapatılsın mı?')) return; dm.ini = { liste: [], sira: 0, tur: 1, sureler: [] }; document.getElementById('modal').hidden = true; dmKaydet(); ciz(); }
+    if (a === 'kapat') { if (!SVS.verildi && svsToplam() && dm.karakterler.length && !confirm('TP henüz dağıtılmadı. Savaş yine de kapatılsın mı?')) return; dm.ini = { liste: [], sira: 0, tur: 1, sureler: [] }; dm.karsSekme = ''; document.getElementById('modal').hidden = true; dmKaydet(); ciz(); }
   });
 
   /* ======================= 5) aynı türe tek inisiyatif ======================= */
@@ -317,7 +317,7 @@ if (E5_DM) {
     else if (a === 'gunluk') { gunlukEkle(`Yolculuk (${YOL_ARAZI[Y.arazi].ad.replace(/^\S+\s/, '')})${Y.ozet ? ': ' + Y.ozet : ''}\n` + Y.kayit.map(o => `${o.z ? o.z + ' — ' : ''}${o.t === 'k' ? 'Karşılaşma: ' : ''}${o.m}`).join('\n'), 'not'); }
     else if (a === 'al') {
       const o = Y.kayit[+b.dataset.i]; if (!o || !o.L) return; if (dm.karsilasma.liste.length && !confirm('Karşılaşma penceresindeki liste bununla değiştirilsin mi?')) return;
-      dm.karsilasma.liste = o.L.map(x => ({ yad: x.yad, adet: x.adet })); dm.karsilasma.otoNot = ''; dm.karsilasmaAcik = true; dm.sekme = 'masa'; dm.masaPop = 'hazir';
+      dm.karsilasma.liste = o.L.map(x => ({ yad: x.yad, adet: x.adet })); dm.karsilasma.otoNot = ''; dm.karsSekme = 'hazirla'; dm.sekme = 'masa'; dm.masaPop = 'hazir';
     }
     dmKaydet(); ciz();
   });

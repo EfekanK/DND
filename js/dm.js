@@ -390,22 +390,24 @@ function iniHTML() {
       <td><input type="text" class="ini-not" data-ini-not="${i}" value="${esc(x.not || '')}" placeholder="not / durum"></td>
       <td><button class="dugme kucuk" data-eylem="iniSil" data-i="${i}">✕</button></td></tr>`;
   }).join('');
-  return `<section class="dm-arac">
-      <button class="dugme ana" data-eylem="iniSonraki">Sıradaki ▶</button>
-      <button class="dugme" data-eylem="iniOnceki">◀ Önceki</button>
-      <span class="dm-tur">Tur: <b>${dm.ini.tur}</b> · Sıra: <b>${L[dm.ini.sira] ? esc(L[dm.ini.sira].ad) : '—'}</b></span>
-      <button class="dugme" data-eylem="grupIni">⚔ Oyuncuların inisiyatifini at</button>
-      <button class="dugme" data-eylem="iniTemizle">Temizle</button>
-      <label class="es-sec" title="Çevrimiçi oyuncular: sırası gelmeden, eylemi/bonusu/hareketi bitince saldırı, büyü ve yürüme engellenir"><input type="checkbox" data-es-ayar="turKurali"${dm.turKurali !== false ? ' checked' : ''}> Tur kuralları</label>
-    </section>
-    <section class="dm-arac ekle">
-      <b>Canavar / NPC ekle:</b> <small>(listeden seçerseniz değerler dolar; serbest ad da yazabilirsiniz)</small>
-      <input id="m-ad" placeholder="Ad (ör. Goblin)"> <input id="m-bonus" type="number" placeholder="İnis. bonusu" value="0">
-      <input id="m-hp" placeholder="CP (ör. 7 veya 2d6)"> <input id="m-zs" type="number" placeholder="ZS"> <input id="m-adet" type="number" value="1" min="1" max="20" title="Adet">
-      <button class="dugme" data-eylem="canavarEkle">Ekle ve inisiyatif at</button>
-    </section>
-    ${dm.ini.liste.length && !dm._spGizle ? `<section class="dm-arac sp">${siradakiPanel()}</section>` : ''}
-    <table class="ini-tablo"><thead><tr><th></th><th>İnis.</th><th>Ad</th><th>ZS</th><th>CP</th><th>Hasar</th><th>Not</th><th></th></tr></thead><tbody>${satirlar || '<tr><td colspan="8" class="dm-bos-hucre">Liste boş. Oyuncuları ekleyip inisiyatif atın veya canavar ekleyin.</td></tr>'}</tbody></table>`;
+  const oyuncuYok = dm.karakterler.length && !L.some(x => x.kid), T = savasListesi(), r = karsilasmaHesapla(T), n = dm.karakterler.length;
+  const npc = `<details class="ks-kat" data-katlanir="npc"${(dm.katlar || {}).npc ? ' open' : ''}><summary>＋ Savaşa sonradan biri katılsın</summary>
+      <div class="ks-npc"><label>Ad <input id="m-ad" placeholder="Ad (ör. Goblin)"></label> <label>CP <input id="m-hp" placeholder="7 veya 2d6"></label> <label title="Zırh Sınıfı">ZS <input id="m-zs" type="number"></label> <label title="İnisiyatif bonusu">İnis. <input id="m-bonus" type="number" value="0"></label> <label>Adet <input id="m-adet" type="number" value="1" min="1" max="20"></label>
+      <button class="dugme ana" data-eylem="canavarEkle">Ekle</button></div>
+      <p class="bilgi">Yaratık seçerseniz değerler dolar. Listede olmayan biri için adını ve CP'sini kendiniz yazın.</p></details>`;
+  if (!L.length) return `<div class="ks-bos"><p><b>Savaşta kimse yok.</b></p><p>Önce yaratıkları hazırlayın, sonra <b>⚔ Savaşa sok</b> deyin.</p>
+      <p><button type="button" class="dugme ana" data-kars-sekme="hazirla">📋 Yaratık hazırla</button> ${n ? '<button class="dugme" data-eylem="grupIni">⚔ Yalnızca oyuncuların inisiyatifini at</button>' : ''}</p></div>${npc}`;
+  return `<div class="ks-tur"><button class="dugme" data-eylem="iniOnceki" title="Önceki sıra">◀</button> <span class="dm-tur">Tur <b>${dm.ini.tur}</b> · Sıra: <b>${L[dm.ini.sira] ? esc(L[dm.ini.sira].ad) : '—'}</b></span> <button class="dugme ana" data-eylem="iniSonraki">Sıradaki ▶</button></div>
+    ${oyuncuYok ? '<div class="ks-uyari">Oyuncular henüz listede değil. <button class="dugme ana kucuk" data-eylem="grupIni">⚔ Oyuncuların inisiyatifini at</button></div>' : ''}
+    ${!dm._spGizle ? `<section class="dm-arac sp">${siradakiPanel()}</section>` : ''}
+    <div class="ks-tablo"><table class="ini-tablo"><thead><tr><th></th><th>İnis.</th><th>Ad</th><th>ZS</th><th>CP</th><th>Hasar</th><th>Not</th><th></th></tr></thead><tbody>${satirlar}</tbody></table></div>
+    ${npc}
+    <div class="ks-son">${L.some(x => !x.kid) ? '<button type="button" class="dugme" data-svs="ac" title="Özet, TP dağıtma ve ganimet">🏁 Savaşı bitir</button> <small>Özet, TP ve ganimet açılır.</small>' : '<button class="dugme" data-eylem="iniTemizle">Listeyi boşalt</button>'}</div>
+    <details class="ks-kat" data-katlanir="savasAyar"${(dm.katlar || {}).savasAyar ? ' open' : ''}><summary>⚙ Diğer</summary>
+      <p><label class="es-sec" title="Çevrimiçi oyuncular: sırası gelmeden, eylemi/bonusu/hareketi bitince saldırı, büyü ve yürüme engellenir"><input type="checkbox" data-es-ayar="turKurali"${dm.turKurali !== false ? ' checked' : ''}> Tur kuralları (sırası gelmeyen oyuncu saldıramaz, yürüyemez)</label></p>
+      ${n ? '<p><button class="dugme kucuk" data-eylem="grupIni">⚔ Oyuncuların inisiyatifini yeniden at</button></p>' : ''}
+      ${elleTpHTML()}
+      ${r.ham ? `<p class="bilgi">Bu savaşın zorluğu: <b>${r.zorluk}</b> · ${T.map(x => x.adet + '× ' + esc(x.yad)).join(', ')}</p>` : ''}</details>`;
 }
 
 /* ------------------------------------------------------------ ZAR SEKMESİ */
@@ -532,13 +534,20 @@ function yaratikHTML() {
 const ESIK = [[25, 50, 75, 100], [50, 100, 150, 200], [75, 150, 225, 400], [125, 250, 375, 500], [250, 500, 750, 1100], [300, 600, 900, 1400], [350, 750, 1100, 1700], [450, 900, 1400, 2100], [550, 1100, 1600, 2400], [600, 1200, 1900, 2800],
   [800, 1600, 2400, 3600], [1000, 2000, 3000, 4500], [1100, 2200, 3400, 5100], [1250, 2500, 3800, 5700], [1400, 2800, 4300, 6400], [1600, 3200, 4800, 7200], [2000, 3900, 5900, 8800], [2100, 4200, 6300, 9500], [2400, 4900, 7300, 10900], [2800, 5700, 8500, 12700]];
 const CARPANLAR = [0.5, 1, 1.5, 2, 2.5, 3, 4];
-function karsilasmaHesapla() {
-  const K = dm.karsilasma;
+/* savaştaki tanınan yaratıklar: süren savaşın zorluğu bunlardan */
+function savasListesi() {
+  const say = {}; const say1 = yad => { say[yad] = (say[yad] || 0) + 1; };
+  dm.ini.liste.filter(x => !x.kid && !x.esId).forEach(x => { const yad = x.yad && yaratikBul(x.yad) ? x.yad : (yaratikBul(String(x.ad).replace(/\s+\d+$/, '')) || {}).ad; if (yad) say1(yad); });
+  return Object.entries(say).map(([yad, adet]) => ({ yad, adet }));
+}
+const elleTpHTML = () => `<p class="ks-tp">Elle TP ver: <input type="number" id="tp-miktar" placeholder="miktar"> <select id="tp-tur"><option value="herkese">her oyuncuya</option><option value="bolustur">gruba bölüştür</option></select> <button class="dugme kucuk" data-eylem="tpElle"${dm.karakterler.length ? '' : ' disabled'}>Ver</button></p>`;
+function karsilasmaHesapla(liste) {
+  const K = dm.karsilasma; liste = liste || K.liste;
   const seviyeler = dm.karakterler.length ? dm.karakterler.map(k => hesaplaK(k).toplamSeviye) : Array(Math.max(1, +K.kisi || 1)).fill(Math.min(20, Math.max(1, +K.seviye || 1)));
   const k24 = dm24();
   const esik = (k24 ? [0, 1, 2] : [0, 1, 2, 3]).map(i => seviyeler.reduce((t, l) => t + (k24 ? ESIK24 : ESIK)[l - 1][i], 0));
   let ham = 0, adet = 0;
-  K.liste.forEach(x => { const y = yaratikBul(x.yad); if (y) { ham += y.xp * x.adet; adet += x.adet; } });
+  liste.forEach(x => { const y = yaratikBul(x.yad); if (y) { ham += y.xp * x.adet; adet += x.adet; } });
   let idx = adet <= 1 ? 1 : adet === 2 ? 2 : adet <= 6 ? 3 : adet <= 10 ? 4 : adet <= 14 ? 5 : 6;
   if (seviyeler.length < 3) idx++; else if (seviyeler.length >= 6) idx--;
   const carpan = k24 ? 1 : CARPANLAR[Math.max(0, Math.min(6, idx))];
@@ -553,7 +562,7 @@ function karsilasmaHesapla() {
 function tpVer(miktar, tur, neden) {
   const L = dm.karakterler; if (!L.length) { alert('Panelde oyuncu yok.'); return; }
   const kisi = tur === 'bolustur' ? Math.floor(miktar / L.length) : miktar;
-  if (!confirm(`${neden}\nHer oyuncuya ${kisi} TP eklensin mi? (${L.length} oyuncu)`)) return;
+  if (!confirm(`${neden}\nHer oyuncuya ${kisi} TP eklensin mi? (${L.length} oyuncu)`)) return false;
   const atlayan = [];
   L.forEach(k => {
     const once = hesaplaK(k).seviyeAtlayabilir;
@@ -562,6 +571,7 @@ function tpVer(miktar, tur, neden) {
   });
   kayitEkle({ kim: 'Grup', ne: `+${kisi} TP her oyuncuya`, detay: neden, toplam: '🏆' });
   if (atlayan.length) kayitEkle({ kim: atlayan.join(', '), ne: 'Seviye atlayabilir!', detay: 'Oyuncu Karakter Oluşturucu\'da "Seviye atla" ile yükseltir.', toplam: '⬆' });
+  return true;
 }
 /* ---- otomatik karşılaşma */
 const OTO_TURLER = {
@@ -658,57 +668,31 @@ function otoKarsilasma() {
   K.otoNot = `Hedef: <b>${zorlukAd()[hedef]}</b> · Tür: ${OTO_TURLER[K.otoTur || 'karisik'][0]}` + (notlar.length ? '<br>' + notlar.join('<br>') : '');
 }
 
-/* Karşılaşma hazırlama + inisiyatif tek sayfada ("⚔ Savaş") */
+/* Karşılaşma penceresi: 1 Hazırla (yaratık seç, zorluğu gör) · 2 Savaş (sıra, CP, bitiş) */
 function savasHTML() {
-  const K = dm.karsilasma; const r = karsilasmaHesapla();
-  const acik = dm.karsilasmaAcik ?? !dm.ini.liste.length;
-  return `<details class="dm-katlanir" data-katlanir="karsilasma"${acik ? ' open' : ''}><summary>⚖ Karşılaşma hazırla${K.liste.length ? ` — ${K.liste.map(x => x.adet + '× ' + esc(x.yad)).join(', ')} · <span class="k-zorluk z-${r.sinif}">${r.zorluk}</span>` : ''}</summary>${karsilasmaHTML()}</details>
-    <h2 class="dm-baslik">⚔ İnisiyatif</h2>${iniHTML()}`;
+  const a = dm.karsSekme || (dm.ini.liste.length ? 'savas' : 'hazirla'), n = dm.karsilasma.liste.reduce((t, x) => t + x.adet, 0), s = dm.ini.liste.length;
+  const dug = (k, ad, say) => `<button type="button" role="tab" aria-selected="${a === k}" class="${a === k ? 'aktif' : ''}" data-kars-sekme="${k}">${ad}${say ? ` <i>${say}</i>` : ''}</button>`;
+  return `<div class="ks-sekme" role="tablist">${dug('hazirla', '1 · Hazırla', n)}${dug('savas', '2 · Savaş', s)}</div><div class="ks-ic ks-${a}">${a === 'savas' ? iniHTML() : karsilasmaHTML()}</div>`;
 }
 function karsilasmaHTML() {
-  const K = dm.karsilasma, r = karsilasmaHesapla();
-  const gruplar = [['PHB', 'PHB Ek D'], ['SRD', 'Temel canavarlar'], ['Özel', 'Kendi yaratıklarım']].map(([kk, ad]) => {
-    const L = tumYaratiklar().filter(y => y.kaynak === kk).sort((a, b) => KD_SAYI(a.kd) - KD_SAYI(b.kd) || a.ad.localeCompare(b.ad, 'tr'));
-    return L.length ? `<optgroup label="${ad}">${L.map(y => `<option value="${esc(y.ad)}">${esc(y.ad)} — zorluk ${y.kd}, ${y.xp} TP</option>`).join('')}</optgroup>` : '';
-  }).join('');
-  const satir = K.liste.map((x, i) => { const y = yaratikBul(x.yad); return y ? `<tr><td><button class="y-link" data-eylem="yGoster" data-yad="${esc(y.ad)}">${esc(y.ad)}</button></td><td>${y.kd}</td><td>${y.xp}</td>
-    <td><input type="number" class="ini-deger" data-k-adet="${i}" value="${x.adet}" min="1"></td><td><b>${y.xp * x.adet}</b></td><td><button class="dugme kucuk" data-eylem="kSil" data-i="${i}">✕</button></td></tr>` : ''; }).join('');
-  const etiket = zorlukAd();
+  const K = dm.karsilasma, r = karsilasmaHesapla(), etiket = zorlukAd(), n = dm.karakterler.length;
+  const satir = K.liste.map((x, i) => { const y = yaratikBul(x.yad); return y ? `<li><button class="y-link" data-eylem="yGoster" data-yad="${esc(y.ad)}" title="Özelliklerini göster">${esc(y.ad)}</button><small>zorluk ${y.kd} · ${y.xp} TP</small>
+    <span class="ks-adet"><button type="button" class="dugme kucuk" data-eylem="kAz" data-i="${i}" aria-label="Bir azalt">−</button><input type="number" data-k-adet="${i}" value="${x.adet}" min="1" max="30" aria-label="Adet"><button type="button" class="dugme kucuk" data-eylem="kCok" data-i="${i}" aria-label="Bir artır">+</button></span>
+    <button class="dugme kucuk" data-eylem="kSil" data-i="${i}" title="Listeden çıkar">✕</button></li>` : ''; }).join('');
   const maks = Math.max(r.esik[r.esik.length - 1] * 1.25, r.duz, 1);
   const bar = `<div class="k-bar"><div class="k-dolu z-${r.sinif}" style="width:${Math.min(100, r.duz / maks * 100)}%"></div>${r.esik.map((e, i) => `<span class="k-cizgi" style="left:${e / maks * 100}%"><small>${etiket[i]}<br>${e}</small></span>`).join('')}</div>`;
-  return `<section class="dm-arac">
-      <b>Grup:</b> ${dm.karakterler.length ? dm.karakterler.map(k => `${esc(k.ch.ad || '?')} (${hesaplaK(k).seviye})`).join(', ')
-        : `<label>Oyuncu sayısı <input type="number" id="k-kisi" min="1" max="10" value="${K.kisi}"></label> <label>Ortalama seviye <input type="number" id="k-seviye" min="1" max="20" value="${K.seviye}"></label> <small>(oyuncu yüklerseniz otomatik)</small>`}
-    </section>
-    <section class="dm-arac oto">
-      <b>🎲 Otomatik karşılaşma:</b>
-      <select id="k-oto-zorluk">${zorlukAd().map((z, i) => `<option value="${i}"${(+K.otoZorluk || (K.otoZorluk === undefined ? 1 : 0)) === i || (dm24() && i === 2 && +K.otoZorluk === 3) ? ' selected' : ''}>${z}</option>`).join('')}</select>
-      <select id="k-oto-tur">${Object.entries(OTO_TURLER).map(([k, v]) => `<option value="${k}"${(K.otoTur || 'karisik') === k ? ' selected' : ''}>${v[0]}</option>`).join('')}</select>
-      <label title="Oyuncuların kalan CP'si, büyü yuvaları ve sınıf kaynaklarına göre zorluğu düşürür"><input type="checkbox" id="k-oto-durum"${K.otoDurum !== false ? ' checked' : ''}> Grubun durumunu hesaba kat</label>
-      <button class="dugme ana" data-eylem="kOto">${K.otoNot ? '🎲 Yeniden oluştur' : '🎲 Oluştur'}</button>
-      ${K.otoNot ? `<div class="k-oto-not">${K.otoNot}</div>` : ''}
-    </section>
-    <section class="dm-arac ekle">
-      <b>Yaratık ekle:</b> <span class="k-secici"><input type="text" id="k-ara" class="k-ara" placeholder="🔍 Yaratık ara ve seç (ör. gob, ejder)" autocomplete="off" spellcheck="false" value="${esc(dm.kSecili || '')}" title="Yazdıkça adında o harfler geçen yaratıklar listelenir; ok tuşları + Enter ya da tıklayarak seçin"><div class="k-oneri" id="k-oneri" hidden></div><select id="k-yaratik" hidden>${gruplar}</select></span> <input type="number" id="k-adet" value="1" min="1" max="30" title="Adet">
-      <button class="dugme" data-eylem="kEkle">Ekle</button>
-      <button class="dugme ana" data-eylem="kIniyeEkle"${K.liste.length ? '' : ' disabled'} title="Karşılaşma listesindeki yaratıkları savaşa (inisiyatife) ekler">⚔ Hepsini inisiyatife ekle</button>
-      <button class="dugme" data-eylem="kInidenAl" title="Savaştaki (inisiyatifteki) canavarları karşılaşma listesine kopyalar: zorluğu ve TP'yi hesaplamak için">⇦ Savaştakileri listeye kopyala</button>
-      <button class="dugme" data-eylem="kTemizle">Temizle</button>
-    </section>
-    <table class="ini-tablo"><thead><tr><th>Yaratık</th><th>Zorluk</th><th>TP</th><th>Adet</th><th>Toplam</th><th></th></tr></thead>
-      <tbody>${satir || '<tr><td colspan="6" class="dm-bos-hucre">Karşılaşmaya yaratık ekleyin.</td></tr>'}</tbody></table>
-    <section class="k-ozet">
-      <div class="k-sonuc"><span>Ham TP <b>${r.ham}</b></span>${r.k24 ? `<span>${r.adet} yaratık, ${r.seviyeler.length} oyuncu</span>` : `<span>Çarpan <b>×${r.carpan}</b> <small>(${r.adet} yaratık, ${r.seviyeler.length} oyuncu)</small></span><span>Düzeltilmiş <b>${r.duz}</b></span>`}
-        <span class="k-zorluk z-${r.sinif}">${r.zorluk}</span></div>
-      ${bar}
-      <p class="bilgi">${r.k24 ? 'Zorluk, yaratıkların toplam TP\'sinin grubun 5.5 bütçesiyle karşılaştırılmasıdır: çizgiler o zorlukta harcanabilecek en çok TP\'yi gösterir. 5.5\'te kalabalık çarpanı yoktur.' : 'Zorluk, düzeltilmiş TP\'nin grubun eşikleriyle karşılaştırılmasıdır (kalabalık yaratık grupları çarpanla daha zor sayılır). Oyunculara verilen TP ise <b>ham TP</b>\'dir.'}</p>
-      <div class="dm-arac">
-        <button class="dugme ana" data-eylem="kIniyeEkle"${K.liste.length ? '' : ' disabled'}>⚔ Hepsini inisiyatife ekle</button>
-        <button class="dugme ana" data-eylem="tpDagit"${K.liste.length && dm.karakterler.length ? '' : ' disabled'}>🏆 Karşılaşma bitti: ${r.ham} TP'yi bölüştür${dm.karakterler.length ? ` (kişi başı ${Math.floor(r.ham / dm.karakterler.length)})` : ''}</button>
-        <span class="dm-arac-grup">Elle TP: <input type="number" id="tp-miktar" placeholder="miktar"> <select id="tp-tur"><option value="herkese">her oyuncuya</option><option value="bolustur">gruba bölüştür</option></select>
-          <button class="dugme" data-eylem="tpElle"${dm.karakterler.length ? '' : ' disabled'}>Ver</button></span>
-      </div>
-    </section>`;
+  const grup = n ? `${n} oyuncuya göre` : `<label><input type="number" id="k-kisi" min="1" max="10" value="${K.kisi}"> oyuncu</label>, seviyeleri <label><input type="number" id="k-seviye" min="1" max="20" value="${K.seviye}"></label>`;
+  return `<div class="ks-ara"><span class="k-secici"><input type="text" id="k-ara" class="k-ara" placeholder="🔍 Yaratık ara ve seç (ör. gob, ejder)" autocomplete="off" spellcheck="false" aria-label="Yaratık ara"><div class="k-oneri" id="k-oneri" hidden></div></span></div>
+    <div class="ks-oto"><span>ya da</span> <button class="dugme" data-eylem="kOto">🎲 ${K.otoNot ? 'Başkasını seç' : 'Benim için seç'}</button>
+      <select id="k-oto-zorluk" title="Zorluk" aria-label="Zorluk">${etiket.map((z, i) => `<option value="${i}"${(+K.otoZorluk || (K.otoZorluk === undefined ? 1 : 0)) === i || (dm24() && i === 2 && +K.otoZorluk === 3) ? ' selected' : ''}>${z}</option>`).join('')}</select>
+      <select id="k-oto-tur" title="Tür" aria-label="Tür">${Object.entries(OTO_TURLER).map(([k, v]) => `<option value="${k}"${(K.otoTur || 'karisik') === k ? ' selected' : ''}>${v[0]}</option>`).join('')}</select>
+      ${n ? `<label title="Oyuncuların kalan CP'si, büyü yuvaları ve sınıf kaynaklarına göre zorluğu düşürür"><input type="checkbox" id="k-oto-durum"${K.otoDurum !== false ? ' checked' : ''}> Grup yorgunsa kolaylaştır</label>` : ''}</div>
+    ${K.otoNot ? `<div class="k-oto-not">${K.otoNot}</div>` : ''}
+    ${satir ? `<ul class="ks-liste">${satir}</ul>` : '<p class="ks-bos">Henüz yaratık seçmediniz.</p>'}
+    <div class="ks-alt"><span class="ks-zor">${K.liste.length ? `<span class="k-zorluk z-${r.sinif}">${r.zorluk}</span> ` : ''}<small>${grup}</small></span>
+      ${K.liste.length ? '<button class="dugme" data-eylem="kTemizle">Listeyi boşalt</button>' : ''}<button class="dugme ana" data-eylem="kIniyeEkle"${K.liste.length ? '' : ' disabled'} title="Yaratıkların inisiyatifini atar ve savaşa ekler">⚔ Savaşa sok</button></div>
+    ${K.liste.length ? `<details class="ks-kat" data-katlanir="zorluk"${(dm.katlar || {}).zorluk ? ' open' : ''}><summary>Zorluk nasıl hesaplandı?</summary>
+      <p class="bilgi">${r.k24 ? `${r.adet} yaratığın toplamı <b>${r.ham} TP</b>. Çizgiler, grubunuz için o zorlukta harcanabilecek en çok TP'yi gösterir.` : `${r.adet} yaratığın toplamı <b>${r.ham} TP</b>, kalabalık çarpanı <b>×${r.carpan}</b>, sonuç <b>${r.duz}</b>. Çizgiler grubunuzun eşikleridir. Oyunculara verilen TP çarpansız toplamdır.`}</p>${bar}</details>` : ''}`;
 }
 
 /* ------------------------------------------------------------ ÇİZİM */
@@ -840,24 +824,10 @@ document.addEventListener('click', e => {
     case 'ktEkle': { const g = kutuphaneOku().liste.find(x => x.id === t.dataset.id); if (g) { karakterEkleDM(Object.assign(yeniKarakter(), JSON.parse(JSON.stringify(g.ch)))); document.getElementById('modal').hidden = true; } break; }
     case 'yedekAl': dmKaydet(); tamYedekAl(); return;
     case 'yedekYukle': tamYedekDosyaSec(); return;
-    case 'kEkle': {
-      const yad = document.getElementById('k-yaratik').value, adet = Math.max(1, parseInt(document.getElementById('k-adet').value) || 1);
-      const var_ = dm.karsilasma.liste.find(x => x.yad === yad);
-      if (var_) var_.adet += adet; else dm.karsilasma.liste.push({ yad, adet });
-      break;
-    }
+    case 'kAz': case 'kCok': { const x = dm.karsilasma.liste[+t.dataset.i]; if (x) x.adet = Math.max(1, Math.min(30, x.adet + (t.dataset.eylem === 'kAz' ? -1 : 1))); break; }
     case 'kSil': dm.karsilasma.liste.splice(+t.dataset.i, 1); break;
     case 'kTemizle': dm.karsilasma.liste = []; dm.karsilasma.otoNot = ''; break;
-    case 'kOto': otoKarsilasma(); break;
-    case 'kInidenAl': {
-      const say = {};
-      dm.ini.liste.filter(x => !x.kid).forEach(x => { const yad = x.yad && yaratikBul(x.yad) ? x.yad : (yaratikBul(String(x.ad).replace(/\s+\d+$/, '')) || {}).ad; if (yad) say[yad] = (say[yad] || 0) + 1; });
-      const L = Object.entries(say).map(([yad, adet]) => ({ yad, adet }));
-      if (!L.length) { alert('İnisiyatif listesinde Yaratıklar listesinden tanınan bir canavar yok, karşılaşma listesi değiştirilmedi.\n\nBu düğme savaştaki canavarları karşılaşma listesine kopyalar. Karşılaşma listesindeki yaratıkları savaşa sokmak için "⚔ Hepsini inisiyatife ekle" düğmesini kullanın.'); break; }
-      if (dm.karsilasma.liste.length && !confirm('Karşılaşma listesi, inisiyatifteki canavarlarla değiştirilsin mi?')) break;
-      dm.karsilasma.liste = L;
-      break;
-    }
+    case 'kOto': if (dm.karsilasma.liste.length && !dm.karsilasma.otoNot && !confirm('Seçtiğiniz yaratıkların yerine yenileri konsun mu?')) return; otoKarsilasma(); break;
     case 'kIniyeEkle': {
       const sirada = dm.ini.liste[dm.ini.sira];
       dm.karsilasma.liste.forEach(x => {
@@ -869,12 +839,8 @@ document.addEventListener('click', e => {
         }
       });
       iniSirala(); if (sirada) dm.ini.sira = dm.ini.liste.indexOf(sirada);
+      dm.karsilasma.liste = []; dm.karsilasma.otoNot = ''; dm.karsSekme = 'savas'; // listede kalırsa ikinci basışta iki kez girerlerdi
       if (dm.sekme !== 'masa') dm.sekme = 'inisiyatif';
-      break;
-    }
-    case 'tpDagit': {
-      const r = karsilasmaHesapla();
-      tpVer(r.ham, 'bolustur', 'Karşılaşma: ' + dm.karsilasma.liste.map(x => x.adet + '× ' + x.yad).join(', '));
       break;
     }
     case 'tpElle': {
@@ -1090,7 +1056,7 @@ document.addEventListener('click', e => {
     case 'dotSil': { (dm.ini.dotlar || []).splice(+t.dataset.i, 1); break; }
     case 'sureSil': { const su = (dm.ini.sureler || [])[+t.dataset.i]; if (!su) return; const h = hedefCoz(su.hedef); if (h) hedefDurum(h, su.durum, false); dm.ini.sureler.splice(+t.dataset.i, 1); break; }
     case 'iniOnceki': if (dm.ini.liste.length) { dm.ini.sira--; if (dm.ini.sira < 0) { dm.ini.sira = dm.ini.liste.length - 1; dm.ini.tur = Math.max(1, dm.ini.tur - 1); } } break;
-    case 'iniTemizle': { const oz = typeof savasOzeti === 'function' ? savasOzeti() : ''; if (confirm('İnisiyatif listesi temizlensin mi?' + (oz ? ' (Savaş özeti gösterilecek)' : ''))) { dm.ini = { liste: [], sira: 0, tur: 1, sureler: [] }; if (oz) setTimeout(() => modalAc(oz), 60); } break; }
+    case 'iniTemizle': { const oz = typeof savasOzeti === 'function' ? savasOzeti() : ''; if (confirm('İnisiyatif listesi temizlensin mi?' + (oz ? ' (Savaş özeti gösterilecek)' : ''))) { dm.ini = { liste: [], sira: 0, tur: 1, sureler: [] }; dm.karsSekme = ''; if (oz) setTimeout(() => modalAc(oz), 60); } break; }
     case 'ifadeAt': { const v = document.getElementById('zar-ifade').value; const r = ifadeAt(v); if (!r) { alert('Geçersiz zar ifadesi. Örnek: 2d6+3'); return; } kayitEkle({ kim: 'DM', ne: v, detay: r.detay, toplam: r.toplam, nat: /^1?d20$/i.test(v.trim()) ? r.toplam : null }); kayitCiz(); dmKaydet(); return; }
     case 'hizliZar': { const n = +t.dataset.n; const z = zarAt(n); kayitEkle({ kim: 'DM', ne: 'd' + n, detay: `d${n}[${z}]`, toplam: z, nat: n === 20 ? z : null }); kayitCiz(); dmKaydet(); return; }
     case 'mod': dm.zarModu = t.dataset.m; kayitCiz(); dmKaydet(); return;
@@ -1115,7 +1081,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   const t = e.target;
-  if (t.dataset.kAdet !== undefined) { dm.karsilasma.liste[+t.dataset.kAdet].adet = Math.max(1, parseInt(t.value) || 1); ciz(); return; }
+  if (t.dataset.kAdet !== undefined) { dm.karsilasma.liste[+t.dataset.kAdet].adet = Math.max(1, Math.min(30, parseInt(t.value) || 1)); ciz(); return; }
   if (t.id === 'k-oto-zorluk') { dm.karsilasma.otoZorluk = +t.value; dmKaydet(); return; }
   if (t.id === 'k-oto-tur') { dm.karsilasma.otoTur = t.value; dmKaydet(); return; }
   if (t.id === 'k-oto-durum') { dm.karsilasma.otoDurum = t.checked; dmKaydet(); return; }
@@ -1125,7 +1091,8 @@ document.addEventListener('change', e => {
   if (t.dataset.iniDeger !== undefined) { const x = dm.ini.liste[+t.dataset.iniDeger]; const sirada = dm.ini.liste[dm.ini.sira]; x.deger = +t.value; iniSirala(); dm.ini.sira = dm.ini.liste.indexOf(sirada); ciz(); }
   if (t.dataset.iniHp !== undefined) { dm.ini.liste[+t.dataset.iniHp].hp = t.value === '' ? null : +t.value; ciz(); }
 });
-document.addEventListener('toggle', e => { if (e.target.dataset && e.target.dataset.katlanir === 'karsilasma') { dm.karsilasmaAcik = e.target.open; dmKaydet(); } }, true);
+document.addEventListener('toggle', e => { if (e.target.dataset && e.target.dataset.katlanir) { (dm.katlar = dm.katlar || {})[e.target.dataset.katlanir] = e.target.open; dmKaydet(); } }, true);
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-kars-sekme]'); if (b) { dm.karsSekme = b.dataset.karsSekme; ciz(); const p = document.querySelector('.masa-pop:not([hidden]) .masa-pop-ic'); if (p) p.scrollTop = 0; } });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') document.getElementById('modal').hidden = true;
   if (e.key === 'Enter' && e.target.id === 'zar-ifade') document.querySelector('[data-eylem="ifadeAt"]').click();
@@ -1200,7 +1167,7 @@ function masaHTML() {
       <section class="masa-kutu">
         <div class="masa-ust"><b>⚔ Tur ${dm.ini.tur || 1}</b><span><button class="dugme kucuk" data-eylem="iniOnceki" title="Önceki sıra">◀</button> <button class="dugme ana kucuk" data-eylem="iniSonraki">Sıradaki ▶</button></span></div>
         ${L.length ? `<ol class="masa-ini">${satir}</ol>` : '<p class="bilgi">İnisiyatif listesi boş. Haritanın üstündeki <b>📋 Karşılaşma</b> düğmesinden yaratık ekleyip inisiyatif atın.</p>'}
-        <div class="masa-alt"><button class="dugme kucuk" data-eylem="grupIni">⚔ Oyuncu inisiyatifi</button> <button class="dugme kucuk" data-masa-pop="hazir" title="Karşılaşma hazırla, canavar ekle, ayrıntılı tablo">📋 Karşılaşma / ayrıntılı liste</button></div>
+        <div class="masa-alt"><button class="dugme kucuk" data-eylem="grupIni">⚔ Oyuncu inisiyatifi</button> <button class="dugme kucuk" data-masa-pop="hazir" title="Yaratık hazırla, savaş listesini düzenle, TP paylaştır">📋 Karşılaşma</button></div>
       </section>
       ${L.length ? `<section class="dm-arac sp masa-sp">${siradakiPanel()}</section>` : ''}
     </aside>
@@ -1215,14 +1182,14 @@ document.addEventListener('click', e => {
 });
 /* Savaş Masası: harita önde; panel ve araçlar üstteki düğmelerden açılan pencerelerde */
 const MASA_POP = {
-  hazir: ['📋', 'Karşılaşma', 'Yaratık ekle, zorluğu gör, inisiyatif at, ayrıntılı inisiyatif tablosu'],
+  hazir: ['📋', 'Karşılaşma', 'Yaratık seç, zorluğu gör, savaşı başlat ve bitir'],
   jeton: ['👥', 'Jetonlar', 'Jeton boyutu, gizleme, görsel ve kalıcı alanlar'],
   harita: ['🗺', 'Harita', 'Harita resmi, ızgara, işaretler, sahneler, rastgele zindan'],
   yardim: ['❓', 'Yardım', 'Savaş Masası\'na kısa giriş']
 };
 function masaYardimHTML() {
   return `<ol class="masa-adim">
-    <li><b>Karşılaşmayı hazırlayın.</b> <button type="button" class="dugme kucuk" data-masa-pop="hazir">📋 Karşılaşma</button> penceresinde yaratık arayıp ekleyin ya da <b>🎲 Oluştur</b> ile otomatik seçtirin, sonra <b>⚔ Hepsini inisiyatife ekle</b>.</li>
+    <li><b>Karşılaşmayı hazırlayın.</b> <button type="button" class="dugme kucuk" data-masa-pop="hazir">📋 Karşılaşma</button> penceresinde yaratık arayıp seçin ya da <b>🎲 Benim için seç</b> deyin, sonra <b>⚔ Savaşa sok</b>.</li>
     <li><b>Haritayı kurun.</b> <button type="button" class="dugme kucuk" data-masa-pop="harita">🗺 Harita</button> ile resim yükleyin, ızgarayı ayarlayın ya da rastgele zindan üretin. Jetonları haritada sürükleyin.</li>
     <li><b>Oynayın.</b> Soldaki listede <b>Sıradaki ▶</b> ile tur ilerletin; jetona ya da listedeki ada tıklayınca hedef seçilir. Haritanın solundaki dikey çubukta çizim, ölçü, sis ve duvar araçları vardır (üzerine gelince adı yazar).</li>
     <li><b>Oyuncuları bağlayın.</b> Üstteki <b>🌐 Çevrimiçi oturum</b> ile oda açın; oyuncular haritayı kendi ekranlarında görür.</li>
@@ -1240,7 +1207,7 @@ function masaOrtaHTML(harita, yan, araclar) {
 }
 function masaPopAc(k) {
   dm.masaPop = k && dm.masaPop !== k ? k : '';
-  document.querySelectorAll('.masa-pop').forEach(p => { p.hidden = p.dataset.pop !== dm.masaPop; });
+  document.querySelectorAll('.masa-pop').forEach(p => { p.hidden = p.dataset.pop !== dm.masaPop; p.classList.toggle('yeni', !p.hidden); });
   document.querySelectorAll('.masa-cd').forEach(b => { const a = b.dataset.masaPop === dm.masaPop; b.classList.toggle('aktif', a); b.setAttribute('aria-pressed', a); });
   dmKaydet();
   const p = dm.masaPop && document.querySelector(`.masa-pop[data-pop="${dm.masaPop}"]`);
@@ -1277,7 +1244,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }; }
 });
 /* tek kutuda yaratık arama + seçim (yazdıkça açılan öneri listesi)
-   k-ara: karşılaşmaya ekle · m-ad: canavar/NPC ekle (seçince inisiyatif, CP, ZS dolar; serbest ad da yazılabilir) */
+   k-ara: seçince karşılaşma listesine girer · m-ad: canavar/NPC ekle (seçince inisiyatif, CP, ZS dolar; serbest ad da yazılabilir) */
 const KS = { i: 0, L: [], kutu: null };
 const KS_KUTU = { 'k-ara': 1, 'm-ad': 1, 'y-ara': 1 };
 function ksKucuk(t) { return String(t || '').toLocaleLowerCase('tr-TR'); }
@@ -1297,7 +1264,7 @@ function ksOneriKutusu(g) {
   if (!g.parentElement.classList.contains('k-secici')) { const s = document.createElement('span'); s.className = 'k-secici'; g.before(s); s.append(g, d); }
   return d;
 }
-function ksSecili(g) { return g.id === 'k-ara' ? dm.kSecili : g.id === 'y-ara' ? undefined : g.dataset.ksSecili; }
+function ksSecili(g) { return g.id === 'k-ara' || g.id === 'y-ara' ? undefined : g.dataset.ksSecili; }
 function ksAc(g) {
   g = g || KS.kutu; if (!g) return; KS.kutu = g; const d = ksOneriKutusu(g);
   const q = g.value === ksSecili(g) ? '' : g.value; KS.L = ksListe(q, g); KS.i = Math.min(KS.i, Math.max(0, KS.L.length - 1));
@@ -1312,9 +1279,9 @@ function ksKapat(g) { g = g || KS.kutu; const d = g && g.parentElement.querySele
 function ksSec(i) {
   const x = KS.L[i], g = KS.kutu; if (!x || !g) return false;
   if (g.id === 'y-ara') { ksKapat(g); dm.secYaratik = x.ad; dm.yaratikAra = ''; g.blur(); ciz(); const a = document.querySelector('#y-liste .y-satir.aktif'); if (a) a.scrollIntoView({ block: 'center' }); return true; }
+  if (g.id === 'k-ara') { const L = dm.karsilasma.liste, v = L.find(z => z.yad === x.ad); if (v) v.adet = Math.min(30, v.adet + 1); else L.push({ yad: x.ad, adet: 1 }); dm.karsilasma.otoNot = ''; ksKapat(g); g.value = ''; KS.i = 0; ciz(); return true; }
   g.value = x.ad;
-  if (g.id === 'k-ara') { const s = document.getElementById('k-yaratik'); if (s) s.value = x.ad; dm.kSecili = x.ad; }
-  else {
+  {
     g.dataset.ksSecili = x.ad; const y = yaratikBul(x.ad);
     if (y) {
       const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
@@ -1337,16 +1304,16 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { ksKapat(g); return; }
   if (e.key === 'Enter') {
     e.preventDefault();
+    if (g.id === 'k-ara' && !g.value.trim() && !KS.i) return; // boş kutuda Enter ilk yaratığı eklemesin
     if (acik && KS.L.length && g.value !== ksSecili(g)) { ksSec(KS.i); return; }
     ksKapat(g); if (g.id === 'y-ara') { if (KS.L.length) ksSec(KS.i); return; }
-    const b = document.querySelector(g.id === 'k-ara' ? '[data-eylem="kEkle"]' : '[data-eylem="canavarEkle"]');
-    if (b && (g.id !== 'k-ara' || (dm.kSecili && g.value === dm.kSecili))) b.click();
+    if (g.id === 'k-ara') return;
+    const b = document.querySelector('[data-eylem="canavarEkle"]'); if (b) b.click();
   }
 });
 { const _cizK = ciz; ciz = function () {
   const a = document.activeElement; const odak = a && KS_KUTU[a.id] ? a.id : null;
   const r = _cizK.apply(this, arguments);
-  const s = document.getElementById('k-yaratik'); if (s && dm.kSecili) s.value = dm.kSecili;
   const ya = document.getElementById('y-ara'); if (ya) { ya.setAttribute('autocomplete', 'off'); ya.placeholder = '🔍 Ara ve seç (ör. kurt, goblin, wolf)'; ksOneriKutusu(ya); }
   const m = document.getElementById('m-ad'); if (m) { m.setAttribute('autocomplete', 'off'); m.placeholder = '🔍 Ad yaz ya da yaratık ara (ör. gob)'; ksOneriKutusu(m); }
   if (odak) { const g = document.getElementById(odak); if (g) { g.focus(); ksKapat(g); } }

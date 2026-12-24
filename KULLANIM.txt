@@ -499,9 +499,9 @@ DM PANELİ
     "⬆ Seviye atlayabilir" rozeti çıkar (seviyeyi oyuncu kendi programında atlar).
   * Üst araçlar: grup inisiyatifi, herkese aynı beceri/kurtarma zarı (ör. Algı), herkese kısa/uzun
     dinlenme, tümünü indir.
-  * Savaş Masası > "📋 Hazırlık" bölümü (karşılaşma ve inisiyatif): içindeki katlanır "⚖ Karşılaşma
-    hazırla" bölümünde karşılaşma kurulur, altında inisiyatif listesi vardır. Canavar/NPC ekleme (CP "2d6" gibi zar olabilir, adet seçilebilir),
-    sıralı liste, "Sıradaki" ile tur takibi, canavar CP'si ve not alanı.
+  * Savaş Masası > "📋 Karşılaşma" penceresi iki sekmedir. "1 · Hazırla": yaratıkları seçin, zorluğu
+    görün, "Savaşa sok". "2 · Savaş": sıralı liste, "Sıradaki" ile tur takibi, canavar CP'si, not alanı,
+    sonradan katılan canavar/NPC (CP "2d6" gibi zar olabilir) ve "Savaşı bitir".
     ✨ BÜYÜ: sıradaki yaratığın panelinde büyü adı (İngilizce, listeden), seviye, KZ ve saldırı
     bonusu girip "✨ Yap". Bağlı oyuncuya gelen büyüde oyuncuya seçenek kartı gider (kurtarma,
     Counterspell, Shield); cevap gelince hasar/durum uygulanır. Cevap gelmezse kayıttaki
@@ -522,7 +522,7 @@ DM PANELİ
     satıra ya da haritadaki jetona tıklayınca o kişi hedef olur (tekrar tıklayınca kalkar). Jeton
     boyutu, canavar gizleme ve kalıcı alanlar haritanın altındaki "Jetonlar ve alanlar" bölümünde.
     Karşılaşma hazırlama, canavar ekleme ve ayrıntılı inisiyatif tablosu haritanın üstündeki
-    "📋 Hazırlık" bölümünde (liste boşken açık gelir).
+    "📋 Karşılaşma" penceresinde.
   * Savaş Masası sekmesi (🎯), "Harita araçları": "Harita resmi yükle" ile bir resim seçin (2000 px'e küçültülüp bu
     tarayıcıda saklanır) ya da boş ızgara kullanın. "Kare (px)" ve "Kaydır X / Y" ile ızgarayı
     resimdeki karelere oturtun. İnisiyatifteki her kayıt jeton olur (canavar kırmızı, oyuncu
@@ -537,7 +537,7 @@ DM PANELİ
     varsayılan olarak gizli) işareti yalnızca siz görürsünüz. İşaretin üstüne gelince kısa
     kural notu çıkar. JETON BOYUTU: Jetonlar listesinde −/+ ile Minik'ten Muazzam'a kadar
     boyut değişir (Enlarge/Reduce, Polymorph...).
-    TUR KURALLARI: Savaş Masası > Hazırlık bölümündeki "Tur kuralları" (ve oturum panelindeki "Tur kurallarını
+    TUR KURALLARI: Karşılaşma > 2 · Savaş > Diğer'deki "Tur kuralları" (ve oturum panelindeki "Tur kurallarını
     uygula") işaretliyken oyuncular sırası gelmeden ya da eylemi / bonusu / hareketi bitince
     saldıramaz, büyü yapamaz, yürüyemez; tepkiler sıra dışında da kullanılabilir. Serbest
     oynamak için işareti kaldırın.
@@ -559,16 +559,14 @@ DM PANELİ
     SÜRELİ DURUM: hedef, durum (Korkmuş, Sersemlemiş...) ve tur sayısı seçip "Ekle". Durum
     hedefe işlenir; o kadar tur sonra, başladığı yaratığın sırası gelince kendiliğinden kalkar
     ve kayda yazılır. Etkin durumlar listede kalan turlarıyla görünür.
-  * Karşılaşma hazırla (Savaş Masası > Hazırlık): yaratıkları ve adetlerini seçin; grubun seviyesine göre zorluk
-    (Kolay / Orta / Zor / Ölümcül) çubukla gösterilir (kalabalık gruplar çarpanla hesaplanır).
-    "İnisiyatiften al" ile listedeki canavarlar alınır, "Hepsini inisiyatife ekle" ile savaş
-    başlar. "Karşılaşma bitti" yaratıkların TP'sini oyunculara bölüştürür; "Elle TP" ile
-    görev ödülü vb. eklenir. Seviye atlayacak oyuncular zar kaydında bildirilir.
-    🎲 Otomatik karşılaşma: zorluk ve tür (karışık, goblinoidler, haydutlar, ölümsüzler,
+  * Karşılaşma > 1 · Hazırla: yaratığı arayıp tıklayın, sayısını − / + ile seçin; grubun seviyesine göre
+    zorluk (Kolay / Orta / Zor / Ölümcül) altta yazar. "Savaşa sok" ile savaş başlar. Bitince "Savaşı
+    bitir" özeti, TP'yi ve ganimeti gösterir. Görev ödülü için 2 · Savaş > Diğer > "Elle TP ver".
+    🎲 Benim için seç: zorluk ve tür (karışık, goblinoidler, haydutlar, ölümsüzler,
     vahşi hayvanlar, ork-gnoll, canavarlar, devler, ejderhalar, iblis/element/yapılar, kendi
-    yaratıklarınız) seçip "Oluştur"a basın; grubun TP
-    bütçesine uyan bir canavar grubu kurulur ("Yeniden oluştur" başka bir tane dener).
-    "Grubun durumunu hesaba kat" açıksa oyuncuların kalan CP'si, büyü yuvaları ve sınıf
+    yaratıklarınız) seçip düğmeye basın; grubun TP
+    bütçesine uyan bir canavar grubu kurulur ("Başkasını seç" yenisini dener).
+    "Grup yorgunsa kolaylaştır" açıksa oyuncuların kalan CP'si, büyü yuvaları ve sınıf
     kaynaklarına bakılır; grup yıpranmışsa zorluk bir-iki kademe düşürülür ve nedeni yazılır.
     Hazır yaratıklar zorluk 15'e kadar gider, 1.–20. seviye gruplar için kullanılabilir.
   * Yaratıklar sekmesi: 100 hazır istatistik bloğu — Oyuncu El Kitabı Ek D'deki yaratıklar

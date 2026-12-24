@@ -650,7 +650,7 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
   <h2>Savaş Masası düzeni</h2>
   <p>Harita ortadadır. Haritanın üstünde dört düğme vardır; birine basınca haritanın üzerinde bir pencere açılır, aynı düğmeye tekrar basınca, ✕ ile ya da <kbd>Esc</kbd> ile kapanır:</p>
   <ul>
-    <li><b class="d">📋 Karşılaşma</b>: yaratık ekleme, zorluk, inisiyatif ve ayrıntılı tablo.</li>
+    <li><b class="d">📋 Karşılaşma</b>: yaratıkları hazırlama (1) ve süren savaşın listesi (2).</li>
     <li><b class="d">👥 Jetonlar</b>: jeton boyutu, gizleme, görsel ve kalıcı alanlar.</li>
     <li><b class="d">🗺 Harita</b>: harita resmi, ızgara, işaretler, sahneler ve rastgele zindan.</li>
     <li><b class="d">❓ Yardım</b>: 4 adımda kısa kullanım.</li>
@@ -668,12 +668,12 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
   <h2>Savaşa hazırlık (📋 Karşılaşma)</h2>
   <ol>
     <li>Haritanın üstündeki <b>📋 Karşılaşma</b> düğmesine basın.</li>
-    <li><b>⚖ Karşılaşma hazırla:</b> grubun sayısı ve seviyesi oyunculardan kendiliğinden alınır. "🔍 Yaratık ara ve seç" kutusuna yazın (ör. "gob", "ejder"), adet girip ekleyin. Zorluk çubuğu Kolay / Orta / Zor / Ölümcül gösterir.</li>
-    <li>İsterseniz <b>🎲 Otomatik karşılaşma</b>: zorluk ve tür (goblinoidler, ölümsüzler, ejderhalar...) seçip "Oluştur". "Grubun durumunu hesaba kat" açıksa yıpranmış gruba zorluk düşürülür.</li>
-    <li><b class="d">⚔ Hepsini inisiyatife ekle</b> ile canavarlar inisiyatife girer ve zarları atılır.</li>
-    <li><b class="d">⚔ Oyuncu inisiyatifi</b> (ya da Grup sekmesinde "Grup inisiyatifi at") oyuncuların inisiyatifini atar.</li>
+    <li><b>1 · Hazırla</b> sekmesindeki arama kutusuna yazın (ör. "gob", "ejder") ve yaratığa tıklayın: listeye girer. Sayısını satırdaki <b>− / +</b> ile değiştirin. Listenin altında bu grubun ne kadar zorlanacağı yazar; oyuncu sayısı ve seviyesi paneldeki karakterlerden alınır.</li>
+    <li>Kendiniz seçmek istemezseniz zorluk ve tür belirleyip <b class="d">🎲 Benim için seç</b>'e basın. "Grup yorgunsa kolaylaştır" açıksa yıpranmış gruba zorluk düşürülür.</li>
+    <li><b class="d">⚔ Savaşa sok</b> yaratıkların inisiyatifini atar ve pencereyi <b>2 · Savaş</b> sekmesine geçirir.</li>
+    <li>Oyuncular listede yoksa orada çıkan <b class="d">⚔ Oyuncuların inisiyatifini at</b> düğmesine basın.</li>
   </ol>
-  <p>Tek tek eklemek için "Canavar / NPC ekle" kutusuna adı yazın: listeden seçince bonus, CP ve ZS dolar; CP "2d6" gibi zar da olabilir.</p>
+  <p>Savaş sürerken biri katılırsa <b>2 · Savaş</b> sekmesindeki <b>＋ Savaşa sonradan biri katılsın</b> satırını açın. Yaratık seçerseniz değerler dolar; listede olmayan biri için adını ve CP'sini yazın (CP "2d6" gibi zar da olabilir). Tur kuralları ve elle TP aynı sekmede <b>⚙ Diğer</b> altındadır.</p>
 
   <h2>Tur yönetimi</h2>
   <ul>
@@ -938,9 +938,8 @@ mark { background: var(--vurgu2); color: #000; border-radius: 3px; }
 
   <h2>Savaş bitince</h2>
   <ul>
-    <li>İnisiyatifte <b class="d">Temizle</b>: savaş özeti açılır (kaç tur sürdü, kim ne kadar hasar verdi/aldı, yenilen düşmanların TP'si).</li>
-    <li><b class="d">⭐ Herkese … TP ver</b> TP'yi oyunculara eşit böler. "Elle TP" ile görev ödülü ekleyin.</li>
-    <li><b class="d">⇦ Savaştakileri listeye kopyala</b> inisiyatifteki canavarları tekrar kullanmak üzere karşılaşma listesine alır.</li>
+    <li><b class="d">🏁 Savaşı bitir</b>: savaş özeti açılır (kaç tur sürdü, kim ne kadar hasar verdi/aldı); TP'yi ve ganimeti aynı pencereden dağıtırsınız.</li>
+    <li>Görev ödülü gibi ek TP için <b>📋 Karşılaşma → 2 · Savaş → ⚙ Diğer → Elle TP ver</b>.</li>
   </ul>
 </section>
 

@@ -361,7 +361,8 @@ html.koyu .masa-cd.aktif { background: linear-gradient(180deg, #e9c45c, #b48a1c)
 .masa-ipucu > span { flex: 1 1 260px; }
 .masa-harita-kap { position: relative; }
 .masa .hr-yer { height: calc(calc(100vh / var(--olcek, 1)) - 200px); }
-.masa-pop { position: absolute; top: 8px; right: 8px; z-index: 300; width: min(760px, calc(100% - 70px)); max-height: calc(100% - 16px); display: flex; flex-direction: column; background: #fffdf8; border: 1px solid #c9a227; border-radius: 12px; box-shadow: 0 14px 40px rgba(0,0,0,.45); animation: masaPop .14s ease-out; }
+.masa-pop { position: absolute; top: 8px; right: 8px; z-index: 300; width: min(760px, calc(100% - 70px)); max-height: calc(100% - 16px); display: flex; flex-direction: column; background: #fffdf8; border: 1px solid #c9a227; border-radius: 12px; box-shadow: 0 14px 40px rgba(0,0,0,.45); }
+.masa-pop.yeni { animation: masaPop .14s ease-out; }
 .masa-pop[hidden] { display: none; }
 .masa-pop-jeton, .masa-pop-yardim { width: min(460px, calc(100% - 70px)); }
 @keyframes masaPop { from { opacity: 0; transform: translateY(-6px) scale(.98); } to { opacity: 1; transform: none; } }
@@ -874,3 +875,38 @@ html.koyu .sd-sec.ana { background: #3a2a14; border-color: #d9a944; }
 @media print { #sayfa-ust, .acilir { display: none !important; } }
 .masa-cd.yardim b { display: none; }
 body:not(:has(#sayfa .s-bizgara)) [data-sd-bolum="5"] { display: none; }
+/* Karşılaşma penceresi: 1 Hazırla · 2 Savaş */
+.ks-sekme { display: flex; gap: 6px; margin-bottom: 12px; border-bottom: 2px solid rgba(201,162,39,.45); }
+.ks-sekme button { flex: 1; font: inherit; font-weight: 700; color: inherit; padding: 9px 10px; border: 0; border-bottom: 3px solid transparent; background: transparent; cursor: pointer; opacity: .7; border-radius: 8px 8px 0 0; }
+.ks-sekme button:hover { opacity: 1; background: rgba(201,162,39,.12); }
+.ks-sekme button.aktif { opacity: 1; background: rgba(201,162,39,.2); border-bottom-color: #c9a227; }
+.ks-sekme i { font-style: normal; font-size: 12px; background: #8b1e1e; color: #fff; border-radius: 9px; padding: 1px 7px; margin-left: 4px; }
+.ks-ic.ks-hazirla { min-height: 430px; }
+.ks-ara .k-secici { display: block; } .ks-ara input.k-ara { width: 100% !important; box-sizing: border-box; padding: 10px 12px; font-size: 15px; }
+.ks-ara .k-oneri { width: 100%; box-sizing: border-box; }
+.ks-oto { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
+.ks-liste { list-style: none; margin: 10px 0; padding: 0; }
+.ks-liste li { display: flex; align-items: center; gap: 10px; padding: 7px 4px; border-bottom: 1px solid rgba(201,162,39,.3); }
+.ks-liste li small { flex: 1; opacity: .75; }
+.ks-adet { display: inline-flex; align-items: center; gap: 4px; } .ks-adet input { width: 52px; text-align: center; }
+.ks-bos { text-align: center; padding: 18px 8px; opacity: .85; }
+.ks-alt, .ks-son, .ks-tur { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0; }
+.ks-alt .ks-zor { flex: 1; } .ks-alt .k-zorluk { margin: 0 6px 0 0; } .ks-alt input { width: 52px; }
+.ks-tur .dm-tur { flex: 1; text-align: center; margin: 0; }
+.ks-uyari { padding: 8px 12px; margin-bottom: 10px; border: 1px dashed #c9a227; border-radius: 8px; }
+.ks-tablo { overflow-x: auto; }
+.ks-kat { margin: 10px 0; border-top: 1px solid rgba(201,162,39,.3); padding-top: 8px; } .ks-kat > summary { cursor: pointer; font-weight: 600; }
+.ks-npc { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin-top: 8px; } .ks-npc label { display: flex; flex-direction: column; font-size: 12px; } .ks-npc input { width: 74px; } .ks-npc input#m-ad { width: 200px; }
+.ks-tp input { width: 90px; }
+@media (max-width: 820px) { .ks-ic.ks-hazirla { min-height: 330px; } .ks-liste li { flex-wrap: wrap; gap: 6px; } .ks-alt .dugme.ana { flex: 1; } }
+.ks-oto select { width: auto; flex: 1 1 110px; min-width: 100px; } .ks-oto label { flex-basis: 100%; }
+.ks-tablo .ini-tablo td, .ks-tablo .ini-tablo th { padding: 5px 4px; } .ks-tablo .ini-tablo input.ini-deger, .ks-tablo .ini-tablo input.ini-hp { width: 46px; } .ks-tablo .ini-tablo input.ini-miktar { width: 52px; } .ks-tablo .ini-tablo input.ini-not { min-width: 70px; }
+.ks-tablo .ini-tablo td.ini-ad { white-space: normal; min-width: 84px; } .ks-tablo .ini-ad > small { display: none; }
+.ks-tablo .ini-tablo { width: 100%; } .ks-tablo .ini-tablo td:nth-child(7) { width: auto; } .ks-tablo .ini-tablo td input.ini-not { min-width: 56px; }
+.ks-npc input { box-sizing: border-box; height: 36px; } .ks-npc .dugme { height: 36px; } .ks-npc .k-secici { width: 200px; } .ks-npc .k-secici input#m-ad { width: 100%; }
+.ks-npc .k-oneri { width: 300px; font-size: 14px; } .ks-tp select { width: auto; }
+.ks-alt .ks-zor { flex: 1 1 100%; } .ks-alt { justify-content: flex-end; }
+.ks-alt input, .ks-adet input { padding-left: 4px; padding-right: 4px; text-align: center; }
+.ks-tablo .ini-tablo input[type] { padding-left: 4px; padding-right: 3px; } .ks-tablo .ini-tablo td input.ini-not { min-width: 44px; }
+@media (max-width: 820px) { .ks-tablo .ini-tablo { display: table; } .ks-tablo .ini-tablo :is(th, td):is(:nth-child(4), :nth-child(7)) { display: none; } }
+@media (max-width: 820px) { .ks-tablo .ini-tablo td, .ks-tablo .ini-tablo th { padding: 5px 2px; } .ks-tablo .ini-tablo input.ini-deger, .ks-tablo .ini-tablo input.ini-hp { width: 38px; } .ks-tablo .ini-tablo input.ini-miktar { width: 44px; } .ks-tablo .ini-tablo td.ini-ad { min-width: 70px; } .ks-tablo .dugme.kucuk { padding: 4px 7px; } }
