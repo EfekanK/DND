@@ -618,6 +618,17 @@ DM PANELİ
   * "Savaşı bitir": özet, TP dağıtma ve ganimet tek pencerede.
   * Araçlar > Yolculuk: arazi ve süreye göre saat, hava ve rastgele karşılaşma.
   * Oyuncu zar panelinde "Kendi zar düğmem": sık atılan zarlar tek tıkla atılır.
+  * "Deneme savaşı": hazır karakterler ve goblinlerle adım adım alıştırma. Bitirince kendi
+    haritanız ve karakterleriniz olduğu gibi geri gelir.
+  * Jetona tıkladıktan sonra: ok tuşları yürütür, Ctrl+C / Ctrl+V yaratığı çoğaltır, L kilitler.
+    "?" tuşu bütün kısayolları listeler (oyuncuda da çalışır).
+  * Yoldaş jetonları: oyuncu haritadaki 🐾 düğmesiyle familiarını, bineğini ya da çağırdığı
+    yaratığı haritaya koyar, kendisi oynatır ve saldırtır.
+  * Oyuncuya özel sis: sis penceresinde "Her oyuncu yalnızca kendi gördüğünü görsün".
+  * Katlar: bir iğneyi başka sahneye bağlayınca merdiven olur. Grup ayrılabilir, herkes kendi
+    katını görür. Oyuncu merdivenin yanındayken kendisi de geçebilir.
+  * Araçlar > Kendi içeriğin: kendi büyüleriniz, eşya ve silahlarınız, rastgele tablolarınız.
+    Oyuncu da kendi büyüsünü ve eşyasını karakter sayfasından yazabilir.
 
 PDF ALMAK
   "PDF olarak kaydet" düğmesine basın. Açılan yazdırma penceresinde:

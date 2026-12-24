@@ -140,9 +140,9 @@ function esDmMesaj(conn, m) {
     if (m.t === 'katil') {
       kayitEkle({ kim: ch.ad || 'Oyuncu', ne: 'Oturuma katıldı', detay: '', toplam: '🌐' });
       esGonder(conn, { t: 'hosgeldin', oda: dm.esOda });
-      esGonder(conn, { t: 'ini', ini: esIniGorunum() });
+      esGonder(conn, { t: 'ini', ini: kisiAyri() ? kisiIle(b.esId, esIniGorunum) : esIniGorunum() });
       esGonder(conn, { t: 'grup', liste: esGrupListe() });
-      if (typeof haritaGorunum === 'function') esGonder(conn, { t: 'harita', h: haritaGorunum() });
+      if (typeof haritaGorunum === 'function') esGonder(conn, { t: 'harita', h: haritaGorunumKisi(b) });
       if (typeof defterOyuncu === 'function') esGonder(conn, { t: 'defter', liste: defterOyuncu() });
       esGonder(conn, { t: 'masa', liste: (dm.kayit || []).filter(esHerkese).slice(0, 30).reverse().map(esKayitSatir) });
       (dm.kayit || []).forEach(x => ES.gorulen.add(x));
@@ -302,8 +302,11 @@ function esDmTik() {
     if (ES.son[b.esId] !== j) { ES.son[b.esId] = j; esGonder(b.conn, { t: 'ch', ...p }); }
   });
   // inisiyatif herkese
-  const ini = JSON.stringify(esIniGorunum());
-  if (ES.son._ini !== ini) { ES.son._ini = ini; ES.baglantilar.forEach(b => esGonder(b.conn, { t: 'ini', ini: JSON.parse(ini) })); }
+  const ayri = typeof kisiAyri === 'function' && kisiAyri();
+  if (ayri) { ES.son._ini = null; ES.baglantilar.forEach(b => { const j = JSON.stringify(b.esId ? kisiIle(b.esId, esIniGorunum) : esIniGorunum()); if (b._ini !== j) { b._ini = j; esGonder(b.conn, { t: 'ini', ini: JSON.parse(j) }); } }); }
+  else ES.baglantilar.forEach(b => { b._ini = null; });
+  const ini = ayri ? null : JSON.stringify(esIniGorunum());
+  if (!ayri && ES.son._ini !== ini) { ES.son._ini = ini; ES.baglantilar.forEach(b => esGonder(b.conn, { t: 'ini', ini: JSON.parse(ini) })); }
   // grup listesi (buff / iyileştirme hedef seçimi için)
   const grup = JSON.stringify(esGrupListe());
   if (ES.son._grup !== grup) { ES.son._grup = grup; ES.baglantilar.forEach(b => esGonder(b.conn, { t: 'grup', liste: JSON.parse(grup) })); }

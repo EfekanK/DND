@@ -2176,7 +2176,7 @@ function sinsiKontrol(c, el) {
   let muttefik = false;
   if (typeof ES !== 'undefined' && ES.harita && (ES.harita.jetonlar || []).length && OZ.hedefler.length) {
     const J = ES.harita.jetonlar; const hj = J.find(j => j.ad === OZ.hedefler[0]); const ben = typeof mzBen === 'function' ? mzBen(c) : null;
-    if (hj) muttefik = J.some(j => j.oyuncu && !j.dustu && j !== ben && j.ad !== (c.ch.ad || '') && mzMesafe(j, hj) <= 5);
+    if (hj) muttefik = J.some(j => (j.oyuncu || j.yoldas) && !j.dustu && j !== ben && j.ad !== (c.ch.ad || '') && mzMesafe(j, hj) <= 5);
   }
   const sorun = [];
   if (E.sinsi) sorun.push('bu tur Sinsi Saldırı zaten kullanıldı');

@@ -13,6 +13,7 @@ const SH = {};
 function shListe() { dm.sahneler = Array.isArray(dm.sahneler) ? dm.sahneler : []; return dm.sahneler; }
 function shKopya(o) { return JSON.parse(JSON.stringify(o || {})); }
 function shAktif() { return shListe().find(s => s.id === dm.sahneAktif) || null; }
+function shSahneAd(id) { const s = shListe().find(x => x.id === id); return s ? s.ad : ''; }
 function shUyar(t) { if (typeof esBildirimGoster === 'function') esBildirimGoster(t); }
 function shKaydet(s) {
   const H = hrDm(); s.h = shKopya(H); s.guncel = Date.now();
@@ -33,7 +34,11 @@ function shYukle(s) {
   if (typeof HS !== 'undefined') { HS.sonKonum = ''; HS.gorA = ''; HS.arr = null; }
 }
 /* oyunculara gösterilen sahne: dm.sahneYayin (boşsa DM'in açık haritası) */
+function shKisiId(kim) { const id = kim && (dm.kisiSahne || {})[kim]; return id && shListe().some(s => s.id === id) ? id : ''; }
+function shBu() { return SH.icinde ? SH.icindeId : dm.sahneAktif || ''; }
 function shYayinda() {
+  const ki = typeof KISI !== 'undefined' ? shKisiId(KISI.id) : ''; // grup katlara ayrıldıysa kişinin bulunduğu sahne
+  if (ki) { if (ki === dm.sahneAktif) return null; const s = shListe().find(x => x.id === ki); if (s.h && Object.keys(s.h).length) return s; }
   const id = dm.sahneYayin; if (!id || id === dm.sahneAktif) return null;
   const s = shListe().find(x => x.id === id); return s && s.h && Object.keys(s.h).length ? s : null;
 }
@@ -43,7 +48,7 @@ function shGosterilenAd() { const Y = shYayinda(); if (Y) return Y.ad; const A =
 function shSabitle() { if (dm.sahneTakip) { dm.sahneYayin = ''; return; } if (!dm.sahneYayin && dm.sahneAktif) dm.sahneYayin = dm.sahneAktif; }
 function shGoster(id) {
   const once = shGosterilenId();
-  dm.sahneYayin = id && id !== dm.sahneAktif ? id : '';
+  dm.sahneYayin = id && id !== dm.sahneAktif ? id : ''; dm.kisiSahne = {};
   dmKaydet();
   const ad = shGosterilenAd();
   if (shGosterilenId() !== once) {
@@ -54,24 +59,29 @@ function shGoster(id) {
 /* bir işlemi oyunculara gösterilen sahnenin verisiyle çalıştır (DM'in açık haritası geçici olarak yer değiştirir) */
 function shYayinIle(f) {
   if (typeof dm === 'undefined' || SH.icinde) return f();
-  const s = shYayinda(); if (!s) return f();
-  const eH = dm.harita, eR = HR.resim, eI = HR.resimId;
-  const v = s.g && GR.depo[s.g];
-  dm.harita = s.h; HR.resim = v || ''; HR.resimId = v ? (s.h.resimId || '') : '';
-  SH.icinde = true;
+  const s = shYayinda(); return s ? shSahneIle(s, f) : f();
+}
+/* verilen sahnenin verisiyle çalıştır (iç içe de olabilir) */
+function shSahneIle(s, f) {
+  if (s.id === shBu()) return f();
+  const eH = dm.harita, eR = HR.resim, eI = HR.resimId, eIc = SH.icinde, eId = SH.icindeId;
+  if (!eIc) SH.ana = { h: eH, r: eR, i: eI };
+  if (s.id === dm.sahneAktif) { dm.harita = SH.ana.h; HR.resim = SH.ana.r; HR.resimId = SH.ana.i; }
+  else { const v = s.g && GR.depo[s.g]; dm.harita = s.h = s.h || {}; HR.resim = v || ''; HR.resimId = v ? (s.h.resimId || '') : ''; }
+  SH.icinde = true; SH.icindeId = s.id;
   try { return f(); }
   finally {
-    dm.harita = eH; HR.resim = eR; HR.resimId = eI; SH.icinde = false;
+    dm.harita = eH; HR.resim = eR; HR.resimId = eI; SH.icinde = eIc; SH.icindeId = eId;
     if (typeof HS !== 'undefined') { HS.arr = null; HS.gorA = ''; }
-    if (SH.kaydet) { SH.kaydet = false; dmKaydet(); }
-    if (SH.yenile) { SH.yenile = false; hrDmYenile(); }
+    if (!SH.icinde && SH.kaydet) { SH.kaydet = false; dmKaydet(); }
+    if (!SH.icinde && SH.yenile) { SH.yenile = false; hrDmYenile(); }
   }
 }
 function shGec(s) {
   if (!s || s.id === dm.sahneAktif) return;
   if (!shGecmedenKaydet()) return;
   shSabitle(); shYukle(s); dmKaydet();
-  kayitEkle({ kim: 'DM', ne: '🗺 Sahne değişti', detay: s.ad + (shYayinda() ? ' (oyuncular eski haritada)' : ''), toplam: '▶' });
+  kayitEkle({ kim: 'DM', ne: '🗺 Sahne değişti', detay: s.ad + (shAyriYazi() ? ' (grup ayrı)' : shYayinda() ? ' (oyuncular eski haritada)' : ''), toplam: '▶' });
   ciz();
 }
 /* sahne sekmeleri: haritanın üstünde yan yana, küçük resimli; tıkla = aç, + = yeni boş sahne */
@@ -178,7 +188,9 @@ if (typeof haritaDmHTML === 'function') {
     let h = _h.apply(this, arguments);
     const A = shAktif();
     const Y = shYayinda();
-    if (Y) h = `<div class="sh-serit">📺 Oyuncular <b>${esc(Y.ad)}</b> haritasını görüyor; siz <b>${esc(A ? A.ad : 'kaydedilmemiş bir harita')}</b> üzerinde çalışıyorsunuz (oyuncular bunu görmez).<button type="button" class="dugme ana kucuk" data-sh="buGoster">📺 Bu haritayı oyunculara göster</button></div>` + h;
+    const ayri = shAyriYazi();
+    if (ayri) h = `<div class="sh-serit"><span>🪜 Grup ayrı katlarda — ${ayri}. Herkes kendi katını görür.</span><button type="button" class="dugme kucuk" data-sh="buGoster" title="Ayrılığı bitirir: bütün oyuncular açık olan bu haritaya geçer">📺 Herkesi bu haritaya getir</button></div>` + h;
+    else if (Y) h = `<div class="sh-serit"><span>📺 Oyuncular <b>${esc(Y.ad)}</b> haritasını görüyor; siz <b>${esc(A ? A.ad : 'kaydedilmemiş bir harita')}</b> üzerinde çalışıyorsunuz (oyuncular bunu görmez).</span><button type="button" class="dugme ana kucuk" data-sh="buGoster">📺 Bu haritayı oyunculara göster</button></div>` + h;
     h = h.replace('<div class="hr-arac">', `<div class="hr-arac"><button type="button" class="dugme ana" data-sh-ac title="Birden çok harita kaydedin, aralarında geçiş yapın">🗺 Sahneler${A ? `: <b>${esc(A.ad)}</b>` : ''}</button>`);
     h = h.replace('🧽 Sil</button>', `🧽 Sil</button>
       <button type="button" class="dugme kucuk${HR.arac === 'goster' ? ' ana' : ''}" data-hr="arac" data-arac="goster" title="Sürüklediğiniz alandaki gizli işaretleri (tuzak, gizli kapı...) oyunculara gösterir; görünürse yeniden gizler">👁 Göster / gizle</button>`);
@@ -271,6 +283,7 @@ if (typeof esIniGorunum === 'function') {
     const H = hrDm(); const I = dm.ini;
     let J = null; try { J = hrDmJetonlar(); } catch (e) { return v; }
     const gizli = new Set(J.filter(j => !j.oyuncu && (j.gizli || (H.paylas !== false && typeof hsGorunurMu === 'function' && H.sis && !hsGorunurMu(H, j)))).map(j => j.ad));
+    I.liste.forEach(x => { if (!x.kid && x.kat && x.kat !== shBu() && shListe().some(s => s.id === x.kat)) gizli.add(x.ad); }); // başka kattaki yaratık
     if (!gizli.size) return v;
     const yeni = []; let sira = -1;
     v.liste.forEach((x, i) => {
@@ -779,3 +792,9 @@ document.addEventListener('click', e => {
   }
   k._alt = ''; setTimeout(() => hxCiz(k), 0); // bir araç seçildi: alt menü kapanır, panel açılır
 }, true);
+
+/* grup merdivenle ayrıldıysa kimin nerede olduğu */
+function shAyriYazi() {
+  const S = {}; Object.keys(dm.kisiSahne || {}).forEach(k => { const c = dm.karakterler.find(x => x.ch && (x.ch.esId || 'ad:' + x.ch.ad) === k), ad = shSahneAd(dm.kisiSahne[k]); if (c && ad) (S[ad] = S[ad] || []).push(c.ch.ad); });
+  return Object.keys(S).length > 1 ? Object.entries(S).map(([a, L]) => `<b>${esc(a)}</b>: ${esc(L.join(', '))}`).join(' · ') : '';
+}

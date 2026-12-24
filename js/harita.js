@@ -154,8 +154,8 @@ function hrJetonCiz(k) {
   (d.jetonlar || []).forEach((j, i) => {
     const s = (j.boy || 1) * h;
     const resim = typeof grGecerli === 'function' && grGecerli(j.resim) ? j.resim : typeof jrResim === 'function' ? jrResim(j.jr) : '';
-    const no = resim && !j.oyuncu && /\s(\d{1,3})$/.exec(j.ad);
-    const sinif = ['hr-jeton', j.oyuncu ? 'oyuncu' : 'canavar', resim && 'resimli', j.sirada && 'sirada', j.ben && 'ben', j.gizli && 'gizli', j.dustu && 'dustu', j.hedef && 'hedef', sec.tasinabilir && sec.tasinabilir(j) && 'tasinir'].filter(Boolean).join(' ');
+    const no = resim && !j.oyuncu && !j.yoldas && /\s(\d{1,3})$/.exec(j.ad);
+    const sinif = ['hr-jeton', j.oyuncu ? 'oyuncu' : j.yoldas ? 'yoldas' : 'canavar', j.kilit && 'kilitli', resim && 'resimli', j.sirada && 'sirada', j.ben && 'ben', j.gizli && 'gizli', j.dustu && 'dustu', j.hedef && 'hedef', sec.tasinabilir && sec.tasinabilir(j) && 'tasinir'].filter(Boolean).join(' ');
     const can = j.can ? `<span class="hr-can"><span style="width:${Math.max(0, Math.min(100, (+j.can[0] || 0) / (+j.can[1] || 1) * 100))}%"></span></span>` : '';
     const ipucu = `${j.ad}${j.can ? ` — ${j.can[0]}/${j.can[1]} CP` : ''}${(j.durumlar || []).length ? ' · ' + j.durumlar.join(', ') : ''}${j.gizli ? ' (oyunculardan gizli)' : ''}`;
     let anahtar = (j.oyuncu ? 'o:' : 'c:') + j.ad; while (yeni.has(anahtar)) anahtar += "'";
@@ -267,6 +267,8 @@ function hrDmJetonlar() {
   const bos = (x, y, b) => { for (let i = 0; i < b; i++) for (let j = 0; j < b; j++) if (dolu.has((x + i) + ',' + (y + j))) return false; return true; };
   (H.bekleyen || []).forEach(x => { if (x && x.ad && !L.some(j => j.ad === x.ad)) { const hp = x.hp ?? x.maxhp; L.push({ ad: x.ad, yad: x.yad || '', resim: typeof hxDmResim === 'function' ? hxDmResim(x, null) : '', oyuncu: false, bekle: true, esId: null, boy: hrYaratikBoy(x.yad), can: x.maxhp ? [hp, x.maxhp] : null, dustu: hp === 0, durumlar: x.durumlar || [] }); } });
   (H.npcJeton || []).forEach(n => { if (n && n.ad && !L.some(j => j.ad === n.ad)) L.push({ ad: n.ad, yad: '', resim: typeof hxDmResim === 'function' ? hxDmResim({ ad: n.ad }, null) : '', oyuncu: false, npc: true, esId: null, boy: 1, can: null, durumlar: n.durumlar || [] }); });
+  if (typeof yjEkle === 'function') yjEkle(L); // oyuncuların haritadaki yoldaşları
+  if (typeof katSuz === 'function') katSuz(L); // başka kattaki jetonlar burada yok
   // görseli olmayan yaratığa türüne göre hazır resim
   if (typeof jrAnahtar === 'function') L.forEach(j => { if (!j.oyuncu && !j.npc && !j.resim) { const y = j.yad || hxKok(j.ad); j.jr = jrAnahtar(y, yaratikBul(y)); } });
   L.forEach(j => { if (H.boyEk[j.ad]) j.boy = H.boyEk[j.ad]; });
@@ -275,16 +277,17 @@ function hrDmJetonlar() {
   let yeni = false;
   L.forEach(j => {
     if (H.konum[j.ad]) return;
+    if (j.yoldas && typeof yjYer === 'function') { const p = yjYer(H, L, j, bos); if (p) { H.konum[j.ad] = p; kapla(p[0], p[1], j.boy || 1); yeni = true; return; } }
     const b = j.boy || 1; let x = 1, y = j.oyuncu ? 1 : 4;
     while (!bos(x, y, b)) { x += 1; if (x + b > sutun - 1) { x = 1; y += 1; } }
     H.konum[j.ad] = [x, y]; kapla(x, y, b); yeni = true;
   });
   if (yeni) dmKaydet();
-  L.forEach(j => { j.x = H.konum[j.ad][0]; j.y = H.konum[j.ad][1]; j.gizli = !j.oyuncu && !!H.gizli[j.ad]; });
+  L.forEach(j => { j.x = H.konum[j.ad][0]; j.y = H.konum[j.ad][1]; j.gizli = !j.oyuncu && !!H.gizli[j.ad]; if (H.kilit && H.kilit[j.ad]) j.kilit = true; });
   return L;
 }
 const hrDmSec = {
-  tasinabilir: () => true,
+  tasinabilir: j => !j.kilit,
   boya: () => !!HR.arac,
   boyaBitir: r => {
     const H = hrDm();
@@ -317,7 +320,7 @@ function haritaDmHTML() {
       ${H.isaretler.length ? `<button type="button" class="dugme kucuk" data-hr="isaretTemizle">Tüm işaretleri kaldır (${H.isaretler.length})</button>` : ''}
       ${HR.arac ? `<small>${HR.arac === 'sil' ? 'Silmek için alanı sürükleyin.' : 'Haritada kareleri sürükleyerek boyayın.'}</small>` : ''}</div>
     <div class="hr-duzen"><div class="hr-yer" id="hr-yer"></div>
-      <aside class="hr-yan"><h4>Jetonlar</h4>${J.length ? `<ul>${J.map(j => `<li class="${j.sirada ? 'sirada' : ''}${j.dustu ? ' dustu' : ''}"><span class="hr-nokta ${j.oyuncu ? 'oyuncu' : 'canavar'}"></span><span class="hr-yan-ad">${esc(j.ad)}${j.can ? ` <small>${j.can[0]}/${j.can[1]}</small>` : ''}</span>${(() => { const i = HR_BOYLAR.findIndex(b => b[0] === (j.boy || 1)); return `<span class="hr-boy"><button type="button" class="dugme kucuk" data-hr="boy" data-ad="${esc(j.ad)}" data-yon="-1" title="Küçült (Reduce)"${i <= 0 ? ' disabled' : ''}>−</button><small>${esc((HR_BOYLAR[i] || [0, (j.boy || 1) + 'x'])[1])}</small><button type="button" class="dugme kucuk" data-hr="boy" data-ad="${esc(j.ad)}" data-yon="1" title="Büyüt (Enlarge)"${i >= HR_BOYLAR.length - 1 ? ' disabled' : ''}>+</button></span>`; })()}${typeof hxGorselDugme === 'function' ? hxGorselDugme(j) : ''}${j.oyuncu ? '' : `<button type="button" class="dugme kucuk" data-hr="gizle" data-ad="${esc(j.ad)}" title="Oyunculardan gizle / göster">${j.gizli ? '🚫' : '👁'}</button>`}</li>`).join('')}</ul>` : '<p><small>Gruba karakter ya da inisiyatife yaratık ekleyin; jetonları burada belirir.</small></p>'}
+      <aside class="hr-yan"><h4>Jetonlar</h4>${J.length ? `<ul>${J.map(j => `<li class="${j.sirada ? 'sirada' : ''}${j.dustu ? ' dustu' : ''}"><span class="hr-nokta ${j.oyuncu ? 'oyuncu' : j.yoldas ? 'yoldas' : 'canavar'}"></span><span class="hr-yan-ad">${esc(j.ad)}${j.can ? ` <small>${j.can[0]}/${j.can[1]}</small>` : ''}</span>${(() => { const i = HR_BOYLAR.findIndex(b => b[0] === (j.boy || 1)); return `<span class="hr-boy"><button type="button" class="dugme kucuk" data-hr="boy" data-ad="${esc(j.ad)}" data-yon="-1" title="Küçült (Reduce)"${i <= 0 ? ' disabled' : ''}>−</button><small>${esc((HR_BOYLAR[i] || [0, (j.boy || 1) + 'x'])[1])}</small><button type="button" class="dugme kucuk" data-hr="boy" data-ad="${esc(j.ad)}" data-yon="1" title="Büyüt (Enlarge)"${i >= HR_BOYLAR.length - 1 ? ' disabled' : ''}>+</button></span>`; })()}${typeof hxGorselDugme === 'function' ? hxGorselDugme(j) : ''}${j.oyuncu ? '' : `<button type="button" class="dugme kucuk" data-hr="gizle" data-ad="${esc(j.ad)}" title="Oyunculardan gizle / göster">${j.gizli ? '🚫' : '👁'}</button>`}</li>`).join('')}</ul>` : '<p><small>Gruba karakter ya da inisiyatife yaratık ekleyin; jetonları burada belirir.</small></p>'}
       <p class="es-not">Jetonu sürükleyin (mesafe ft olarak görünür). Boş alanı sürükleyince harita kayar, fare tekerleği yakınlaştırır.${bagli ? '' : ' Çevrimiçi oturum açıkken harita oyunculara da gider.'}</p></aside>
     </div>`;
 }
@@ -352,10 +355,21 @@ function hrResimYukle(f) {
 function haritaGorunum() {
   if (typeof dm === 'undefined') return null;
   const H = hrDm(); if (H.paylas === false) return null;
-  const J = hrDmJetonlar().filter(j => !j.gizli).map(j => ({ ad: j.ad, x: j.x, y: j.y, boy: j.boy, oyuncu: j.oyuncu, esId: j.esId, sirada: !!j.sirada, dustu: !!j.dustu, durumlar: j.durumlar, can: dm.esCanGoster ? j.can : null }));
+  const J = hrDmJetonlar().filter(j => !j.gizli).map(j => ({ ad: j.ad, x: j.x, y: j.y, boy: j.boy, oyuncu: j.oyuncu, esId: j.esId, sirada: !!j.sirada, dustu: !!j.dustu, durumlar: j.durumlar, can: dm.esCanGoster || j.yoldas ? j.can : null, ...(j.yoldas ? { yoldas: true, sahip: j.sahip, yi: j.yi } : {}), ...(j.kilit ? { kilit: true } : {}) }));
   return { resimId: HR.resimId === H.resimId ? H.resimId : '', gen: H.gen, yuk: H.yuk, hucre: H.hucre, ox: H.ox, oy: H.oy, izgara: H.izgara, isaretler: H.isaretler.filter(m => !m.gizli).map(m => ({ t: m.t, x: m.x, y: m.y, w: m.w, h: m.h })), jetonlar: J, alanlar: typeof alanGorunum === 'function' ? alanGorunum(hrDmJetonlar()) : [] };
 }
+/* oyuncular farklı şeyler görebiliyorsa (kişiye özel sis, ayrı katlar) görünüm her bağlantı için ayrı hesaplanır */
+const KISI = { id: '' };
+function kisiIle(id, f) { const e = KISI.id; KISI.id = id || ''; try { return f(); } finally { KISI.id = e; } }
+function kisiAyri() { if (Object.keys(dm.kisiSahne || {}).length) return true; const H = (typeof shYayinda === 'function' && (shYayinda() || {}).h) || dm.harita || {}; return !!(H.sis && H.sisKisi); }
+function haritaGorunumKisi(b) { return kisiAyri() ? kisiIle(b.esId, haritaGorunum) : haritaGorunum(); }
 function haritaDmTik() {
+  if (kisiAyri()) {
+    ES.son._harita = null;
+    ES.baglantilar.forEach(b => { if (!b.esId) return; const j = JSON.stringify(haritaGorunumKisi(b)); if (b._harita !== j) { b._harita = j; esGonder(b.conn, { t: 'harita', h: JSON.parse(j) }); } });
+    return;
+  }
+  ES.baglantilar.forEach(b => { b._harita = null; });
   const j = JSON.stringify(haritaGorunum());
   if (ES.son._harita !== j) { ES.son._harita = j; ES.baglantilar.forEach(b => { if (b.esId) esGonder(b.conn, { t: 'harita', h: JSON.parse(j) }); }); }
 }
@@ -381,12 +395,14 @@ function haritaDmMesaj(b, m) {
   if (m.t !== 'jeton' || !b.esId) return;
   const H = hrDm(); const J = hrDmJetonlar(); const j = J.find(z => z.ad === m.ad);
   const x = Math.round(+m.x), y = Math.round(+m.y);
-  const engel = j && j.esId === b.esId && typeof dvYolEngel === 'function' && dvYolEngel(H, H.konum[j.ad], [x, y], j.boy || 1);
+  const benim = !!j && (j.esId === b.esId || (j.yoldas && j.sahip === b.esId));
+  if (benim && j.kilit) { esGonder(b.conn, { t: 'jetonRed', ad: j.ad, x: H.konum[j.ad][0], y: H.konum[j.ad][1], k: 1 }); return; }
+  const engel = benim && typeof dvYolEngel === 'function' && dvYolEngel(H, H.konum[j.ad], [x, y], j.boy || 1);
   if (engel) { esGonder(b.conn, { t: 'jetonRed', ad: j.ad, x: H.konum[j.ad][0], y: H.konum[j.ad][1] }); return; }
-  if (j && j.esId === b.esId && Number.isFinite(x) && Number.isFinite(y) && x >= 0 && y >= 0 && x < 500 && y < 500) {
+  if (benim && Number.isFinite(x) && Number.isFinite(y) && x >= 0 && y >= 0 && x < 500 && y < 500) {
     const eski = H.konum[j.ad]; H.konum[j.ad] = [x, y]; dmKaydet(); hrDmYenile();
     if (typeof tpFirsatKontrol === 'function') tpFirsatKontrol(hrDmJetonlar(), j.ad, eski);
-  } else esGonder(b.conn, { t: 'harita', h: haritaGorunum() }); // reddedildi: oyuncunun görünümünü düzelt
+  } else esGonder(b.conn, { t: 'harita', h: haritaGorunumKisi(b) }); // reddedildi: oyuncunun görünümünü düzelt
 }
 document.addEventListener('change', e => {
   const t = e.target;
@@ -417,8 +433,10 @@ document.addEventListener('click', e => {
 /* ---------- oyuncu tarafı ---------- */
 /* bırakılan jeton, DM onaylayana kadar (en çok 2,5 sn) bırakıldığı yerde durur; yoldaki eski mesaj onu geri zıplatmaz */
 HR.bekleyen = {};
+/* oyuncunun oynatabildiği jeton: kendisi ya da yoldaşı */
+function hrOyBenim(j) { return !!ch.esId && (j.esId === ch.esId || (!!j.yoldas && j.sahip === ch.esId)); }
 function hrBekleUygula(h) {
-  ((h && h.jetonlar) || []).forEach(j => { const b = HR.bekleyen[j.ad]; if (!b || j.esId !== ch.esId) return; if (j.x === b.x && j.y === b.y) { delete HR.bekleyen[j.ad]; return; } b.g = [j.x, j.y]; j.x = b.x; j.y = b.y; });
+  ((h && h.jetonlar) || []).forEach(j => { const b = HR.bekleyen[j.ad]; if (!b || !hrOyBenim(j)) return; if (j.x === b.x && j.y === b.y) { delete HR.bekleyen[j.ad]; return; } b.g = [j.x, j.y]; j.x = b.x; j.y = b.y; });
 }
 function hrBekleBitir(ad, b) {
   if (HR.bekleyen[ad] !== b) return; delete HR.bekleyen[ad];
@@ -463,15 +481,16 @@ function haritaOyMesaj(m) {
   }
 }
 const hrOySec = {
-  tasinabilir: j => !!j.ben,
+  tasinabilir: j => !!(j.ben || j.benim) && !j.kilit,
   birak: (j, x, y) => {
     const t = ES.harita && ES.harita.jetonlar.find(z => z.ad === j.ad);
-    if (t && typeof ekoHareket === 'function') ekoHareket(Math.max(Math.abs(x - t.x), Math.abs(y - t.y)) * 5);
+    if (t && !j.benim && typeof ekoHareket === 'function') ekoHareket(Math.max(Math.abs(x - t.x), Math.abs(y - t.y)) * 5);
     const b = HR.bekleyen[j.ad] = { x, y, g: null }; setTimeout(() => hrBekleBitir(j.ad, b), 2500);
     if (t) { t.x = x; t.y = y; }
     esGonder(ES.conn, { t: 'jeton', ad: j.ad, x, y });
   },
   tikla: j => {
+    if (j.yoldas) { if (j.benim && typeof yjPanelAc === 'function') yjPanelAc(HR.oyKok); return; }
     if (j.ben || typeof OZ === 'undefined') return;
     OZ.hedefler = OZ.hedefler.includes(j.ad) ? OZ.hedefler.filter(x => x !== j.ad) : [...OZ.hedefler, j.ad].slice(-30);
     esOyuncuSerit(); if (typeof ozPanel === 'function') ozPanel();
@@ -496,7 +515,7 @@ function hrOyYenile() {
   const h = ES.harita; if (!h) { hrOyKapat(); return; }
   const I = ES.ini; const s = I && I.liste[I.sira];
   p.querySelector('.hr-oy-bilgi').innerHTML = s ? `· Tur ${+I.tur || 1} · Sıra: <b>${esc(s.ad)}</b>${s.esId && s.esId === ch.esId ? ' 🔔' : ''}` : '';
-  const d = { ...h, jetonlar: h.jetonlar.map(j => ({ ...j, resim: typeof hxOyResim === 'function' ? hxOyResim(j) : '', ben: !!(j.esId && j.esId === ch.esId), hedef: typeof OZ !== 'undefined' && OZ.hedefler.includes(j.ad) })) };
+  const d = { ...h, jetonlar: h.jetonlar.map(j => ({ ...j, resim: typeof hxOyResim === 'function' ? hxOyResim(j) : '', ben: !!(j.esId && j.esId === ch.esId), benim: !!j.yoldas && hrOyBenim(j), hedef: typeof OZ !== 'undefined' && OZ.hedefler.includes(j.ad) })) };
   if (HR.oyKok._g && !HR.oyKok._elle && !HR.oyKok._suruk && Math.abs(hrSolPay(HR.oyKok, hrRect(HR.oyKok)) - (HR.oyKok._sol || 0)) > 20) HR.oyKok._g = null;
   hrGuncelle(HR.oyKok, d, HR.resimId === h.resimId ? HR.resim : '', hrOySec); hrYukYaz();
 }

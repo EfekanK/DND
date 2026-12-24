@@ -329,7 +329,7 @@ if (typeof haritaDmHTML === 'function') {
 }
 
 /* ---------- haritada geri al (Ctrl+Z) */
-const GA_ALAN = ['konum', 'cizimler', 'esyalar', 'duvarlar', 'isaretler', 'gizli', 'sisA', 'boyEk', 'jetonIsik', 'npcJeton', 'alanlar', 'odaEtiket', 'jetonIsikA', 'igneler', 'duvarEngel'];
+const GA_ALAN = ['konum', 'cizimler', 'esyalar', 'duvarlar', 'isaretler', 'gizli', 'sisA', 'boyEk', 'jetonIsik', 'npcJeton', 'alanlar', 'odaEtiket', 'jetonIsikA', 'igneler', 'duvarEngel', 'kilit', 'sisK'];
 const GA = { yigin: [], son: null, sahne: undefined, zaman: 0, geri: false };
 function gaAnlik() { const H = dm.harita || {}; return JSON.stringify(GA_ALAN.map(k => H[k] === undefined ? null : H[k])); }
 {
@@ -412,8 +412,8 @@ if (typeof hxBas === 'function') {
     if (!j || S.size < 2 || !S.has(j.ad)) { if (!j && S.size && !e.shiftKey) { S.clear(); csBoya(k); } return _bs.apply(this, arguments); }
     /* grup taşıma */
     e.preventDefault();
-    const grup = d.jetonlar.filter(t => S.has(t.ad)); const els = new Map();
-    k.querySelectorAll('.hr-jetonlar .hr-jeton').forEach(x => { const t = d.jetonlar[+x.dataset.i]; if (t && S.has(t.ad)) els.set(t.ad, x); });
+    const grup = d.jetonlar.filter(t => S.has(t.ad) && !t.kilit); if (!grup.length) { gaBilgi('🔒 Seçili jetonlar kilitli.'); return true; } const els = new Map();
+    k.querySelectorAll('.hr-jetonlar .hr-jeton').forEach(x => { const t = d.jetonlar[+x.dataset.i]; if (t && grup.includes(t)) els.set(t.ad, x); });
     const [sx, sy] = hrSahneNokta(k, e); const [W, Hh] = hrSahneBoyut(d);
     const maxX = Math.floor((W - ox) / h), maxY = Math.floor((Hh - oy) / h);
     let dx = 0, dy = 0, oynadi = false; const bas = [e.clientX, e.clientY];

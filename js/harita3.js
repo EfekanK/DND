@@ -74,17 +74,19 @@ function hsYaricap(H, j) {
   const gunduz = !H.zindan && typeof hvEvre === 'function' && ['Gündüz', 'Şafak'].includes(hvEvre(hvZaman(H.zaman).dk).ad);
   if (gunduz) return 24;
   const k = (dm.karakterler || []).find(k => k.ch && k.ch.ad === j.ad);
-  const dv = k ? hsKaranlikGorus(k.ch) : 0;
+  const yr = !k && j.yoldas && typeof yaratikBul === 'function' ? yaratikBul(j.yad) : null; const kg = yr && /karanlık görüş\s*(\d+)/i.exec(yr.duyu || '');
+  const dv = k ? hsKaranlikGorus(k.ch) : kg ? +kg[1] : 0;
   const isik = H.isikFt == null ? 40 : Math.max(0, +H.isikFt || 0);
   return Math.max(1, Math.min(24, Math.round(Math.max(dv, isik, 5) / 5)));
 }
 /* oyuncu jetonlarının şu an gördüğü kareler (görüş hattı + ışık kaynakları) */
 function hsGorusHesap(H) {
-  const J = hrDmJetonlar().filter(j => j.oyuncu);
+  const J = hsBakan(H);
   const isiklar = typeof isListe === 'function' ? isListe(H) : (H.esyalar || []).filter(x => HS_ISIK[x.t]).map(x => ({ t: x.t, x: x.x, y: x.y, r: HS_ISIK[x.t] })).concat(typeof hsJetonIsiklar === 'function' ? hsJetonIsiklar(H) : []);
   const gk = (H.isaretler || []).filter(m => m.t === 'gkapi' && m.gizli).map(m => m.x + ',' + m.y).join(';');
   const anahtar = [H.resimId, H.isikFt, H.duvarSurum || 0, H.zaman && H.zaman.dk, J.map(j => j.ad + ':' + j.x + ',' + j.y).join(';'), isiklar.map(x => x.t + x.r + ':' + x.x + ',' + x.y + (x.aci < 360 ? 'a' + x.aci + 'y' + x.yon : '')).join(';'), gk].join('|');
-  if (HS.gorA === anahtar && HS.gor) return HS.gor;
+  if (HS.gorA === '' || !HS.gorM) { HS.gorM = new Map(); HS.gorA = 'v'; }
+  const kim = hsKisi(H), hazir = HS.gorM.get(kim); if (hazir && hazir.a === anahtar) return hazir.V;
   const opak = hsOpak(H); const V = new Set();
   const isikli = new Set(); isiklar.forEach(x => {
     if (!(x.aci < 360)) { hsLOS(x.x, x.y, x.r, opak, isikli, hsKesici(H, x.x, x.y, x.r)); return; }
@@ -98,8 +100,37 @@ function hsGorusHesap(H) {
       if (isikli.size) { const uzak = hsLOS(j.x + a, j.y + c, 24, opak, new Set(), hsKesici(H, j.x + a, j.y + c, 24)); uzak.forEach(n => { if (isikli.has(n)) V.add(n); }); }
     }
   });
-  HS.gor = V; HS.gorA = anahtar; return V;
+  HS.gorM.set(kim, { a: anahtar, V }); return V;
 }
+/* ---- kişiye özel sis (H.sisKisi): her oyuncu yalnızca kendi jetonunun ve yoldaşının gördüğünü, kendi keşfettiğini görür.
+   H.sisA ortak alan (DM'in açtığı), H.sisK[oyuncu] kişinin keşfettiği (sıkıştırılmış aralıklar) */
+function hsKimlik(j) { return j.oyuncu ? j.esId || 'ad:' + j.ad : j.yoldas ? j.sahip : ''; }
+function hsKisi(H) { return H.sisKisi && typeof KISI !== 'undefined' ? KISI.id : ''; }
+function hsBakan(H) { const kim = hsKisi(H); return hrDmJetonlar().filter(j => (j.oyuncu || (j.yoldas && !j.dustu)) && (!kim || hsKimlik(j) === kim)); }
+function hsSar(S) { const L = [...S].sort((a, b) => a - b); const o = []; for (let i = 0; i < L.length;) { let n = 1; while (L[i + n] === L[i] + n) n++; o.push(L[i].toString(36) + (n > 1 ? '.' + n.toString(36) : '')); i += n; } return o.join(','); }
+function hsCoz(t) { const S = new Set(); if (typeof t === 'string' && t) t.split(',').forEach(p => { const [a, n] = p.split('.'); const b = parseInt(a, 36), u = n ? parseInt(n, 36) : 1; if (Number.isFinite(b) && u < 1000) for (let i = 0; i < u; i++) S.add(b + i); }); return S; }
+/* bakılan kişiye (DM'e: herkese) açılmış kareler */
+function hsGorSet(H) {
+  const S = hsSet(H); if (!H.sisKisi) return S; const K = H.sisK || {}, kim = hsKisi(H);
+  const t = (kim ? [K[kim] || ''] : Object.values(K)).join(';'); const M = HS.gs = HS.gs || new Map(); const h = M.get(kim);
+  if (h && h.S === S && h.n === HS.yaz && h.t === t) return h.V;
+  const V = new Set(S); (kim ? [K[kim]] : Object.values(K)).forEach(p => hsCoz(p).forEach(n => V.add(n))); M.set(kim, { S, n: HS.yaz, t, V }); return V;
+}
+function hsOtoKisi(H) {
+  const hat = hsHat(H); if (!hat && H.sisOto === false) return; H.sisK = H.sisK || {};
+  if (HS.sonKonum === '') { HS.sonK = {}; HS.sonKonum = 'kisi'; } HS.sonK = HS.sonK || {}; let d = false; const once = KISI.id;
+  try {
+    [...new Set(hrDmJetonlar().map(hsKimlik).filter(Boolean))].forEach(kim => {
+      KISI.id = kim; let V;
+      if (hat) V = hsGorusHesap(H);
+      else { const J = hsBakan(H), a = H.resimId + '|' + J.map(j => j.ad + ':' + j.x + ',' + j.y).join(';'); if (HS.sonK[kim] === a) return; HS.sonK[kim] = a; V = new Set(); J.forEach(j => { const b = j.boy || 1; for (let p = 0; p < b; p++) for (let q = 0; q < b; q++) hsGorunen(H, j.x + p, j.y + q).forEach(n => V.add(n)); }); }
+      const G = hsGorSet(H); let yeni = null; V.forEach(n => { if (!G.has(n)) (yeni = yeni || hsCoz(H.sisK[kim])).add(n); }); if (yeni) { H.sisK[kim] = hsSar(yeni); d = true; }
+    });
+  } finally { KISI.id = once; }
+  if (d) dmKaydet();
+}
+/* açınca grubun bildiği ortak kalır; kapatınca herkesin keşfettiği birleşir */
+function hsKisiDegis(H, ac) { if (ac) { H.sisKisi = true; H.sisK = {}; } else { const S = hsSet(H); Object.values(H.sisK || {}).forEach(p => hsCoz(p).forEach(n => S.add(n))); hsYaz(H, S); delete H.sisKisi; delete H.sisK; HS.goz = ''; } HS.gs = null; HS.gorA = ''; HS.sonKonum = ''; }
 
 function hsDm() {
   const H = hxDm();
@@ -109,7 +140,7 @@ function hsDm() {
   return H;
 }
 function hsSet(H) { if (HS.arr !== H.sisA) { HS.arr = H.sisA; HS.set = new Set(H.sisA); } return HS.set; }
-function hsYaz(H, S) { H.sisA = [...S]; HS.arr = H.sisA; HS.set = S; }
+function hsYaz(H, S) { HS.yaz = (HS.yaz || 0) + 1; H.sisA = [...S]; HS.arr = H.sisA; HS.set = S; }
 function hsBoyut(H) { const h = Math.max(10, +H.hucre || 50); const [W, Hh] = hrSahneBoyut(H); return [Math.max(1, Math.ceil((W - (+H.ox || 0)) / h)), Math.max(1, Math.ceil((Hh - (+H.oy || 0)) / h))]; }
 function hsOdaHar(Z) {
   if (HS.odaKaynak !== Z) { HS.odaKaynak = Z; HS.odaHar = new Map(); (Z.oda || []).forEach((L, i) => L.forEach(n => HS.odaHar.set(n, i))); }
@@ -141,13 +172,14 @@ function hsGorunen(H, x, y) {
   return hsLOS(x, y, 6, hsOpak(H), C, hsKesici(H, x, y, 6));
 }
 function hsAc(H, C) { const S = hsSet(H); let d = false; C.forEach(n => { if (!S.has(n)) { S.add(n); d = true; } }); if (d) hsYaz(H, S); return d; }
-function hsKapat(H, C) { const S = hsSet(H); let d = false; C.forEach(n => { if (S.delete(n)) d = true; }); if (d) hsYaz(H, S); return d; }
+function hsKapat(H, C) { const S = hsSet(H); let d = false; C.forEach(n => { if (S.delete(n)) d = true; }); if (H.sisK) Object.keys(H.sisK).forEach(k => { const T = hsCoz(H.sisK[k]); let e = false; C.forEach(n => { if (T.delete(n)) e = true; }); if (e) { H.sisK[k] = hsSar(T); d = true; } }); if (d) hsYaz(H, S); return d; }
 /* oyuncu jetonları bulundukları yeri açar */
 function hsOto(H) {
   if (!H.sis) return;
+  if (H.sisKisi) { hsOtoKisi(H); return; }
   if (hsHat(H)) { if (hsAc(H, hsGorusHesap(H))) dmKaydet(); return; }
   if (H.sisOto === false) return;
-  const J = hrDmJetonlar().filter(j => j.oyuncu);
+  const J = hsBakan(H);
   const anahtar = H.resimId + '|' + J.map(j => j.ad + ':' + j.x + ',' + j.y).join(';');
   if (anahtar === HS.sonKonum) return; HS.sonKonum = anahtar;
   let d = false;
@@ -155,7 +187,7 @@ function hsOto(H) {
   if (d) dmKaydet();
 }
 function hsBit(H) {
-  const [c, r] = hsBoyut(H); const S = hsSet(H); let b = '';
+  const [c, r] = hsBoyut(H); const S = hsGorSet(H); let b = '';
   const V = hsHat(H) ? hsGorusHesap(H) : null;
   for (let y = 0; y < r; y++) for (let x = 0; x < c; x++) { const n = y * 1000 + x; b += V ? (V.has(n) ? '2' : S.has(n) ? '1' : '0') : (S.has(n) ? '1' : '0'); }
   return V ? { c, r, b, hat: true } : { c, r, b };
@@ -167,15 +199,16 @@ function hsGorunurMu(H, j) {
   for (let a = 0; a < b; a++) for (let c = 0; c < b; c++) if (V.has((j.y + c) * 1000 + j.x + a)) return true;
   return false;
 }
-function hsAcikMi(H, x, y, boy) { const S = hsSet(H); const b = boy || 1; for (let a = 0; a < b; a++) for (let c = 0; c < b; c++) if (S.has((y + c) * 1000 + x + a)) return true; return false; }
-function hsAlanAcik(H, x, y, w, h) { const S = hsSet(H); for (let a = 0; a < w; a++) for (let c = 0; c < h; c++) if (S.has((y + c) * 1000 + x + a)) return true; return false; }
+function hsAcikMi(H, x, y, boy) { const S = hsGorSet(H); const b = boy || 1; for (let a = 0; a < b; a++) for (let c = 0; c < b; c++) if (S.has((y + c) * 1000 + x + a)) return true; return false; }
+function hsAlanAcik(H, x, y, w, h) { const S = hsGorSet(H); for (let a = 0; a < w; a++) for (let c = 0; c < h; c++) if (S.has((y + c) * 1000 + x + a)) return true; return false; }
 
 if (typeof hrDmVeri === 'function') {
   const _v = hrDmVeri;
   hrDmVeri = function () {
     const H = hsDm(); hsOto(H);
     const d = _v.apply(this, arguments);
-    return Object.assign(d, { sis: H.sis ? hsBit(H) : null, odaEtiket: H.odaEtiket, odaNoGoster: !!H.odaNoGoster });
+    if (HS.goz && !d.jetonlar.some(j => hsKimlik(j) === HS.goz)) HS.goz = '';
+    return Object.assign(d, { sis: H.sis ? kisiIle(H.sisKisi ? HS.goz : '', () => hsBit(H)) : null, odaEtiket: H.odaEtiket, odaNoGoster: !!H.odaNoGoster });
   };
 }
 if (typeof haritaGorunum === 'function') {
@@ -184,7 +217,7 @@ if (typeof haritaGorunum === 'function') {
     const H = hsDm(); hsOto(H);
     const d = _g.apply(this, arguments); if (!d) return d;
     if (H.sis) {
-      d.jetonlar = d.jetonlar.filter(j => j.oyuncu || hsGorunurMu(H, j));
+      const kim = hsKisi(H); d.jetonlar = d.jetonlar.filter(j => ((j.oyuncu || j.yoldas) && (!kim || hsKimlik(j) === kim)) || hsGorunurMu(H, j));
       d.esyalar = (d.esyalar || []).filter(x => hsAlanAcik(H, x.x, x.y, x.w || 1, x.h || 1));
       d.isaretler = (d.isaretler || []).filter(m => hsAlanAcik(H, m.x, m.y, m.w || 1, m.h || 1));
       d.alanlar = (d.alanlar || []).map(z => Object.assign({}, z, { hucreler: (z.hucreler || []).filter(c => hsAcikMi(H, c[0], c[1], 1)) })).filter(z => z.hucreler.length);
@@ -252,6 +285,8 @@ function hsPanel(k) {
     <label class="hx-p-sat"><input type="checkbox" data-hs-ayar="sis"${H.sis ? ' checked' : ''}> Savaş sisi açık <small>(oyuncular yalnızca açılan yerleri görür)</small></label>
     ${H.sis ? `<div class="hx-p-sat">${mod('sisAc', '👁 Alan aç', 'Sürükleyerek dikdörtgen alanı aç')}${mod('sisKapat', '🌑 Alan kapat', 'Sürükleyerek alanı yeniden sisle')}${mod('sisOda', H.zindan ? '🚪 Oda aç / kapat' : '🔦 Çevreyi aç', H.zindan ? 'Odaya tıklayın: tüm odayı açar (açıksa kapatır)' : 'Tıkladığınız yerin 30 ft çevresini açar')}</div>
     <div class="hx-p-sat"><button type="button" class="dugme kucuk" data-hs="hepsiAc">Tümünü aç</button><button type="button" class="dugme kucuk" data-hs="hepsiKapat">Tümünü kapat</button></div>
+    <label class="hx-p-sat"><input type="checkbox" data-hs-ayar="sisKisi"${H.sisKisi ? ' checked' : ''}> 👤 Her oyuncu yalnızca kendi gördüğünü görsün <small>(gruptan ayrılan, diğerlerinin gördüğünü görmez)</small></label>
+    ${H.sisKisi ? `<div class="hx-p-sat"><label>Kimin gözünden bakayım: <select data-hs-goz><option value="">Herkes birlikte</option>${hrDmJetonlar().filter(j => j.oyuncu).map(j => `<option value="${esc(hsKimlik(j))}"${HS.goz === hsKimlik(j) ? ' selected' : ''}>${esc(j.ad)}</option>`).join('')}</select></label></div>` : ''}
     <div class="hx-p-sat"><label>Görüş: <select data-hs-sec="gorusModu"><option value="oda"${hsHat(H) ? '' : ' selected'}>${H.zindan ? 'Oda bazlı' : 'Çevre (30 ft)'}</option><option value="hat"${hsHat(H) ? ' selected' : ''}>Görüş hattı (duvarlar keser)</option></select></label>
       ${hsHat(H) ? `<label>Grubun ışığı: <select data-hs-sec="isikFt">${[[0, 'Yok'], [10, 'Mum (10 ft)'], [40, 'Meşale (40 ft)'], [60, 'Fener (60 ft)']].map(([v, a]) => `<option value="${v}"${(H.isikFt == null ? 40 : +H.isikFt) === v ? ' selected' : ''}>${a}</option>`).join('')}</select></label>` : ''}</div>
     ${hsHat(H) ? `<p class="hx-p-not">Oyuncular jetonlarının gördüğü yeri açık, daha önce gördükleri yeri loş görür; loş yerdeki yaratıklar görünmez. Görüş: grubun ışığı ya da karanlık görüş (ırktan otomatik), hangisi uzunsa${H.zindan ? '' : '; gündüz 120 ft'}. 🔥 kamp ateşi, 🏮 fener, 🕯 mum ve 💡 ışık kaynağı çevresini aydınlatır (eşyaya tıklayıp 💡 ile ayarlayın). Bulunmamış gizli kapılar görüşü keser.</p>` : `<label class="hx-p-sat"><input type="checkbox" data-hs-ayar="sisOto"${H.sisOto !== false ? ' checked' : ''}> Oyuncu jetonları bulundukları ${H.zindan ? 'odayı ve koridoru' : 'yerin 30 ft çevresini'} kendiliğinden açsın</label>`}` : ''}
@@ -267,15 +302,17 @@ if (typeof hxTik === 'function') {
     if (t.dataset.hsMod) { k._mod = k._mod === t.dataset.hsMod ? '' : t.dataset.hsMod; HX.secEsya = null; if (HR.arac) { HR.arac = null; } }
     else if (t.dataset.hs === 'panel') { if (!p.hidden && p.dataset.tur === 'sis') { p.hidden = true; if (k._mod.startsWith('sis')) k._mod = ''; } else { p.dataset.tur = 'sis'; p.hidden = false; p._h = ''; } }
     else if (t.dataset.hs === 'hepsiAc') { const [c, r] = hsBoyut(H); const S = new Set(); for (let y = 0; y < r; y++) for (let x = 0; x < c; x++) S.add(y * 1000 + x); hsYaz(H, S); dmKaydet(); }
-    else if (t.dataset.hs === 'hepsiKapat') { if (confirm('Haritanın tamamı yeniden sisle kaplansın mı? (Oyuncuların bulunduğu yer, otomatik açma açıksa hemen yeniden açılır.)')) { hsYaz(H, new Set()); HS.sonKonum = ''; dmKaydet(); } }
+    else if (t.dataset.hs === 'hepsiKapat') { if (confirm('Haritanın tamamı yeniden sisle kaplansın mı? (Oyuncuların bulunduğu yer, otomatik açma açıksa hemen yeniden açılır.)')) { if (H.sisK) H.sisK = {}; hsYaz(H, new Set()); HS.sonKonum = ''; dmKaydet(); } }
     if (p.dataset.tur === 'sis' && !p.hidden) { p._h = hsPanel(k); p.innerHTML = p._h; }
     hrDmYenile();
   };
 }
 function hsDegisim(k, e) {
+  if (e.target.matches && e.target.matches('[data-hs-goz]') && hxDmMi(k)) { HS.goz = e.target.value; hrDmYenile(); return; }
   const t = e.target; if (!t.dataset || !(t.dataset.hsAyar || t.dataset.hsSec) || !hxDmMi(k)) return;
   const H = hsDm();
-  if (t.dataset.hsSec) H[t.dataset.hsSec] = t.dataset.hsSec === 'isikFt' ? +t.value : t.value; else H[t.dataset.hsAyar] = t.checked;
+  if (t.dataset.hsAyar === 'sisKisi') hsKisiDegis(H, t.checked);
+  else if (t.dataset.hsSec) H[t.dataset.hsSec] = t.dataset.hsSec === 'isikFt' ? +t.value : t.value; else H[t.dataset.hsAyar] = t.checked;
   HS.gorA = '';
   if (t.dataset.hsAyar === 'sis') { HS.sonKonum = ''; if (!t.checked && k._mod.startsWith('sis')) k._mod = ''; }
   if (t.dataset.hsAyar === 'sisOto') HS.sonKonum = '';
@@ -297,7 +334,7 @@ if (typeof hxBas === 'function') {
       const C = hsGorunen(H, x0, y0);
       const oi = H.zindan ? hsOdaHar(H.zindan).get(y0 * 1000 + x0) : undefined;
       const ic = oi !== undefined ? H.zindan.oda[oi] : null;
-      const S = hsSet(H);
+      const S = hsGorSet(H);
       if (ic && ic.every(n => S.has(n))) hsKapat(H, new Set(ic)); else hsAc(H, C);
       dmKaydet(); hrDmYenile(); }); return true;
     }

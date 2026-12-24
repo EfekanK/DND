@@ -183,8 +183,8 @@ function dvYolEngel(H, eski, yeni, boy) {
 function hrJetonRed(m) {
   const j = ES.harita && ES.harita.jetonlar.find(z => z.ad === m.ad); const x = +m.x, y = +m.y; if (!j || !Number.isFinite(x) || !Number.isFinite(y)) return;
   delete HR.bekleyen[j.ad];
-  const c = tpBaglam(); if (c && typeof ekoAl === 'function') { const E = ekoAl(c); E.ft = Math.max(0, (E.ft || 0) - Math.max(Math.abs(j.x - x), Math.abs(j.y - y)) * 5); ekoKaydet(c); }
-  j.x = x; j.y = y; hrOyYenile(); esBildirimGoster('🧱 Yol kapalı: oraya yürüyemiyorsun.');
+  const c = j.yoldas ? null : tpBaglam(); if (c && typeof ekoAl === 'function') { const E = ekoAl(c); E.ft = Math.max(0, (E.ft || 0) - Math.max(Math.abs(j.x - x), Math.abs(j.y - y)) * 5); ekoKaydet(c); }
+  j.x = x; j.y = y; hrOyYenile(); esBildirimGoster(m.k ? '🔒 DM bu jetonu kilitledi: şimdilik oynatamazsın.' : '🧱 Yol kapalı: oraya yürüyemiyorsun.');
 }
 if (E5_DM) document.addEventListener('change', e => { if (e.target.matches && e.target.matches('[data-dv-yapis]')) DVC.yapis = e.target.checked; });
 if (E5_DM) document.addEventListener('change', e => {
@@ -311,13 +311,13 @@ if (E5_DM) {
 
 /* ======================= 2) haritada not iğneleri ======================= */
 /* H.igneler = [{ id, x, y (kare birimi, ondalıklı), ad, not (DM), acik (oyuncu), ikon, renk, gizli, df: defter kaydı }] */
-const IGN_IKON = ['📌', '❗', '❓', '⭐', '🏰', '🏠', '🍺', '⚔', '💀', '💰', '🗝', '📜', '🧑', '🔥', '🕳', '⛩'];
+const IGN_IKON = ['📌', '❗', '❓', '⭐', '🏰', '🏠', '🍺', '⚔', '💀', '💰', '🗝', '📜', '🧑', '🔥', '🕳', '⛩', '🪜'];
 const IGN_RENK = ['#d32f2f', '#f57c00', '#c9a227', '#2e7d32', '#1976d2', '#6a3fb5', '#455a64'];
 function ignListe(H) { return Array.isArray(H.igneler) ? H.igneler : []; }
 function ignDf(n) { return n.df && typeof dfBul === 'function' ? dfBul(n.df) || null : null; }
 function ignGorunum(H, dmMi) {
   return ignListe(H).filter(n => dmMi || (!n.gizli && (!H.sis || hsAcikMi(H, Math.floor(n.x), Math.floor(n.y), 1)))).slice(0, 200).map(n => {
-    const d = ignDf(n); const o = { id: n.id, x: n.x, y: n.y, ad: n.ad || (d && d.ad) || 'İğne', ikon: n.ikon, renk: n.renk };
+    const d = ignDf(n); const o = { id: n.id, x: n.x, y: n.y, ad: n.ad || (d && d.ad) || 'İğne', ikon: n.ikon, renk: n.renk }; if (n.git && (dmMi || n.serbest !== false)) o.git = shSahneAd(n.git.s);
     if (dmMi) { o.gizli = !!n.gizli; return o; }
     o.m = [n.acik, d && d.paylas ? d.acik : ''].filter(Boolean).join('\n\n').slice(0, 3000);
     if (d && d.paylas && d.gorsel && typeof grAl === 'function' && grAl(d.gorsel)) o.g = hxPaylas(grAl(d.gorsel));
