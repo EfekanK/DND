@@ -435,6 +435,7 @@ const TAS_PENCERE = [
   ['.masa-pop', ':scope > header', p => `.masa-pop[data-pop="${p.dataset.pop}"]`],
   ['.hx-panel', '.hx-p-bas', p => `.hr-alan .hx-panel[data-tur="${p.dataset.tur}"]`],
   ['#zi-takip', '.zi-ust', () => '#zi-takip'],
+  ['#zar-pop', ':scope > header', () => '#zar-pop'],
   ['#tp-kartlar', '.tp-ust', () => '#tp-kartlar'],
   ['#es-ini-yan', '.es-ini-yan-ust', () => '#es-ini-yan'],
   ['#zar-panel', '.zp-mod', () => 'body.onizleme #zar-panel'],

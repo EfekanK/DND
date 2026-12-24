@@ -582,7 +582,7 @@ DM PANELİ
     Devi) bloğunda "✨ Büyüler" bölümü vardır: seviyeye göre büyüler, kısa açıklama, KZ ve
     büyü saldırısı bonusu. İnisiyatifteki yaratığın bloğunda yuva daireleri tıklanarak
     harcanır / geri alınır; "✨ seç" büyüyü Savaş sayfasında hazırlar.
-  * Zar sekmesi: "2d6+3" gibi ifadeler ve hızlı d4–d100 düğmeleri.
+  * Zar penceresi (sağ sütunda "Zar at"; taşınabilir): "2d6+3" gibi ifadeler ve hızlı d4–d100 düğmeleri.
   * Araçlar sekmesi:
     GANİMET: zorluk aralığı (KD 0–4 ... 17+) ve tür (bireysel / hazine istifi) seçip "Üret".
     Para, değerli taş/sanat eşyası ve büyülü eşyalar çıkar. "Gruba eşit böl" paraları oyuncuların

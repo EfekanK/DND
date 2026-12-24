@@ -412,14 +412,28 @@ function iniHTML() {
 }
 
 /* ------------------------------------------------------------ ZAR SEKMESİ */
-function zarHTML() {
-  return `<section class="dm-zar-panel">
-    <h2>Zar At</h2>
-    <div class="dm-zar-satir"><input id="zar-ifade" placeholder="ör. 2d6+3, d20+5, 4d6" value="1d20"><button class="dugme ana" data-eylem="ifadeAt">🎲 At</button></div>
-    <div class="dm-zar-satir">${[4, 6, 8, 10, 12, 20, 100].map(n => `<button class="dugme zar-dugme" data-eylem="hizliZar" data-n="${n}">${typeof zarSekil === 'function' ? zarSekil(n) : ''}<span>d${n}</span></button>`).join('')}</div>
-    <p class="bilgi">d20 atışlarında (kurtarma, beceri, saldırı) sağ üstteki mod kullanılır: Normal / Avantaj / Dezavantaj.</p>
-  </section>`;
+/* taşınabilir zar penceresi: her sekmede açık kalır, sayfa yeniden çizilse de silinmez */
+function zarModHTML() { return ['normal', 'avantaj', 'dezavantaj'].map(m => `<button class="dm-mod-d${dm.zarModu === m ? ' aktif' : ''}" data-eylem="mod" data-m="${m}">${m[0].toUpperCase() + m.slice(1)}</button>`).join(''); }
+function zarPopAc(ac) {
+  let p = document.getElementById('zar-pop');
+  if (!p) {
+    p = document.createElement('section'); p.id = 'zar-pop'; p.hidden = true; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Zar at');
+    p.innerHTML = `<header><b>🎲 Zar at</b><button type="button" class="masa-pop-x" data-zar-pop title="Kapat (Esc)" aria-label="Kapat">✕</button></header>
+      <div class="zar-pop-ic"><div class="dm-mod" title="Yalnızca d20 atışlarında geçerlidir"></div>
+      <div class="zar-pop-dg">${[4, 6, 8, 10, 12, 20, 100].map(n => `<button class="dugme zar-dugme" data-eylem="hizliZar" data-n="${n}">${typeof zarSekil === 'function' ? zarSekil(n) : ''}<span>d${n}</span></button>`).join('')}</div>
+      <div class="zar-pop-if"><input id="zar-ifade" placeholder="ör. 2d6+3, 4d6" value="1d20" aria-label="Zar ifadesi"><button class="dugme ana" data-eylem="ifadeAt">At</button></div></div>`;
+    document.body.appendChild(p);
+  }
+  p.hidden = ac === undefined ? !p.hidden : !ac;
+  zarPopCiz();
 }
+function zarPopCiz() {
+  const p = document.getElementById('zar-pop'), acik = !!p && !p.hidden;
+  if (p) p.querySelector('.dm-mod').innerHTML = zarModHTML();
+  document.querySelectorAll('[data-zar-pop]:not(.masa-pop-x)').forEach(b => { b.classList.toggle('aktif', acik); b.setAttribute('aria-pressed', acik); });
+}
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-zar-pop]')) zarPopAc(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && e.target.closest && e.target.closest('#zar-pop')) { e.stopPropagation(); zarPopAc(false); } }, true);
 
 /* ------------------------------------------------------------ YARATIKLAR */
 const yMod = p => Math.floor((p - 10) / 2);
@@ -701,17 +715,19 @@ function ciz() {
   dmKuralUygula();
   if (dm.sekme === 'karsilasma') dm.sekme = 'inisiyatif'; // eski kayıtlar: iki sekme birleşti
   if (dm.sekme === 'harita' || dm.sekme === 'inisiyatif') dm.sekme = 'masa'; // Harita ve Savaş sekmeleri Savaş Masası'na taşındı
+  if (dm.sekme === 'zar') dm.sekme = 'masa'; // Zar sekmesi taşınabilir pencere oldu
   document.querySelectorAll('[data-sekme]').forEach(b => b.classList.toggle('aktif', b.dataset.sekme === dm.sekme));
   const ic = document.getElementById('icerik');
-  ic.innerHTML = dm.sekme === 'masa' && typeof masaHTML === 'function' ? masaHTML() : dm.sekme === 'grup' ? grupHTML() : dm.sekme === 'inisiyatif' ? savasHTML() : dm.sekme === 'harita' && typeof haritaDmHTML === 'function' ? haritaDmHTML() : dm.sekme === 'yaratik' ? yaratikHTML() : dm.sekme === 'karsilasma' ? karsilasmaHTML() : dm.sekme === 'araclar' ? araclarHTML() : dm.sekme === 'defter' ? defterHTML() : zarHTML();
+  ic.innerHTML = dm.sekme === 'masa' && typeof masaHTML === 'function' ? masaHTML() : dm.sekme === 'grup' ? grupHTML() : dm.sekme === 'inisiyatif' ? savasHTML() : dm.sekme === 'harita' && typeof haritaDmHTML === 'function' ? haritaDmHTML() : dm.sekme === 'yaratik' ? yaratikHTML() : dm.sekme === 'karsilasma' ? karsilasmaHTML() : dm.sekme === 'araclar' ? araclarHTML() : dm.sekme === 'defter' ? defterHTML() : grupHTML();
   kayitCiz();
   dmKaydet();
   if ((dm.sekme === 'harita' || dm.sekme === 'masa') && typeof haritaDmSonra === 'function') haritaDmSonra();
 }
 function kayitCiz() {
-  document.getElementById('zar-kaydi').innerHTML = `<div class="dm-mod">${['normal', 'avantaj', 'dezavantaj'].map(m => `<button class="dm-mod-d${dm.zarModu === m ? ' aktif' : ''}" data-eylem="mod" data-m="${m}">${m[0].toUpperCase() + m.slice(1)}</button>`).join('')}</div>
+  document.getElementById('zar-kaydi').innerHTML = `<button type="button" class="zar-pop-d" data-zar-pop title="Taşınabilir zar penceresini açar, kapatır">🎲 Zar at</button><div class="dm-mod">${zarModHTML()}</div>
     <h3>Zar kaydı <button class="dugme kucuk" data-eylem="kayitTemizle">Temizle</button></h3>
     <ul class="dm-kayit">${dm.kayit.map(x => `<li class="${x.nat === 20 ? 'nat20' : x.nat === 1 ? 'nat1' : ''}"><div><b>${esc(x.kim)}</b> · ${typeof kaLinkle === 'function' ? kaLinkle(x.ne, x.kim) : esc(x.ne)}</div><div class="dm-kayit-alt"><span>${esc(x.detay)}</span><strong>${x.toplam}</strong></div>${x.hid ? `<div class="dm-kayit-hasar">${x.hedef.map(a => { const u = (x.uyg || {})[a]; return u != null ? `<small>✓ ${esc(a)} −${u}${(x.kalan || {})[a] != null ? ` (kalan ${x.kalan[a]})` : ''}</small>${u > Math.floor(x.hasar / 2) ? `<button class="dugme kucuk" data-eylem="kayitHasarGeri" data-h="${x.hid}" data-ad="${esc(a)}" data-mod="yari" title="Yarıya indir (kurtarmayı başardıysa)">½</button>` : ''}<button class="dugme kucuk" data-eylem="kayitHasarGeri" data-h="${x.hid}" data-ad="${esc(a)}" data-mod="geri" title="Uygulanan hasarı geri al">↶</button>` : `<button class="dugme kucuk" data-eylem="kayitHasar" data-h="${x.hid}" data-ad="${esc(a)}" data-k="1" title="Hasarı uygula">−${x.hasar} ${esc(a)}</button><button class="dugme kucuk" data-eylem="kayitHasar" data-h="${x.hid}" data-ad="${esc(a)}" data-k="0.5" title="Yarı hasar (kurtarmayı başardıysa)">½</button>`; }).join(' ')}</div>` : ''}${x.firsat && !x.firsat.yapildi ? `<div class="dm-kayit-hasar"><button class="dugme kucuk ana" data-eylem="firsatSaldir" data-i="${dm.kayit.indexOf(x)}">⚔ Fırsat saldırısı yap</button></div>` : ''}<small>${x.zaman}</small></li>`).join('') || '<li class="dm-bos-hucre">Henüz zar atılmadı.</li>'}</ul>`;
+  zarPopCiz();
 }
 
 /* ------------------------------------------------------------ İŞLEMLER */
@@ -1059,7 +1075,7 @@ document.addEventListener('click', e => {
     case 'iniOnceki': if (dm.ini.liste.length) { dm.ini.sira--; if (dm.ini.sira < 0) { dm.ini.sira = dm.ini.liste.length - 1; dm.ini.tur = Math.max(1, dm.ini.tur - 1); } } break;
     case 'iniTemizle': { const oz = typeof savasOzeti === 'function' ? savasOzeti() : ''; if (confirm('İnisiyatif listesi temizlensin mi?' + (oz ? ' (Savaş özeti gösterilecek)' : ''))) { dm.ini = { liste: [], sira: 0, tur: 1, sureler: [] }; dm.karsSekme = ''; if (oz) setTimeout(() => modalAc(oz), 60); } break; }
     case 'ifadeAt': { const v = document.getElementById('zar-ifade').value; const r = ifadeAt(v); if (!r) { alert('Geçersiz zar ifadesi. Örnek: 2d6+3'); return; } kayitEkle({ kim: 'DM', ne: v, detay: r.detay, toplam: r.toplam, nat: /^1?d20$/i.test(v.trim()) ? r.toplam : null }); kayitCiz(); dmKaydet(); return; }
-    case 'hizliZar': { const n = +t.dataset.n; const z = zarAt(n); kayitEkle({ kim: 'DM', ne: 'd' + n, detay: `d${n}[${z}]`, toplam: z, nat: n === 20 ? z : null }); kayitCiz(); dmKaydet(); return; }
+    case 'hizliZar': { const n = +t.dataset.n; if (n === 20) { d20At(0, 'DM', 'd20'); kayitCiz(); dmKaydet(); return; } const z = zarAt(n); kayitEkle({ kim: 'DM', ne: 'd' + n, detay: `d${n}[${z}]`, toplam: z, nat: n === 20 ? z : null }); kayitCiz(); dmKaydet(); return; }
     case 'mod': dm.zarModu = t.dataset.m; kayitCiz(); dmKaydet(); return;
     case 'kayitTemizle': dm.kayit = []; kayitCiz(); dmKaydet(); return;
     default: return;
@@ -1200,7 +1216,7 @@ function masaOrtaHTML(harita, yan, araclar) {
   const ak = dm.masaPop || '';
   const ic = { hazir: () => { dm._spGizle = true; try { return savasHTML(); } finally { dm._spGizle = false; } }, jeton: () => `<div class="hr-yan masa-yan">${yan}</div>`, harita: () => araclar, yardim: masaYardimHTML };
   const dug = Object.entries(MASA_POP).map(([k, [ik, ad, ac]]) => `<button type="button" class="masa-cd${k === ak ? ' aktif' : ''}${k === 'yardim' ? ' yardim' : ''}" data-masa-pop="${k}" title="${esc(ac)}" aria-pressed="${k === ak}"><span>${ik}</span><b>${ad}</b></button>`);
-  dug.splice(3, 0, '<span class="masa-cbos"></span>');
+  dug.splice(3, 0, '<span class="masa-cbos"></span><button type="button" class="masa-cd zar-cd" data-zar-pop title="Zar at"><span>🎲</span><b>Zar at</b></button>');
   let serit = ''; araclar = araclar.replace(/<div class="sh-serit">[\s\S]*?<\/div>/, m => { serit = m; return ''; });
   const ipucu = dm.masaIpucuKapali ? '' : `<div class="masa-ipucu"><span>👋 <b>İlk kez mi?</b> Her şey yukarıdaki düğmelerde; basınca pencere açılır, tekrar basınca kapanır.</span><button type="button" class="dugme kucuk" data-masa-pop="yardim">❓ 4 adımda</button><button type="button" class="dugme kucuk" data-masa-ipucu>Anladım ✕</button></div>`;
   const pencere = Object.entries(MASA_POP).map(([k, [ik, ad]]) => `<section class="masa-pop masa-pop-${k}" data-pop="${k}"${k === ak ? '' : ' hidden'} role="dialog" aria-label="${esc(ad)}"><header><b>${ik} ${ad}</b><button type="button" class="masa-pop-x" data-masa-pop="" title="Kapat (Esc)">✕</button></header><div class="masa-pop-ic">${ic[k]()}</div></section>`).join('');
