@@ -1166,7 +1166,7 @@ function ekoPanelHTML() {
     return `<button type="button" class="eko-k ${cls}" data-eko="${kod}" title="${esc(ipucu)} · tıkla: harca, sağ tık: geri al">${ikon} ${ad}${max > 1 ? ` <b>${Math.max(0, kalan)}/${max}</b>` : kalan > 0 ? ' <b>✓</b>' : ' <b>✗</b>'}</button>`;
   };
   return `<div class="zp-eko${siram ? ' siram' : ''}">
-    ${(() => { const zor = typeof ekoZorunlu === 'function' && ekoZorunlu(); const U = OZ.ekoUyari; const u = U && Date.now() - U.zaman < 15000 ? `<div class="eko-uyari">${esc(U.metin)}</div>` : ''; return u + (zor && !siram ? '<div class="eko-uyari" style="background:#333;border-color:#666;color:#ddd">⏳ Sıra sende değil: yalnızca tepki kullanabilirsin.</div>' : ''); })()}
+    ${(() => { const zor = typeof ekoZorunlu === 'function' && ekoZorunlu(); const U = OZ.ekoUyari; const u = U && Date.now() - U.zaman < 15000 ? `<div class="eko-uyari">${esc(U.metin)}</div>` : ''; return u || (zor && !siram ? '<div class="eko-uyari" style="background:#333;border-color:#666;color:#ddd">⏳ Sıra sende değil: yalnızca tepki kullanabilirsin.</div>' : ''); })()}
     <div class="eko-ust"><b>${siram ? '▶ Sıra sizde' : '🕐 Bu tur'}</b>${E.sk > 0 ? ` <small>· Saldırı eylemi: ${E.sk} saldırı daha</small>` : ekS > 1 ? ` <small>· Ek Saldırı: eylem başına ${ekS} saldırı</small>` : ''}<button type="button" class="eko-yeni" data-eko="yeni" title="Yeni tur: eylem, bonus, tepki ve hareket yenilenir">↺ Yeni tur</button></div>
     <div class="eko-satir">
       ${kutu('e', '⚔', 'Eylem', E.e || 0, E.eMax || 1, 'Saldırı, büyü, Atılma, Kaçınma, Yardım, Saklanma...')}
@@ -1273,10 +1273,10 @@ function ekoZorunlu() { return typeof ES !== 'undefined' && ES.durum === 'acik' 
 function ekoSiram(c) { const x = ES.ini && ES.ini.liste[ES.ini.sira]; return !!x && (x.esId ? x.esId === c.ch.esId : x.ad === c.ch.ad); }
 function ekoBuyuTur(ad) { const z = String(((typeof BUYU_DETAY !== 'undefined' && BUYU_DETAY[ad]) || [])[0] || ''); return /bonus/i.test(z) ? 'b' : /tepki/i.test(z) ? 't' : /eylem/i.test(z) ? 'e' : null; }
 function ekoKalanFt(c) { const E = ekoAl(c); return Math.max(0, (hesapla(c.ch).hiz || 0) + (E.ftEk || 0) - (E.ft || 0)); }
-function ekoUyar(metin) {
-  OZ.ekoUyari = { metin, zaman: Date.now() };
+function ekoUyar(metin) { // bildirim varsa aynı yazı panelde yinelenmez
+  OZ.ekoUyari = typeof esBildirimGoster === 'function' ? null : { metin, zaman: Date.now() };
   if (typeof ozPanel === 'function') ozPanel();
-  alert(metin);
+  if (typeof esBildirimGoster === 'function') { esBildirimGoster(metin); document.getElementById('es-bildirim').classList.add('uyari'); } else alert(metin);
   return false;
 }
 /* tur: 'saldiri' | 'e' | 'b' | 't'  → true (izin), 'bonus' (saldırı bonus eylemle), false (engellendi) */

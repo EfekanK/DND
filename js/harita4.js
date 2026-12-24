@@ -546,13 +546,13 @@ document.addEventListener('pointerdown', e => { const p = document.getElementByI
 document.addEventListener('keydown', e => { if (e.key === 'Escape') osPopKapat(); });
 addEventListener('scroll', () => osPopKapat(), true);
 
-/* oyuncu: sis açıkken harita (ve resmi) ilk açıldığında kendi jetonuna odaklan */
+/* oyuncu: harita (ve resmi) ilk açıldığında kendi jetonuna odaklan (sis açıkken ve telefonda) */
 if (typeof hrGuncelle === 'function') {
   const _u4 = hrGuncelle;
   hrGuncelle = function (k, d, resim) {
     const r = _u4.apply(this, arguments);
     try {
-      if (k === HR.oyKok && d && d.sis && k._g && (!d.resimId || resim)) {
+      if (k === HR.oyKok && d && (d.sis || innerWidth <= 820) && k._g && (!d.resimId || resim)) {
         const anahtar = (d.resimId || '-') + (resim ? '+' : '');
         const benJ = (d.jetonlar || []).find(j => j.ben), yer = benJ ? benJ.x + ',' + benJ.y : '';
         if (k._odak !== anahtar) k._serbest = false;
@@ -564,6 +564,10 @@ if (typeof hrGuncelle === 'function') {
           if (ben && R.width > 50) {
             const hc = Math.max(10, +d.hucre || 50); const z = Math.max(k._g.z, Math.min(1.2, 0.9 * Math.min(R.width, R.height) / (hc * 14)));
             k._g.z = z; k._g.x = R.width / 2 - ((+d.ox || 0) + (ben.x + 0.5) * hc) * z; k._g.y = R.height / 2 - ((+d.oy || 0) + (ben.y + 0.5) * hc) * z;
+            /* jeton kenardaysa ekranın yarısı boş kalmasın: harita görünen alanı doldurur (araç çubuğuna pay) */
+            const [W, H] = hrSahneBoyut(d), pay = p && p.classList.contains('mini') ? 0 : 76;
+            const sinir = (v, boy, alan, a, b) => boy + a + b <= alan ? (alan - boy) / 2 : Math.min(a, Math.max(alan - boy - b, v));
+            k._g.x = sinir(k._g.x, W * z, R.width, pay, pay); k._g.y = sinir(k._g.y, H * z, R.height, pay, pay);
             k._odak = anahtar; k._odakG = k._g; hrUygula(k);
           }
         }

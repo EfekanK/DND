@@ -358,7 +358,7 @@ function esOyHTML() {
 function esBildirimGoster(metin) {
   let d = document.getElementById('es-bildirim');
   if (!d) { d = document.createElement('div'); d.id = 'es-bildirim'; document.body.appendChild(d); }
-  d.textContent = metin; d.classList.add('gorunur');
+  d.textContent = metin; d.classList.remove('uyari'); d.classList.add('gorunur');
   clearTimeout(ES.bildirimZaman); ES.bildirimZaman = setTimeout(() => d.classList.remove('gorunur'), 6000);
 }
 

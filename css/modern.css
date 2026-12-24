@@ -306,3 +306,19 @@
 /* istek kartları çoğalınca ekranı kaplamasın, kendi içinde kaysın */
 @media screen { :root:root:root #tp-kartlar { max-height: calc(55vh / var(--olcek, 1)); overflow-y: auto; overscroll-behavior: contain; } :root:root:root #tp-kartlar > * { flex: none; } }
 @media screen and (max-width: 820px) { :root:root:root body:not(:has(#hr-oy:not([hidden]))) #es-ini-yan { display: none; } }
+/* uyarı bildirimi */
+@media screen { :root:root:root #es-bildirim { width: max-content; box-sizing: border-box; } :root:root:root #es-bildirim.uyari { background: #a8322a; color: #fff; } }
+/* DM sıra listesi: seyrek düğmeler */
+@media screen { :root:root:root .masa-diger { margin-top: 8px; border: 0; background: none; padding: 0; } :root:root:root .masa-diger > summary { cursor: pointer; font-size: 13px; color: var(--y-soluk); padding: 5px 6px; border-radius: 8px; } :root:root:root .masa-diger > summary:hover { background: var(--y-yuzey2); color: var(--y-yazi); } }
+/* telefonda üst menü */
+:root:root:root .tel-menu { display: none; }
+@media screen and (max-width: 760px) {
+  :root:root:root .tel-menu { display: inline-flex; order: 6; }
+  :root:root:root .ust-serit:has(> #araclar) .logo { flex: 1 1 auto; }
+  :root:root:root .ust-serit:has(> #araclar) .kural-sec { margin-right: 0; }
+  :root:root:root #araclar:not(.tel-acik) > :is(.ag:nth-of-type(2), .acilir, .ag-sag, .on-dugme) { display: none; }
+  :root:root:root #araclar:not(.tel-acik) > .ag > [data-eylem="seviyeAtla"] { display: none; }
+  :root:root:root #araclar.tel-acik > :is(.ag, .acilir, .ag-sag, .on-dugme) { order: 7; } :root:root:root #araclar.tel-acik > .ag:first-of-type { order: 3; }
+  :root:root:root #onizleme-araclar:not(.tel-acik) > :is(.acilir, .on-dugme) { display: none; }
+}
+@media screen and (max-width: 820px) { :root:root:root body:not(.onizleme) > #es-serit { width: max-content; box-sizing: border-box; } }

@@ -613,6 +613,8 @@ DM PANELİ
   * Rastgele zindan: yaratıklar odalarında beklemede, meşaleler ve su sesiyle hazır gelir.
   * Haritada boş yere basılı tutunca o nokta herkesin ekranında yanıp söner.
   * "Gizli mesaj" (DM) ve "DM'e yaz" (oyuncu): yalnızca ikisinin gördüğü yazışma.
+  * Savaş sürerken seyrek düğmeler (Savaşı bitir, Sürpriz, Beklet...) listenin altındaki
+    "Savaş seçenekleri" satırındadır. Telefonda üst menünün kalanı ☰ ile açılır.
   * "Aynı türe tek inisiyatif": aynı tür yaratıklar art arda oynar, listede tek satır olur.
   * Efsanevi yaratıkların eylem ve direnç hakları sayılır; ininde ise hatırlatma çıkar.
   * "Savaşı bitir": özet, TP dağıtma ve ganimet tek pencerede.

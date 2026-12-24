@@ -350,3 +350,17 @@ document.addEventListener('keydown', e => { if (e.key !== '?' || e.ctrlKey || e.
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-kisayol]')) kisayolAc(); });
 if (E8_DM && typeof masaYardimHTML === 'function') { const _my8 = masaYardimHTML; masaYardimHTML = function () { return _my8.apply(this, arguments) + '<p class="masa-yardim-alt"><button type="button" class="dugme kucuk" data-kisayol>⌨ Kısayollar</button></p>'; }; }
 if (!E8_DM && typeof hrOyAc === 'function') { const _ok8 = hrOyAc; hrOyAc = function () { const r = _ok8.apply(this, arguments); const u = document.querySelector('#hr-oy .hr-oy-bilgi'); if (u && !document.querySelector('#hr-oy [data-kisayol]')) u.insertAdjacentHTML('afterend', '<button type="button" class="dugme kucuk ks-d" data-kisayol title="Kısayollar">⌨ <span>Kısayollar</span></button>'); return r; }; }
+
+/* Savaş sürerken seyrek kullanılan düğmeler tek satırda toplanır: saldırı düğmeleri yukarıda kalır */
+if (E8_DM && typeof masaHTML === 'function') {
+  const _md8 = masaHTML;
+  masaHTML = function () {
+    let h = _md8.apply(this, arguments); if (!dm.ini.liste.length) return h;
+    const al = re => { const m = re.exec(h); return m ? m[0] : ''; }, bk = al(/<div class="bk-sat">[\s\S]*?<\/div>/), alt = al(/<div class="masa-alt">[\s\S]*?<\/div>/); if (!alt) return h;
+    const B = []; if (bk) { let y = bk.replace(/<button[^>]*data-bk="(?:gorunmeyenBeklet|hepsiBeklet)"[\s\S]*?<\/button>/g, m => { B.push(m.replace('⏸ Hepsi<', '⏸ Hepsini beklet<')); return ''; }); if (!/<button/.test(y)) y = ''; h = h.replace(bk, () => y); }
+    /* 📋 Karşılaşma haritanın üstünde zaten var; oyuncular sıraya girmediyse inisiyatif düğmesi açıkta kalır */
+    let ic = alt.slice(alt.indexOf('>') + 1, -6).replace(/<button[^>]*data-masa-pop="hazir"[\s\S]*?<\/button>/, ''), on = '';
+    if (dm.karakterler.length && !dm.ini.liste.some(x => x.kid)) ic = ic.replace(/<button[^>]*data-eylem="grupIni"[\s\S]*?<\/button>/, m => { on = m; return ''; });
+    return h.replace(alt, () => `${on ? `<div class="masa-alt">${on}</div>` : ''}<details class="masa-diger" data-katlanir="savasDiger"${(dm.katlar || {}).savasDiger ? ' open' : ''}><summary>⚙ Savaş seçenekleri</summary><div class="masa-alt">${ic}${B.join('')}</div></details>`);
+  };
+}

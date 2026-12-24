@@ -195,6 +195,11 @@ document.addEventListener('change', e => {
   const kod = (document.getElementById('es-kod') || {}).value || ''; if (kod) SADE.oda = esKodTemiz(kod);
   ES.kuralHata = null; ES.hata = ''; kutuphaneEylem('ac', e.target.value); esPanelAc();
 });
+/* telefonda üst menü: seyrek kullanılan düğmeler ☰ ile açılır, birine basınca kapanır */
+document.addEventListener('click', e => {
+  const t = e.target.closest ? e.target : null; if (!t) return; const m = t.closest('[data-tel-menu]');
+  document.querySelectorAll('[data-tel-menu]').forEach(b => { const kap = b.parentElement, ac = b === m ? !kap.classList.contains('tel-acik') : kap.classList.contains('tel-acik') && kap.contains(t) && !t.closest('button:not(.tema-dugme), a'); kap.classList.toggle('tel-acik', ac); b.setAttribute('aria-expanded', ac); });
+});
 document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('details.acilir[open]').forEach(d => { d.open = false; }); });
 
 if (sadeOyuncu()) {
