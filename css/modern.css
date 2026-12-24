@@ -295,3 +295,14 @@
   :root:root:root #sayfa-ust #es-serit .es-serit-ust { gap: 6px; } :root:root:root #sayfa-ust #es-serit .es-ini { flex: 1 1 120px; min-width: 0; } :root:root:root #sayfa-ust #es-serit .es-durumlar { order: 9; flex: 1 0 100%; } :root:root:root #sayfa-ust #es-serit .es-ini-ust { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   :root:root:root #sayfa-ust #es-serit .dugme { flex: none; padding-inline: 10px; }
 }
+/* zar kartları yan yana dizilsin, ekranın üstünden taşmasın */
+@media screen {
+  :root:root:root #zg-tepsi { width: max-content; max-width: calc(96vw / var(--olcek, 1)); max-height: calc(100vh / var(--olcek, 1) - 30px); justify-content: flex-end; }
+  :root:root:root .zg-kendiler:has(> :nth-child(2)) .zg-kart { min-width: 170px; padding: 8px 12px; } :root:root:root .zg-kendiler:has(> :nth-child(2)) .zg-zar { width: 42px; } :root:root:root .zg-kendiler:has(> :nth-child(2)) .zg-toplam b { font-size: 24px; }
+}
+/* oyuncu haritası: sıra listesi araç çubuğunu örtmesin */
+@media screen and (min-width: 821px) { :root:root:root body:not(.onizleme.savas):has(#es-ini-yan:not(.kapali)) #hr-oy :is(.hx-arac, .hx-panel) { left: 244px; } :root:root:root body:not(.onizleme.savas):has(#es-ini-yan:not(.kapali)) #hr-oy .hx-panel { left: 330px; } }
+@media screen and (max-width: 820px) { :root:root:root #hr-oy .hx-arac { top: 52px; transform: none; } :root:root:root #es-ini-yan { max-height: 40vh; } }
+/* istek kartları çoğalınca ekranı kaplamasın, kendi içinde kaysın */
+@media screen { :root:root:root #tp-kartlar { max-height: calc(55vh / var(--olcek, 1)); overflow-y: auto; overscroll-behavior: contain; } :root:root:root #tp-kartlar > * { flex: none; } }
+@media screen and (max-width: 820px) { :root:root:root body:not(:has(#hr-oy:not([hidden]))) #es-ini-yan { display: none; } }

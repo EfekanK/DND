@@ -165,7 +165,8 @@ function svGrupYan(html) {
 function svGrupYanKonum() {
   const el = document.getElementById('sv-grup-yan'); if (!el) return;
   const s = document.getElementById('sv-sira') || document.getElementById('onizleme-araclar'); const ust = s ? Math.max(0, s.getBoundingClientRect().bottom) : 0;
-  el.style.top = (ust + 10) + 'px';
+  const o = el.getBoundingClientRect().width / (el.offsetWidth || 1) || 1, bar = document.getElementById('savas-bar'), b = bar && bar.offsetHeight ? bar.getBoundingClientRect().top : innerHeight;
+  el.style.top = (ust / o + 10) + 'px'; el.style.maxHeight = Math.max(60, (b - ust) / o - 20) + 'px'; // alt çubuğun altına girmesin
 }
 window.addEventListener('scroll', svGrupYanKonum, { passive: true });
 window.addEventListener('resize', () => { if (typeof svPlanla === 'function') svPlanla(); });

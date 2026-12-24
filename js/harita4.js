@@ -531,7 +531,7 @@ function popYerles(p, b, orta) {
   const r = b.getBoundingClientRect(), q = p.getBoundingClientRect(), o = q.width / (p.offsetWidth || 1) || 1;
   const x = Math.max(6, Math.min(innerWidth - q.width - 6, orta ? r.left + r.width / 2 - q.width / 2 : r.left));
   const y = r.bottom + 6 + q.height <= innerHeight - 6 ? r.bottom + 6 : Math.max(6, r.top - q.height - 6);
-  p.style.left = x / o + 'px'; p.style.top = y / o + 'px';
+  p.style.left = x / o + 'px'; p.style.top = Math.max(6, Math.min(innerHeight - q.height - 6, y)) / o + 'px';
 }
 function osPopAc(b) {
   osPopKapat(); const p = document.createElement('div'); p.id = 'os-pop';
@@ -768,6 +768,15 @@ const HXG = {
   koy: ['📦', 'Yerleştir', 'Eşya, not iğnesi, merdiven ve işaret koyun.'],
   gor: ['👁', 'Görüş', 'Savaş sisi, duvar ve kapılar. Ayarları yalnızca siz görürsünüz.']
 };
+/* araç menüsü haritanın altından taşıyorsa yukarı kayar; sığmıyorsa kendi içinde kayar */
+function hxAltSigdir(k) {
+  const m = k.querySelector('.hx-alt'), a = k.getBoundingClientRect(); if (!m || !a.height) return;
+  m.style.marginTop = m.style.maxHeight = m.style.overflowY = ''; const r = m.getBoundingClientRect(), o = r.height / (m.offsetHeight || 1) || 1;
+  const ust = Math.max(a.top, 0) + 6, alt = Math.min(a.bottom, innerHeight) - 6; if (r.bottom <= alt || alt - ust < 120) return;
+  if (r.height > alt - ust) { m.style.maxHeight = (alt - ust) / o + 'px'; m.style.overflowY = 'auto'; }
+  m.style.marginTop = (Math.max(ust, alt - r.height) - r.top) / o + 'px';
+}
+if (typeof hxCiz === 'function') { const _c = hxCiz; hxCiz = function (k) { const r = _c.apply(this, arguments); if (k && k._alt) hxAltSigdir(k); return r; }; }
 function hxGrupAktif(k) { const m = k._mod || ''; return m === 'olc' || (typeof HR !== 'undefined' && HR.sablon && HR.sablon.kok === k) ? 'olc' : m === 'kalem' || m === 'silgi' ? 'ciz' : m === 'esya' || m === 'igne' ? 'koy' : /^(sis|dv)/.test(m) ? 'gor' : 'tasi'; }
 if (typeof hxAracHTML === 'function') {
   const _a7 = hxAracHTML;
