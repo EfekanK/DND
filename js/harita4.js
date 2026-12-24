@@ -234,7 +234,7 @@ function zoEkle(i) {
     const ayni = I.liste.filter(z => z.yad === y.ad).length + (H.bekleyen || []).filter(z => z.yad === y.ad).length; const bonus = yIni(y);
     for (let n = 1; n <= adet; n++) {
       const isim = `${y.ad} ${ayni + n}`;
-      I.liste.push({ ad: isim, deger: at(bonus), bonus, hp: y.hp, maxhp: y.hp, zs: y.zs, not: `Oda ${i}`, yad: y.ad, durumlar: [] });
+      I.liste.push({ ad: isim, deger: at(bonus), bonus, hp: y.hp, maxhp: y.hp, zs: y.zs, not: `Oda ${i}`, yad: y.ad, durumlar: [] }); if (x.tur === 'son' && typeof efsBilgi === 'function' && efsBilgi(I.liste[I.liste.length - 1])) I.liste[I.liste.length - 1].inde = true;
       yeni.push(isim);
       const b = hrYaratikBoy(y.ad);
       const yer = hucre.find(([cx, cy]) => { for (let a = 0; a < b; a++) for (let c = 0; c < b; c++) if (dolu.has((cx + a) + ',' + (cy + c)) || !hucre.some(([p, q]) => p === cx + a && q === cy + c)) return false; return true; }) || hucre[0];

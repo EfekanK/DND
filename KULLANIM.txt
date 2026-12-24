@@ -611,6 +611,7 @@ DM PANELİ
   * "Sürpriz" düğmesi Gizlilik zarını pasif Algı ile karşılaştırır.
   * Harita penceresinden Foundry ve Dungeondraft haritaları duvarlarıyla alınabilir.
   * Aynı adla katılan ikinci karakterin adına numara eklenir.
+  * Rastgele zindan: yaratıklar odalarında beklemede, meşaleler ve su sesiyle hazır gelir.
   * Haritada boş yere basılı tutunca o nokta herkesin ekranında yanıp söner.
   * "Gizli mesaj" (DM) ve "DM'e yaz" (oyuncu): yalnızca ikisinin gördüğü yazışma.
   * "Aynı türe tek inisiyatif": aynı tür yaratıklar art arda oynar, listede tek satır olur.

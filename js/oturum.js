@@ -640,6 +640,8 @@ if (typeof masaHTML === 'function') {
     return h.replace(/(<div class="masa-ust">[\s\S]*?<\/span><\/div>)/, '$1' + sat);
   };
 }
+/* yaratık o odada mı; odasına sığmayıp koridora taşanlar da kendi odasından sayılır */
+function bkOdada(H, x, i, S) { const p = H.konum[x.ad]; if (!p) return false; const n = p[1] * 1000 + p[0]; return S.has(n) || (x.oda === i && !(H.zindan.oda || []).some(o => o.includes(n))); }
 /* Zindan odaları: odadaki bekleyenleri savaşa sok */
 if (typeof zoPanel === 'function') {
   const _zp2 = zoPanel;
@@ -647,7 +649,7 @@ if (typeof zoPanel === 'function') {
     let h = _zp2.apply(this, arguments);
     const H = hrDm(); const Z = H.zindan; const B = bkListe(); if (!Z || !B.length) return h;
     (Z.oda || []).forEach((hucre, i) => {
-      const S = new Set(hucre); const L = B.filter(x => { const p = H.konum[x.ad]; return p && S.has(p[1] * 1000 + p[0]); });
+      const S = new Set(hucre); const L = B.filter(x => bkOdada(H, x, i, S));
       if (!L.length) return;
       const isaret = `data-zo-not="${i}"`; const a = h.indexOf(isaret); if (a < 0) return;
       const s = h.indexOf('<span class="zo-d">', a); if (s < 0) return; const s2 = s + '<span class="zo-d">'.length;
@@ -659,7 +661,7 @@ if (typeof zoPanel === 'function') {
 document.addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('[data-bk-oda]'); if (!t) return;
   const H = hrDm(); const S = new Set((H.zindan.oda || [])[+t.dataset.bkOda] || []);
-  const L = bkListe().filter(x => { const p = H.konum[x.ad]; return p && S.has(p[1] * 1000 + p[0]); }).map(x => x.ad);
+  const L = bkListe().filter(x => bkOdada(H, x, +t.dataset.bkOda, S)).map(x => x.ad);
   if (L.length) bkSok(L);
   const p = HR.dmKok && HR.dmKok.querySelector('.hx-panel'); if (p && !p.hidden && p.dataset.tur === 'zo') p.innerHTML = zoPanel();
 });
