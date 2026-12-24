@@ -549,6 +549,23 @@ const DV_TUR = {
   agac: ['🌲', 'Ağaçlık', 'İlk çizginin arkası görünür, ikincisinin görünmez; içinden yürünebilir']
 };
 const DV_MOD = { dvPencere: 'pencere', dvGorunmez: 'gorunmez', dvSahte: 'sahte', dvAgac: 'agac' };
+/* çizim şekli: düz · serbest el · kutu · daire ; yapis: uçlar kare köşesine yapışsın (Alt basılıyken tersi) */
+const DVC = { sekil: 'duz', yapis: true };
+const DVC_SEKIL = { duz: ['📏', 'Düz', 'Basıp sürükleyin'], serbest: ['✏️', 'Serbest', 'Elle çizer gibi sürükleyin: mağara, kaya, kıvrımlı duvar'], kutu: ['⬜', 'Kutu', 'Köşeden köşeye sürükleyin: dört duvar birden'], daire: ['⚪', 'Daire', 'Ortasından dışa sürükleyin: kule, kuyu, sütun'] };
+const dvYuv = n => Math.max(0, Math.round(n * 100) / 100);
+/* kare köşesine ya da (serbestken) yakındaki duvar ucuna yapıştır: arada boşluk kalmasın */
+function dvYapis(H, x, y, kare) {
+  if (kare) return [Math.max(0, Math.round(x)), Math.max(0, Math.round(y))];
+  let en = null, ed = 0.25; H.duvarlar.forEach(d => [[d.x1, d.y1], [d.x2, d.y2]].forEach(q => { const u = Math.hypot(q[0] - x, q[1] - y); if (u < ed) { ed = u; en = q; } }));
+  return en ? [en[0], en[1]] : [dvYuv(x), dvYuv(y)];
+}
+function dvDaire([x, y], r) { if (r < 0.15) return [[x, y]]; const n = Math.max(16, Math.min(48, Math.round(r * 10))); const P = []; for (let i = 0; i < n; i++) { const a = 2 * Math.PI * (i + 0.5) / n; P.push([dvYuv(x + r * Math.cos(a)), dvYuv(y + r * Math.sin(a))]); } P.push(P[0]); return P; }
+/* elle çizilen çizgiyi az sayıda düz parçaya indir (Douglas-Peucker) */
+function dvSadelestir(P, pay) {
+  const tut = new Uint8Array(P.length); tut[0] = tut[P.length - 1] = 1; const Y = [[0, P.length - 1]];
+  while (Y.length) { const [a, b] = Y.pop(); let en = pay, ei = -1; const d = { x1: P[a][0], y1: P[a][1], x2: P[b][0], y2: P[b][1] }; for (let i = a + 1; i < b; i++) { const u = dvUzaklik(P[i][0], P[i][1], d); if (u > en) { en = u; ei = i; } } if (ei > 0) { tut[ei] = 1; Y.push([a, ei], [ei, b]); } }
+  return P.filter((q, i) => tut[i]);
+}
 function dvDm() { const H = hrDm(); H.duvarlar = Array.isArray(H.duvarlar) ? H.duvarlar : []; return H; }
 function dvDegisti(H) { H.duvarSurum = (H.duvarSurum || 0) + 1; if (typeof HS !== 'undefined') HS.gorA = ''; dmKaydet(); hrDmYenile(); }
 function dvUzaklik(px, py, d) {
@@ -580,7 +597,7 @@ function dvCiz(k) {
     const x1 = ox + s.x1 * h, y1 = oy + s.y1 * h, x2 = ox + s.x2 * h, y2 = oy + s.y2 * h;
     const T = !s.k && DV_TUR[s.t]; const sinif = s.k ? (s.a ? 'kapi acik' : 'kapi') : T ? 'duvar dv-' + s.t : 'duvar';
     return `<line class="${sinif}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><title>${s.k ? (s.a ? 'Açık kapı (✋ ile tıkla: kapat)' : 'Kapalı kapı (✋ ile tıkla: aç)') : T ? T[1] + ': ' + T[2] : 'Duvar'}</title></line>`;
-  }).join('') + (arac ? H.duvarlar.flatMap(s => [[s.x1, s.y1], [s.x2, s.y2]]).map(([x, y]) => `<circle cx="${ox + x * h}" cy="${oy + y * h}" r="${Math.max(3, h * 0.08)}"/>`).join('') : '');
+  }).join('') + (arac ? H.duvarlar.filter(s => !s.g).flatMap(s => [[s.x1, s.y1], [s.x2, s.y2]]).map(([x, y]) => `<circle cx="${ox + x * h}" cy="${oy + y * h}" r="${Math.max(3, h * 0.08)}"/>`).join('') : '');
   const anahtar = W + 'x' + Hh + h + ':' + html + (arac ? 'a' : '');
   if (sv._h !== anahtar) { sv._h = anahtar; sv.setAttribute('width', W); sv.setAttribute('height', Hh); sv.setAttribute('viewBox', `0 0 ${W} ${Hh}`); sv.innerHTML = html; }
   sv.classList.toggle('arac', arac);
@@ -603,19 +620,22 @@ function dvPanel(k) {
   const mod = (v, a, t) => `<button type="button" class="dugme kucuk${m === v ? ' ana' : ''}" data-dv-mod="${v}" title="${t}">${a}</button>`;
   const kapi = H.duvarlar.filter(d => d.k).length;
   return `<div class="hx-p-bas"><b>🧱 Duvar ve kapı</b><button type="button" data-hx="kapat" title="Kapat">×</button></div>
-    <div class="hx-p-sat">${mod('dvDuvar', '🧱 Duvar çiz', 'Kare köşesinden köşesine sürükleyin')}${mod('dvKapi', '🚪 Kapı çiz', 'Kapı parçası çizin; ✋ modunda tıklayınca açılıp kapanır')}${mod('dvSil', '✂ Sil', 'Silmek için duvara / kapıya tıklayın')}</div>
+    <div class="hx-p-sat">${mod('dvDuvar', '🧱 Duvar çiz', 'Düz duvar: görüşü ve geçişi keser')}${mod('dvKapi', '🚪 Kapı çiz', 'Kapı parçası çizin; ✋ modunda tıklayınca açılıp kapanır')}${mod('dvSil', '✂ Sil', 'Tıkladığınız duvarı siler; serbest çizim, kutu ve daire bütün olarak silinir (Shift: yalnızca o parça)')}</div>
     <div class="hx-p-sat dv-turler">${Object.entries(DV_MOD).map(([v, t]) => mod(v, `<i class="dv-renk ${t}"></i>${DV_TUR[t][0]} ${DV_TUR[t][1]}`, DV_TUR[t][2])).join('')}</div>
+    ${m === 'dvSil' || m === 'dvKapi' ? '' : `<div class="hx-p-sat dv-sekil"><small>Şekil:</small>${Object.entries(DVC_SEKIL).map(([v, [i, a, t]]) => `<button type="button" class="dugme kucuk${DVC.sekil === v ? ' ana' : ''}" data-dv-sekil="${v}" title="${t}">${i} ${a}</button>`).join('')}</div><p class="hx-p-not">${DVC_SEKIL[DVC.sekil][2]}.</p>`}
+    ${m === 'dvSil' || (m !== 'dvKapi' && DVC.sekil === 'serbest') ? '' : `<label class="hx-p-sat" title="Kapalıyken uçlar istediğiniz yere konur, yakındaki duvar ucuna yapışır"><input type="checkbox" data-dv-yapis${DVC.yapis ? ' checked' : ''}> Uçlar kare köşesine yapışsın <small>(Alt basılıyken tersi)</small></label>`}
     ${DV_MOD[m] ? `<p class="hx-p-not"><b>${DV_TUR[DV_MOD[m]][0]} ${DV_TUR[DV_MOD[m]][1]}:</b> ${DV_TUR[DV_MOD[m]][2]}.</p>` : ''}
-    <div class="hx-p-sat"><small>${H.duvarlar.length - kapi} duvar · ${kapi} kapı</small>${H.duvarlar.length ? '<button type="button" class="dugme kucuk" data-dv="temizle">Tümünü sil</button>' : ''}</div>
+    <div class="hx-p-sat"><small>${new Set(H.duvarlar.filter(d => !d.k).map(d => d.g || d.id)).size} duvar · ${kapi} kapı</small>${H.duvarlar.length ? '<button type="button" class="dugme kucuk" data-dv="temizle">Tümünü sil</button>' : ''}</div>
     <label class="hx-p-sat" title="Siz jetonları her zaman istediğiniz yere taşıyabilirsiniz"><input type="checkbox" data-dv-engel${H.duvarEngel === false ? '' : ' checked'}> Oyuncular duvardan ve kapalı kapıdan geçemesin</label>
-    <p class="hx-p-not">Duvarı haritadaki duvar çizgisinin üstüne, kare köşesinden köşesine sürükleyerek çizin; uçlar köşelere yapışır, art arda çizerek bağlayın. Görüş hattı (🌫 panelinde) çizdiğiniz duvarların arkasını göstermez. Kapalı kapı görüşü keser; ✋ modunda kapıya tıklayınca açılır ya da kapanır. Duvarları yalnızca siz görürsünüz.</p>
+    <p class="hx-p-not">Duvarı haritadaki duvar çizgisinin üstünden geçerek çizin; mağara gibi düzensiz yerlerde ✏️ Serbest'i seçin. Görüş hattı (🌫 panelinde) çizdiğiniz duvarların arkasını göstermez. Kapalı kapı görüşü keser; ✋ modunda kapıya tıklayınca açılır ya da kapanır. Duvarları yalnızca siz görürsünüz.</p>
     ${H.gorusModu === 'hat' && H.sis ? '' : '<p class="hx-p-not"><b>Not:</b> Duvarların işe yaraması için 🌫 panelinde savaş sisini açıp Görüş: "Görüş hattı" seçin.</p>'}`;
 }
 document.addEventListener('click', e => {
   if (typeof dm === 'undefined' || !HR.dmKok || !HR.dmKok.contains(e.target)) return;
-  const t = e.target.closest('[data-dv],[data-dv-mod]'); if (!t) return;
+  const t = e.target.closest('[data-dv],[data-dv-mod],[data-dv-sekil]'); if (!t) return;
   const k = HR.dmKok; const p = k.querySelector('.hx-panel'); const H = dvDm();
-  if (t.dataset.dvMod) { k._mod = k._mod === t.dataset.dvMod ? '' : t.dataset.dvMod; if (HR.arac) HR.arac = null; if (typeof HX !== 'undefined') HX.secEsya = null; }
+  if (t.dataset.dvSekil) { DVC.sekil = t.dataset.dvSekil; if (!/^dv/.test(k._mod || '')) k._mod = 'dvDuvar'; }
+  else if (t.dataset.dvMod) { k._mod = k._mod === t.dataset.dvMod ? '' : t.dataset.dvMod; if (HR.arac) HR.arac = null; if (typeof HX !== 'undefined') HX.secEsya = null; }
   else if (t.dataset.dv === 'panel') { if (!p.hidden && p.dataset.tur === 'dv') { p.hidden = true; if (k._mod && k._mod.startsWith('dv')) k._mod = ''; } else { p.dataset.tur = 'dv'; p.hidden = false; if (!(k._mod && k._mod.startsWith('dv'))) k._mod = 'dvDuvar'; } }
   else if (t.dataset.dv === 'temizle') { if (confirm(`Tüm duvar ve kapılar (${H.duvarlar.length}) silinsin mi?`)) { H.duvarlar = []; dvDegisti(H); } }
   p._h = ''; if (!p.hidden && p.dataset.tur === 'dv') { p._h = dvPanel(k); p.innerHTML = p._h; }
@@ -640,21 +660,27 @@ if (typeof hxBas === 'function') {
     if (!m.startsWith('dv')) return _b5.apply(this, arguments);
     if (e.pointerType === 'mouse' && e.button !== 0) return true;
     e.preventDefault();
-    if (m === 'dvSil') { const [gx, gy] = nokta(e); const s = dvYakin(H, gx, gy, 0.4, false); if (s) { H.duvarlar = H.duvarlar.filter(x => x !== s); dvDegisti(H); } return true; }
-    const yapis = ([x, y]) => [Math.round(x), Math.round(y)];
-    const [x1, y1] = yapis(nokta(e)); let x2 = x1, y2 = y1;
-    const sv = k.querySelector('.hr-duvar');
-    const on = document.createElementNS('http://www.w3.org/2000/svg', 'line'); on.setAttribute('class', 'on ' + (m === 'dvKapi' ? 'kapi' : DV_MOD[m] ? 'duvar dv-' + DV_MOD[m] : 'duvar'));
-    const guncelle = () => { on.setAttribute('x1', ox + x1 * h); on.setAttribute('y1', oy + y1 * h); on.setAttribute('x2', ox + x2 * h); on.setAttribute('y2', oy + y2 * h); };
-    guncelle(); sv.appendChild(on);
-    const hareket = ev => { [x2, y2] = yapis(nokta(ev)); guncelle(); };
-    const son = () => {
+    if (m === 'dvSil') { const [gx, gy] = nokta(e); const s = dvYakin(H, gx, gy, 0.4, false); if (s) { H.duvarlar = H.duvarlar.filter(x => x !== s && (e.shiftKey || !s.g || x.g !== s.g)); dvDegisti(H); } return true; }
+    const kapi = m === 'dvKapi'; const S = kapi ? 'duz' : DVC.sekil; const [b0, b1] = nokta(e);
+    const nk = ev => { const [x, y] = nokta(ev); return dvYapis(H, x, y, S !== 'serbest' && DVC.yapis !== !!ev.altKey); };
+    const bas = S === 'serbest' ? dvYapis(H, b0, b1, false) : nk(e); let P = [bas];
+    const on = document.createElementNS('http://www.w3.org/2000/svg', 'g'); const sinif = 'on ' + (kapi ? 'kapi' : DV_MOD[m] ? 'duvar dv-' + DV_MOD[m] : 'duvar');
+    k.querySelector('.hr-duvar').appendChild(on);
+    const guncelle = () => { on.innerHTML = P.slice(1).map((q, i) => `<line class="${sinif}" x1="${ox + P[i][0] * h}" y1="${oy + P[i][1] * h}" x2="${ox + q[0] * h}" y2="${oy + q[1] * h}"/>`).join(''); };
+    const hareket = ev => {
+      if (S === 'serbest') { const [x, y] = nokta(ev); const s = P[P.length - 1]; if (P.length > 3000 || Math.hypot(x - s[0], y - s[1]) < 0.06) return; P.push([dvYuv(x), dvYuv(y)]); }
+      else { const q = nk(ev); P = S === 'kutu' ? [bas, [q[0], bas[1]], q, [bas[0], q[1]], bas] : S === 'daire' ? dvDaire(bas, Math.hypot(q[0] - bas[0], q[1] - bas[1])) : [bas, q]; }
+      guncelle();
+    };
+    const son = ev => {
       window.removeEventListener('pointermove', hareket); window.removeEventListener('pointerup', son); window.removeEventListener('pointercancel', son);
-      on.remove();
-      if (x1 === x2 && y1 === y2) return;
-      if (H.duvarlar.length >= 2000) { alert('En fazla 2000 duvar parçası çizilebilir.'); return; }
-      const yd = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), x1, y1, x2, y2, k: m === 'dvKapi', a: false }; if (DV_MOD[m]) yd.t = DV_MOD[m];
-      H.duvarlar.push(yd);
+      on.remove(); if (ev.type === 'pointercancel') return;
+      if (S === 'serbest' && P.length > 1) { const s = P[P.length - 1]; const kapanir = P.length > 8 && Math.hypot(s[0] - bas[0], s[1] - bas[1]) < 0.4; P[P.length - 1] = kapanir ? bas : dvYapis(H, s[0], s[1], false); P = dvSadelestir(P, 0.07); }
+      const L = []; for (let i = 1; i < P.length; i++) if (P[i - 1][0] !== P[i][0] || P[i - 1][1] !== P[i][1]) L.push([P[i - 1], P[i]]);
+      if (!L.length) return;
+      if (H.duvarlar.length + L.length > 4000) { alert('En fazla 4000 duvar parçası çizilebilir.'); return; }
+      const kok = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      L.forEach(([p, q], i) => { const yd = { id: kok + (i ? '-' + i : ''), x1: p[0], y1: p[1], x2: q[0], y2: q[1], k: kapi, a: false }; if (DV_MOD[m]) yd.t = DV_MOD[m]; if (L.length > 1) yd.g = kok; H.duvarlar.push(yd); });
       dvDegisti(H);
     };
     window.addEventListener('pointermove', hareket); window.addEventListener('pointerup', son); window.addEventListener('pointercancel', son);

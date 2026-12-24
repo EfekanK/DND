@@ -28,9 +28,12 @@ function hsKesisir(p1x, p1y, p2x, p2y, q1x, q1y, q2x, q2y) {
 function hsKesici(H, x0, y0, R) {
   const L = (H.duvarlar || []).filter(d => !(d.k && d.a) && d.t !== 'gorunmez' && Math.max(d.x1, d.x2) >= x0 - R && Math.min(d.x1, d.x2) <= x0 + R + 1 && Math.max(d.y1, d.y2) >= y0 - R && Math.min(d.y1, d.y2) <= y0 + R + 1);
   if (!L.length) return null;
-  if (!L.some(d => d.t === 'pencere' || d.t === 'agac')) return (ax, ay, bx, by) => L.some(d => hsKesisir(ax, ay, bx, by, d.x1, d.y1, d.x2, d.y2));
+  /* tam üstünde durulan duvar kör etmesin; duvarın üstünden geçtiği kare iki yandan da görünsün */
+  { const cx = x0 + 0.5, cy = y0 + 0.5; for (let i = L.length - 1; i >= 0; i--) if (dvUzaklik(cx, cy, L[i]) < 0.02) L.splice(i, 1); }
+  const kisa = f => (ax, ay, bx, by) => f(ax, ay, ax + (bx - ax) * 0.985, ay + (by - ay) * 0.985);
+  if (!L.some(d => d.t === 'pencere' || d.t === 'agac')) return kisa((ax, ay, bx, by) => L.some(d => hsKesisir(ax, ay, bx, by, d.x1, d.y1, d.x2, d.y2)));
   /* pencere: ötesinde yalnızca 10 ft görünür · ağaçlık: ilk çizginin arkası görünür, ikincisinin görünmez */
-  return (ax, ay, bx, by) => {
+  return kisa((ax, ay, bx, by) => {
     const uz = Math.max(Math.abs(bx - ax), Math.abs(by - ay)); const agac = [];
     for (const d of L) {
       if (!hsKesisir(ax, ay, bx, by, d.x1, d.y1, d.x2, d.y2)) continue;
@@ -42,7 +45,7 @@ function hsKesici(H, x0, y0, R) {
       if (agac.length > 1) return true;
     }
     return false;
-  };
+  });
 }
 function hsLOS(x0, y0, R, opak, out, kes) {
   const R2 = R * R + R;
@@ -115,8 +118,7 @@ function hsOdaHar(Z) {
 /* iki komşu kare arasında kapalı bir kapı var mı (oda bazlı görüşte koridor taraması kapıda durur) */
 function hsKapiArada(H, x, y, X, Y) {
   const L = H.duvarlar; if (!L || !L.length) return false;
-  if (X !== x) { const kx = Math.max(x, X); return L.some(d => d.k && !d.a && d.x1 === kx && d.x2 === kx && Math.min(d.y1, d.y2) <= y && Math.max(d.y1, d.y2) >= y + 1); }
-  const ky = Math.max(y, Y); return L.some(d => d.k && !d.a && d.y1 === ky && d.y2 === ky && Math.min(d.x1, d.x2) <= x && Math.max(d.x1, d.x2) >= x + 1);
+  return L.some(d => d.k && !d.a && hsKesisir(x + 0.5, y + 0.5, X + 0.5, Y + 0.5, d.x1, d.y1, d.x2, d.y2));
 }
 /* (x,y) karesinde durana görünen yerler: zindanda oda (+ duvarları) ya da koridor çevresi; resimli haritada 30 ft */
 function hsGorunen(H, x, y) {

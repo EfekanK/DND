@@ -159,11 +159,11 @@ function dvYolEngel(H, eski, yeni, boy) {
   if (H.duvarEngel === false || !Array.isArray(eski)) return false;
   const kay = Math.floor(((boy || 1) - 1) / 2); const x0 = eski[0] + kay, y0 = eski[1] + kay, x1 = yeni[0] + kay, y1 = yeni[1] + kay;
   if (x0 === x1 && y0 === y1) return false;
-  const D = (H.duvarlar || []).filter(d => !(d.k && d.a) && d.t !== 'sahte' && d.t !== 'agac');
+  const D = (H.duvarlar || []).filter(d => !(d.k && d.a) && d.t !== 'sahte' && d.t !== 'agac' && dvUzaklik(x0 + 0.5, y0 + 0.5, d) >= 0.02);
   const gk = (H.isaretler || []).some(m => m.t === 'gkapi' && m.gizli); let opak = H.zindan || gk ? hsOpak(H) : null;
   if (opak && opak(y0 * 1000 + x0)) opak = null; // kayanın içinde başlayan jeton takılı kalmasın
   if (!D.length && !opak) return false;
-  const K = new Map(); D.forEach(d => { for (let y = Math.min(d.y1, d.y2) - 1; y <= Math.max(d.y1, d.y2); y++) for (let x = Math.min(d.x1, d.x2) - 1; x <= Math.max(d.x1, d.x2); x++) { const a = y * 1000 + x; if (!K.has(a)) K.set(a, []); K.get(a).push(d); } });
+  const K = new Map(); D.forEach(d => { for (let y = Math.floor(Math.min(d.y1, d.y2)) - 1; y <= Math.max(d.y1, d.y2) + 1; y++) for (let x = Math.floor(Math.min(d.x1, d.x2)) - 1; x <= Math.max(d.x1, d.x2) + 1; x++) { const a = y * 1000 + x; if (!K.has(a)) K.set(a, []); K.get(a).push(d); } });
   const adim = (x, y, X, Y) => X >= 0 && Y >= 0 && !(opak && opak(Y * 1000 + X)) && !(K.get(y * 1000 + x) || []).some(d => hsKesisir(x + 0.5, y + 0.5, X + 0.5, Y + 0.5, d.x1, d.y1, d.x2, d.y2));
   const duz = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); const sinir = Math.max(6, Math.min(duz + 30, Math.ceil(duz * 1.5) + 1));
   const gor = new Set([y0 * 1000 + x0]); let uc = [[x0, y0]];
@@ -186,6 +186,7 @@ function hrJetonRed(m) {
   const c = tpBaglam(); if (c && typeof ekoAl === 'function') { const E = ekoAl(c); E.ft = Math.max(0, (E.ft || 0) - Math.max(Math.abs(j.x - x), Math.abs(j.y - y)) * 5); ekoKaydet(c); }
   j.x = x; j.y = y; hrOyYenile(); esBildirimGoster('🧱 Yol kapalı: oraya yürüyemiyorsun.');
 }
+if (E5_DM) document.addEventListener('change', e => { if (e.target.matches && e.target.matches('[data-dv-yapis]')) DVC.yapis = e.target.checked; });
 if (E5_DM) document.addEventListener('change', e => {
   if (!e.target.matches || !e.target.matches('[data-dv-engel]')) return;
   const H = dvDm(); if (e.target.checked) delete H.duvarEngel; else H.duvarEngel = false; dmKaydet();
