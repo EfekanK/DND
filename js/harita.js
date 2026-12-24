@@ -112,7 +112,8 @@ function hrJetonCiz(k) {
   if (eski !== k._jel) kap.querySelectorAll('.hr-jeton').forEach(e => e.remove());
   (d.jetonlar || []).forEach((j, i) => {
     const s = (j.boy || 1) * h;
-    const resim = typeof grGecerli === 'function' && grGecerli(j.resim) ? j.resim : '';
+    const resim = typeof grGecerli === 'function' && grGecerli(j.resim) ? j.resim : typeof jrResim === 'function' ? jrResim(j.jr) : '';
+    const no = resim && !j.oyuncu && /\s(\d{1,3})$/.exec(j.ad);
     const sinif = ['hr-jeton', j.oyuncu ? 'oyuncu' : 'canavar', resim && 'resimli', j.sirada && 'sirada', j.ben && 'ben', j.gizli && 'gizli', j.dustu && 'dustu', j.hedef && 'hedef', sec.tasinabilir && sec.tasinabilir(j) && 'tasinir'].filter(Boolean).join(' ');
     const can = j.can ? `<span class="hr-can"><span style="width:${Math.max(0, Math.min(100, (+j.can[0] || 0) / (+j.can[1] || 1) * 100))}%"></span></span>` : '';
     const ipucu = `${j.ad}${j.can ? ` — ${j.can[0]}/${j.can[1]} CP` : ''}${(j.durumlar || []).length ? ' · ' + j.durumlar.join(', ') : ''}${j.gizli ? ' (oyunculardan gizli)' : ''}`;
@@ -121,7 +122,7 @@ function hrJetonCiz(k) {
     el.className = sinif; el.dataset.i = i; el.title = ipucu;
     Object.assign(el.style, { left: (+d.ox || 0) + j.x * h + 'px', top: (+d.oy || 0) + j.y * h + 'px', width: s + 'px', height: s + 'px', fontSize: Math.max(9, Math.min(s * 0.34, 40)) + 'px' });
     if (el._resim !== resim) { el._resim = resim; el.style.backgroundImage = resim ? `url(${resim})` : ''; }
-    el.innerHTML = `<span class="hr-harf">${esc(hrEtiket(j.ad))}</span>${can}${(j.durumlar || []).length ? '<span class="hr-durum">●</span>' : ''}<span class="hr-ad">${esc(j.ad)}</span>`;
+    el.innerHTML = `<span class="hr-harf">${esc(hrEtiket(j.ad))}</span>${no ? `<span class="hr-no">${no[1]}</span>` : ''}${can}${(j.durumlar || []).length ? '<span class="hr-durum">●</span>' : ''}<span class="hr-ad">${esc(j.ad)}</span>`;
     const yer = onceki ? onceki.nextSibling : kap.firstChild; if (yer !== el) kap.insertBefore(el, yer); onceki = el;
   });
   eski.forEach((el, a) => { if (yeni.get(a) !== el) el.remove(); });
@@ -220,6 +221,8 @@ function hrDmJetonlar() {
   const bos = (x, y, b) => { for (let i = 0; i < b; i++) for (let j = 0; j < b; j++) if (dolu.has((x + i) + ',' + (y + j))) return false; return true; };
   (H.bekleyen || []).forEach(x => { if (x && x.ad && !L.some(j => j.ad === x.ad)) { const hp = x.hp ?? x.maxhp; L.push({ ad: x.ad, yad: x.yad || '', resim: typeof hxDmResim === 'function' ? hxDmResim(x, null) : '', oyuncu: false, bekle: true, esId: null, boy: hrYaratikBoy(x.yad), can: x.maxhp ? [hp, x.maxhp] : null, dustu: hp === 0, durumlar: x.durumlar || [] }); } });
   (H.npcJeton || []).forEach(n => { if (n && n.ad && !L.some(j => j.ad === n.ad)) L.push({ ad: n.ad, yad: '', resim: typeof hxDmResim === 'function' ? hxDmResim({ ad: n.ad }, null) : '', oyuncu: false, npc: true, esId: null, boy: 1, can: null, durumlar: n.durumlar || [] }); });
+  // görseli olmayan yaratığa türüne göre hazır resim
+  if (typeof jrAnahtar === 'function') L.forEach(j => { if (!j.oyuncu && !j.npc && !j.resim) { const y = j.yad || hxKok(j.ad); j.jr = jrAnahtar(y, yaratikBul(y)); } });
   L.forEach(j => { if (H.boyEk[j.ad]) j.boy = H.boyEk[j.ad]; });
   L.forEach(j => { const p = H.konum[j.ad]; if (p) kapla(p[0], p[1], j.boy || 1); });
   const [W] = hrSahneBoyut(H); const sutun = Math.max(6, Math.floor((W - (+H.ox || 0)) / Math.max(10, +H.hucre || 50)));

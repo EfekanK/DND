@@ -150,6 +150,7 @@ html.koyu .ust-serit .es-dugme.bagli { background: linear-gradient(180deg, #3f8a
 .hr-alan.hx-esya, .hr-alan.hx-esya .hr-jeton { cursor: copy; }
 .hr-jeton.resimli { background-size: cover; background-position: center; }
 .hr-jeton.resimli .hr-harf { display: none; }
+.hr-no { position: absolute; right: -10%; top: -8%; min-width: 1.5em; height: 1.5em; padding: 0 .25em; box-sizing: border-box; border-radius: 1em; background: #1b1712; color: #ffe9b0; border: 1px solid #c9a24a; font-size: .8em; line-height: 1.4em; text-align: center; pointer-events: none; }
 
 /* zaman / hava katmanları */
 .hv-gece, .hv-bulut, .hv-hava, .hv-sis, .hv-simsek { position: absolute; inset: 0; pointer-events: none; z-index: 3; }

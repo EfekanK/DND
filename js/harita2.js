@@ -72,7 +72,7 @@ if (typeof haritaGorunum === 'function') {
   haritaGorunum = function () {
     const d = _g.apply(this, arguments); if (!d) return d;
     const H = hxDm(); const J = hrDmJetonlar();
-    d.jetonlar.forEach(j => { const t = J.find(z => z.ad === j.ad); const id = t && t.resim ? hxPaylas(t.resim) : ''; if (id) j.g = id; });
+    d.jetonlar.forEach(j => { const t = J.find(z => z.ad === j.ad); const id = t && t.resim ? hxPaylas(t.resim) : ''; if (id) j.g = id; else if (t && t.jr) j.jr = t.jr; });
     return Object.assign(d, {
       esyalar: H.esyalar.filter(x => !x.gizli).map(({ t, x, y, w, h, r }) => ({ t, x, y, w, h, r })),
       cizimler: H.cizimler.map(c => ({ id: c.id, s: c.s, c: c.c, w: c.w, p: c.p })),
@@ -423,7 +423,7 @@ function hvKare(t) {
 function hxGorselDugme(j) {
   const G = jgDepo(); const anahtar = j.oyuncu ? 'oy:' + j.ad : (j.yad || hxKok(j.ad));
   if (j.oyuncu) { const k = dm.karakterler.find(z => z.ch && z.ch.ad === j.ad); if (k && grGecerli(k.ch.gorsel)) return '<button type="button" class="dugme kucuk gr-var" disabled title="Oyuncu kendi görselini yükledi (karakter formunda ya da haritadaki 🖼 ile değiştirir)">🖼</button>'; } const var_ = !!(G[anahtar] && GR.depo[G[anahtar]]);
-  return `<button type="button" class="dugme kucuk${var_ ? ' gr-var' : ''}" data-hx-jg="${esc(anahtar)}" title="${var_ ? 'Görseli değiştir / kaldır' : 'Görsel ekle'} ${j.oyuncu ? '(oyuncu kendi görselini yüklemediyse bu kullanılır)' : `(aynı türdeki tüm jetonlarda görünür: ${esc(anahtar)})`}">🖼</button>`;
+  return `<button type="button" class="dugme kucuk${var_ ? ' gr-var' : ''}" data-hx-jg="${esc(anahtar)}" title="${var_ ? 'Görseli değiştir / kaldır' : 'Görsel ekle'} ${j.oyuncu ? '(oyuncu kendi görselini yüklemediyse bu kullanılır)' : `(hazır resmin yerine geçer; aynı türdeki tüm jetonlarda görünür: ${esc(anahtar)})`}">🖼</button>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-hx-jg]'); if (!b || typeof dm === 'undefined') return;
