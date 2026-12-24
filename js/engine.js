@@ -222,7 +222,7 @@ function hesapla(ch) {
   { const hs = (ch.hunerSecim || {}).skilled; if (huner('skilled') && hs) (hs.beceri || []).filter(Boolean).slice(0, 3).forEach(b => ekleB(b, 'Hüner')); }
   const uzm24 = s.k24 ? hunerBeceri24(ch, s, kaynak) : null;
   s.beceriKaynak = kaynak;
-  Object.entries(kaynak).forEach(([b, k]) => { if (k.length > 1) s.uyarilar.push(`${BECERILER[b].ad} becerisi birden fazla kaynaktan seçildi (${k.join(', ')}); farklı bir beceri seçin.`); });
+  Object.entries(kaynak).forEach(([b, k]) => { if (k.length > 1 && sayac[b] !== k.length) s.uyarilar.push(`${BECERILER[b].ad} becerisi birden fazla kaynaktan seçildi (${k.join(', ')}); farklı bir beceri seçin.`); });
 
   s.uzmanlikSayisi = s.siniflar.reduce((t0, c) => t0 + (c.sinif.uzmanlik || []).filter(x => x[0] <= c.sv).reduce((t, x) => t + x[1], 0), 0);
   const uzm = new Set((ch.beceri.uzmanlik || []).slice(0, s.uzmanlikSayisi).filter(Boolean));
@@ -591,6 +591,7 @@ function buyuHesapla(ch, s, sv) {
     b.hazirSayisi = Math.max(1, b.mod + (k.tur === 'half' ? Math.floor(sv / 2) : sv));
   }
   if (k.hazir) b.hazirSayisi = k.hazir[sv - 1];
+  if (!b.maxSeviye) b.hazirSayisi = 0; // 2014 paladin 1. seviyede büyü yapamaz
   if (k.hazirlik === 'spellbook') b.kitapSayisi = 6 + 2 * (sv - 1) + (s.altS && s.altS.bilgin ? b.maxSeviye : 0);
   // her zaman hazır (alan / yemin / arazi büyüleri)
   b.herZaman = [];

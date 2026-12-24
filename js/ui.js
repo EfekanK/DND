@@ -57,7 +57,7 @@ function kutuphaneHTML() {
   };
   return `<h3>📚 Karakterlerim</h3><p class="modal-alt">${k.liste.length} karakter bu tarayıcıda kayıtlı. Her değişiklik otomatik kaydedilir.${kayitKapali ? ' <b>Örnek modundasınız: şu an açık karakter kaydedilmiyor.</b>' : ''}</p>
     <ul class="kt-liste">${k.liste.slice().sort((a, b) => (b.guncel || 0) - (a.guncel || 0)).map(satir).join('') || '<li class="kt-satir">Henüz karakter yok.</li>'}</ul>
-    <div class="kt-alt"><button type="button" class="dugme ana" data-kt="yeni">+ Yeni karakter</button><button type="button" class="dugme" data-kt="ornek">+ Örnek karakter</button><button type="button" class="dugme" data-kt="ice">+ Dosyadan ekle (.json)</button></div>
+    <div class="kt-alt"><button type="button" class="dugme ana" data-kt="yeni">+ Yeni karakter</button><button type="button" class="dugme" data-kt="ornek">⚡ Hızlı karakter</button><button type="button" class="dugme" data-kt="ice">+ Dosyadan ekle (.json)</button></div>
     <div class="kt-yedek"><b>Tam yedek</b><p>Tüm karakterleri ve DM paneli verilerini tek dosyaya kaydeder; başka bilgisayara taşımak ya da tarayıcı verisi silinmeden önce saklamak için kullanın.</p>
       <button type="button" class="dugme" data-kt="yedekAl">💾 Tüm verileri yedekle</button><button type="button" class="dugme" data-kt="yedekYukle">📂 Yedekten geri yükle</button></div>`;
 }
@@ -73,7 +73,7 @@ function kutuphaneEylem(eylem, id) {
     if (id === aktifId) { const s0 = k.liste[0]; aktifId = s0 ? s0.id : null; ch = s0 ? Object.assign(yeniKarakter(), s0.ch) : yeniKarakter(); ciz(true); }
   }
   if (eylem === 'yeni') { document.getElementById('modal').hidden = true; yeniKayit(surumlu(yeniKarakter())); return; }
-  if (eylem === 'ornek') { document.getElementById('modal').hidden = true; yeniKayit(surumlu(ornekKarakter())); return; }
+  if (eylem === 'ornek') { hizliAc(); return; }
   if (eylem === 'ice') { document.getElementById('modal').hidden = true; document.getElementById('dosya').click(); return; }
   if (eylem === 'yedekAl') { kaydet(); tamYedekAl(); return; }
   if (eylem === 'yedekYukle') { tamYedekDosyaSec(); return; }
@@ -764,7 +764,7 @@ function olaylariBagla() {
     if (eylem === 'onizle') { document.body.classList.add('onizleme'); window.scrollTo(0, 0); }
     if (eylem === 'pdf') pdfAl();
     if (eylem === 'kutuphane') kutuphaneAc();
-    if (eylem === 'ornek') { if (confirm('Örnek karakter (Seviye 3 Yüksek Elf Büyücü) yeni bir karakter olarak eklensin mi? Mevcut karakteriniz "Karakterlerim" listesinde kalır.')) yeniKayit(surumlu(ornekKarakter())); }
+    if (eylem === 'ornek') hizliAc();
     if (eylem === 'yeni') { if (confirm('Yeni boş karakter oluşturulsun mu? Mevcut karakteriniz "Karakterlerim" listesinde kalır.')) yeniKayit(surumlu(yeniKarakter())); }
     if (eylem === 'disa') disaAktar();
     if (eylem === 'ice') document.getElementById('dosya').click();

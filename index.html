@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>D&amp;D 5e Karakter Oluşturucu</title>
 <link rel="icon" type="image/png" href="img/simge.png">
-<link rel="stylesheet" href="css/app.css?v=202612241925">
-<link rel="stylesheet" href="css/koyu.css?v=202612241925">
-<link rel="stylesheet" href="css/tema.css?v=202612241925">
-<link rel="stylesheet" href="css/cila.css?v=202612241925">
+<link rel="stylesheet" href="css/app.css?v=202612241933">
+<link rel="stylesheet" href="css/koyu.css?v=202612241933">
+<link rel="stylesheet" href="css/tema.css?v=202612241933">
+<link rel="stylesheet" href="css/cila.css?v=202612241933">
 <script>
 /* Tema: açık / koyu (seçim tarayıcıda saklanır; sayfa açılmadan uygulanır, beyaz parlama olmaz) */
 (function () {
@@ -86,7 +86,7 @@
     <div class="kural-sec" role="group" aria-label="Kural sürümü"><button type="button" data-kural-sec="2014" title="5e (2014) kuralları">2014</button><button type="button" data-kural-sec="2024" title="5.5 (2024) kuralları">5.5 (2024)</button></div>
     <nav id="araclar">
       <span class="ag" role="group" aria-label="Oyun"><button class="dugme ana" data-eylem="onizle">🎲 Oyun sayfası / önizle</button><button class="dugme" data-eylem="seviyeAtla">⬆ Seviye atla</button></span>
-      <span class="ag" role="group" aria-label="Karakterler"><button class="dugme" data-eylem="kutuphane">📚 Karakterlerim</button><button class="dugme" data-eylem="yeni">✚ Yeni</button><button class="dugme" data-eylem="ornek">Örnek karakter</button></span>
+      <span class="ag" role="group" aria-label="Karakterler"><button class="dugme" data-eylem="kutuphane">📚 Karakterlerim</button><button class="dugme" data-eylem="yeni">✚ Yeni</button><button class="dugme" data-eylem="ornek" title="Sınıfını seç, karakterin hazır olsun">⚡ Hızlı karakter</button></span>
       <span class="ag" role="group" aria-label="Dosya"><button class="dugme" data-eylem="pdf">⬇ PDF olarak kaydet</button><button class="dugme" data-eylem="disa">Dışa aktar (.json)</button><button class="dugme" data-eylem="ice">İçe aktar</button></span>
       <input type="file" id="dosya" accept=".json,application/json" hidden>
       <span class="ag-sag">
@@ -124,45 +124,46 @@
 </div>
 <div id="sayfa"></div>
 <div id="modal" hidden><div class="modal-kutu"><button type="button" class="modal-kapat" data-eylem="kapat" aria-label="Kapat">×</button><div id="modal-icerik"></div></div></div>
-<script src="js/data.js?v=202612241925"></script>
-<script src="js/spells.js?v=202612241925"></script>
-<script src="js/spelldesc_a.js?v=202612241925"></script>
-<script src="js/spelldesc_b.js?v=202612241925"></script>
-<script src="js/spelldesc_c.js?v=202612241925"></script>
-<script src="js/spelldesc_d.js?v=202612241925"></script>
-<script src="js/personality.js?v=202612241925"></script>
-<script src="js/esyalar.js?v=202612241925"></script>
-<script src="js/baslangic.js?v=202612241925"></script>
-<script src="js/kaynaklar.js?v=202612241925"></script>
-<script src="js/ekkurallar.js?v=202612241925"></script>
-<script src="js/kural24.js?v=202612241925"></script>
-<script src="js/siniflar24.js?v=202612241925"></script>
-<script src="js/buyuler24.js?v=202612241925"></script>
-<script src="js/yaratiklar.js?v=202612241925"></script>
-<script src="js/engine.js?v=202612241925"></script>
-<script src="js/gorunum.js?v=202612241925"></script>
-<script src="js/sheet.js?v=202612241925"></script>
-<script src="js/oyunzar.js?v=202612241925"></script>
-<script src="js/yaratiklar24.js?v=202612241925"></script>
-<script src="js/esya24.js?v=202612241925"></script>
-<script src="js/yedek.js?v=202612241925"></script>
-<script src="js/ui.js?v=202612241925"></script>
-<script src="js/depo.js?v=202612241925"></script>
-<script src="js/gorsel.js?v=202612241925"></script>
-<script src="js/jetonresim.js?v=202612241925"></script>
-<script src="js/harita.js?v=202612241925"></script>
-<script src="js/harita2.js?v=202612241925"></script>
-<script src="js/harita3.js?v=202612241925"></script>
-<script src="js/lib/peerjs.min.js?v=202612241925"></script>
-<script src="js/esitleme.js?v=202612241925"></script>
-<script src="js/harita4.js?v=202612241925"></script>
-<script src="js/olcu.js?v=202612241925"></script>
-<script src="js/oynot.js?v=202612241925"></script>
-<script src="js/tepki.js?v=202612241925"></script>
-<script src="js/direnc.js?v=202612241925"></script>
-<script src="js/oyun24.js?v=202612241925"></script>
-<script src="js/savas.js?v=202612241925"></script>
-<script src="js/zarg.js?v=202612241925"></script>
-<script src="js/ekler5.js?v=202612241925"></script>
+<script src="js/data.js?v=202612241933"></script>
+<script src="js/spells.js?v=202612241933"></script>
+<script src="js/spelldesc_a.js?v=202612241933"></script>
+<script src="js/spelldesc_b.js?v=202612241933"></script>
+<script src="js/spelldesc_c.js?v=202612241933"></script>
+<script src="js/spelldesc_d.js?v=202612241933"></script>
+<script src="js/personality.js?v=202612241933"></script>
+<script src="js/esyalar.js?v=202612241933"></script>
+<script src="js/baslangic.js?v=202612241933"></script>
+<script src="js/kaynaklar.js?v=202612241933"></script>
+<script src="js/ekkurallar.js?v=202612241933"></script>
+<script src="js/kural24.js?v=202612241933"></script>
+<script src="js/siniflar24.js?v=202612241933"></script>
+<script src="js/buyuler24.js?v=202612241933"></script>
+<script src="js/yaratiklar.js?v=202612241933"></script>
+<script src="js/engine.js?v=202612241933"></script>
+<script src="js/gorunum.js?v=202612241933"></script>
+<script src="js/sheet.js?v=202612241933"></script>
+<script src="js/oyunzar.js?v=202612241933"></script>
+<script src="js/yaratiklar24.js?v=202612241933"></script>
+<script src="js/esya24.js?v=202612241933"></script>
+<script src="js/yedek.js?v=202612241933"></script>
+<script src="js/ui.js?v=202612241933"></script>
+<script src="js/hizli.js?v=202612241933"></script>
+<script src="js/depo.js?v=202612241933"></script>
+<script src="js/gorsel.js?v=202612241933"></script>
+<script src="js/jetonresim.js?v=202612241933"></script>
+<script src="js/harita.js?v=202612241933"></script>
+<script src="js/harita2.js?v=202612241933"></script>
+<script src="js/harita3.js?v=202612241933"></script>
+<script src="js/lib/peerjs.min.js?v=202612241933"></script>
+<script src="js/esitleme.js?v=202612241933"></script>
+<script src="js/harita4.js?v=202612241933"></script>
+<script src="js/olcu.js?v=202612241933"></script>
+<script src="js/oynot.js?v=202612241933"></script>
+<script src="js/tepki.js?v=202612241933"></script>
+<script src="js/direnc.js?v=202612241933"></script>
+<script src="js/oyun24.js?v=202612241933"></script>
+<script src="js/savas.js?v=202612241933"></script>
+<script src="js/zarg.js?v=202612241933"></script>
+<script src="js/ekler5.js?v=202612241933"></script>
 </body>
 </html>

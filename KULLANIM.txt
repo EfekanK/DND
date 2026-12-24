@@ -616,7 +616,7 @@ PDF ALMAK
 KAYDETME, KARAKTERLERİM VE YEDEK
   Seçimler tarayıcıda otomatik saklanır. "📚 Karakterlerim" penceresinde istediğiniz kadar
   karakter tutulur: Aç (geçiş), Kopyala, Sil, Yeni, Örnek, Dosyadan ekle. "Yeni" ve
-  "Örnek karakter" artık mevcut karakteri silmez, listeye yeni karakter ekler.
+  "Hızlı karakter" mevcut karakteri silmez, listeye yeni karakter ekler.
   Tek karakteri başkasına vermek için "Dışa aktar (.json)", almak için "İçe aktar".
   TAM YEDEK: Karakterlerim penceresinde (DM Panelinde "📚 Kayıtlı karakterlerden ekle"
   penceresinde) "💾 Tüm verileri yedekle" bütün karakterleri ve DM verilerini tek .json
@@ -624,9 +624,10 @@ KAYDETME, KARAKTERLERİM VE YEDEK
   verilerin yerini alır). Tarayıcı verisini silmeden ya da bilgisayar değiştirmeden önce
   yedek almanız önerilir. Tam yedek dosyası "İçe aktar" ile de açılabilir.
 
-ÖRNEK
-  "Örnek karakter" düğmesi seviye 3 Yüksek Elf Büyücü (Yıkım Okulu) yükler.
-  Ornek_Aelar_Galanodel.pdf bu karakterin çıktısıdır.
+HIZLI KARAKTER
+  "Hızlı karakter" düğmesiyle kuralları (2014 / 5.5), sınıfı ve seviyeyi seçin;
+  yetenekler, beceriler, büyüler, ekipman ve kişilik hazır gelir, sonra değiştirilebilir.
+  Ornek_Aelar_Galanodel.pdf örnek bir karakter çıktısıdır.
 
 KAPSAM / NOTLAR
   * Oyuncu El Kitabı'ndaki 9 ırk (alt ırklarıyla), 12 sınıf ve tüm alt sınıflar (1-20. seviye),

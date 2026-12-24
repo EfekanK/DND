@@ -706,3 +706,33 @@ html.koyu #zi-takip { background: #1d1813; color: #f0e3c4; border-color: #b48a1c
 }
 html.tasiniyor, html.tasiniyor * { cursor: grabbing !important; user-select: none !important; }
 }
+
+/* ================= HIZLI KARAKTER ================= */
+@media screen {
+.modal-kutu:has(.hz-siniflar) { max-width: 860px; }
+.hz-siniflar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0; }
+.hz-sinif { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-content: start; align-items: center; text-align: left; padding: 8px 10px; border: 1px solid rgba(160, 120, 40, .4); border-radius: 10px; background: rgba(201, 162, 39, .07); color: inherit; font: inherit; cursor: pointer; }
+.hz-sinif:hover { border-color: #c9a227; background: rgba(201, 162, 39, .16); }
+.hz-sinif.secili { border-color: #c9a227; box-shadow: 0 0 0 2px #c9a227; background: rgba(201, 162, 39, .2); }
+.hz-sinif b { font-size: 16px; }
+.hz-ikon { font-size: 20px; }
+.hz-sinif small, .hz-sinif em { grid-column: 1 / -1; font-size: 12.5px; line-height: 1.35; opacity: .85; }
+.hz-sinif em { font-style: normal; font-weight: 600; opacity: 1; color: #2f7d3a; }
+html.koyu .hz-sinif em { color: #7fcf8b; }
+.hz-ayar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0; }
+.hz-ayar label { display: flex; flex-direction: column; gap: 3px; font-size: 13.5px; min-width: 0; }
+.hz-ayar select { width: 100%; min-width: 0; }
+.hz-on { border: 1px solid rgba(160, 120, 40, .4); border-radius: 10px; padding: 10px 12px; }
+.hz-on-ad b { font-size: 19px; margin-right: 6px; }
+.hz-on p { margin: 4px 0; }
+.hz-on-say { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.hz-on dl { margin: 6px 0 0; font-size: 13.5px; }
+.hz-on dl div { display: flex; gap: 8px; margin: 3px 0; }
+.hz-on dt { flex: 0 0 58px; font-weight: 700; } .hz-on dd { margin: 0; min-width: 0; }
+.hz-alt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 0; position: sticky; bottom: -18px; padding: 10px 0; background: #fdf8ec; }
+html.koyu .hz-alt { background: #1b1410; }
+@media (max-width: 760px) { .hz-siniflar { grid-template-columns: repeat(3, 1fr); } .hz-ayar { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .hz-alt { bottom: -14px; } .hz-alt small { display: none; } .hz-siniflar { grid-template-columns: 1fr 1fr; gap: 6px; } .hz-sinif { padding: 6px 8px; } .hz-sinif b { font-size: 14.5px; } .hz-sinif small { font-size: 11.5px; } }
+}
+/* uzun seçenekli listeler telefonda sayfayı taşırmasın */
+@media screen { #form select, main select { max-width: 100%; } }
