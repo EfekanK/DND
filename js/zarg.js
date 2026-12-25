@@ -85,6 +85,11 @@ function zgYer(d) {
   const orta = 'translateX(-50%)', Y = [['50%', '', orta], ['50%', Math.round(H * .32) + 'px', orta], ['50%', '60px', orta], ['10px', '', 'none'], ['10px', Math.round(H * .3) + 'px', 'none'], ['10px', '60px', 'none']];
   let en = null; for (const y of Y) { koy(y); const p = zgOrtme(d); if (!en || p < en.p - .05) en = { p, y }; if (p < .02) break; } koy(en.y);
 }
+/* yeni zar dönerken bir önceki atışınızın sonucu ekranda kalmasın */
+function zgEskiyiKaldir() {
+  const d = document.getElementById('zg-tepsi'); if (!d) return; d.querySelectorAll('.zg-kendiler').forEach(x => x.remove());
+  if (!d.querySelector('.zg-kart')) { d.classList.remove('gorunur'); d.innerHTML = ''; }
+}
 function zgGoster() {
   const G = ZG.bekleyen.splice(0); if (!G.length) return;
   /* zarlar önce ekranda yuvarlanır, sonuç yazısı durunca çıkar */
@@ -93,7 +98,7 @@ function zgGoster() {
   /* peş peşe atışlarda kartlar atış sırasıyla çıkar */
   const simdi = performance.now(); ms = Math.max(ms, (ZG.sonDurus || 0) - simdi); ZG.sonDurus = simdi + ms;
   /* kendi sonucun, zar durana kadar yan listede de gizli kalır */
-  if (G.some(g => !g.uzak)) { document.body.classList.add('zar-donuyor'); clearTimeout(ZG.gizSaat); ZG.gizSaat = setTimeout(() => document.body.classList.remove('zar-donuyor'), ms); }
+  if (G.some(g => !g.uzak)) { zgEskiyiKaldir(); document.body.classList.add('zar-donuyor'); clearTimeout(ZG.gizSaat); ZG.gizSaat = setTimeout(() => document.body.classList.remove('zar-donuyor'), ms); }
   setTimeout(() => zgKartlar(G, true), ms);
 }
 function zgKartlar(G, uc) {
@@ -119,8 +124,8 @@ function zgKartlar(G, uc) {
   /* oyun sayfasında alttaki saldırı/büyü çubuğunun üstünde durur, düğmeleri örtmez */
   const sb = document.getElementById('savas-bar'), q = sb && !document.querySelector('#hr-oy:not([hidden]):not(.mini)') && getComputedStyle(sb).position === 'fixed' ? sb.getBoundingClientRect() : null, o = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--olcek')) || 1, bos = q && q.height ? (innerHeight - q.top) / o : 0; d.dataset.alt = bos > 0 && bos < innerHeight / o * .55 ? Math.round(bos + 8) + 'px' : '';
   zgYer(d); clearInterval(ZG.yerSaat); ZG.yerSaat = setInterval(() => { if (!d.classList.contains('gorunur')) { clearInterval(ZG.yerSaat); return; } if (zgOrtme(d) > .15) zgYer(d); }, 350);
-  /* yuvarlanırken sayılar değişsin, sonra gerçek sonuçta dursun; animasyon kapalıysa toplam hemen göründüğü için sayı da hemen doğru olsun */
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) d.querySelectorAll('.zg-kart:not(.eski) .zg-zar').forEach((z, i) => {
+  /* yuvarlanırken sayılar değişsin, sonra gerçek sonuçta dursun; 3B zar zaten durduysa ya da animasyon kapalıysa toplam hemen göründüğü için sayı da hemen doğru olsun */
+  if (!uc && !matchMedia('(prefers-reduced-motion: reduce)').matches) d.querySelectorAll('.zg-kart:not(.eski) .zg-zar').forEach((z, i) => {
     const y = +(z.className.match(/\bd(\d+)/) || [0, 20])[1]; const t = z.querySelector('text'); const son = z.dataset.son;
     let n = 0; const dur = 9 + (i % 5);
     const iv = setInterval(() => { n++; if (n >= dur) { clearInterval(iv); t.textContent = son; z.classList.add('durdu'); return; } t.textContent = 1 + Math.floor(Math.random() * y); }, 55);
