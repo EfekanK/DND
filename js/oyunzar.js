@@ -36,7 +36,7 @@ const DURUM_ZAR = {
   'Taşlaşmış': { oto: ['STR', 'DEX'] },
   'Bilinçsiz': { oto: ['STR', 'DEX'] },
 };
-function ozDurumlar(ch) { const o = (ch && ch.oyun) || {}; return { durumlar: Array.isArray(o.durumlar) ? o.durumlar : [], yorgunluk: +o.yorgunluk || 0, k24: !!ch && K24(ch) }; }
+function ozDurumlar(ch) { const o = (ch && ch.oyun) || {}; return { durumlar: Array.isArray(o.durumlar) ? o.durumlar : [], etkiler: Array.isArray(o.etkiler) ? o.etkiler : [], yorgunluk: +o.yorgunluk || 0, k24: !!ch && K24(ch) }; }
 /* tur: saldiri | kontrol | kurtarma ; yet: kurtarmada yetenek */
 function durumEtkisi(dz, tur, yet) {
   const av = [], dez = []; let oto = '';

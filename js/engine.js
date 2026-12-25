@@ -284,10 +284,12 @@ function hesapla(ch) {
     if (L('barbarian')) { secenek.push(10 + s.mod.DEX + s.mod.CON); }
     if (L('monk') && !kalkan) { secenek.push(10 + s.mod.DEX + s.mod.WIS); }
     if (drakonik) { secenek.push(13 + s.mod.DEX); }
+    const buyuZirh = ((ch.oyun || {}).etkiler || []).some(e => e && e.etki && e.ad === 'Mage Armor'); if (buyuZirh) secenek.push(13 + s.mod.DEX);
     const zb24 = s.siniflar.find(c => c.altS && (c.altS.unarmored === 'draconic24' || (c.altS.unarmored === 'dance' && !kalkan)));
     if (zb24) secenek.push(10 + s.mod.DEX + s.mod.CHA);
     zs = Math.max(...secenek);
     s.zsAciklama = zs > 10 + s.mod.DEX ? 'Zırhsız Savunma' : aciklama;
+    if (buyuZirh && zs === 13 + s.mod.DEX) s.zsAciklama = 'Mage Armor';
     if (drakonik && zs === 13 + s.mod.DEX) s.zsAciklama = 'Ejder Dayanıklılığı';
     if (zb24 && zb24.altS.unarmored === 'draconic24' && zs === 10 + s.mod.DEX + s.mod.CHA && s.mod.CHA > 0) s.zsAciklama = 'Ejder Dayanıklılığı';
     if (!kalkan) etkin.forEach(e => { if (e.zsZirhsiz) { zs += e.zsZirhsiz; s.zsAciklama += ', ' + e.ad.replace(/ \(.*\)/, ''); } });

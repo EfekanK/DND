@@ -570,6 +570,7 @@ function tpEtkiHTML() {
   const o = c.ch.oyun || {}; const L = o.etkiler || [];
   const ust = L.map(e => e.tek
     ? `<button type="button" class="zp-chip${OZ.ilhamKullan === e.id ? ' aktif' : ''}" data-tp-ilham="${esc(e.id)}" title="Açıkken bir sonraki d20 atışınıza (saldırı, kurtarma, kontrol) eklenir ve harcanır${e.savas ? '. Savaş İlhamı: size saldırı gelince ZS\'ye de eklenebilir' : ''}">🎵 Ozan İlhamı ${esc(e.zar)} <small>(${esc(e.kimden || '')})</small>${OZ.ilhamKullan === e.id ? ' · sonraki d20\'ye eklenecek' : ' · kullan'}</button>`
+    : e.etki ? `<span class="zp-chip aktif" title="${esc(etkiYazi(e))}${e.kons ? '; yapanın konsantrasyonu bitince kalkar' : ''}">✨ ${esc(e.ad)} <small>${esc(etkiYazi(e))}${e.kimden && e.kimden !== (c.ch.ad || 'Ben') ? ` (${esc(e.kimden)})` : ''}</small>${(BUYU_ETKI[e.ad] || {}).is ? ` <button type="button" class="zp-at" data-tp-etki-is="${esc(e.ad)}" title="${esc(BUYU_ETKI[e.ad].isNot)}">${esc(BUYU_ETKI[e.ad].is)}</button>` : ''} <b data-tp-etki-sil="${esc(e.id)}" title="Kaldır">×</b></span>`
     : `<span class="zp-chip aktif${e.eksi ? ' eksi' : ''}" title="${esc((e.turler || []).join(', '))} zarlarına ${e.eksi ? 'eksi olarak ' : ''}eklenir${e.kons ? '; yapanın konsantrasyonu bitince kalkar' : ''}">${e.eksi ? '▼' : '✨'} ${esc(e.ad)} ${e.eksi ? '−' : '+'}${esc(e.zar)} <small>(${esc(e.kimden || '')})</small> <b data-tp-etki-sil="${esc(e.id)}" title="Kaldır">×</b></span>`).join('');
   return ust ? `<div class="zp-etkiler">${ust}</div>` : ''; // İlham vermek: "⚡ Sınıf yetenekleri" → kime seçilir
 }
@@ -578,7 +579,7 @@ document.addEventListener('click', e => {
   const il = t.closest && t.closest('[data-tp-ilham]');
   if (il) { e.stopPropagation(); OZ.ilhamKullan = OZ.ilhamKullan === il.dataset.tpIlham ? null : il.dataset.tpIlham; ozPanel(); return; }
   const sil = t.closest && t.closest('[data-tp-etki-sil]');
-  if (sil) { e.stopPropagation(); const c = tpBaglam(); if (!c) return; const o = c.ch.oyun || {}; o.etkiler = (o.etkiler || []).filter(x => x.id !== sil.dataset.tpEtkiSil); c.kaydet(); ozPanel(); return; }
+  if (sil) { e.stopPropagation(); const c = tpBaglam(); if (!c) return; const o = c.ch.oyun || {}; o.etkiler = (o.etkiler || []).filter(x => x.id !== sil.dataset.tpEtkiSil); hesapla(c.ch); c.kaydet(); c.yenile(); ozPanel(); return; }
   const iv = t.closest && t.closest('[data-tp-ilham-ver]');
   if (iv) {
     e.stopPropagation();
@@ -600,7 +601,8 @@ if (typeof ozBuyuYap === 'function' && typeof dm === 'undefined') {
     { const c = tpBaglam(); const tur = typeof ekoBuyuTur === 'function' ? ekoBuyuTur(ad) : null; if (c && tur && !ekoIzin(c, tur, ad)) return;
       if (c && !OZ._alanGec && typeof mzBuyu === 'function' && !mzBuyu(c, ad)) return;
       if (c && typeof alanSor === 'function' && alanSor(c, ad, () => ozBuyuYap(ad, yol, sv))) return; }
-    const T = TP_BUFF[ad];
+    const T = TP_BUFF[ad] || (typeof BUYU_ETKI !== 'undefined' ? BUYU_ETKI[ad] : null), etkiMi = !!T && !TP_BUFF[ad]; const konsuz = OZ._buyuEk && OZ._buyuEk.ad === ad && OZ._buyuEk.konsuz;
+    const kons = !!T && (etkiMi ? !!(BUYU_BUL[ad] || {}).kons && !konsuz : T.kons); // Mage Armor, Haste, Aid… (etkiler.js)
     const cevrim = typeof ES !== 'undefined' && ES.durum === 'acik';
     const yap = hdf => {
       const once = OZ.hedefler.slice(); if (hdf) OZ.hedefler = hdf.slice();
@@ -608,21 +610,28 @@ if (typeof ozBuyuYap === 'function' && typeof dm === 'undefined') {
       try { _ozBuyuYap(ad, yol, sv); } finally { OZ._ekoSus = false; }
       if (hdf) OZ.hedefler = once;
       if (OZ.gecmis[0] !== g0 && typeof ekoBuyu === 'function') ekoBuyu(ad);
-      if (!T || T.kurtarmali || (T.kons && (ch.oyun || {}).kons !== ad)) return; // büyü yapılamadıysa
-      const L = (hdf || OZ.hedefler).filter(tpOturumdaMi);
+      if (!T || T.kurtarmali || OZ.gecmis[0] === g0 || (kons && (ch.oyun || {}).kons !== ad)) return; // büyü yapılamadıysa
+      const benAd = ch.ad || 'Ben'; let secili = hdf || OZ.hedefler, n = 0;
+      if (etkiMi) { secili = T.kendi ? [benAd] : secili.filter(a => a === benAd || tpOturumdaMi(a)).slice(0, enCok()); const s = hesapla(ch), blok = (s.tumBuyu || []).find(b => (b.seviyeli || []).some(x => x.ad === ad)) || s.buyu || {}; n = T.deger ? T.deger(s, Math.max(+sv || 0, (BUYU_BUL[ad] || {}).seviye || 1), s.mod[blok.yetenek] || 0) : 0; }
+      const L = secili.filter(a => tpOturumdaMi(a) && !(etkiMi && a === benAd));
       // kendine: etkiyi burada yaz (DM'in yazdığı, aynı anda gelen karakter verisiyle ezilmesin; çevrimdışında da çalışır)
-      if ((hdf || OZ.hedefler).includes(ch.ad || 'Ben')) {
+      if (etkiMi && secili.includes(benAd)) {
+        etkiKur(ch, { id: tpId(), etki: true, ad, n, yalniz: secili.length === 1, zar: '', turler: [], eksi: false, tek: false, kons, kimden: benAd, kaynakEsId: ch.esId || 'ben' });
+        if (ad === 'Expeditious Retreat') { const c = tpBaglam(), E = ekoAl(c); E.ftEk = (E.ftEk || 0) + hareketHizi(c.ch); }
+        const c = tpBaglam(); if (c) { c.kaydet(); c.yenile(); }
+      } else if (secili.includes(benAd)) {
         const o = ch.oyun = ch.oyun || {};
         o.etkiler = (o.etkiler || []).filter(x => x.ad !== ad);
         o.etkiler.push({ id: tpId(), ad, zar: T.zar, turler: T.turler, eksi: !!T.eksi, tek: false, kons: T.kons, kimden: ch.ad || 'Ben', kaynakEsId: ch.esId || 'ben' });
         const c = tpBaglam(); if (c) { c.kaydet(); c.yenile(); }
       }
-      if (L.length && cevrim) esGonder(ES.conn, { t: 'etkiVer', buyu: ad, hedef: L });
+      if (L.length && cevrim) esGonder(ES.conn, Object.assign({ t: 'etkiVer', buyu: ad, hedef: L }, etkiMi ? { n, kons } : {}));
     };
+    const enCok = () => { const temel = (BUYU_BUL[ad] || {}).seviye || 1, ek = Math.max(0, (parseInt(sv) || temel) - temel); return etkiMi ? T.hedef + (T.cok ? ek : 0) : (T.hedef || 3) + ek; };
     // Bless gibi müttefik buffı: hedef olarak oyuncu seçilmemişse "kime?" sor
-    if (T && !T.kurtarmali && !OZ.hedefler.some(a => tpOturumdaMi(a) || a === (ch.ad || 'Ben'))) {
-      const bek = OZ._kimeBekle = {}; const temel = (BUYU_BUL[ad] || {}).seviye || 1; const max = (T.hedef || 3) + Math.max(0, (parseInt(sv) || temel) - temel);
-      tpKisiSec({ baslik: `✨ ${ad} kimlere?`, aciklama: `${T.turler.map(x => x === 'saldiri' ? 'saldırı' : x).join(' ve ')} zarlarına +${T.zar}${T.kons ? ' (konsantrasyon)' : ''}.`, benDahil: true, coklu: true, max }, sec => { const g0 = OZ.gecmis[0]; buyuEkle(ad, bek.ek, () => yap(sec)); if (bek.bedel && OZ.gecmis[0] !== g0) bek.bedel(); });
+    if (T && !T.kurtarmali && !T.kendi && !OZ.hedefler.some(a => tpOturumdaMi(a) || a === (ch.ad || 'Ben'))) {
+      const bek = OZ._kimeBekle = {}; const max = enCok();
+      tpKisiSec({ baslik: `✨ ${ad} kimlere?`, aciklama: etkiMi ? T.yazi({ ad, n: '…' }) : `${T.turler.map(x => x === 'saldiri' ? 'saldırı' : x).join(' ve ')} zarlarına +${T.zar}${T.kons ? ' (konsantrasyon)' : ''}.`, benDahil: true, coklu: max > 1, max }, sec => { const g0 = OZ.gecmis[0]; buyuEkle(ad, bek.ek, () => yap(sec)); if (bek.bedel && OZ.gecmis[0] !== g0) bek.bedel(); });
       return;
     }
     yap(null);
@@ -645,16 +654,18 @@ function tpDmEtkiVer(b, m) {
   }
   let E;
   if (m.tur === 'ilham') { if (!/^d(6|8|10|12)$/.test(String(m.zar))) return; E = { ad: 'Ozan İlhamı', zar: m.zar, turler: [], tek: true, kons: false, savas: kaynak.ch.sinif === 'bard' && kaynak.ch.altsinif === 'valor' }; }
-  else { const T = TP_BUFF[m.buyu]; if (!T) return; E = { ad: m.buyu, zar: T.zar, turler: T.turler, tek: false, kons: T.kons }; }
+  else if (typeof BUYU_ETKI !== 'undefined' && Object.prototype.hasOwnProperty.call(BUYU_ETKI, m.buyu) && !BUYU_ETKI[m.buyu].kendi) E = { etki: true, ad: m.buyu, n: Math.min(60, Math.max(0, Math.floor(+m.n) || 0)), zar: '', turler: [], tek: false, kons: !!m.kons };
+  else { const T = Object.prototype.hasOwnProperty.call(TP_BUFF, m.buyu) && TP_BUFF[m.buyu]; if (!T) return; E = { ad: m.buyu, zar: T.zar, turler: T.turler, tek: false, kons: T.kons }; }
   const verilen = [];
   (Array.isArray(m.hedef) ? m.hedef : []).slice(0, 30).forEach(ad => {
     const h = hedefAdla(String(ad)); if (!h || !h.k) return;
     const o = h.k.ch.oyun = h.k.ch.oyun || {};
+    if (E.etki) { etkiKur(h.k.ch, Object.assign({ id: tpId(), kimden: kaynak.ch.ad || 'Oyuncu', kaynakEsId: b.esId }, E)); verilen.push(h.ad); return; }
     o.etkiler = (o.etkiler || []).filter(x => x.ad !== E.ad); // aynı etki üst üste binmez
     o.etkiler.push(Object.assign({ id: tpId(), kimden: kaynak.ch.ad || 'Oyuncu', kaynakEsId: b.esId }, E));
     verilen.push(h.ad);
   });
-  if (verilen.length) kayitEkle({ kim: kaynak.ch.ad || 'Oyuncu', ne: `${E.tek ? `🎵 Ozan İlhamı (${E.zar})` : '✨ ' + E.ad} → ${verilen.join(', ')}`, detay: E.tek ? 'bir d20 atışına eklenebilir' : `+${E.zar}: ${E.turler.join(', ')}${E.kons ? ' · konsantrasyon sürdükçe' : ''}`, toplam: '✨', oyuncu: true });
+  if (verilen.length) kayitEkle({ kim: kaynak.ch.ad || 'Oyuncu', ne: `${E.tek ? `🎵 Ozan İlhamı (${E.zar})` : '✨ ' + E.ad} → ${verilen.join(', ')}`, detay: E.tek ? 'bir d20 atışına eklenebilir' : `${E.etki ? etkiYazi(E) : `+${E.zar}: ${E.turler.join(', ')}`}${E.kons ? ' · konsantrasyon sürdükçe' : ''}`, toplam: '✨', oyuncu: true });
   ES.cizBekle = true;
 }
 /* DM her tikte: yapanın konsantrasyonu bittiyse buffı kaldır */
@@ -817,7 +828,7 @@ function tpSatirEk(ie, satir, tur) {
 }
 function tpEtkiEtiket(x) {
   const k = x.kid && kBul(x.kid); const L = k ? ((k.ch.oyun || {}).etkiler || []) : (x.etkiler || []);
-  return L.map(e => ` <span class="ini-durum ini-etki${e.eksi ? ' eksi' : ''}" title="${esc(e.kimden || '')}: ${e.tek ? 'bir d20 atışına eklenebilir' : (e.turler || []).join(', ') + ' zarlarına ' + (e.eksi ? '−' : '+') + e.zar}">${e.tek ? '🎵' : e.eksi ? '▼' : '▲'} ${esc(e.ad)}${e.kalanTur != null ? ' ·' + e.kalanTur + 't' : ''}</span>`).join('');
+  return L.map(e => ` <span class="ini-durum ini-etki${e.eksi ? ' eksi' : ''}" title="${esc(e.kimden || '')}: ${e.etki ? esc(etkiYazi(e)) : e.tek ? 'bir d20 atışına eklenebilir' : (e.turler || []).join(', ') + ' zarlarına ' + (e.eksi ? '−' : '+') + e.zar}">${e.tek ? '🎵' : e.eksi ? '▼' : '▲'} ${esc(e.ad)}${e.kalanTur != null ? ' ·' + e.kalanTur + 't' : ''}</span>`).join('');
 }
 /* oyuncunun kurtarmalı büyüsü (Bane): kurtaramayan canavarlara etki */
 function tpKurtarmaEtki(buyu, kur, esId, kim) {

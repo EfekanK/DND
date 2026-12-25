@@ -111,7 +111,7 @@ function kartHTML(k) {
     <div class="dm-istat">
       <div class="dm-kutu zs"><small>ZS</small><b>${s.zs}</b></div>
       <div class="dm-kutu"><small>İnisiyatif</small><b>${isaret(s.inisiyatif)}</b></div>
-      <div class="dm-kutu"><small>Hız</small><b>${s.hiz}</b></div>
+      <div class="dm-kutu"><small>Hız</small><b>${s.hiz}${s.ucma ? ` · 🪽${s.ucma}` : ''}</b></div>
       <button class="dm-kutu dm-ilham${o.ilham ? ' var' : ''}" data-eylem="ilham" data-id="${k.id}" title="${o.ilham ? 'İlhamı var: oyuncu bir d20 atışını yeniden atabilir. Tıkla: ilhamı geri al' : 'Tıkla: bu oyuncuya ilham ver (iyi rol yapma, akıllıca hamle...)'}"><small>İlham</small><b>${o.ilham ? '★' : '☆'}</b></button>
       <div class="dm-kutu"><small>Pasif Algı</small><b>${s.pasifAlgi}</b></div>
       <div class="dm-kutu"><small>P. Sezgi</small><b>${s.pasifSezgi}</b></div>

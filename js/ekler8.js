@@ -108,7 +108,7 @@ function yjAt(h, a) {
   const el = document.createElement('button'); Object.assign(el.dataset, { r: a.atak, rAd: `🐾 ${h.ad}: ${a.ad}`, rTur: 'saldiri', rSald: uzak ? 'ranged' : 'melee' }); if (a.hasar) el.dataset.rHasar = a.hasar;
   YJ.atis = h.ad; OZ._ekoSus = true; try { ozAt(el); } finally { OZ._ekoSus = false; YJ.atis = false; }
 }
-if (typeof ozDurumlar === 'function') { const _od8 = ozDurumlar; ozDurumlar = function (c) { const r = _od8.apply(this, arguments); return YJ.atis ? Object.assign({}, r, { durumlar: [], yorgunluk: 0 }) : r; }; }
+if (typeof ozDurumlar === 'function') { const _od8 = ozDurumlar; ozDurumlar = function (c) { const r = _od8.apply(this, arguments); return YJ.atis ? Object.assign({}, r, { durumlar: [], etkiler: [], yorgunluk: 0 }) : r; }; }
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-yj]'); if (!b) return; const is = b.dataset.yj;
   if (is === 'ac') { const k = e8Harita(), p = k.querySelector('.hx-panel'); if (!p.hidden && p.dataset.tur === 'yj') p.hidden = true; else { k._alt = ''; yjPanelAc(k); } return; }

@@ -469,3 +469,6 @@
 
 /* çok seçenekli büyü penceresi */
 .buyu-sec-cok { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+
+/* süren etki etiketindeki düğme (Haste, Mirror Image) */
+:root:root:root #zar-panel [data-tp-etki-is] { font-size: 11px; line-height: 1.3; padding: 2px 8px; margin: 0 4px; border: 1px solid currentColor !important; border-radius: 8px; width: auto; min-height: 0; }

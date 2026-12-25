@@ -74,7 +74,7 @@ function sayfaOlusturIc(ch, s) {
         <div class="s-savas">
           <div class="s-kalkan"><div class="s-buyuk">${s.zs}</div><div class="s-etiket">Zırh Sınıfı</div><div class="s-mini">${e(s.zsAciklama)}</div></div>
           <div class="s-kare zarli"${zr(s.inisiyatif, 'İnisiyatif', ' data-r-tur="kontrol"')}><div class="s-buyuk">${isaret(s.inisiyatif)}</div><div class="s-etiket">İnisiyatif</div></div>
-          <div class="s-kare"><div class="s-buyuk">${s.hiz}<small> ft</small></div><div class="s-etiket">Hız</div><div class="s-mini">${(s.hiz * 0.3).toLocaleString('tr-TR')} m</div></div>
+          <div class="s-kare"><div class="s-buyuk">${s.hiz}<small> ft</small></div><div class="s-etiket">Hız</div><div class="s-mini">${s.ucma ? `uçma ${s.ucma} ft` : (s.hiz * 0.3).toLocaleString('tr-TR') + ' m'}</div></div>
         </div>
         <div class="s-kutu s-hp"><div class="s-hp-max">Maksimum Can Puanı: <b>${s.hp}</b></div><div class="s-hp-deger">${girdi('oyun.hp', oy.hp ?? s.hp, 'buyuk')}</div>
    <div class="oyun-only s-hpkontrol"><input type="text" class="s-miktar" data-hp-miktar placeholder="miktar" inputmode="numeric"><button type="button" data-oyun="hasar">− Hasar</button><button type="button" data-oyun="iyiles">+ İyileş</button></div>

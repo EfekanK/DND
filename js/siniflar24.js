@@ -629,7 +629,7 @@ function sinifKaynaklari24(id, sv, alt, s, M, ekle, kademe) {
       if (alt === 'zealot') {
         ekle('tanrisavas', 'Tanrıların Savaşçısı (d12)', kademe([[3, 4], [6, 5], [12, 6], [17, 7]], sv), U, 'd12 CP', false, { eko: 'b', zar: '1d12', sifa: 'ben', coklu: true });
         if (sv >= 10) ekle('cosku', 'Coşturan Varlık', 1, U, '10 müttefike avantaj', false, { eko: 'b' });
-        if (sv >= 14) ekle('tanriofke', 'Tanrıların Öfkesi', 1, U, '1 dk uçuş ve direnç');
+        if (sv >= 14) ekle('tanriofke', 'Tanrıların Öfkesi', 1, U, '1 dk uçuş ve direnç', false, { etki: 'Tanrıların Öfkesi' });
       }
       break; }
     case 'bard':
@@ -658,7 +658,7 @@ function sinifKaynaklari24(id, sv, alt, s, M, ekle, kademe) {
       if (sv >= 2) ekle('atilim', 'Eylem Atılımı (Action Surge)', sv >= 17 ? 2 : 1, K);
       if (sv >= 9) ekle('yilmaz', 'Yılmaz (Indomitable)', kademe([[9, 1], [13, 2], [17, 3]], sv), U, `yeniden at, +${sv}`, false, { ekSayi: sv });
       if (alt === 'battlemaster') { ekle('ustunluk', 'Üstünlük Zarı', kademe([[3, 4], [7, 5], [15, 6]], sv), K, 'd' + kademe([[3, 8], [10, 10], [18, 12]], sv)); if (sv >= 7) ekle('dusmantani', 'Düşmanını Tanı', 1, U, '', false, { eko: 'b' }); }
-      if (alt === 'psiwarrior') { psi(); if (sv >= 7) ekle('psisicrama', 'Psi Sıçrayışı', 1, K, 'iki kat hızda uçuş', false, { eko: 'b' }); if (sv >= 15) ekle('gucsiper', 'Güç Siperi', 1, U, 'yarım siper, 1 dk', false, { eko: 'b' }); if (sv >= 18) ekle('teleusta', 'Yuvasız Telekinesis', 1, U, '', false, { buyu: 'Telekinesis' }); }
+      if (alt === 'psiwarrior') { psi(); if (sv >= 7) ekle('psisicrama', 'Psi Sıçrayışı', 1, K, 'iki kat hızda uçuş', false, { eko: 'b', etki: 'Psi Sıçrayışı' }); if (sv >= 15) ekle('gucsiper', 'Güç Siperi', 1, U, 'yarım siper, 1 dk', false, { eko: 'b' }); if (sv >= 18) ekle('teleusta', 'Yuvasız Telekinesis', 1, U, '', false, { buyu: 'Telekinesis' }); }
       break;
     case 'monk': {
       const d = kademe([[1, 6], [5, 8], [11, 10], [17, 12]], sv);
@@ -688,12 +688,12 @@ function sinifKaynaklari24(id, sv, alt, s, M, ekle, kademe) {
       if (sv >= 20) ekle('sans', 'Şans Darbesi', 1, K);
       break;
     case 'sorcerer':
-      ekle('efsun', 'Doğuştan Efsun', 2, U, '1 dk: KZ +1, büyü saldırıları avantajlı', false, { eko: 'b' });
+      ekle('efsun', 'Doğuştan Efsun', 2, U, '1 dk: KZ +1, büyü saldırıları avantajlı', false, { eko: 'b', etki: 'Doğuştan Efsun' });
       if (sv >= 2) ekle('buyuPuani', 'Büyücülük Puanı', sv, U, '', true);
       if (sv >= 5) ekle('efsuntop', 'Efsun Toparlanması', 1, U, `kısa dinlenmede ${Math.floor(sv / 2)} puan`, false, { puanVer: ['buyuPuani', Math.floor(sv / 2)] });
       if (alt === 'wildmagic') { ekle('talih', 'Talihin Akışı (Tides of Chaos)', 1, U); if (sv >= 18) ekle('ehlidalga', 'Ehlileştirilmiş Dalga', 1, U); }
       if (alt === 'clockwork') { ekle('denge', 'Dengeyi Kurma', bir('CHA'), U, '', false, { eko: 't' }); if (sv >= 14) ekle('duzentrans', 'Düzen Transı', 1, U, '1 dk', false, { eko: 'b' }); if (sv >= 18) ekle('suvari', 'Saat Süvarileri', 1, U, '100 CP dağıt', false, { eko: 'e' }); }
-      if (alt === 'draconic') { if (sv >= 14) ekle('kanat', 'Ejder Kanatları', 1, U, '1 saat 60 ft uçuş', false, { eko: 'b' }); if (sv >= 18) ekle('ejderyoldas', 'Yuvasız Summon Dragon', 1, U, '', false, { buyu: 'Summon Dragon' }); }
+      if (alt === 'draconic') { if (sv >= 14) ekle('kanat', 'Ejder Kanatları', 1, U, '1 saat 60 ft uçuş', false, { eko: 'b', etki: 'Ejder Kanatları' }); if (sv >= 18) ekle('ejderyoldas', 'Yuvasız Summon Dragon', 1, U, '', false, { buyu: 'Summon Dragon' }); }
       if (alt === 'aberrant' && sv >= 18) ekle('cokus', 'Büken Çöküş', 1, U, `KZ ${s24KZ(s, 'CHA')} GÜÇ, 3d10 güç`, false, { eko: 'e', zar: '3d10', kur: { yet: 'STR', kz: s24KZ(s, 'CHA'), yari: true } });
       break;
     case 'warlock':
