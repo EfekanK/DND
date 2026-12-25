@@ -24,11 +24,11 @@ function kaynaklarHesapla(ch, s) {
   // ırk
   if (ch.irk === 'dragonborn') ekle('nefes', 'Nefes Silahı', 1, 'kisa', `${kademe([[1, 2], [6, 3], [11, 4], [16, 5]], svT)}d6, KZ ${8 + M.CON + s.pb}`);
   if (ch.irk === 'halforc') ekle('dayanik', 'Amansız Dayanıklılık', 1, 'uzun', '0 yerine 1 CP');
-  if (ch.irk === 'y_dragonborn') { ekle('nefes', 'Nefes Silahı', s.pb, 'uzun', `${s.nefesZar}, KZ ${s.nefesDC}`); if (svT >= 5) ekle('ejderucus', 'Ejder Uçuşu', 1, 'uzun', '10 dakika uçuş'); }
+  if (ch.irk === 'y_dragonborn') { ekle('nefes', 'Nefes Silahı', s.pb, 'uzun', `${s.nefesZar}, KZ ${s.nefesDC}`); if (svT >= 5) ekle('ejderucus', 'Ejder Uçuşu', 1, 'uzun', '10 dakika uçuş', false, { eko: 'b' }); }
   if (ch.irk === 'y_orc') { ekle('dayanik', 'Amansız Dayanıklılık', 1, 'uzun', '0 yerine 1 CP'); ekle('adrenalin', 'Adrenalin Patlaması', s.pb, 'kisa', `bonus eylem Atılma, ${s.pb} geçici CP`, false, { eko: 'b', atilma: true, zar: String(s.pb), sifa: 'gecici' }); }
-  if (ch.irk === 'y_dwarf') ekle('tasbilgi', 'Taş Bilgisi (titreşim duyusu)', s.pb, 'uzun', '60 ft, 10 dk');
-  if (ch.irk === 'y_goliath') { ekle('devsoyu', s.alt.ozellikler[0][0], s.pb, 'uzun', s.alt.ad); if (svT >= 5) ekle('iribicim', 'İri Biçim', 1, 'uzun', '10 dakika'); }
-  if (ch.irk === 'y_aasimar') { ekle('sifadokunus', 'Şifalı Dokunuş', 1, 'uzun', `${s.pb}d4 CP`); if (svT >= 3) ekle('gokselacilis', 'Göksel Açılış', 1, 'uzun', `1 dk, +${s.pb} hasar`); }
+  if (ch.irk === 'y_dwarf') ekle('tasbilgi', 'Taş Bilgisi (titreşim duyusu)', s.pb, 'uzun', '60 ft, 10 dk', false, { eko: 'b' });
+  if (ch.irk === 'y_goliath') { ekle('devsoyu', s.alt.ozellikler[0][0], s.pb, 'uzun', s.alt.ad, false, devSoyu24(s)); if (svT >= 5) ekle('iribicim', 'İri Biçim', 1, 'uzun', '10 dakika', false, { eko: 'b' }); }
+  if (ch.irk === 'y_aasimar') { ekle('sifadokunus', 'Şifalı Dokunuş', 1, 'uzun', `${s.pb}d4 CP`, false, { eko: 'e', zar: `${s.pb}d4`, sifa: 'biri' }); if (svT >= 3) ekle('gokselacilis', 'Göksel Açılış', 1, 'uzun', `1 dk, +${s.pb} hasar`, false, { eko: 'b' }); }
   // hünerler
   const h = s.huner || (() => false);
   if (h('lucky')) ekle('sansli', 'Şans Puanı (Lucky)', 3, 'uzun', 'ek d20');
@@ -41,7 +41,18 @@ function kaynaklarHesapla(ch, s) {
   return k;
 }
 
+/* goliath soyunun yeteneği: ateş ve buz isabetten sonra zar panelinden eklenir (oyun24.js, ek24Tum) */
+function devSoyu24(s) {
+  const soy = String(s.alt.en).split(' ')[0].toLowerCase(), con = s.mod.CON;
+  return Object.assign({ soy }, { cloud: { eko: 'b', aciklama: 'Gördüğün boş bir yere 30 ft ışınlanırsın.' }, fire: { isabet: '1d10', tur: 'ateş' }, frost: { isabet: '1d6', tur: 'soğuk' },
+    hill: { hedef: true, durumVer: ['Yerde'], aciklama: 'Vurup hasar verdiğin Büyük ya da daha küçük yaratık yere düşer.' },
+    stone: { eko: 't', zar: '1d12' + (con ? isaret(con).replace('−', '-') : ''), aciklama: 'Aldığın hasar bu kadar azalır.' },
+    storm: { eko: 't', zar: '1d8', hedef: true, hasar: 'gök gürültüsü', aciklama: '60 ft içinde sana hasar veren yaratığa.' } }[soy] || {});
+}
+
+/* 2014 alt sınıf yetenekleri: oz14 olanların düğmesi oyun24.js'teki ortak kodla çalışır */
 function sinifKaynaklari(sinifId, sv, alt, s, M, ekle, kademe) {
+  const kz = 8 + s.pb + M.CHA, o14 = x => Object.assign({ oz14: true }, x);
   switch (sinifId) {
     case 'barbarian':
       if (sv < 20) ekle('ofke', 'Öfke (Rage)', kademe([[1, 2], [3, 3], [6, 4], [12, 5], [17, 6]], sv), 'uzun', `hasar +${kademe([[1, 2], [9, 3], [16, 4]], sv)}`);
@@ -68,11 +79,14 @@ function sinifKaynaklari(sinifId, sv, alt, s, M, ekle, kademe) {
       break;
     case 'monk':
       if (sv >= 2) ekle('ki', 'Ki Puanı', sv, 'kisa', `KZ ${8 + s.pb + M.WIS}`);
+      if (alt === 'openhand' && sv >= 6) ekle('butunluk', 'Bedenin Bütünlüğü', 1, 'uzun', `${3 * sv} CP`, false, o14({ eko: 'e', zar: String(3 * sv), sifa: 'ben', aciklama: `Kendini ${3 * sv} CP iyileştirirsin.` }));
       break;
     case 'paladin':
       ekle('el', 'Şifalı Eller (Lay on Hands) havuzu', 5 * sv, 'uzun', 'CP', true);
       ekle('sezgi', 'İlahi Sezgi', 1 + Math.max(0, M.CHA), 'uzun');
       if (sv >= 3) ekle('kanal', 'İlahi Kanal (Channel Divinity)', 1, 'kisa');
+      if (alt === 'ancients' && sv >= 15) ekle('nobetci', 'Ölümsüz Nöbetçi', 1, 'uzun', '0 yerine 1 CP', false, o14({ zar: '1', sifa: 'ben', aciklama: '0 CP\'ye düşünce (ölmediysen) 1 CP\'de kalırsın.' }));
+      if (alt && sv >= 20) ekle('yemin20', { devotion: 'Kutsal Hale', ancients: 'Kadim Şampiyon', vengeance: 'İntikam Meleği' }[alt] || 'Yemin Gücü', 1, 'uzun', '', false, o14({ eko: 'e', aciklama: { devotion: '1 dk: 30 ft güneş ışığı; ışıkta turuna başlayan düşman 10 ışıltı hasarı alır, iblis ve ölümsüz büyülerine karşı kurtarmaların avantajlı.', ancients: '1 dk: tur başında 10 CP, 1 eylemlik paladin büyüleri bonus eylemle, 10 ft içindeki düşmanlar büyülerine karşı dezavantajlı.', vengeance: '1 saat: 60 ft uçuş; 30 ft auraya giren ya da orada tura başlayan düşman BİL kurtarması yapar, başaramazsa 1 dk Korkmuş.' }[alt] || '' }));
       if (sv >= 14) ekle('arinma', 'Arındırıcı Dokunuş', Math.max(1, M.CHA), 'uzun');
       break;
     case 'rogue':
@@ -83,11 +97,14 @@ function sinifKaynaklari(sinifId, sv, alt, s, M, ekle, kademe) {
       if (alt === 'wildmagic') ekle('talih', 'Talihin Akışı (Tides of Chaos)', 1, 'uzun');
       break;
     case 'warlock':
+      if (alt === 'archfey') { ekle('perivarlik', 'Peri Varlığı', 1, 'kisa', `KZ ${kz} BİL`, false, o14({ eko: 'e', kur: { yet: 'WIS', kz, durumSec: true }, aciklama: 'Senden çıkan 10 ft küpteki yaratıklar: başaramayan, sıradaki turunun sonuna dek Büyülenmiş ya da Korkmuş (sen seçersin).' })); if (sv >= 6) ekle('sislikacis', 'Sisli Kaçış', 1, 'kisa', '60 ft ışınlanma', false, o14({ eko: 't', aciklama: 'Hasar alınca: görünmez olup 60 ft ışınlanırsın; sıradaki turunun başına ya da saldırana / büyü yapana dek görünmezsin.' })); if (sv >= 14) ekle('sanri', 'Karanlık Sanrı', 1, 'kisa', `KZ ${kz} BİL`, false, o14({ eko: 'e', kur: { yet: 'WIS', kz, durumSec: true }, aciklama: '60 ft içindeki bir yaratık: başaramazsa 1 dk (konsantrasyon gibi) ya da hasar alana dek sanrı içinde Büyülenmiş ya da Korkmuş.' })); }
+      if (alt === 'greatoldone' && sv >= 6) ekle('entropik', 'Entropik Koruma', 1, 'kisa', '', false, o14({ eko: 't', aciklama: 'Sana saldıranın zarı dezavantajlı; ıskalarsa ona sıradaki saldırın (sonraki turunun sonuna dek) avantajlı.' }));
       if (alt === 'fiend' && sv >= 6) ekle('iblisSans', 'Karanlığın Şansı', 1, 'kisa', '+1d10');
       if (sv >= 20) ekle('ustad', 'Kadim Ustalık (Eldritch Master)', 1, 'uzun');
       break;
     case 'wizard':
       ekle('toparlanma', 'Arkana Toparlanması', 1, 'uzun', `${Math.ceil(sv / 2)} seviyelik yuva, kısa dinlenmede`);
+      if (alt === 'illusion' && sv >= 10) ekle('benlik', 'Hayali Benlik', 1, 'kisa', 'saldırı ıskalar', false, o14({ eko: 't', aciklama: 'Sana isabet edecek bir saldırı kendiliğinden ıskalar.' }));
       if (alt === 'divination' && sv >= 2) ekle('kehanet', 'Kehanet zarları (Portent)', sv >= 14 ? 3 : 2, 'uzun', 'uzun dinlenmede d20 at, yaz');
       break;
   }

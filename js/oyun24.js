@@ -30,6 +30,7 @@ function ek24Tum(c, s) {
   if (o24Alt(s, 'druid', 'moon', 14) && o.form) L.push({ id: 'aybicim', ad: 'Ay Biçimi', zar: '2d10', tur: 'ışıltı', sald: [m, 'ranged'] });
   if (o24Alt(s, 'rogue', 'assassin')) L.push({ id: 'suikast', ad: 'Suikast', zar: String(TP_SV(s, 'rogue')), sald: silah, not: 'Savaşın ilk turunda Sinsi Saldırı isabetinde' });
   if (s.secim && s.secim('cagri', 'eldritchsmite')) { const y = ozYuvalar(c.ch, s, 1).find(x => x.yol === 'oyun.pakt' && x.kul < x.max); if (y) L.push({ id: 'gizemlidarbe', ad: 'Gizemli Darbe (pakt yuvası)', zar: (1 + y.seviye) + 'd8', tur: 'güç', sald: silah, yuva: y, not: 'Pakt silahıyla isabette; Devasa ya da küçükse Yerde' }); }
+  const dev = o24Kay(s, 'devsoyu'); if (dev && dev.isabet) L.push({ id: 'devsoyu', ad: dev.ad, zar: dev.isabet, tur: dev.tur, sald: silah, serbest: true, kay: dev, n: 1, not: dev.soy === 'frost' ? 'Hedefin hızı sıradaki turunun başına dek 10 ft azalır' : '' });
   const ts = (s.saldirilar || []).find(a => a.ts24); if (ts) L.push({ id: 'truestrike', ad: 'True Strike', zar: ts.ts24 + 'd6', tur: 'ışıma', sald: silah, serbest: true, yalniz: /^True Strike/ });
   if (o.kons === 'Fount of Moonlight') L.push({ id: 'aypinari', ad: 'Fount of Moonlight', zar: '2d6', tur: 'ışıma', sald: [m], serbest: true });
   if (o.kons === 'Conjure Minor Elementals') L.push({ id: 'minorel', ad: 'Conjure Minor Elementals', zar: 2 + Math.max(0, (o.konsSv || 4) - 4) + 'd8', tur: 'element', sald: ['melee', 'ranged', 'buyu'], serbest: true, not: '15 ft içindeki hedefe' });
@@ -156,6 +157,8 @@ function o24Uygula(c, s, x, harca) {
   const kal = harca(); if (kal === false) return; hazirla(); const z = at();
   if (x.sifa) return ykBitir(c, { ad: ad0, toplam: z.toplam, detay: esc(`${z.detay} · ${ben(z)}${kal}`) });
   const g = { ad: ad0 + (x.hedef ? ' → ' + hedef.join(', ') : ''), toplam: z ? z.toplam : '✓', detay: esc([z ? z.detay + (x.tur ? ' ' + x.tur : '') : '', x.kur ? `KZ ${x.kur.kz} ${YETENEK_KISA[x.kur.yet]} kurtarması${x.kur.yari ? ', başarıda yarı' : ''}` : '', not].filter(Boolean).join(' · ') + kal) };
+  if (x.durumVer && hedef.length) Object.assign(g, { hedef, durumVer: x.durumVer });
+  if (!x.kur && x.hasarVer && z && hedef.length) Object.assign(g, { hedef, hasar: z.toplam, gid: 'k24' + Date.now().toString(36) });
   if (x.kur && hedef.length) Object.assign(g, { hedef, gid: 'k24' + Date.now().toString(36), kurtarma: { yet: x.kur.yet, kz: x.kur.kz, yari: !!x.kur.yari, durumlar: x.kur.durum ? [].concat(x.kur.durum) : [], buyu: ad0 } }, z ? { hasar: z.toplam } : {});
   return ykBitir(c, g);
 }
@@ -194,8 +197,8 @@ function o24Harca(c, r, n) { return () => { if (!ykHarca(c, r, n)) { alert(`${o2
 
 /* ---- kaynak düğmeleri: zar, şifa, kurtarma, büyü, yenileme (2014'te yalnızca "kullanıldı" yazar) */
 { const _yt24 = ykTik; ykTik = function (v) {
-  const [a, id] = v.split(':'); const c = a === 'kullan' ? tpBaglam() : null; if (!c || !K24(c.ch)) return _yt24.apply(this, arguments);
-  const s = hesapla(c.ch), r = o24Kay(s, id), o = c.ch.oyun = c.ch.oyun || {}; if (!r) return;
+  const [a, id] = v.split(':'); const c = a === 'kullan' ? tpBaglam() : null; if (!c) return _yt24.apply(this, arguments);
+  const s = hesapla(c.ch), r = o24Kay(s, id), o = c.ch.oyun = c.ch.oyun || {}; if (!K24(c.ch) && !(r && r.oz14)) return _yt24.apply(this, arguments); if (!r) return;
   const hak = () => (ykKalan(c, r) >= 1 ? true : (alert('Bu yeteneğin hakkı kalmadı (dinlenince yenilenir).'), false));
   const buyuYap = ad => buyuHakla(ad, (BUYU_BUL[ad] || {}).seviye || 1, () => { ykHarca(c, r); c.kaydet(); c.yenile(); ozPanel(); });
   if (r.buyu) { if (hak()) buyuYap(r.buyu); return; }
@@ -207,16 +210,23 @@ function o24Harca(c, r, n) { return () => { if (!ykHarca(c, r, n)) { alert(`${o2
     ic.querySelectorAll('.oz-secenek button').forEach((b, i) => b.addEventListener('click', () => { m.hidden = true; buyuYap(L[i]); })); m.hidden = false; return;
   }
   if (id === 'smite24') { alert('İlahi Darbe isabetten sonra yapılır: yakın saldırın isabet edince zar panelindeki "+ İlahi Darbe (yuvasız, 2d8)" düğmesine bas.'); return; }
+  if (r.isabet) { alert(`${r.ad} isabetten sonra eklenir: saldırın isabet edince zar panelindeki "+ ${r.ad}" düğmesine bas.`); return; }
   const ek = {};
+  if (id === 'dirilis') ek.yap = () => {
+    if (!hak()) return false; const v = o24Kay(s, 'vahsi'), y = ozYuvalar(c.ch, s, 1).find(x => x.yol === 'oyun.yuva.1');
+    if (!y || !y.kul) { alert('Harcanmış 1. seviye yuvan yok; hakkın duruyor.'); return false; }
+    if (!v || !ykHarca(c, v)) { alert('Vahşi Biçim hakkın kalmadı.'); return false; } yolAyarla(c.ch, y.yol, y.kul - 1);
+  };
   if (r.atilma) ek.yap = () => { const E = ekoAl(c); E.ftEk = (E.ftEk || 0) + hareketHizi(c.ch, s); };
   if (r.doldur) { const h = o24Kay(s, r.doldur); ek.yap = () => { if (!hak()) return false; if (o.kaynak) delete o.kaynak[h.id]; if (o.kalan) delete o.kalan[h.id]; }; }
   if (r.puanVer) { const h = o24Kay(s, r.puanVer[0]); ek.yap = () => { if (!hak()) return false; o24Ver(c, h, r.puanVer[1]); }; }
   if (r.pakt) ek.yap = () => { if (!hak()) return false; const y = ozYuvalar(c.ch, s, 1).find(x => x.yol === 'oyun.pakt'); if (!y || !y.kul) { alert('Harcanmış pakt yuvan yok.'); return false; } o.pakt = Math.max(0, y.kul - Math.ceil(y.max * r.pakt)); };
   if (r.maliyet) { const h = o24Kay(s, r.maliyet[0]); ek.yap = () => { if (!hak()) return false; if (!ykHarca(c, h, r.maliyet[1])) { alert(`${r.maliyet[1]} odak gerekir.`); return false; } }; }
-  if (!r.eko && !r.zar && !r.kur && !ek.yap) return _yt24.apply(this, arguments);
+  if (!r.eko && !r.zar && !r.kur && !r.durumVer && !ek.yap) return _yt24.apply(this, arguments);
   if (!hak()) return; let n = 1, zar = r.zar;
   if (r.coklu) { const m = Math.min(ykKalan(c, r), r.coklu === true ? 99 : r.coklu); n = parseInt(prompt(`${o24Sade(r.ad)}: kaç zar? (1–${m})`, '1')); if (!(n > 0)) return; if (n > m) { alert(`En çok ${m} zar.`); return; } zar = zar.replace(/^1d/, n + 'd'); }
-  o24Uygula(c, s, Object.assign({ ad: r.ad, eko: r.eko, zar, sifa: r.sifa, kur: r.kur, hedef: !!r.kur, tur: r.hasar || '', not: r.aciklama || r.not || '' }, ek), o24Harca(c, r, n));
+  let kur = r.kur; if (kur && kur.durumSec) { if (!OZ.hedefler.length) { alert('Önce hedefleri seçin (inisiyatif listesi ya da harita).'); return; } kur = Object.assign({}, kur, { durum: confirm(`${r.ad}: hedefler Büyülenmiş mi olsun? (İptal = Korkmuş)`) ? 'Büyülenmiş' : 'Korkmuş' }); }
+  o24Uygula(c, s, Object.assign({ ad: r.ad, eko: r.eko, zar, sifa: r.sifa, kur, hedef: !!kur || !!r.hedef, hasarVer: !!r.hedef, durumVer: r.durumVer, tur: r.hasar || '', not: r.aciklama || (s.k24 && YK_ACIKLAMA24[id]) || r.not || '' }, ek), o24Harca(c, r, n));
 }; }
 
 /* ---- 5.5 büyüleri: konsantrasyon seviyesi ve kendine etki eden büyüler */

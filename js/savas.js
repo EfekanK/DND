@@ -144,7 +144,7 @@ function svMenuBar(c, s, B) {
 /* ---------- eylem / bonus / tepki: hangi düğme neyi harcar, hakkı bitenler soluk, üstteki kutuya basınca o türün listesi */
 const SV_YK = {
   b: 'ofke:ofke ilham:ilham ikinci:ikinci ki:ki:yagmur ki:ki:sabir ki:ki:ruzgar ki:ki:sabirB ki:ki:ruzgarB kullan:savasrahibi kullan:gozkorkut kullan:tanrisavas kullan:cosku kullan:hasmet kullan:kirilmaz kullan:ayadim kullan:dusmantani kullan:psisicrama kullan:gucsiper kullan:butunluk kullan:yemin20 kullan:isaret kullan:pece kullan:puslugezgin kullan:efsun kullan:duzentrans kullan:kanat kullan:periadim kullan:sifaliisik kullan:durugoru sc:golge sc:savasBuyu sc:kurnaz:atil sc:kurnaz:geri sc:kurnaz:saklan',
-  e: 'mudahale:mudahale nefes:nefes kullan:mudahale24 kullan:isiktac kullan:yucemerhamet kullan:yorulmaz kullan:psipece kullan:cokus kullan:suvari kullan:sezgi kullan:arinma sc:yaylim',
+  e: 'mudahale:mudahale kullan:mudahale24 kullan:isiktac kullan:yucemerhamet kullan:yorulmaz kullan:psipece kullan:cokus kullan:suvari kullan:sezgi kullan:arinma sc:yaylim',
   t: 'kullan:parlama kullan:firtina kullan:alamet24 kullan:gorkemli kullan:buyuhirsiz kullan:denge kullan:buyuleyen kullan:benlik sc:dusus',
 };
 Object.keys(SV_YK).forEach(k => { SV_YK[k] = new Set(SV_YK[k].split(' ')); });
@@ -159,6 +159,7 @@ function svTur(b, c, s) {
   if (!d.yk) return '';
   const [a, id, alt] = d.yk.split(':');
   if (a === 'el') return s.k24 ? 'b' : 'e';
+  if (a === 'nefes') return s.k24 ? 'saldiri' : 'e';
   if (a === 'manevra') return (alt && MANEVRALAR[alt] && MANEVRALAR[alt].eko) || '';
   if (a === 'kullan') { const r = (s.kaynaklar || []).find(x => x.id === id) || {}; if (r.eko || r.buyu) return r.eko || ekoBuyuTur(r.buyu) || ''; }
   if (id === 'dis') { const D = SC_DISIPLIN[alt] || {}; return D.buyu ? ekoBuyuTur(D.buyu) || '' : D.eko || ''; }
