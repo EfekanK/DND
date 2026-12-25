@@ -134,7 +134,7 @@ function svMenuBar(c, s, B) {
   M.forEach(m => { m.ic = m.ic.replace(/<small>(?:\d\. sv|cantrip)(?: · (K))?<\/small>/g, (_, k) => (k ? '<small>K</small>' : '')); }); // seviye zaten başlıkta
   const buyuN = M.length;
   menu('eylem', 'Eylemler', '', B.eylem, 'Eylemler'); if (B.sinif) menu('sinif', 'Sınıf', '', B.sinif, 'Sınıf yetenekleri'); if (B.huner) menu('huner', 'Hünerler', '', B.huner, 'Hünerler'); if (B.esya) menu('esya', 'Eşyalar', '', B.esya, 'Eşyalar');
-  if (!/^tur-/.test(SV.menu || '') && !M.some(m => m.id === SV.menu)) SV.menu = '';
+  if (!/^(tur-|fav$)/.test(SV.menu || '') && !M.some(m => m.id === SV.menu)) SV.menu = '';
   const dug = m => `<button type="button" class="sv-d sv-ac${m.sinif}" data-sv-ac="${m.id}" aria-expanded="${m.id === SV.menu}" title="${esc(m.baslik)}"><span class="sv-ad">${m.ad}</span>${m.alt}</button>`;
   return `${B.grup ? `<section class="sv-grup"><div class="sv-dugmeler">${B.grup}</div></section>` : ''}${sald.length ? `<section class="sv-grup sv-dz">${sald.join('')}</section>` : ''}
     <section class="sv-grup sv-dz">${pakt.map(y => `<span class="sv-pakt" title="${esc(y.ad)}: ${y.max - y.kul}/${y.max} kaldı"><small>Pakt ${y.seviye}. sv</small>${nokta(y.max, y.kul)}</span>`).join('')}${M.slice(0, buyuN).map(dug).join('')}</section>
@@ -195,7 +195,7 @@ function svTurIsle(c, s) {
   });
   bar.querySelectorAll('.menulu .sv-ac').forEach(a => { const L = [...bar.querySelectorAll(`.sv-menu[data-m="${a.dataset.svAc}"] button`)]; if (L.length && L.every(b => b.matches('.sv-yok'))) a.classList.add('sv-yok'); });
 }
-/* ---------- favoriler: oyuncunun seçtiği düğmelerin kopyası barın başında durur (ch.favoriler: anahtar listesi) */
+/* ---------- favoriler: oyuncunun seçtiği düğmelerin kopyası barın başındaki menüde durur (ch.favoriler: anahtar listesi) */
 const SV_FAV_EN = 12;
 function svFavAnahtar(b) {
   const d = b.dataset; if (d.svAc || d.fav === '') return '';
@@ -230,24 +230,35 @@ function svFavTel(p) {
   s.innerHTML = `<span class="zp-yk-grup">★ Favoriler</span>${SV.duzen ? '' : var_.map(k => M.get(k)).join('')}<button type="button" class="zp-chip sv-fav-duzen" data-sv-fav-duzen aria-pressed="${!!SV.duzen}">${SV.duzen ? '✓ Bitti' : var_.length ? '☆ Düzenle' : '☆ Favori ekle'}</button>${SV.duzen ? '<small class="sv-fav-not">Eklemek ya da çıkarmak için bas.</small>' + svFavYok(c, F, M, 'zp-chip') + gr : ''}`;
   if (eski) eski.replaceWith(s); else { const h = p.querySelector(':scope > .oz-hedefler') || p.querySelector(':scope > .zp-bas'); if (h) h.after(s); else p.prepend(s); }
 }
+/* düğmenin durduğu bölümün adı: "Cantrip", "2. seviye", "Sınıf yetenekleri"… */
+function svGrupAdi(b) {
+  const bas = b.closest('.sv-menu, .sv-grup').querySelector('.sv-baslik'), bb = b.dataset.buyuYap && BUYU_BUL[b.dataset.buyuYap];
+  return bb ? (bb.seviye ? bb.seviye + '. seviye' : 'Cantrip') : bas ? bas.textContent.replace(/^[^\p{L}]+/u, '').split(' · ')[0].replace('Cantripler', 'Cantrip') : 'Saldırılar';
+}
+/* barda "Favoriler" düğmesi; büyü ve sınıf menüleri gibi yukarı açılan pencerede favoriler durur, ekleme ve çıkarma da oradadır */
 function svFavIsle(c) {
-  const g = document.querySelector('#savas-bar .sv-gruplar'); if (!g) return; const F = Array.isArray(c.ch.favoriler) ? c.ch.favoriler : [], M = new Map();
-  g.classList.toggle('sv-duzen', !!SV.duzen);
-  g.querySelectorAll('button').forEach(b => { const k = svFavAnahtar(b); if (!k) return; b.dataset.fav = k; if (!M.has(k)) M.set(k, b); });
-  const L = F.filter(k => M.has(k)).map(k => { const y = M.get(k).cloneNode(true); y.dataset.favKopya = ''; return y; });
+  const g = document.querySelector('#savas-bar .sv-gruplar'); if (!g) return; const F = Array.isArray(c.ch.favoriler) ? c.ch.favoriler : [], M = new Map(), G = new Map();
+  g.querySelectorAll('button').forEach(b => {
+    const k = svFavAnahtar(b); if (!k) return; b.dataset.fav = k; if (M.has(k)) return; M.set(k, b);
+    const a = svGrupAdi(b); if (!G.has(a)) G.set(a, []); G.get(a).push(k);
+  });
   SV.favVar = new Set(M.keys());
-  const s = document.createElement('section'); s.className = 'sv-grup sv-fav' + (g.classList.contains('menulu') ? ' sv-dz' : '');
-  s.innerHTML = `<div class="sv-baslik">★ Favoriler</div><div class="sv-dugmeler"></div>`; const ic = s.lastElementChild; L.forEach(y => ic.appendChild(y));
-  if (SV.duzen) ic.insertAdjacentHTML('beforeend', svFavYok(c, F, M, 'sv-d'));
-  ic.insertAdjacentHTML('beforeend', `<button type="button" class="sv-d sv-fav-duzen" data-sv-fav-duzen aria-pressed="${!!SV.duzen}" title="${SV.duzen ? 'Seçmeyi bitir' : 'Sık kullandığın saldırı, büyü, yetenek ve eşyaları buraya ekle. Kısayol: düğmeye sağ tıkla'}">${SV.duzen ? '✓ Bitti' : L.length ? '☆' : '☆ Favori ekle'}</button>${SV.duzen ? '<span class="sv-fav-not">Eklemek ya da çıkarmak için yıldızlı düğmelere bas; büyüler için menüleri aç.</span>' : ''}`);
-  if (!SV.duzen) M.forEach((b, k) => { if (F.includes(k) && !b.closest('.sv-menu')) b.classList.add('sv-favda'); }); // açıkta iki kez görünmesin
-  g.querySelectorAll('button[data-fav]').forEach(b => { if (F.includes(b.dataset.fav)) b.classList.add('sv-favli'); });
+  const kopya = k => { const y = M.get(k).cloneNode(true); y.dataset.favKopya = ''; if (F.includes(k)) y.classList.add('sv-favli'); return y.outerHTML; };
+  const var_ = F.filter(k => M.has(k)), ac = SV.menu === 'fav', m = document.createElement('div');
+  m.className = 'sv-menu sv-favmenu' + (SV.duzen ? ' sv-duzen' : ''); m.dataset.m = 'fav'; m.hidden = !ac; m.setAttribute('role', 'group'); m.setAttribute('aria-label', 'Favoriler');
+  m.innerHTML = `<div class="sv-baslik">${SV.duzen ? `Favorilerini seç · ${var_.length}/${SV_FAV_EN}` : 'Favoriler'}</div><div class="sv-menu-ic">${SV.duzen
+    ? svFavYok(c, F, M, 'sv-d') + [...G].map(([a, L]) => `<span class="zp-yk-grup">${esc(a)}</span>${L.map(kopya).join('')}`).join('')
+    : var_.map(kopya).join('') || '<p>Sık kullandığın saldırı, büyü, yetenek ve eşyaları buraya ekleyebilirsin.</p>'}</div>
+    <div class="sv-tur-alt"><button type="button" class="eko-mini" data-sv-fav-duzen>${SV.duzen ? '✓ Bitti' : F.length ? '☆ Düzenle' : '☆ Favori ekle'}</button></div>`;
+  g.appendChild(m);
+  const s = document.createElement('section'); s.className = 'sv-grup sv-dz sv-fav';
+  s.innerHTML = `<button type="button" class="sv-d sv-ac" data-sv-ac="fav" aria-expanded="${ac}" title="Favorilerin. Eklemek için aç ya da herhangi bir düğmeye sağ tıkla"><span class="sv-ad">★ Favoriler</span>${var_.length ? `<small>${var_.length} kayıtlı</small>` : ''}</button>`;
   g.prepend(s);
 }
 window.addEventListener('click', e => {
   const t = e.target; if (!t.closest || !t.closest('#savas-bar, .sv-fav-tel')) return;
   if (t.closest('[data-sv-fav-duzen]')) { e.preventDefault(); e.stopImmediatePropagation(); SV.duzen = !SV.duzen; svCiz(); return; }
-  if (!SV.duzen) return; const b = t.closest('.sv-gruplar button, .sv-turler button, .sv-fav-tel button'); if (!b || b.dataset.svAc) return;
+  if (!SV.duzen) return; const b = t.closest('.sv-favmenu button, .sv-fav-tel button'); if (!b) return;
   e.preventDefault(); e.stopImmediatePropagation(); if (b.dataset.fav) svFavDegis(b.dataset.fav); else esBildirimGoster('Bu düğme favorilere eklenemez.');
 }, true);
 window.addEventListener('contextmenu', e => { const b = e.target.closest && e.target.closest('#savas-bar button[data-fav], .sv-fav-tel button[data-fav]'); if (!b || !b.dataset.fav) return; e.preventDefault(); const var_ = (ch.favoriler || []).includes(b.dataset.fav); svFavDegis(b.dataset.fav); if (var_ !== (ch.favoriler || []).includes(b.dataset.fav)) esBildirimGoster(var_ ? '☆ Favorilerden çıkarıldı' : '★ Favorilere eklendi'); }, true);
@@ -258,9 +269,8 @@ function svTurMenu() {
   const E = ekoAl(c), G = new Map(); let n = 0;
   bar.querySelectorAll('.sv-gruplar button[data-sv-tur]:not([data-fav-kopya])').forEach(b => {
     const t = b.dataset.svTur; if (t !== k && !(t === 'saldiri' && k === 'e')) return;
-    const m = b.closest('.sv-menu, .sv-grup'), bas = m.querySelector('.sv-baslik'), bb = b.dataset.buyuYap && BUYU_BUL[b.dataset.buyuYap];
-    const g = bb ? (bb.seviye ? bb.seviye + '. seviye' : 'Cantrip') : bas ? bas.textContent.replace(/^[^\p{L}]+/u, '').split(' · ')[0].replace('Cantripler', 'Cantrip') : 'Saldırılar';
-    if (!G.has(g)) G.set(g, []); const y = b.cloneNode(true); y.classList.remove('sv-favda'); if (bb) y.querySelectorAll('small').forEach(x => x.remove()); G.get(g).push(y.outerHTML); n++;
+    const g = svGrupAdi(b), bb = b.dataset.buyuYap && BUYU_BUL[b.dataset.buyuYap];
+    if (!G.has(g)) G.set(g, []); const y = b.cloneNode(true); if (bb) y.querySelectorAll('small').forEach(x => x.remove()); G.get(g).push(y.outerHTML); n++;
   });
   const bitti = k === 'e' ? (E.e || 0) >= (E.eMax || 1) : (E[k] || 0) >= 1, ad = { e: 'Eylem', b: 'Bonus eylem', t: 'Tepki' }[k];
   const p = document.createElement('div'); p.className = 'sv-menu sv-turler'; p.dataset.m = SV.menu; p.setAttribute('role', 'group'); p.setAttribute('aria-label', ad);
@@ -277,6 +287,7 @@ function svMenuKonum() {
 }
 function svMenuAc(id) {
   const bar = document.getElementById('savas-bar'); if (!bar) return; SV.menu = id;
+  if (SV.duzen && id !== 'fav') { SV.duzen = false; svCiz(); } // pencere kapandı: seçme de biter
   svTurMenu();
   bar.querySelectorAll('.sv-menu').forEach(m => { m.hidden = m.dataset.m !== id; }); bar.querySelectorAll('[data-sv-ac]').forEach(b => b.setAttribute('aria-expanded', b.dataset.svAc === id));
   svMenuKonum();
@@ -319,7 +330,7 @@ function svCiz() {
   const buyu = Object.keys(bg).filter(sv => +sv > 0).sort((a, b) => a - b).map(sv => bg[sv].join('')).join('');
   const sinif = svSinif(); const hunerD = svSinif(true);
   const esya = svEsyalar(sayfa).join('');
-  const menulu = Object.keys(bg).some(k => +k > 0) && Object.values(bg).reduce((t, L) => t + L.length, 0) > SV_MENU_ESIK; if (!menulu && !/^tur-/.test(SV.menu || '')) SV.menu = '';
+  const menulu = Object.keys(bg).some(k => +k > 0) && Object.values(bg).reduce((t, L) => t + L.length, 0) > SV_MENU_ESIK; if (!menulu && !/^(tur-|fav$)/.test(SV.menu || '')) SV.menu = '';
   const mk = bar.querySelector('.sv-menu:not([hidden])'), my = mk ? mk.scrollTop : 0;
   const kaydir = bar.querySelector('.sv-gruplar'); const sx = kaydir ? kaydir.scrollLeft : 0;
   bar.innerHTML = `<div class="sv-ust">

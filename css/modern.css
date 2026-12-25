@@ -476,10 +476,7 @@
 /* favoriler ve kuşanma */
 :root:root:root .sv-fav-duzen { width: auto; min-width: 0; padding: 5px 10px; color: var(--y-soluk); border: 1px dashed var(--y-cizgi2) !important; background: transparent; }
 :root:root:root .sv-fav-duzen[aria-pressed="true"] { color: var(--y-yazi); border-style: solid !important; border-color: var(--y-vurgu) !important; }
-:root:root:root .sv-favda { display: none !important; }
-:root:root:root .sv-fav .sv-dugmeler { align-items: center; } :root:root:root .sv-fav .zp-chip { min-height: 40px; font-size: 13px; }
 :root:root:root .sv-fav-not { color: var(--y-soluk); font-size: 12px; max-width: 230px; line-height: 1.3; }
-:root:root:root .menulu > .sv-fav > .sv-baslik { display: none; } :root:root:root .menulu > .sv-fav > .sv-dugmeler { display: flex; flex-wrap: wrap; gap: 4px; }
 :root:root:root .sv-duzen button[data-fav] { position: relative; outline: 1px dashed var(--y-cizgi2); outline-offset: -2px; opacity: 1 !important; }
 :root:root:root .sv-duzen button[data-fav]::after { content: '☆'; position: absolute; top: 1px; right: 4px; font-size: 13px; line-height: 1; color: var(--y-soluk); }
 :root:root:root .sv-duzen button.sv-favli[data-fav] { outline: 1px solid var(--y-vurgu); } :root:root:root .sv-duzen button.sv-favli[data-fav]::after { content: '★'; color: #f2c14e; }
@@ -492,3 +489,8 @@
 :root:root:root .sv-fav-tel.sv-duzen .zp-chip[data-fav] { padding-right: 24px; }
 :root:root:root .sv-fav-tel .sv-fav-not { flex: 1 0 100%; max-width: none; }
 :root:root:root .sv-duzen button.sv-fav-eski[data-fav] { opacity: .55 !important; border: 1px dashed var(--y-cizgi2) !important; } :root:root:root .sv-duzen button.sv-fav-eski[data-fav]::after { content: '×'; color: #ff8a80; font-size: 15px; }
+
+/* Favoriler penceresi: düz barda da aynı düğme */
+:root:root:root .sv-gruplar:not(.menulu) > .sv-fav { display: flex; align-items: center; } :root:root:root .sv-fav .sv-ac { width: auto; min-width: 84px; min-height: 46px; gap: 5px; padding: 5px 12px; } :root:root:root .sv-fav .sv-ac .sv-ad { max-width: none; font-size: 13px; }
+:root:root:root .sv-fav .sv-ac[aria-expanded="true"] { background: var(--y-yuzey3); border-color: var(--y-vurgu); }
+:root:root:root .sv-favmenu .zp-yk-grup:first-child { margin-top: 0; } :root:root:root .sv-favmenu .sv-tur-alt { position: sticky; bottom: -12px; background: var(--y-yuzey); padding-bottom: 12px; margin-bottom: -12px; }
