@@ -1148,12 +1148,16 @@ function ekoHareket(ft) {
 }
 /* inisiyatif güncellenince: sıra bana geldiyse turu sıfırla */
 function ekoIniKontrol() {
-  const c = tpBaglam(); if (!c || !ES.ini || !Array.isArray(ES.ini.liste)) return;
+  const c = tpBaglam(); if (!c) return;
+  /* savaş bitti: eylemler yenilenir; yoksa yeni savaşın ilk sırası (yine 1. tur) aynı tur sanılıyordu */
+  if (!ES.ini || !Array.isArray(ES.ini.liste) || !ES.ini.liste.length) { const E = ekoAl(c); if (E.anah) { ekoSifirla(c, true); delete E.anah; ekoKaydet(c); } return; }
   const x = ES.ini.liste[ES.ini.sira]; if (!x) return;
   const ben = x.esId ? x.esId === c.ch.esId : x.ad === c.ch.ad;
   const anah = ES.ini.tur + ':' + ES.ini.sira;
   const E = ekoAl(c);
+  const once = OZ._ekoBen; OZ._ekoBen = ben;
   if (ben && E.anah !== anah) { ekoSifirla(c, true); E.anah = anah; ekoKaydet(c); }
+  else if (once !== ben && typeof ozPanel === 'function') ozPanel(); // sıra geçti: "Sıra sizde" ve bitir düğmesi kalkar
 }
 function ekoPanelHTML() {
   const c = tpBaglam(); if (!c) return '';
@@ -1166,7 +1170,7 @@ function ekoPanelHTML() {
     return `<button type="button" class="eko-k ${cls}" data-eko="${kod}" title="${esc(ipucu)} · tıkla: harca, sağ tık: geri al">${ikon} ${ad}${max > 1 ? ` <b>${Math.max(0, kalan)}/${max}</b>` : kalan > 0 ? ' <b>✓</b>' : ' <b>✗</b>'}</button>`;
   };
   return `<div class="zp-eko${siram ? ' siram' : ''}">
-    ${(() => { const zor = typeof ekoZorunlu === 'function' && ekoZorunlu(); const U = OZ.ekoUyari; const u = U && Date.now() - U.zaman < 15000 ? `<div class="eko-uyari">${esc(U.metin)}</div>` : ''; return u || (zor && !siram ? '<div class="eko-uyari sakin">⏳ Sıra sende değil: yalnızca tepki kullanabilirsin.</div>' : ''); })()}
+    ${(() => { const zor = typeof ekoZorunlu === 'function' && ekoZorunlu(); const U = OZ.ekoUyari; const u = U && Date.now() - U.zaman < 15000 ? `<div class="eko-uyari${/^✔/.test(U.metin) ? ' sakin' : ''}">${esc(U.metin)}</div>` : ''; return u || (zor && !siram ? '<div class="eko-uyari sakin">⏳ Sıra sende değil: yalnızca tepki kullanabilirsin.</div>' : ''); })()}
     <div class="eko-ust"><b>${siram ? '▶ Sıra sizde' : '🕐 Bu tur'}</b>${E.sk > 0 ? ` <small>· Saldırı eylemi: ${E.sk} saldırı daha</small>` : ekS > 1 ? ` <small>· Ek Saldırı: eylem başına ${ekS} saldırı</small>` : ''}<button type="button" class="eko-yeni" data-eko="yeni" title="Yeni tur: eylem, bonus, tepki ve hareket yenilenir">↺ Yeni tur</button></div>
     <div class="eko-satir">
       ${kutu('e', '⚔', 'Eylem', E.e || 0, E.eMax || 1, 'Saldırı, büyü, Atılma, Kaçınma, Yardım, Saklanma...')}
@@ -3564,3 +3568,14 @@ function tpYaratikKonsKontrol() {
 }
 if (typeof dm !== 'undefined' && typeof ciz === 'function') { const _cizK = ciz; ciz = function () { tpYaratikKonsKontrol(); return _cizK.apply(this, arguments); }; }
 if (typeof hedefHasar === 'function' && typeof dm !== 'undefined') { const _hhK = hedefHasar; hedefHasar = function () { const r = _hhK.apply(this, arguments); tpYaratikKonsKontrol(); return r; }; }
+
+/* Arkana Toparlanması: düğme harcanan yuvaları da geri verir (toplam seviye: büyücü seviyesinin yarısı, yukarı; en çok 5. seviye yuva) */
+{ const _ykTop = ykTik; ykTik = function (v) {
+  if (v !== 'kullan:toparlanma') return _ykTop.apply(this, arguments);
+  const c = tpBaglam(); if (!c) return; const s = hesapla(c.ch), o = c.ch.oyun = c.ch.oyun || {}, r = (s.kaynaklar || []).find(x => x.id === 'toparlanma'); if (!r || ykKalan(c, r) < 1) return _ykTop.apply(this, arguments);
+  let kalan = Math.ceil(TP_SV(s, 'wizard') / 2); const geri = {};
+  ozYuvalar(c.ch, s, 1).filter(z => /^oyun\.yuva\.\d$/.test(z.yol) && z.seviye <= 5 && z.kul > 0).sort((a, b) => b.seviye - a.seviye).forEach(z => { const n = Math.min(z.kul, Math.floor(kalan / z.seviye)); if (n > 0) { geri[z.seviye] = n; kalan -= n * z.seviye; } });
+  if (!Object.keys(geri).length) { alert('Harcanmış büyü yuvan yok; hakkın duruyor.'); return; }
+  Object.entries(geri).forEach(([sv, n]) => { o.yuva[sv] = Math.max(0, (+o.yuva[sv] || 0) - n); }); ykHarca(c, r);
+  ykBitir(c, { ad: '📖 Arkana Toparlanması', toplam: '📖', sinif: 'buyu', detay: esc('Geri gelen yuvalar: ' + Object.entries(geri).map(([sv, n]) => `${sv}. seviye ×${n}`).join(', ') + ' · kısa dinlenmenin sonunda, uzun dinlenmede yenilenir') });
+}; }

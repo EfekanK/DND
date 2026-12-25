@@ -1212,7 +1212,7 @@ const MASA_POP = {
   hazir: ['📋', 'Karşılaşma', 'Yaratık seç, zorluğu gör, savaşı başlat ve bitir'],
   jeton: ['👥', 'Jetonlar', 'Jeton boyutu, gizleme, görsel ve kalıcı alanlar'],
   harita: ['🗺', 'Harita', 'Harita resmi, ızgara, işaretler, sahneler, rastgele zindan'],
-  yardim: ['❓', 'Yardım', 'Savaş Masası\'na kısa giriş']
+  yardim: ['❓', 'Yardım', 'Adım adım tur, konular ve öğretici']
 };
 function masaYardimHTML() {
   return `<ol class="masa-adim">
@@ -1228,7 +1228,7 @@ function masaOrtaHTML(harita, yan, araclar) {
   const dug = Object.entries(MASA_POP).map(([k, [ik, ad, ac]]) => `<button type="button" class="masa-cd${k === ak ? ' aktif' : ''}${k === 'yardim' ? ' yardim' : ''}" data-masa-pop="${k}" title="${esc(ac)}" aria-pressed="${k === ak}"><span>${ik}</span><b>${ad}</b></button>`);
   dug.splice(3, 0, '<span class="masa-cbos"></span><button type="button" class="masa-cd zar-cd" data-zar-pop title="Zar at"><span>🎲</span><b>Zar at</b></button>');
   let serit = ''; araclar = araclar.replace(/<div class="sh-serit">[\s\S]*?<\/div>/, m => { serit = m; return ''; });
-  const ipucu = dm.masaIpucuKapali || serit ? '' : `<div class="masa-ipucu"><span>👋 <b>İlk kez mi?</b> Her şey yukarıdaki düğmelerde; basınca pencere açılır, tekrar basınca kapanır.</span><button type="button" class="dugme kucuk" data-masa-pop="yardim">❓ 4 adımda</button><button type="button" class="dugme kucuk" data-masa-ipucu>Anladım ✕</button></div>`;
+  const ipucu = dm.masaIpucuKapali || serit ? '' : `<div class="masa-ipucu"><span>👋 <b>İlk kez mi?</b> Neyin nerede olduğunu düğmeleri tek tek göstererek anlatalım.</span><button type="button" class="dugme kucuk ana" data-tur="${+dm.turAdim || 0}">🎓 ${dm.turAdim ? 'Tura devam et' : 'Adım adım göster'}</button><button type="button" class="dugme kucuk" data-masa-ipucu>Anladım ✕</button></div>`;
   const pencere = Object.entries(MASA_POP).map(([k, [ik, ad]]) => `<section class="masa-pop masa-pop-${k}" data-pop="${k}"${k === ak ? '' : ' hidden'} role="dialog" aria-label="${esc(ad)}"><header><b>${ik} ${ad}</b><button type="button" class="masa-pop-x" data-masa-pop="" title="Kapat (Esc)">✕</button></header><div class="masa-pop-ic">${ic[k]()}</div></section>`).join('');
   return `<div class="masa-orta"><div class="masa-cubuk" role="toolbar" aria-label="Savaş Masası araçları">${dug.join('')}</div>${typeof shSekmeHTML === 'function' ? shSekmeHTML() : ''}${serit}${ipucu}<div class="masa-harita-kap">${harita}${pencere}</div></div>`;
 }

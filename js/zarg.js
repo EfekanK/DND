@@ -88,6 +88,8 @@ function zgGoster() {
     + `<div class="zg-uzaklar">${eski}${uzak.slice(-3).map(g => kart(g, false)).join('')}</div>`
     + '<div class="zg-arac"><button type="button" data-zg="sustur" title="Zar animasyonunu kapat">🔕</button><button type="button" data-zg="kapat" title="Kapat">×</button></div>';
   d.innerHTML = html; d.classList.add('gorunur');
+  /* oyun sayfasında alttaki saldırı/büyü çubuğunun üstünde durur, düğmeleri örtmez */
+  const sb = document.getElementById('savas-bar'), q = sb && !document.querySelector('#hr-oy:not([hidden]):not(.mini)') && getComputedStyle(sb).position === 'fixed' ? sb.getBoundingClientRect() : null, o = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--olcek')) || 1, bos = q && q.height ? (innerHeight - q.top) / o : 0; d.style.bottom = bos > 0 && bos < innerHeight / o * .55 ? Math.round(bos + 8) + 'px' : '';
   /* yuvarlanırken sayılar değişsin, sonra gerçek sonuçta dursun */
   d.querySelectorAll('.zg-kart:not(.eski) .zg-zar').forEach((z, i) => {
     const y = +(z.className.match(/\bd(\d+)/) || [0, 20])[1]; const t = z.querySelector('text'); const son = z.dataset.son;

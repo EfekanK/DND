@@ -39,8 +39,10 @@ function dpGorselEsitle(depo) {
   const ekle = Object.keys(depo).filter(id => !DP.yazili.has(id));
   const sil = [...DP.yazili].filter(id => !depo[id]);
   if (!ekle.length && !sil.length) return Promise.resolve(true);
+  /* liste hemen güncellenir: silinip ardından yeniden eklenen aynı resim atlanmasın */
+  ekle.forEach(id => DP.yazili.add(id)); sil.forEach(id => DP.yazili.delete(id));
   return dpIslem('readwrite', s => { ekle.forEach(id => s.put(depo[id], 'g:' + id)); sil.forEach(id => s.delete('g:' + id)); })
-    .then(() => { ekle.forEach(id => DP.yazili.add(id)); sil.forEach(id => DP.yazili.delete(id)); return true; });
+    .then(() => true, e => { ekle.forEach(id => DP.yazili.delete(id)); sil.forEach(id => DP.yazili.add(id)); throw e; });
 }
 /* harita resmi (DM) */
 function hrResimSakla(id, veri) {

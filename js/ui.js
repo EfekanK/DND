@@ -914,7 +914,7 @@ function kisaDinlenme() {
   const s = hesapla(ch);
   kaynakYenile(ch, s, 'kisa');
   const yenilenen = s.kaynaklar.filter(r => r.yenilenme === 'kisa' || r.kisa1).map(r => r.ad + (r.kisa1 ? ' (1 hak)' : ''));
-  alert('Kısa dinlenme: ' + [s.buyu && s.buyu.pakt ? 'Pakt yuvaları' : '', ...yenilenen].filter(Boolean).join(', ') + (yenilenen.length || (s.buyu && s.buyu.pakt) ? ' yenilendi.' : 'yenilenen kaynak yok.') + ' Can zarı harcamak için "Kalan" sayısını azaltıp attığınız kadar "+ İyileş" ile CP ekleyin.');
+  alert('Kısa dinlenme: ' + [s.buyu && s.buyu.pakt ? 'Pakt yuvaları' : '', ...yenilenen].filter(Boolean).join(', ') + (yenilenen.length || (s.buyu && s.buyu.pakt) ? ' yenilendi.' : 'yenilenen kaynak yok.') + ' İyileşmek için zar panelindeki ya da savaş çubuğundaki "🎲 Can zarı harca" düğmesine basın.');
 }
 
 function zarAt() {

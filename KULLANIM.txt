@@ -620,8 +620,12 @@ DM PANELİ
   * "Savaşı bitir": özet, TP dağıtma ve ganimet tek pencerede.
   * Araçlar > Yolculuk: arazi ve süreye göre saat, hava ve rastgele karşılaşma.
   * Oyuncu zar panelinde "Kendi zar düğmem": sık atılan zarlar tek tıkla atılır.
-  * "Deneme savaşı": hazır karakterler ve goblinlerle adım adım alıştırma. Bitirince kendi
-    haritanız ve karakterleriniz olduğu gibi geri gelir.
+  * Yardım (?) > Tur: DM'in yapabileceği işleri sırayla, yerlerini göstererek anlatır.
+  * "Öğretici": kısa bir hikâyeyi baştan sona yönetirsiniz (harita, duvar, ışık, pusu,
+    merdiven, ganimet, NPC, defter, notlar, rastgele zindan, otomatik karşılaşma). Bitirince kendi haritanız ve karakterleriniz olduğu gibi geri gelir.
+  * Oyuncular için "Öğretici" (karakter sayfasının üst çubuğu): aynı hikâyeyi oyuncu olarak
+    oynatır, DM'i site oynatır; yakın dövüş, büyü, iksir, dinlenme, sınıf yeteneği, seviye
+    atlama ve yardımcı hayvan (baykuş) da içindedir. Bitirince kendi karakteriniz geri gelir.
   * Jetona tıkladıktan sonra: ok tuşları yürütür, Ctrl+C / Ctrl+V yaratığı çoğaltır, L kilitler.
     "?" tuşu bütün kısayolları listeler (oyuncuda da çalışır).
   * Yoldaş jetonları: oyuncu haritadaki 🐾 düğmesiyle familiarını, bineğini ya da çağırdığı
