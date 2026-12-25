@@ -199,9 +199,13 @@ function yEtkiGeri(P, h) {
   kayitEkle({ kim: h.ad, ne: `${P.verilen.join(', ')} geri alındı`, detay: 'saldırı ıskaladı', toplam: '↶' }); P.verilen = [];
 }
 /* 5.5 yorgunluğu: her seviye bütün d20 testlerine −2, hıza −5 ft */
-const yorgunCeza = ch => { const o = (ch && ch.oyun) || {}; return ch && K24(ch) ? -2 * Math.min(6, +o.yorgunluk || 0) : 0; };
+const yorgun24 = ch => { const o = (ch && ch.oyun) || {}; return ch && K24(ch) ? -2 * Math.min(6, +o.yorgunluk || 0) : 0; };
+/* d20 cezası: 5.5 yorgunluğu + diriltilenin geçici −4'ü (destek.js) */
+const dirilisCeza = ch => -((etkiL(ch).find(e => e.ad === DS_DIRILIS) || {}).n || 0);
+const yorgunCeza = ch => yorgun24(ch) + dirilisCeza(ch);
+const yorgunAd = ch => [yorgun24(ch) ? 'yorgunluk' : '', dirilisCeza(ch) ? 'diriliş' : ''].filter(Boolean).join(', ');
 { const _d20 = ozD20; ozD20 = function () {
   const d = _d20.apply(this, arguments); const c = OZ.baglam && OZ.baglam(); const y = c ? yorgunCeza(c.ch) : 0;
-  if (y) { d.toplam += y; d.detay += ` ${y} (yorgunluk)`; } return d;
+  if (y) { d.toplam += y; d.detay += ` ${y} (${yorgunAd(c.ch)})`; } return d;
 }; }
-{ const _hy = hesapla; hesapla = function (ch) { const s = _hy.apply(this, arguments); const y = yorgunCeza(ch); if (s && y) s.hiz = Math.max(0, s.hiz + y * 2.5); return s; }; }
+{ const _hy = hesapla; hesapla = function (ch) { const s = _hy.apply(this, arguments); const y = yorgun24(ch); if (s && y) s.hiz = Math.max(0, s.hiz + y * 2.5); return s; }; }

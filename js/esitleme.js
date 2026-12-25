@@ -250,15 +250,16 @@ function esKurtarmaAt(hedefler, yet, kz, yari) {
     const hk = typeof hedefAdla === 'function' ? hedefAdla(ad) : null;
     if (hk && hk.k) { // alandaki oyuncu (büyüyü yapan da olabilir): kurtarmayı DM atar
       const B = ES._kurBaglam || {}, R = krDmKurtarma(hk.k, yet, kz, { buyu: krBuyuMu(B.buyu), durumlar: B.durumlar || [] });
-      let basari = R.basari, yr = basari && yari, detay = R.detay;
-      if (yet === 'DEX' && yari && krKacinma(hk.k.ch, hesaplaK(hk.k))) { if (basari) { yr = false; detay += ' · Kaçınma: hasar yok'; } else { basari = true; yr = true; detay += ' · Kaçınma: yarı hasar'; } }
+      const halka = yari && krBuyuMu(B.buyu) && dsHalka(hk); let basari = R.basari, yr = basari && yari && !halka, detay = R.detay + (halka && basari ? ` · ${DS_HALKA}: hasar yok` : '');
+      if (yet === 'DEX' && yari && !(halka && basari) && krKacinma(hk.k.ch, hesaplaK(hk.k))) { if (basari) { yr = false; detay += ' · Kaçınma: hasar yok'; } else { basari = true; yr = true; detay += ' · Kaçınma: yarı hasar'; } }
       const sonuc = { ad, yet, toplam: R.toplam, basari, yari: yr, kurtarma: true, vurdu: !basari, detay, oto: R.oto, oyuncu: true };
-      if (typeof tpKurtarBildir === 'function') tpKurtarBildir(hk, sonuc, { d: R.nat, bonus: R.bonus, kz, yariBuyu: !!yari, kac: detay.includes('Kaçınma'), oto: R.oto });
+      if (typeof tpKurtarBildir === 'function') tpKurtarBildir(hk, sonuc, { d: R.nat, bonus: R.bonus, kz, yariBuyu: !!yari && !halka, kac: detay.includes('Kaçınma'), oto: R.oto });
       return sonuc;
     }
     if (!ie || ie.kid) return null;
-    const r = canavarKurtarma(ie, yet, kz, true);
-    return { ad, yet, toplam: r.toplam, basari: r.basari, yari: r.basari && yari, kurtarma: true, vurdu: !r.basari, detay: r.detay, oto: r.oto };
+    const r = canavarKurtarma(ie, yet, kz, true, (ES._kurBaglam || {}).durumlar), halka = r.basari && yari && dsHalka({ x: ie, ad: ie.ad });
+    if (halka) r.detay += ` · ${DS_HALKA}: hasar yok`;
+    return { ad, yet, toplam: r.toplam, basari: r.basari, yari: r.basari && yari && !halka, kurtarma: true, vurdu: !r.basari, detay: r.detay, oto: r.oto };
   }).filter(Boolean);
 }
 function esIniGorunum() {

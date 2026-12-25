@@ -183,13 +183,14 @@ function hedefAdla(ad) {
 }
 /* ---- büyüyle verilen durumlar (oyuncunun Hold Person'ı vb.) */
 /* canavar kurtarması: yaratığın kurtarma bonusu, durumları, Büyü Direnci */
-function canavarKurtarma(ie, yet, kz, buyuya) {
+function canavarKurtarma(ie, yet, kz, buyuya, durumlar) {
   const y = ie.yad ? yaratikBul(ie.yad) : null;
   let bonus = (y ? yKurtarma(y, yet) : 0) - (yet === 'DEX' && (ie.etkiler || []).some(z => z.ad === 'Slow') ? 2 : 0);
   if (y && krZihin(ie.etkiler) && (yet === 'INT' || yet === 'CHA')) bonus -= yMod(y.puan[yet === 'INT' ? 3 : 5] || 10) + 5;
   const e = durumEtkisi({ durumlar: ie.durumlar || [], etkiler: ie.etkiler || [], yorgunluk: 0, k24: SURUM24.k24 }, 'kurtarma', yet);
   const av = [...e.av], dez = [...e.dez];
   if (buyuya && y && (y.ozellikler || []).some(o => /Büyü Direnci/.test(o[0]))) av.push('büyü direnci');
+  { const a = dsYarAv(ie, !!buyuya, durumlar); if (a) av.push(a); }
   const mod = av.length && !dez.length ? 'avantaj' : dez.length && !av.length ? 'dezavantaj' : 'normal';
   const a = 1 + Math.floor(Math.random() * 20), c = 1 + Math.floor(Math.random() * 20);
   const nat = mod === 'avantaj' ? Math.max(a, c) : mod === 'dezavantaj' ? Math.min(a, c) : a;
@@ -225,7 +226,7 @@ function buyuDurumTurSonu(ie) {
   const gruplar = {};
   ie.buyuDurum.filter(z => z.tekrar).forEach(z => { const k = z.buyu + '|' + z.esId; (gruplar[k] = gruplar[k] || []).push(z); });
   Object.values(gruplar).forEach(L => {
-    const z = L[0]; const r = canavarKurtarma(ie, z.yet, z.kz, true);
+    const z = L[0]; const r = canavarKurtarma(ie, z.yet, z.kz, true, L.map(v => v.d));
     kayitEkle({ kim: ie.ad, ne: `${z.buyu}: tur sonu ${YETENEK_KISA[z.yet]} kurtarması`, detay: `${r.detay}${r.oto ? '' : ' = ' + r.toplam} (KZ ${z.kz}) → ${r.basari ? 'başarılı' : 'başarısız'}`, toplam: r.oto ? '✗' : r.toplam, oyuncu: true });
     if (r.basari) buyuDurumKaldir(ie, L, `${z.buyu} etkisinden kurtuldu`);
   });
@@ -367,6 +368,7 @@ function dotTetikle(zaman, ie) {
       let r;
       if (h.x) r = canavarKurtarma(h.x, d.yet, d.kz, false);
       else r = krDmKurtarma(h.k, d.yet, d.kz, { buyu: true, tip: d.tur, durumlar: d.durumBitir ? [d.durum] : [] });
+      if (r.basari && d.mod === 'yari' && dsHalka(h)) { kayitEkle({ kim: h.ad, ne: `${d.ad}: ${YETENEK_KISA[d.yet]} kurtarması başarılı → hasar yok (${DS_HALKA})`, detay: `${r.detay} = ${r.toplam} (KZ ${d.kz})`, toplam: '✓', oyuncu: true }); return !(d.kalan > 0 && --d.kalan === 0); }
       if (r.basari && d.mod === 'yari') { yari = true; kayitEkle({ kim: h.ad, ne: `${d.ad}: ${YETENEK_KISA[d.yet]} kurtarması başarılı → yarı hasar`, detay: `${r.detay} = ${r.toplam} (KZ ${d.kz})`, toplam: '½', oyuncu: true }); }
       else if (r.basari) { kayitEkle({ kim: h.ad, ne: `${d.ad}: ${YETENEK_KISA[d.yet]} kurtarması başarılı → etki bitti`, detay: `${r.detay} = ${r.toplam} (KZ ${d.kz})`, toplam: '✓', oyuncu: true }); if (d.durumBitir) krDurumBitir(h, d.kons ? d.kons.buyu : d.ad); return false; }
       else
@@ -914,7 +916,7 @@ document.addEventListener('click', e => {
       else if (z + yorgunCeza(k.ch) >= 10) { o.olumB = Math.min(3, (o.olumB || 0) + 1); sonuc = 'Başarı'; }
       else { o.olumF = Math.min(3, (o.olumF || 0) + 1); sonuc = 'Başarısızlık'; }
       if (o.olumB >= 3) sonuc += ' — dengelendi'; if (o.olumF >= 3) sonuc += ' — öldü';
-      kayitEkle({ kim: k.ch.ad, ne: 'Ölüm kurtarması: ' + sonuc, detay: `d20[${av ? z1 + ',' + z2 : z}]${av ? ` (avantaj: ${av})` : ''}${yorgunCeza(k.ch) ? ` ${yorgunCeza(k.ch)} (yorgunluk)` : ''}`, toplam: z + yorgunCeza(k.ch), nat: z }); break;
+      kayitEkle({ kim: k.ch.ad, ne: 'Ölüm kurtarması: ' + sonuc, detay: `d20[${av ? z1 + ',' + z2 : z}]${av ? ` (avantaj: ${av})` : ''}${yorgunCeza(k.ch) ? ` ${yorgunCeza(k.ch)} (${yorgunAd(k.ch)})` : ''}`, toplam: z + yorgunCeza(k.ch), nat: z }); break;
     }
     case 'durum': { const od = kDurum(k); const d = t.dataset.d; od.durumlar = od.durumlar.includes(d) ? od.durumlar.filter(x => x !== d) : [...od.durumlar, d]; break; }
     case 'kons': k.kons = !k.kons; break;
@@ -997,7 +999,7 @@ document.addEventListener('click', e => {
         if (!yakin && typeof dmTehdit === 'function') { const t5 = dmTehdit(x); if (t5) de.dez.push(t5); }
         const zm = zarModuBirlestir(dm.zarModu, de);
         const top0 = d20At(a[2], x.ad, a[0] + (h ? ' → ' + h.ad : '') + (de.av.length || de.dez.length ? ` [${[...de.av.map(z => z + ': avantaj'), ...de.dez.map(z => z + ': dezavantaj')].join(', ')}]` : ''), zm); let nat = dm.kayit[0].nat; const sRow = dm.kayit[0];
-        const top = top0 + (typeof tpSatirEk === 'function' ? tpSatirEk(x, sRow, 'saldiri') : 0);
+        const top = top0 + (typeof tpSatirEk === 'function' ? tpSatirEk(x, sRow, 'saldiri', h, a) : 0);
         etkiSaldirdi(x);
         const neden = [...de.av.map(z => z + ': avantaj'), ...de.dez.map(z => z + ': dezavantaj')].join(', ');
         const otoKritik = h && de.kritik && nat !== 1 && top >= (parseInt(h.zs) || 0);

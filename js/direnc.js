@@ -43,10 +43,10 @@ function oyuncuDirenc(h, mk, b) {
   h._dir = null; if (!(mk > 0) || dm.direncOto === false) return { mk, not: '' };
   const D = oyuncuDirencleri(h.k), P = (b.parca || []).filter(p => p && +p[0] > 0), top = P.reduce((t, p) => t + +p[0], 0); if (!D.length || !top) return { mk, not: '' };
   const oran = mk / top, not = []; let yeni = 0;
-  const uyar = (d, z) => d.t.includes('hepsi') || (d.t.includes('buyu') ? !!b.buyuAd : d.t.includes(z) && !(d.buyusuz && !(b.silah && !b.buyulu)));
+  const uyar = (d, z) => d.t.includes('hepsi') || (d.t.includes('buyu') ? !!b.buyuAd : d.t.includes(z) && !(d.buyusuz && !(b.silah && !b.buyulu)) && !(d.silah && !b.silah));
   const dir = P.map(([n, t]) => {
-    const T = hasarTurleri(t), tur = T.length === 1 ? T[0] : ''; let m = +n * oran; const d = D.find(x => uyar(x, tur));
-    if (d) { m = oran === 1 ? Math.floor(m / 2) : m / 2; not.push(`${tur ? tur + ': ' : ''}dirençli (${d.ad}), yarı`); } else if (T.length > 1 && D.some(x => T.some(z => uyar(x, z)))) not.push('hasar türü belirsiz, direnci elle ayarlayın');
+    const T = hasarTurleri(t), tur = T.length === 1 ? T[0] : ''; let m = +n * oran; const d = D.find(x => x.bagisik && uyar(x, tur)) || D.find(x => uyar(x, tur));
+    if (d && d.bagisik) { m = 0; not.push(`${tur}: bağışık (${d.ad})`); } else if (d) { m = oran === 1 ? Math.floor(m / 2) : m / 2; not.push(`${tur ? tur + ': ' : ''}dirençli (${d.ad}), yarı`); } else if (T.length > 1 && D.some(x => T.some(z => uyar(x, z)))) not.push('hasar türü belirsiz, direnci elle ayarlayın');
     yeni += m; return d ? [Math.floor(m), t, 1] : [Math.floor(m), t];
   });
   if (!not.length) return { mk, not: '' };
@@ -98,7 +98,7 @@ function hedefGeri(h, miktar) {
 /* yaratık saldırısı: silah sayılır; "Büyülü Silah" özelliği varsa büyülü */
 function yaratikSilahi(ad, r, mk, tip) {
   const ie = (dm.ini.liste || []).find(z => z.ad === ad); const y = ie && yaratikBul(ie.yad);
-  return { parca: r && r.parca || [[mk, tip]], silah: true, buyulu: !!(y && (y.ozellikler || []).some(o => /Büyülü Silah|Magic Weapon/i.test(o[0]))) };
+  return { parca: r && r.parca || [[mk, tip]], silah: true, buyulu: koL(ie).some(e => e.ad === DS_MW || e.ad === DS_EW) || !!(y && (y.ozellikler || []).some(o => /Büyülü Silah|Magic Weapon/i.test(o[0]))) };
 }
 /* oyuncudan gelen zar iletisi; Sinsi Saldırı gibi türü yazmayan ekler o isabetin silah türünü alır */
 const HT_SON = {};
@@ -119,7 +119,7 @@ function oyuncuHasarBilgi(m, detay, esId) {
 function silahBuyulu(c, ad) {
   const s = hesapla(c.ch), o = c.ch.oyun || {}; const sv = x => s.sinifSv ? s.sinifSv(x) : 0;
   return /(^|\s)\+\d/.test(ad) || /Shillelagh|True Strike|Pakt/i.test(ad) || (/Silahsız/i.test(ad) && sv('monk') >= 6) || (/🐾/.test(ad) && sv('druid') >= 6 && !!(s.altVar && s.altVar('druid', 'moon')))
-    || /Magic Weapon|Elemental Weapon|Holy Weapon|Shillelagh/.test(`${o.kons || ''} ${(o.etkiler || []).map(e => e && e.ad || '').join(' ')}`);
+    || dsBuyuluMu(c.ch, ad) || /Holy Weapon|Shillelagh/.test(`${o.kons || ''} ${(o.etkiler || []).map(e => e && e.ad || '').join(' ')}`);
 }
 function yoksayTur(c) { return /elemental adept/i.test(c.ch.hunerler || '') ? String(((c.ch.hunerSecim || {})['elemental adept'] || {}).tur || '') : ''; }
 if (typeof ozHasarHesapla === 'function') {

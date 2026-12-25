@@ -206,7 +206,7 @@ function yukHesapla(ch, s) {
   const para = ['pp', 'gp', 'ep', 'sp', 'cp'].reduce((t, k) => t + (parseInt(p[k]) || 0), 0);
   if (para) ekle('Para (' + para + ' sikke)', para / 50);
   const guc = s.puan.STR;
-  const carpan = s.boyut === 'Küçük' ? 1 : 1;
+  const g2 = !K24(ch) && koE((ch || {}).oyun, DS_YET), carpan = g2 && g2.n === 1 ? 2 : 1; // Enhance Ability (2014, GÜÇ)
   const kapasite = guc * 15 * carpan;
   toplam = Math.round(toplam * 10) / 10;
   return { toplam, kapasite, yuklu: guc * 5, agir: guc * 10, bilinmeyen, satirlar: sat };
