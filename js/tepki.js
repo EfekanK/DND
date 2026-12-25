@@ -146,7 +146,7 @@ function tpDmCevap(b, m) {
       const isabet = nat === 20 || (nat !== 1 && top >= h.zs), krt = isabet && (nat === 20 || !!de.kritik);
       satir.ne += ` · ZS ${h.zs} → ${isabet ? (krt ? 'KRİTİK' : 'İSABET') : 'ISKA'}`;
       let mk = 0, r = null;
-      if (isabet && P.zar) { r = tpZarAt(P.zar, krt); mk = r.toplam; }
+      if (isabet && P.zar) { r = koBuyuZar(dm.ini.liste.find(z => z.ad === P.kim && !z.kid), tpZarAt(P.zar, krt)); mk = r.toplam; }
       const dv = mk ? hasarVer(h, mk, { parca: r.parca, buyu: true, buyuAd: P.buyu }) : null, kalan = dv ? dv.kalan : null; if (dv) { mk = dv.mk; r.detay += dv.not; }
       if (mk) kayitEkle({ kim: P.kim, ne: `✨ ${P.buyu} → ${h.ad}: ${mk} hasar`, detay: `${r.detay} · kalan CP ${kalan ?? '?'}`, toplam: mk });
       if (P.satir) P.satir.ne = P.satir.ne.replace(/⏳.*$/, isabet ? `isabet${mk ? ', ' + mk + ' hasar' : ''}` : 'ıskaladı');
@@ -264,9 +264,10 @@ function tpDmBuyu() {
   }
   const yuvaNot = tpYaratikYuvaHarca(x, ad, bb.seviye ? sv : 0);
   kayitEkle({ kim, ne: `✨ ${ad}${sv > bb.seviye ? ` (${sv}. sv)` : ''} → ${hedefler.map(h => h.ad).join(', ')}`, detay: (etk.yet ? `KZ ${kz} ${tpYet(etk.yet)} kurtarması${etk.durumlar.length ? ' · başarısızsa ' + etk.durumlar.join(', ') : ''}` : saldiri ? `büyü saldırısı +${atak}` : '') + yuvaNot, toplam: r ? r.toplam : '✨' });
-  if (x && !x.kid) etkiSaldirdi(x);
-  const T = TP_BUFF[ad];
+  if (x && !x.kid) etkiSaldirdi(x, !(etk.yet || r || saldiri)); if (x && r) koBuyuZar(x, r);
+  const T = TP_BUFF[ad], tekil = !(B.hepsi || ((B.alan || []).length && B.alanAd === ad));
   hedefler.forEach(h => {
+    if (x && tekil && (etk.yet || saldiri || r) && koSiginak(x.kid ? hedefAdla(x.ad) : { x, ad: x.ad }, h, ad)) return;
     const ortak = { kim, ne: ad, buyu: ad, seviye: sv, zar: etk.zar, tip: r ? r.tip : '', parca: r ? r.parca || [[r.toplam, r.tip]] : null, durumlar: etk.durumlar, yari: etk.yari && !!etk.zar, kesin: !!etk.kesin, saldiranDurum: x ? x.durumlar || [] : [] };
     if (etk.yet) {
       if (tpTehdit(h, Object.assign(ortak, { tur: 'kurtarma', yet: etk.yet, kz, hasar: r ? r.toplam : 0, hasarDetay: r ? r.detay : '' }))) return;
@@ -288,7 +289,8 @@ function tpDmBuyu() {
       const top = top0 + tpSatirEk(x, satir, 'saldiri');
       const isabet = nat === 20 || (nat !== 1 && top >= (parseInt(h.zs) || 0)), krt = isabet && (nat === 20 || !!de.kritik);
       satir.ne += ` · ZS ${h.zs} → ${isabet ? (krt ? 'KRİTİK' : 'İSABET') : 'ISKA'}`;
-      if (isabet && etk.zar) { const z = tpZarAt(etk.zar, krt); const dv = hasarVer(h, z.toplam, { parca: z.parca, buyu: true, buyuAd: ad }); kayitEkle({ kim, ne: `✨ ${ad} → ${h.ad}: ${dv.mk} hasar`, detay: `${z.detay}${dv.not} · kalan CP ${dv.kalan ?? '?'}`, toplam: dv.mk }); }
+      if (isabet && ad === KO_ISIN) koIsinVur(h, kz, 'dm', kim);
+      if (isabet && etk.zar) { const z = koBuyuZar(x, tpZarAt(etk.zar, krt)); const dv = hasarVer(h, z.toplam, { parca: z.parca, buyu: true, buyuAd: ad }); kayitEkle({ kim, ne: `✨ ${ad} → ${h.ad}: ${dv.mk} hasar`, detay: `${z.detay}${dv.not} · kalan CP ${dv.kalan ?? '?'}`, toplam: dv.mk }); }
       return;
     }
     // otomatik isabet / hasarsız büyü
@@ -619,7 +621,7 @@ if (typeof ozBuyuYap === 'function' && typeof dm === 'undefined') {
       if (OZ.gecmis[0] !== g0 && typeof ekoBuyu === 'function') ekoBuyu(ad);
       if (!T || T.kurtarmali || OZ.gecmis[0] === g0 || (kons && (ch.oyun || {}).kons !== ad)) return; // büyü yapılamadıysa
       const benAd = ch.ad || 'Ben'; let secili = hdf || OZ.hedefler, n = 0; const olur = a => tpOturumdaMi(a) || (!!hdf && etkiDisi().some(x => x.ad === a)); // yaratık ve yoldaş yalnızca listeden seçilince
-      if (etkiMi) { secili = T.kendi ? [benAd] : secili.filter(a => a === benAd || olur(a)).slice(0, enCok()); const s = hesapla(ch), blok = (s.tumBuyu || []).find(b => (b.seviyeli || []).some(x => x.ad === ad)) || s.buyu || {}; n = T.deger ? T.deger(s, Math.max(+sv || 0, (BUYU_BUL[ad] || {}).seviye || 1), s.mod[blok.yetenek] || 0) : 0; }
+      if (etkiMi) { secili = T.kendi ? [benAd] : secili.filter(a => (a === benAd && !T.baska) || olur(a)).slice(0, enCok()); const s = hesapla(ch), blok = (s.tumBuyu || []).find(b => (b.seviyeli || []).some(x => x.ad === ad)) || s.buyu || {}; n = T.deger ? T.deger(s, Math.max(+sv || 0, (BUYU_BUL[ad] || {}).seviye || 1), s.mod[blok.yetenek] || 0) : 0; }
       const zorla = T.istemsiz ? secili.filter(a => a !== benAd && ((ES.ini && ES.ini.liste) || []).some(x => x.ad === a && !x.oyuncu)) : [];
       if (zorla.length) krIstemsiz(ad, zorla, n, kons);
       const L = secili.filter(a => olur(a) && !zorla.includes(a) && !(etkiMi && a === benAd));
@@ -638,9 +640,9 @@ if (typeof ozBuyuYap === 'function' && typeof dm === 'undefined') {
     };
     const enCok = () => { const temel = (BUYU_BUL[ad] || {}).seviye || 1, ek = Math.max(0, (parseInt(sv) || temel) - temel); return etkiMi ? T.hedef + (T.cok ? ek : 0) : (T.hedef || 3) + ek; };
     // Bless gibi müttefik buffı: hedef olarak oyuncu seçilmemişse "kime?" sor
-    if (T && !T.kurtarmali && !T.kendi && !OZ.hedefler.some(a => tpOturumdaMi(a) || a === (ch.ad || 'Ben'))) {
+    if (T && !T.kurtarmali && !T.kendi && !OZ.hedefler.some(a => tpOturumdaMi(a) || (a === (ch.ad || 'Ben') && !T.baska))) {
       const bek = OZ._kimeBekle = {}; const max = enCok();
-      tpKisiSec({ baslik: `✨ ${ad} kimlere?`, aciklama: etkiMi ? T.yazi({ ad, n: krEtkiN(ad, sv) }) : `${T.turler.map(x => x === 'saldiri' ? 'saldırı' : x).join(' ve ')} zarlarına +${T.zar}${T.kons ? ' (konsantrasyon)' : ''}.`, benDahil: true, disi: true, coklu: max > 1, max }, sec => { const g0 = OZ.gecmis[0]; buyuEkle(ad, bek.ek, () => yap(sec)); if (bek.bedel && OZ.gecmis[0] !== g0) bek.bedel(); });
+      tpKisiSec({ baslik: `✨ ${ad} kimlere?`, aciklama: etkiMi ? T.yazi({ ad, n: krEtkiN(ad, sv) }) : `${T.turler.map(x => x === 'saldiri' ? 'saldırı' : x).join(' ve ')} zarlarına +${T.zar}${T.kons ? ' (konsantrasyon)' : ''}.`, benDahil: !T.baska, disi: true, coklu: max > 1, max }, sec => { const g0 = OZ.gecmis[0]; buyuEkle(ad, bek.ek, () => yap(sec)); if (bek.bedel && OZ.gecmis[0] !== g0) bek.bedel(); });
       return;
     }
     yap(null);
@@ -789,7 +791,8 @@ function tpDmFirsat(yAd, hAd, satir) {
   const hz = h.k ? { k: h.k, ad: h.ad, zs: hesaplaK(h.k).zs } : { x: h.x, ad: h.ad, zs: h.x.zs };
   const a = (y.eylemler || []).find(e => e[2] !== null && e[2] !== undefined && /yakın/i.test(e[1] || '')) || (y.eylemler || []).find(e => e[2] !== null && e[2] !== undefined);
   if (!a) { alert(yAd + ' için saldırı eylemi bulunamadı.'); return; }
-  const de = saldiriDurumModu(ie.durumlar || [], h.k ? kDurum(h.k).durumlar : (h.x.durumlar || []), !(+(/(\d+)\s*ft/.exec(a[1] || '') || [])[1] > 5), ie, h.ad); // hedef erimin ucundan ayrılırken
+  if (koSiginak({ x: ie, ad: ie.ad }, h, a[0])) return;
+  const de = saldiriDurumModu(ie.durumlar || [], h.k ? kDurum(h.k).durumlar : (h.x.durumlar || []), !(+(/(\d+)\s*ft/.exec(a[1] || '') || [])[1] > 5), ie, h.ad, a); // hedef erimin ucundan ayrılırken
   const top0 = d20At(a[2], yAd, `⚡ Fırsat saldırısı: ${a[0]} → ${hz.ad}`, zarModuBirlestir(dm.zarModu, de)); const sRow = dm.kayit[0]; const nat = sRow.nat;
   const top = top0 + tpSatirEk(ie, sRow, 'saldiri');
   const isabet = nat === 20 || (nat !== 1 && top >= (parseInt(hz.zs) || 0));
@@ -798,7 +801,7 @@ function tpDmFirsat(yAd, hAd, satir) {
   if (satir) satir.firsat.yapildi = true;
   const hm = a[3] && /^(\d*d\d+(?:[+-]\d+)?|\d+)/.exec(a[3]); const tip = yTip(a[3]);
   let mk = 0, r = null, kalan = null, verilen = [];
-  if (isabet && hm) { r = yHasarAt(a[3], nat === 20); mk = Math.max(0, r ? r.toplam : 0); { const hzu = tpHzuAzalt(ie, hz, mk, tip); if (hzu) { mk = hzu.mk; if (r) r.detay += hzu.not; } } { const dv = hasarVer(hz, mk, yaratikSilahi(yAd, r, mk, tip)); mk = dv.mk; kalan = dv.kalan; if (dv.not && r) r.son += dv.not; } kayitEkle({ kim: yAd, ne: `⚡ ${a[0]} → ${hz.ad}: ${mk} hasar`, detay: `${r ? r.detay : ''} ${r ? r.son : tip} · kalan CP ${kalan ?? '?'}`, toplam: mk }); verilen = yEtkiVer(ie, hz, a); }
+  if (isabet && hm) { r = yHasarAt(a[3], nat === 20); mk = Math.max(0, r ? r.toplam : 0); { const hzu = tpHzuAzalt(ie, hz, mk, tip, a, r); if (hzu) { mk = hzu.mk; if (r) r.detay += hzu.not; } } { const dv = hasarVer(hz, mk, yaratikSilahi(yAd, r, mk, tip)); mk = dv.mk; kalan = dv.kalan; if (dv.not && r) r.son += dv.not; } kayitEkle({ kim: yAd, ne: `⚡ ${a[0]} → ${hz.ad}: ${mk} hasar`, detay: `${r ? r.detay : ''} ${r ? r.son : tip} · kalan CP ${kalan ?? '?'}`, toplam: mk }); verilen = yEtkiVer(ie, hz, a); }
   if (kars) etkiKarsiVur(kars, hz, { x: ie, ad: yAd });
   tpSaldiriBildir(hz, { kim: yAd, ne: '⚡ Fırsat saldırısı: ' + a[0], toplam: top, nat, detay: sRow.detay, zs: hz.zs, isabet, kritik: nat === 20, hasar: mk, hasarDetay: r ? r.detay : '', tip, kalan, verilen, parca: r ? r.parca : null });
 }
@@ -2447,7 +2450,7 @@ function tpDmYonlendir(yAd, saldiriNe, hAd) {
   const E = (y.eylemler || []).filter(e => e[2] !== null && e[2] !== undefined);
   const a = E.find(e => String(saldiriNe || '').includes(e[0])) || E.find(e => /yakın/i.test(e[1] || '')) || E[0];
   if (!a) return;
-  const de = saldiriDurumModu(ie.durumlar || [], h.k ? kDurum(h.k).durumlar : (h.x.durumlar || []), dmYakin(yAd, h.ad, /yakın/i.test(a[1] || '')), ie, h.ad);
+  const de = saldiriDurumModu(ie.durumlar || [], h.k ? kDurum(h.k).durumlar : (h.x.durumlar || []), dmYakin(yAd, h.ad, /yakın/i.test(a[1] || '')), ie, h.ad, a);
   const top0 = d20At(a[2], yAd, `🌊 Akıntıya Direnme: ${a[0]} → ${hz.ad}`, zarModuBirlestir(dm.zarModu, de)); const sRow = dm.kayit[0]; const nat = sRow.nat;
   const top = top0 + tpSatirEk(ie, sRow, 'saldiri');
   const isabet = nat === 20 || (nat !== 1 && top >= (parseInt(hz.zs) || 0)), krt = isabet && (nat === 20 || !!de.kritik);
@@ -2455,7 +2458,7 @@ function tpDmYonlendir(yAd, saldiriNe, hAd) {
   etkiSaldirdi(ie); const kars = isabet && dmYakin(yAd, h.ad, /yakın/i.test(a[1] || '')) ? etkiKarsi(hz) : null;
   const hm = a[3] && /^(\d*d\d+(?:[+-]\d+)?|\d+)/.exec(a[3]); const tip = yTip(a[3]);
   let mk = 0, r = null, kalan = null, verilen = [];
-  if (isabet && hm) { r = yHasarAt(a[3], krt); mk = Math.max(0, r ? r.toplam : 0); { const hzu = tpHzuAzalt(ie, hz, mk, tip); if (hzu) { mk = hzu.mk; if (r) r.detay += hzu.not; } } { const dv = hasarVer(hz, mk, yaratikSilahi(yAd, r, mk, tip)); mk = dv.mk; kalan = dv.kalan; if (dv.not && r) r.son += dv.not; } kayitEkle({ kim: yAd, ne: `🌊 ${a[0]} → ${hz.ad}: ${mk} hasar`, detay: `${r ? r.detay : ''} ${r ? r.son : tip} · kalan CP ${kalan ?? '?'}`, toplam: mk }); verilen = yEtkiVer(ie, hz, a); }
+  if (isabet && hm) { r = yHasarAt(a[3], krt); mk = Math.max(0, r ? r.toplam : 0); { const hzu = tpHzuAzalt(ie, hz, mk, tip, a, r); if (hzu) { mk = hzu.mk; if (r) r.detay += hzu.not; } } { const dv = hasarVer(hz, mk, yaratikSilahi(yAd, r, mk, tip)); mk = dv.mk; kalan = dv.kalan; if (dv.not && r) r.son += dv.not; } kayitEkle({ kim: yAd, ne: `🌊 ${a[0]} → ${hz.ad}: ${mk} hasar`, detay: `${r ? r.detay : ''} ${r ? r.son : tip} · kalan CP ${kalan ?? '?'}`, toplam: mk }); verilen = yEtkiVer(ie, hz, a); }
   if (kars) etkiKarsiVur(kars, hz, { x: ie, ad: yAd });
   if (hz.k) tpSaldiriBildir(hz, { kim: yAd, ne: '🌊 Yönlendirilen saldırı: ' + a[0], toplam: top, nat, detay: sRow.detay, zs: hz.zs, isabet, kritik: krt, hasar: mk, hasarDetay: r ? r.detay : '', tip, kalan, verilen, parca: r ? r.parca : null });
   ES.cizBekle = true; if (typeof kayitCiz === 'function') kayitCiz();
@@ -2685,13 +2688,14 @@ function tpBuyuIyiles(c, ad, sv) {
   tpKisiSec({ baslik: `💚 ${ad} kime?`, aciklama: `${ifade} CP iyileştirme${murid ? ` (Yaşamın Müridi +${murid} dahil)` : ''}. Ölümsüz ve yapılara etki etmez.`, benDahil: true, coklu: T.max > 1, max: T.max, secili: onSecili }, sec => {
     const yuce = n && s.altVar && s.altVar('cleric', 'life') && TP_SV(s, 'cleric') >= 17;
     const z = !n ? { toplam: ek, detay: String(ek) } : yuce ? { toplam: n * T.zar + ek, detay: `${n}d${T.zar} en yüksek (Yüce Şifa) = ${n * T.zar}${ek ? (ek > 0 ? ' +' : ' ') + ek : ''}` } : ozIfade(ifade, false);
+    const enCok = n * T.zar + ek;
     const sonuc = sec.map(a => {
       if (a === benAd) {
         const o = c.ch.oyun = c.ch.oyun || {}; const once = o.hp === '' || o.hp == null ? s.hp : +o.hp;
-        o.hp = Math.min(s.hp, once + z.toplam); if (o.hp > 0) { o.olumB = 0; o.olumF = 0; }
+        o.hp = Math.min(s.hp, once + (koE(o, 'Beacon of Hope') ? Math.max(z.toplam, enCok) : z.toplam)); if (o.hp > 0) { o.olumB = 0; o.olumF = 0; }
         return `${a}: CP ${once} → ${o.hp}`;
       }
-      if (tpOturumdaMi(a) && typeof ES !== 'undefined' && ES.conn) { esGonder(ES.conn, { t: 'etkiVer', tur: 'iyiles', miktar: z.toplam, hedef: [a], ad: '💚 ' + ad }); return `${a}: +${z.toplam} CP (DM'e gitti)`; }
+      if (tpOturumdaMi(a) && typeof ES !== 'undefined' && ES.conn) { esGonder(ES.conn, { t: 'etkiVer', tur: 'iyiles', miktar: z.toplam, enCok, hedef: [a], ad: '💚 ' + ad }); return `${a}: +${z.toplam} CP (DM'e gitti)`; }
       return `${a}: +${z.toplam} CP (oturum dışı — CP'sine elle ekleyin)`;
     });
     if (s.altVar && s.altVar('cleric', 'life') && TP_SV(s, 'cleric') >= 6 && (bb.seviye || 0) >= 1 && sec.some(a => a !== benAd)) {

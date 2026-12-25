@@ -108,7 +108,7 @@ function ozSarfKullan(i) {
   if (iyilesmeIksiri(a.ad)) {
     const s = hesapla(c.ch); const o = c.ch.oyun = c.ch.oyun || {};
     const once = o.hp === undefined || o.hp === '' ? s.hp : +o.hp;
-    const r = ozIfade(IKSIR_ZAR(a.ad));
+    const r = koSifa(c.ch, ozIfade(IKSIR_ZAR(a.ad)), IKSIR_ZAR(a.ad));
     const sonra = Math.min(s.hp, once + r.toplam);
     o.hp = sonra; if (once === 0 && sonra > 0) { o.olumB = 0; o.olumF = 0; }
     g.ad = '🧪 ' + a.ad; g.toplam = r.toplam; g.detay = esc(r.detay) + ` · CP ${once} → ${sonra}`;
@@ -512,7 +512,7 @@ function ozBuyuYap(ad, yol, sv) {
     yolAyarla(c.ch, yol, y.kul + 1);
     not = `${y.ad} harcandı · kalan ${y.max - y.kul - 1}/${y.max}`;
   }
-  const konsuz = OZ._buyuEk && OZ._buyuEk.ad === ad && OZ._buyuEk.konsuz; if (konsuz) not += ' · konsantrasyon istemez, 1 dk';
+  const konsuz = OZ._buyuEk && OZ._buyuEk.ad === ad && OZ._buyuEk.konsuz; if (konsuz) not += ' · konsantrasyon istemez' + (ad === 'Bestow Curse' ? '' : ', 1 dk');
   if (bb && bb.kons && !konsuz) {
     if (o.kons && o.kons !== ad) not += ` · ${o.kons} konsantrasyonu bitti`;
     o.kons = ad; not += ' · konsantrasyon başladı';

@@ -359,6 +359,7 @@ function krEtkiVer(h, ad, esId, kim, ek, kons, bit) {
 }
 /* kurtarmayı başarana da kısa etkisi olan büyüler (5.5 Otto's Irresistible Dance: sıradaki turunun sonuna dek dans) */
 function krBasariEtki(h, ad, esId, kim) {
+  if (ad === 'Ray of Enfeeblement' && SURUM24.k24 && h && krEtkiVer(h, ad, esId, kim, { n: 1 }, false, 'bas')) kayitEkle({ kim: h.ad, ne: '▼ ' + ad + ': sıradaki saldırısı dezavantajlı', detay: 'kurtardı: büyücünün sıradaki turunun başına dek', toplam: '▼', oyuncu: true });
   if (ad !== "Otto's Irresistible Dance" || !SURUM24.k24 || !h || !krEtkiVer(h, ad, esId, kim, {}, false, 'hson')) return;
   kayitEkle({ kim: h.ad, ne: '💃 ' + ad + ': yine de dans ediyor', detay: 'kurtardı: yalnızca sıradaki turunun sonuna dek', toplam: '💃', oyuncu: true });
 }
@@ -382,7 +383,7 @@ function krBagsiz(h, ad, sv, etk, kz, kim, r) {
 function krTekrarEtki(h, ad, kz, esId, kim, sv) {
   const T = Object.prototype.hasOwnProperty.call(KR_TEKRAR, ad) ? KR_TEKRAR[ad] : null; if (!T || !h || (T.k24 != null && T.k24 !== SURUM24.k24)) return false;
   const B = ES._kurBaglam || {}; sv = +sv || (esId === 'dm' ? +((dm.ini.spB || {}).sv) : +B.sv) || 0; kz = Math.max(1, Math.min(40, +kz || 13));
-  if (T.etki) return krEtkiVer(h, ad, esId, kim, { n: +B.n || 0, krYet: T.yet || '', krKz: kz }, T.kons !== false, T.bit);
+  if (T.etki) return krEtkiVer(h, ad, esId, kim, { n: esId === 'dm' && KO_SOR[ad] ? KO_SECIM[ad] || 1 : +B.n || 0, krYet: T.yet || '', krKz: kz }, typeof T.kons === 'function' ? T.kons(sv) : T.kons !== false, T.bit);
   const v = T.dot(Math.max(0, sv - ((BUYU_BUL[ad] || {}).seviye || 0)), SURUM24.k24), hedef = h.k ? 'k:' + h.k.id : 'm:' + h.ad;
   if (v.durum && !((h.k ? kDurum(h.k).durumlar : h.x.durumlar) || []).includes(v.durum)) return false; // bağışık
   dm.ini.dotlar = (dm.ini.dotlar || []).filter(d => !(d.ad === ad && d.hedef === hedef));

@@ -152,7 +152,7 @@ if (typeof dm !== 'undefined' && typeof oyuncuDirencleri === 'function') { const
 }; }
 /* uzun dinlenmede hepsi, kısa dinlenmede (1 saat) süresi en çok 1 saat olanlar biter */
 { const _ky = kaynakYenile; kaynakYenile = function (ch, s, tur) {
-  const r = _ky.apply(this, arguments), o = ch.oyun || {}, uzun = ['Mage Armor', 'Aid', "Heroes' Feast"];
+  const r = _ky.apply(this, arguments), o = ch.oyun || {}, uzun = ['Mage Armor', 'Aid', "Heroes' Feast", 'Death Ward', 'Foresight'];
   delete o.etkiHaste; if (Array.isArray(o.etkiler)) { o.etkiler = o.etkiler.filter(e => !e.etki || (tur !== 'uzun' && (e.kons || uzun.includes(e.ad)))); hesapla(ch); }
   if (tur === 'uzun' && o.gorunmez) { delete o.gorunmez; o.durumlar = (o.durumlar || []).filter(d => d !== 'Görünmez'); }
   return r;

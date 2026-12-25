@@ -907,14 +907,14 @@ document.addEventListener('click', e => {
     case 'ilham': { const o = k.ch.oyun = k.ch.oyun || {}; o.ilham = o.ilham ? 0 : 1; kayitEkle({ kim: k.ch.ad, ne: o.ilham ? 'İlham verildi' : 'İlham geri alındı', detay: o.ilham ? 'bir d20 atışını yeniden atabilir' : '', toplam: o.ilham ? '★' : '☆', oyuncu: true }); break; }
     case 'olum': { const o = k.ch.oyun = k.ch.oyun || {}; const i = +t.dataset.i; o[t.dataset.t] = i < (o[t.dataset.t] || 0) ? i : i + 1; break; }
     case 'zarOlum': {
-      const o = k.ch.oyun = k.ch.oyun || {}; const z = zarAt(20);
+      const o = k.ch.oyun = k.ch.oyun || {}; const av = koOlumAv(k.ch), z1 = zarAt(20), z2 = av ? zarAt(20) : 0, z = Math.max(z1, z2);
       let sonuc;
       if (z === 20) { o.hp = 1; o.olumB = 0; o.olumF = 0; sonuc = 'Doğal 20: 1 CP ile ayağa kalkar!'; }
       else if (z === 1) { o.olumF = Math.min(3, (o.olumF || 0) + 2); sonuc = 'Doğal 1: iki başarısızlık'; }
       else if (z + yorgunCeza(k.ch) >= 10) { o.olumB = Math.min(3, (o.olumB || 0) + 1); sonuc = 'Başarı'; }
       else { o.olumF = Math.min(3, (o.olumF || 0) + 1); sonuc = 'Başarısızlık'; }
       if (o.olumB >= 3) sonuc += ' — dengelendi'; if (o.olumF >= 3) sonuc += ' — öldü';
-      kayitEkle({ kim: k.ch.ad, ne: 'Ölüm kurtarması: ' + sonuc, detay: `d20[${z}]${yorgunCeza(k.ch) ? ` ${yorgunCeza(k.ch)} (yorgunluk)` : ''}`, toplam: z + yorgunCeza(k.ch), nat: z }); break;
+      kayitEkle({ kim: k.ch.ad, ne: 'Ölüm kurtarması: ' + sonuc, detay: `d20[${av ? z1 + ',' + z2 : z}]${av ? ` (avantaj: ${av})` : ''}${yorgunCeza(k.ch) ? ` ${yorgunCeza(k.ch)} (yorgunluk)` : ''}`, toplam: z + yorgunCeza(k.ch), nat: z }); break;
     }
     case 'durum': { const od = kDurum(k); const d = t.dataset.d; od.durumlar = od.durumlar.includes(d) ? od.durumlar.filter(x => x !== d) : [...od.durumlar, d]; break; }
     case 'kons': k.kons = !k.kons; break;
@@ -989,10 +989,11 @@ document.addEventListener('click', e => {
       const hm = a[3] && /^(\d*d\d+(?:[+-]\d+)?|\d+)/.exec(a[3]);
       const tip = yTip(a[3]);
       if (a[2] !== null && a[2] !== undefined) {
+        if (h && koSiginak({ x, ad: x.ad }, h, a[0])) break;
         const karma = /yakın/i.test(a[1] || '') && /menzilli|fırlatma \d/i.test(a[1] || ''), uz = karma && h && typeof dmUzaklik === 'function' ? dmUzaklik(x.ad, h.ad) : null;
         const yakin = karma ? !(uz > (+(/(\d+)\s*ft/.exec(a[1]) || [])[1] || 5)) : !/menzilli/i.test(a[1] || ''); // fırlatılabilen silah: hedef erimin dışındaysa fırlatılır
         const hDz = h ? (h.k ? kDurum(h.k).durumlar : (h.x.durumlar || [])) : [];
-        const de = saldiriDurumModu(x.durumlar || [], hDz, h && typeof dmYakin === 'function' ? dmYakin(x.ad, h.ad, yakin) : yakin, x, h ? h.ad : '');
+        const de = saldiriDurumModu(x.durumlar || [], hDz, h && typeof dmYakin === 'function' ? dmYakin(x.ad, h.ad, yakin) : yakin, x, h ? h.ad : '', a);
         if (!yakin && typeof dmTehdit === 'function') { const t5 = dmTehdit(x); if (t5) de.dez.push(t5); }
         const zm = zarModuBirlestir(dm.zarModu, de);
         const top0 = d20At(a[2], x.ad, a[0] + (h ? ' → ' + h.ad : '') + (de.av.length || de.dez.length ? ` [${[...de.av.map(z => z + ': avantaj'), ...de.dez.map(z => z + ': dezavantaj')].join(', ')}]` : ''), zm); let nat = dm.kayit[0].nat; const sRow = dm.kayit[0];
@@ -1010,7 +1011,7 @@ document.addEventListener('click', e => {
         if (!isabet) { kayitEkle({ kim: x.ad, ne: `${a[0]} ıskaladı → ${h.ad}`, detay: `${top} < ZS ${h.zs}${nat === 1 ? ' (doğal 1)' : ''}`, toplam: '✗' }); dm.ini.sonHasar = null; break; }
         if (!hm) { kayitEkle({ kim: x.ad, ne: `${a[0]} isabet → ${h.ad}`, detay: 'hasar yok / özel etki', toplam: '✓' }); if (typeof tpSaldiriBildir === 'function') { tpSaldiriBildir(h, Object.assign(tpB, { isabet: true, hasar: 0 })); if (kzR) tpTehdit(h, { tur: 'kurtarma', kim: x.ad, ne: a[0], yet: KISA_YET[kzR[2]], kz: +kzR[1], hasar: 0, durumlar: tpDurumBul(a[1]) }); } break; }
         const krt = nat === 20 || otoKritik; const r = yHasarAt(a[3], krt); let mk = Math.max(0, r ? r.toplam : 0);
-        const hzu = typeof tpHzuAzalt === 'function' ? tpHzuAzalt(x, h, mk, tip) : null; if (hzu) { mk = hzu.mk; if (r) r.detay += hzu.not; }
+        const hzu = typeof tpHzuAzalt === 'function' ? tpHzuAzalt(x, h, mk, tip, a, r) : null; if (hzu) { mk = hzu.mk; if (r) r.detay += hzu.not; }
         const kars = yakin ? etkiKarsi(h) : null, dv = hasarVer(h, mk, yaratikSilahi(x.ad, r, mk, tip)); mk = dv.mk; const kalan = dv.kalan;
         kayitEkle({ kim: x.ad, ne: `${krt ? 'KRİTİK! ' : ''}${a[0]} → ${h.ad}: ${mk} hasar${otoKritik && nat !== 20 ? ' (' + de.kritik + ' hedefe yakından)' : ''}`, detay: `${r ? r.detay : ''} ${r ? r.son : tip}${dv.not} · kalan CP ${kalan ?? '?'}`, toplam: mk });
         if (kars) etkiKarsiVur(kars, h, { x, ad: x.ad });

@@ -181,7 +181,7 @@ function esDmMesaj(conn, m) {
     }
     if (hedef.length && Array.isArray(m.durumVer)) { const dz = m.durumVer.filter(d => DURUMLAR.includes(d)).slice(0, 2); hedef.forEach(ad => { const h = hedefAdla(ad); if (!h || h.k) return; krDurumVer(h, dz, m, b.esId, x.kim); if (dz.length) x.detay += ` · ${ad} → ${dz.join(', ')}`; }); ES.cizBekle = true; }
     if (hedef.length && m.kurtarma && YETENEK_KISA[m.kurtarma.yet] && +m.kurtarma.kz > 0) {
-      ES._kurBaglam = { buyu: String(m.kurtarma.buyu || '').slice(0, 60), kim: x.kim, key: b.esId + ':' + String(m.gid || ''), yari: !!m.kurtarma.yari, durumlar: Array.isArray(m.kurtarma.durumlar) ? m.kurtarma.durumlar.map(String).slice(0, 3) : [], sv: Math.min(9, +m.kurtarma.sv || 0), n: Math.min(2, +m.kurtarma.n || 0) };
+      ES._kurBaglam = { buyu: String(m.kurtarma.buyu || '').slice(0, 60), kim: x.kim, key: b.esId + ':' + String(m.gid || ''), yari: !!m.kurtarma.yari, durumlar: Array.isArray(m.kurtarma.durumlar) ? m.kurtarma.durumlar.map(String).slice(0, 3) : [], sv: Math.min(9, +m.kurtarma.sv || 0), n: Math.min(9, +m.kurtarma.n || 0) };
       const kur = esKurtarmaAt(hedef, String(m.kurtarma.yet), Math.min(40, +m.kurtarma.kz), !!m.kurtarma.yari, Array.isArray(m.kurtarma.dez) ? m.kurtarma.dez.map(String) : null, Array.isArray(m.kurtarma.koru) ? m.kurtarma.koru.map(String).slice(0, 6) : null);
       if (kur.length) {
         ES.isabetler[b.esId + ':' + String(m.gid || '')] = kur;
@@ -215,7 +215,7 @@ function esDmMesaj(conn, m) {
         if (!mk) { x.uyg[ad] = 0; return; }
         const h = hedefAdla(ad); if (!h) return;
         const mk0 = mk, dv = hasarVer(h, mk, hBilgi); mk = dv.mk; x.oran = Object.assign(x.oran || {}, { [ad]: mk / mk0 }); if (dv.not) x.detay += ` · ${ad}${dv.not.replace(' · ', ' ')}`;
-        x.kalan[ad] = dv.kalan; x.uyg[ad] = mk; if (!mk) return; if (h.k && typeof tpKurtarHasar === 'function') tpKurtarHasar(b, String(m.kaynak || m.gid || ''), ad, mk, x, h); if (x.kalan[ad] === 0 && typeof tpOldurdu === 'function') tpOldurdu(b, ad, x);
+        x.kalan[ad] = dv.kalan; x.uyg[ad] = mk; if (!mk) return; if (h.k && typeof tpKurtarHasar === 'function') tpKurtarHasar(b, String(m.kaynak || m.gid || ''), ad, mk, x, h); if (x.kalan[ad] === 0 && typeof tpOldurdu === 'function') tpOldurdu(b, ad, x); else koLanetVur(b.esId, h);
       });
       ES.cizBekle = true;
     }

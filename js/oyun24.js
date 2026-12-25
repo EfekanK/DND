@@ -144,13 +144,13 @@ function o24Uygula(c, s, x, harca) {
   const hazirla = () => { OZ._ekoBekle = x.eko ? { tur: x.eko, neden: ad0 } : null; };
   const not = x.not || '';
   const at = () => { let z = x.zar ? ozIfade(x.zar) : null; if (z && x.kat) z = { toplam: z.toplam * x.kat, detay: `${z.detay} × ${x.kat}` }; return z; };
-  const ben = z => { if (/^gecici/.test(x.sifa)) { o.gecici = Math.max(parseInt(o.gecici) || 0, z.toplam); return `geçici CP ${o.gecici}`; } const once = o.hp === '' || o.hp == null ? s.hp : +o.hp; o.hp = Math.min(s.hp, once + z.toplam); if (o.hp > 0) { o.olumB = 0; o.olumF = 0; } return `CP ${once} → ${o.hp}/${s.hp}`; };
+  const ben = z => { if (/^gecici/.test(x.sifa)) { o.gecici = Math.max(parseInt(o.gecici) || 0, z.toplam); return `geçici CP ${o.gecici}`; } const once = o.hp === '' || o.hp == null ? s.hp : +o.hp; o.hp = Math.min(s.hp, once + (x.kat ? z : koSifa(c.ch, z, x.zar)).toplam); if (o.hp > 0) { o.olumB = 0; o.olumF = 0; } return `CP ${once} → ${o.hp}/${s.hp}`; };
   if (x.sifa === 'biri' || x.sifa === 'geciciBiri') {
     const gec = x.sifa === 'geciciBiri';
     tpKisiSec({ baslik: `${ad0} kime?`, aciklama: not, benDahil: !gec }, sec => {
       const kal = harca(); if (kal === false) return; hazirla(); const z = at(); const ad = sec[0]; let son;
       if (ad === (c.ch.ad || 'Ben')) son = ben(z);
-      else { son = gec ? 'geçici CP' : 'CP iyileştirme'; if (tpOturumdaMi(ad) && typeof ES !== 'undefined' && ES.conn) { esGonder(ES.conn, { t: 'etkiVer', tur: gec ? 'gecici' : 'iyiles', miktar: z.toplam, hedef: [ad], ad: ad0 }); son += ' (DM\'e gitti)'; } }
+      else { son = gec ? 'geçici CP' : 'CP iyileştirme'; if (tpOturumdaMi(ad) && typeof ES !== 'undefined' && ES.conn) { esGonder(ES.conn, { t: 'etkiVer', tur: gec ? 'gecici' : 'iyiles', miktar: z.toplam, enCok: x.kat ? 0 : koEnCok(x.zar), hedef: [ad], ad: ad0 }); son += ' (DM\'e gitti)'; } }
       ykBitir(c, { ad: `${ad0} → ${ad}`, toplam: z.toplam, detay: esc(`${z.detay} · ${son}${kal}`) });
     });
     return;
