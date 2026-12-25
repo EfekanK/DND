@@ -119,8 +119,8 @@ function zgKartlar(G, uc) {
   /* oyun sayfasında alttaki saldırı/büyü çubuğunun üstünde durur, düğmeleri örtmez */
   const sb = document.getElementById('savas-bar'), q = sb && !document.querySelector('#hr-oy:not([hidden]):not(.mini)') && getComputedStyle(sb).position === 'fixed' ? sb.getBoundingClientRect() : null, o = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--olcek')) || 1, bos = q && q.height ? (innerHeight - q.top) / o : 0; d.dataset.alt = bos > 0 && bos < innerHeight / o * .55 ? Math.round(bos + 8) + 'px' : '';
   zgYer(d); clearInterval(ZG.yerSaat); ZG.yerSaat = setInterval(() => { if (!d.classList.contains('gorunur')) { clearInterval(ZG.yerSaat); return; } if (zgOrtme(d) > .15) zgYer(d); }, 350);
-  /* yuvarlanırken sayılar değişsin, sonra gerçek sonuçta dursun */
-  d.querySelectorAll('.zg-kart:not(.eski) .zg-zar').forEach((z, i) => {
+  /* yuvarlanırken sayılar değişsin, sonra gerçek sonuçta dursun; animasyon kapalıysa toplam hemen göründüğü için sayı da hemen doğru olsun */
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) d.querySelectorAll('.zg-kart:not(.eski) .zg-zar').forEach((z, i) => {
     const y = +(z.className.match(/\bd(\d+)/) || [0, 20])[1]; const t = z.querySelector('text'); const son = z.dataset.son;
     let n = 0; const dur = 9 + (i % 5);
     const iv = setInterval(() => { n++; if (n >= dur) { clearInterval(iv); t.textContent = son; z.classList.add('durdu'); return; } t.textContent = 1 + Math.floor(Math.random() * y); }, 55);

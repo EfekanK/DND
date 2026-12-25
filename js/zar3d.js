@@ -119,7 +119,7 @@ function z3Ciz(simdi) {
 }
 /* G: zarg.js'in atış kümeleri. Zarların durmasına kalan süreyi (ms) verir; çizilemiyorsa 0 */
 function zar3dAt(G) {
-  if (document.hidden || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return 0;
+  if (document.hidden) return 0; // Windows'ta animasyonları kapatanlar da aynı zarı görür; istemeyen 🎲 düğmesiyle kapatır
   if (!Z3.tuval) { const t = Z3.tuval = document.createElement('canvas'); t.id = 'zar3d'; t.setAttribute('aria-hidden', 'true'); document.body.appendChild(t); if (!t.getContext('2d')) return 0; }
   const A = z3Alan(), simdi = performance.now(), dar = Math.min(innerWidth, 1600), taban = Math.max(27, Math.min(46, dar * .02 + 19)); let en = 0; Z3.zar.forEach(z => { if (!z.biter || z.biter > simdi + 500) z.biter = Math.max(simdi + 500, z.bitis || 0); });
   G.forEach((g, gi) => {
