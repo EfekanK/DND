@@ -401,7 +401,7 @@ function ozAt(el) {
   // hedefin durumları (oturumda inisiyatiften seçilen tek hedef): Kör / Yerde / Felçli... hedefe avantaj vb.
   if (rTur === 'saldiri' && OZ.hedefler.length === 1 && OZ.hedefBilgi) {
     const hb = OZ.hedefBilgi().find(x => x.ad === OZ.hedefler[0]);
-    if (hb && (hb.durumlar || []).length) { const de = saldiriDurumModu([], hb.durumlar, el.dataset.rSald === 'melee'); etki = Object.assign({}, etki, { av: [...etki.av, ...de.av], dez: [...etki.dez, ...de.dez] }); }
+    if (hb && (hb.durumlar || []).length) { const de = saldiriDurumModu([], hb.durumlar, typeof yakin5 === 'function' ? yakin5(c, el, hb.ad) : el.dataset.rSald === 'melee'); etki = Object.assign({}, etki, { av: [...etki.av, ...de.av], dez: [...etki.dez, ...de.dez] }); }
   }
   { const o = c.ch.oyun || {}; if (rTur === 'saldiri' && K24(c.ch) && o.yakalayan && (o.durumlar || []).includes('Yakalanmış') && OZ.hedefler.length && !OZ.hedefler.includes(o.yakalayan)) etki = Object.assign({}, etki, { dez: [...etki.dez, 'Yakalanmış'] }); }
   if (rTur === 'saldiri' && typeof yakinTehdit === 'function') { const y = yakinTehdit(c, el); if (y) etki = Object.assign({}, etki, { dez: [...etki.dez, y] }); }
@@ -437,6 +437,7 @@ function ozAt(el) {
   if (saldiriZari && el.dataset.rTur === 'saldiri' && OZ.hedefler.length) {
     sonuc.hedef = OZ.hedefler.slice(); sonuc.ad += ' → ' + sonuc.hedef.join(', ');
     sonuc.saldiri = { toplam: sonuc.toplam, nat: sonuc.sinif === 'nat20' && !sonuc.kritikNat ? 20 : sonuc.sinif === 'nat1' ? 1 : 0, sald: el.dataset.rSald || '', kritik: !!sonuc.kritikNat };
+    if (typeof yakin5 === 'function') sonuc.saldiri.yakin = sonuc.hedef.filter(h => yakin5(c, el, h)); // 5 ft içindekiler: felçli/bilinçsizse isabet kritik
   }
   if (el.dataset.rHasar) {
     if (iskaKesin) sonuc.detay += '<br>Iska (doğal 1).';

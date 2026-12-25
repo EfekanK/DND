@@ -989,7 +989,7 @@ document.addEventListener('click', e => {
         const karma = /yakın/i.test(a[1] || '') && /menzilli|fırlatma \d/i.test(a[1] || ''), uz = karma && h && typeof dmUzaklik === 'function' ? dmUzaklik(x.ad, h.ad) : null;
         const yakin = karma ? !(uz > (+(/(\d+)\s*ft/.exec(a[1]) || [])[1] || 5)) : !/menzilli/i.test(a[1] || ''); // fırlatılabilen silah: hedef erimin dışındaysa fırlatılır
         const hDz = h ? (h.k ? kDurum(h.k).durumlar : (h.x.durumlar || [])) : [];
-        const de = saldiriDurumModu(x.durumlar || [], hDz, yakin, x, h ? h.ad : '');
+        const de = saldiriDurumModu(x.durumlar || [], hDz, h && typeof dmYakin === 'function' ? dmYakin(x.ad, h.ad, yakin) : yakin, x, h ? h.ad : '');
         if (!yakin && typeof dmTehdit === 'function') { const t5 = dmTehdit(x); if (t5) de.dez.push(t5); }
         const zm = zarModuBirlestir(dm.zarModu, de);
         const top0 = d20At(a[2], x.ad, a[0] + (h ? ' → ' + h.ad : '') + (de.av.length || de.dez.length ? ` [${[...de.av.map(z => z + ': avantaj'), ...de.dez.map(z => z + ': dezavantaj')].join(', ')}]` : ''), zm); let nat = dm.kayit[0].nat; const sRow = dm.kayit[0];

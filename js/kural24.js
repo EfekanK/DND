@@ -172,7 +172,7 @@ function hunerListesi(ch, koken) {
   ['wayfarer', 'Yolcu', 'Wayfarer', 'DEX WIS CHA', 'lucky 2024', 'insight stealth', 'Hırsız aletleri', '2 hançer, hırsız aletleri, oyun takımı, uyku tulumu, 2 kese, gezgin kıyafeti', 16, 'urchin'],
 ].forEach(([k, ad, en, yet, feat, bec, arac, ekipman, para, kisilik, liste]) => {
   ARKAPLANLAR['y_' + k] = { ad, en, kural: '2024', yetenekler: yet.split(' '), feat, featListe: liste || '', beceriler: bec.split(' '), araclar: [arac], ekDil: 0,
-    ozellik: ['Köken Hüneri', `${HUNERLER[feat].ad}${liste ? ` (${{ C: 'Rahip', D: 'Druid', W: 'Büyücü' }[liste]} listesi)` : ''}: ${HUNERLER[feat].aciklama}`], ekipman, para };
+    ozellik: ['Köken Hüneri', `${HUNERLER[feat].ad}${liste ? ` (${{ C: 'Ruhban', D: 'Druid', W: 'Büyücü' }[liste]} listesi)` : ''}: ${HUNERLER[feat].aciklama}`], ekipman, para };
   if (typeof KISILIK_TABLOLARI !== 'undefined') KISILIK_TABLOLARI['y_' + k] = KISILIK_TABLOLARI[kisilik];
 });
 

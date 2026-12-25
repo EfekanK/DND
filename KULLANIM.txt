@@ -184,7 +184,7 @@ OYUN SAYFASI (OYUN SIRASINDA)
     * MÜTTEFİKE TEPKİ: Bir müttefikine saldırı isabet edince, Kesici Sözler (Bilgi Okulu ozanı)
       ya da Koruma savaş stili olan oyuncunun ekranına "🤝" kartı düşer; tepkiyle saldırı
       düşürülür / dezavantajla yeniden atılır, ıskalarsa hasar geri verilir.
-    * İLAHİ KANAL: Rahip ve paladinde varsayılan "İlahi Kanal" düğmesi yerine alt sınıfa göre seçenekler
+    * İLAHİ KANAL: Ruhban ve paladinde varsayılan "İlahi Kanal" düğmesi yerine alt sınıfa göre seçenekler
       çıkar (Ölümsüzleri Kovma, Yaşamı Koru, Şafağın Işıltısı, Yıkıcı Öfke, Rehber Vuruş +10, Kutsal Silah,
       Düşmanlık Yemini vb.). Kurtarmalı olanlar hedeflere DM'de kendiliğinden kurtarma attırır; Kutsal Silah,
       Rehber Vuruş ve Yemin saldırı zarına kendiliğinden eklenir.

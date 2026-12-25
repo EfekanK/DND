@@ -135,20 +135,20 @@ function tpDmCevap(b, m) {
   if (m.secim === 'devam' && P.tur === 'tehdit') {
     delete TP.bekleyen[m.id];
     if (P.etki === 'saldiri') { // büyü saldırısı: şimdi at
-      const de = saldiriDurumModu(P.saldiranDurum || [], kDurum(k).durumlar || [], false);
+      const de = dmBuyuMod(P.kim, P.saldiranDurum, h, P.buyu);
       const zm = zarModuBirlestir(dm.zarModu, de);
-      const top0 = d20At(+P.atak || 0, P.kim, `✨ ${P.buyu} → ${h.ad}`, zm); const satir = dm.kayit[0]; const nat = satir.nat;
+      const top0 = d20At(+P.atak || 0, P.kim, `✨ ${P.buyu} → ${h.ad}${de.neden ? ` [${de.neden}]` : ''}`, zm); const satir = dm.kayit[0]; const nat = satir.nat;
       const top = top0 + tpSatirEk(dm.ini.liste.find(z => z.ad === P.kim && !z.kid), satir, 'saldiri');
-      const isabet = nat === 20 || (nat !== 1 && top >= h.zs);
-      satir.ne += ` · ZS ${h.zs} → ${isabet ? (nat === 20 ? 'KRİTİK' : 'İSABET') : 'ISKA'}`;
+      const isabet = nat === 20 || (nat !== 1 && top >= h.zs), krt = isabet && (nat === 20 || !!de.kritik);
+      satir.ne += ` · ZS ${h.zs} → ${isabet ? (krt ? 'KRİTİK' : 'İSABET') : 'ISKA'}`;
       let mk = 0, r = null;
-      if (isabet && P.zar) { r = tpZarAt(P.zar, nat === 20); mk = r.toplam; }
+      if (isabet && P.zar) { r = tpZarAt(P.zar, krt); mk = r.toplam; }
       const kalan = mk ? hedefHasar(h, mk) : null;
       if (mk) kayitEkle({ kim: P.kim, ne: `✨ ${P.buyu} → ${h.ad}: ${mk} hasar`, detay: `${r.detay} · kalan CP ${kalan ?? '?'}`, toplam: mk });
       if (P.satir) P.satir.ne = P.satir.ne.replace(/⏳.*$/, isabet ? `isabet${mk ? ', ' + mk + ' hasar' : ''}` : 'ıskaladı');
       if (P.satir && P.hid) P.satir.uyg = { [h.ad]: mk };
       tpSonuc(b, m.id, '', true);
-      tpSaldiriBildir(h, { kim: P.kim, ne: P.buyu, buyu: P.buyu, toplam: top, nat, detay: satir.detay, zs: h.zs, isabet, kritik: nat === 20, hasar: mk, hasarDetay: r ? r.detay : '', tip: r ? r.tip : '', kalan });
+      tpSaldiriBildir(h, { kim: P.kim, ne: P.buyu, buyu: P.buyu, toplam: top, nat, detay: satir.detay, zs: h.zs, isabet, kritik: krt, hasar: mk, hasarDetay: r ? r.detay : '', tip: r ? r.tip : '', kalan });
     } else { // otomatik isabet eden etki (ör. Magic Missile) ya da hasarsız büyü
       const kalan = tpUygula(P, h, P.hasar || 0);
       if (TP_BUFF[P.buyu] && !TP_BUFF[P.buyu].kurtarmali) tpEtkiEkle(h, P.buyu, 'dm', P.kim); // ör. NPC'nin Bless'i
@@ -274,11 +274,11 @@ function tpDmBuyu() {
     }
     if (saldiri) {
       if (tpTehdit(h, Object.assign(ortak, { tur: 'saldiri', atak, hasar: 0 }))) return;
-      const top0 = d20At(atak, kim, `✨ ${ad} → ${h.ad}`); const satir = dm.kayit[0]; const nat = satir.nat;
+      const de = dmBuyuMod(kim, ortak.saldiranDurum, h, ad), top0 = d20At(atak, kim, `✨ ${ad} → ${h.ad}${de.neden ? ` [${de.neden}]` : ''}`, zarModuBirlestir(dm.zarModu, de)); const satir = dm.kayit[0]; const nat = satir.nat;
       const top = top0 + tpSatirEk(x, satir, 'saldiri');
-      const isabet = nat === 20 || (nat !== 1 && top >= (parseInt(h.zs) || 0));
-      satir.ne += ` · ZS ${h.zs} → ${isabet ? (nat === 20 ? 'KRİTİK' : 'İSABET') : 'ISKA'}`;
-      if (isabet && etk.zar) { const z = tpZarAt(etk.zar, nat === 20); const dv = hasarVer(h, z.toplam, { parca: z.parca, buyu: true }); kayitEkle({ kim, ne: `✨ ${ad} → ${h.ad}: ${dv.mk} hasar`, detay: `${z.detay}${dv.not} · kalan CP ${dv.kalan ?? '?'}`, toplam: dv.mk }); }
+      const isabet = nat === 20 || (nat !== 1 && top >= (parseInt(h.zs) || 0)), krt = isabet && (nat === 20 || !!de.kritik);
+      satir.ne += ` · ZS ${h.zs} → ${isabet ? (krt ? 'KRİTİK' : 'İSABET') : 'ISKA'}`;
+      if (isabet && etk.zar) { const z = tpZarAt(etk.zar, krt); const dv = hasarVer(h, z.toplam, { parca: z.parca, buyu: true }); kayitEkle({ kim, ne: `✨ ${ad} → ${h.ad}: ${dv.mk} hasar`, detay: `${z.detay}${dv.not} · kalan CP ${dv.kalan ?? '?'}`, toplam: dv.mk }); }
       return;
     }
     // otomatik isabet / hasarsız büyü
@@ -765,7 +765,7 @@ function tpDmFirsat(yAd, hAd, satir) {
   const hz = h.k ? { k: h.k, ad: h.ad, zs: hesaplaK(h.k).zs } : { x: h.x, ad: h.ad, zs: h.x.zs };
   const a = (y.eylemler || []).find(e => e[2] !== null && e[2] !== undefined && /yakın/i.test(e[1] || '')) || (y.eylemler || []).find(e => e[2] !== null && e[2] !== undefined);
   if (!a) { alert(yAd + ' için saldırı eylemi bulunamadı.'); return; }
-  const de = saldiriDurumModu(ie.durumlar || [], h.k ? kDurum(h.k).durumlar : (h.x.durumlar || []), true, ie, h.ad);
+  const de = saldiriDurumModu(ie.durumlar || [], h.k ? kDurum(h.k).durumlar : (h.x.durumlar || []), !(+(/(\d+)\s*ft/.exec(a[1] || '') || [])[1] > 5), ie, h.ad); // hedef erimin ucundan ayrılırken
   const top0 = d20At(a[2], yAd, `⚡ Fırsat saldırısı: ${a[0]} → ${hz.ad}`, zarModuBirlestir(dm.zarModu, de)); const sRow = dm.kayit[0]; const nat = sRow.nat;
   const top = top0 + tpSatirEk(ie, sRow, 'saldiri');
   const isabet = nat === 20 || (nat !== 1 && top >= (parseInt(hz.zs) || 0));
@@ -1428,7 +1428,20 @@ function ytDuvar(H, a, b) {
   return (H.duvarlar || []).some(d => !(d.k && d.a) && !['gorunmez', 'pencere', 'agac'].includes(d.t) && hsKesisir(ax + 0.5, ay + 0.5, bx + 0.5, by + 0.5, d.x1, d.y1, d.x2, d.y2));
 }
 const dmHaritali = () => { const H = typeof hrDm === 'function' && hrDm(); return !!H && dm.turKurali !== false && H.paylas !== false && !!(H.resimId || H.zindan || (H.duvarlar || []).length || (H.isaretler || []).length); };
-function dmUzaklik(a, b) { if (!dmHaritali()) return null; const J = hrDmJetonlar(), p = J.find(j => j.ad === a), q = J.find(j => j.ad === b); return p && q ? mzMesafe(p, q) : null; }
+/* saldıran hedefin 5 ft yakınında mı: haritada gerçek uzaklık, harita yoksa saldırının türü */
+function yakinBuyu(ad) { const b = BUYU_BUL[ad] ? ad : tpBuyuAdBul(ad); if (!b) return null; const m = mzBuyuMenzil(b); return m === 5 ? true : /yakın (dövüş )?büyü saldırısı/i.test(String((BUYU_DETAY[b] || [])[4] || '')) ? m == null : null; }
+function yakin5(c, el, hedefAd) {
+  if (mzAktif()) { const ben = typeof YJ !== 'undefined' && YJ.atis ? mzJeton(YJ.atis) : mzBen(c), j = mzJeton(hedefAd); if (ben && j) return mzMesafe(ben, j) <= 5; }
+  const sald = el.dataset.rSald || '', b = sald === 'ranged' || (typeof YJ !== 'undefined' && YJ.atis) ? null : yakinBuyu(el.dataset.rAd || ''); return b == null ? sald === 'melee' : b;
+}
+function dmYakin(a, b, vars) { const u = dmUzaklik(a, b); return u == null ? !!vars : u <= 5; }
+/* DM'in yaptırdığı büyü saldırısı: durumlar, uzaklık ve dibindeki düşman */
+function dmBuyuMod(kim, durumlar, h, buyu) {
+  const ie = dm.ini.liste.find(z => z.ad === kim && !z.kid), yb = !!yakinBuyu(buyu), de = saldiriDurumModu(durumlar || [], h.k ? kDurum(h.k).durumlar || [] : (h.x || {}).durumlar || [], dmYakin(kim, h.ad, yb), ie, h.ad);
+  const t5 = ie && !yb && !/yakın (dövüş )?büyü saldırısı/i.test(String((BUYU_DETAY[buyu] || [])[4] || '')) ? dmTehdit(ie) : ''; if (t5) de.dez.push(t5);
+  de.neden = [...de.av.map(z => z + ': avantaj'), ...de.dez.map(z => z + ': dezavantaj')].join(', '); return de;
+}
+function dmUzaklik(a, b) { if (!dmHaritali()) return null; const J = hrDmJetonlar(), p = J.find(j => j.ad === a), q = J.find(j => j.ad === b); return p && q && !p.bekle && !q.bekle ? mzMesafe(p, q) : null; }
 /* DM: x'in 5 ft yakınındaki, onu görebilen karşı taraf */
 function dmTehdit(x) {
   if (!x || !dmHaritali()) return ''; const H = hrDm(), J = hrDmJetonlar(), ben = J.find(j => j.ad === x.ad); if (!ben || ben.gizli || (ben.durumlar || []).includes('Görünmez')) return '';
@@ -1689,7 +1702,7 @@ function manevraYap(c, s, r, id, hedef, kalanYazi) {
     const son = (OZ.gecmis || []).find(x => x.saldiri && typeof x.saldiri.toplam === 'number');
     const yeni = son ? son.saldiri.toplam + z.toplam : null;
     const g = { ad: '🎯 ' + M.kisa + (son && son.hedef ? ' → ' + son.hedef.join(', ') : ''), toplam: '+' + z.toplam, detay: esc(`üstünlük zarı ${z.detay} saldırı zarına eklendi${son ? ` · saldırı ${son.saldiri.toplam} → ${yeni}` : ''}${kalanYazi()}`) };
-    if (son && son.hedef && son.hedef.length) Object.assign(g, { hedef: son.hedef, gid: son.gid || gid, hassas: true, saldiri: { toplam: yeni, nat: son.saldiri.nat === 1 ? 1 : 0, sald: son.saldiri.sald, kritik: !!son.saldiri.kritik } });
+    if (son && son.hedef && son.hedef.length) Object.assign(g, { hedef: son.hedef, gid: son.gid || gid, hassas: true, saldiri: { toplam: yeni, nat: son.saldiri.nat === 1 ? 1 : 0, sald: son.saldiri.sald, yakin: son.saldiri.yakin, kritik: !!son.saldiri.kritik } });
     if (son) son.saldiri = Object.assign({}, son.saldiri, { toplam: yeni });
     return ykBitir(c, g);
   }
@@ -2342,15 +2355,15 @@ function tpDmYonlendir(yAd, saldiriNe, hAd) {
   const E = (y.eylemler || []).filter(e => e[2] !== null && e[2] !== undefined);
   const a = E.find(e => String(saldiriNe || '').includes(e[0])) || E.find(e => /yakın/i.test(e[1] || '')) || E[0];
   if (!a) return;
-  const de = saldiriDurumModu(ie.durumlar || [], h.k ? kDurum(h.k).durumlar : (h.x.durumlar || []), true, ie, h.ad);
+  const de = saldiriDurumModu(ie.durumlar || [], h.k ? kDurum(h.k).durumlar : (h.x.durumlar || []), dmYakin(yAd, h.ad, /yakın/i.test(a[1] || '')), ie, h.ad);
   const top0 = d20At(a[2], yAd, `🌊 Akıntıya Direnme: ${a[0]} → ${hz.ad}`, zarModuBirlestir(dm.zarModu, de)); const sRow = dm.kayit[0]; const nat = sRow.nat;
   const top = top0 + tpSatirEk(ie, sRow, 'saldiri');
-  const isabet = nat === 20 || (nat !== 1 && top >= (parseInt(hz.zs) || 0));
-  sRow.ne += ` · ZS ${hz.zs} → ${isabet ? (nat === 20 ? 'KRİTİK' : 'İSABET') : 'ISKA'}`;
+  const isabet = nat === 20 || (nat !== 1 && top >= (parseInt(hz.zs) || 0)), krt = isabet && (nat === 20 || !!de.kritik);
+  sRow.ne += ` · ZS ${hz.zs} → ${isabet ? (krt ? 'KRİTİK' : 'İSABET') : 'ISKA'}`;
   const hm = a[3] && /^(\d*d\d+(?:[+-]\d+)?|\d+)/.exec(a[3]); const tip = yTip(a[3]);
   let mk = 0, r = null, kalan = null, verilen = [];
-  if (isabet && hm) { r = yHasarAt(a[3], nat === 20); mk = Math.max(0, r ? r.toplam : 0); { const hzu = tpHzuAzalt(ie, hz, mk, tip); if (hzu) { mk = hzu.mk; if (r) r.detay += hzu.not; } } { const dv = hasarVer(hz, mk, yaratikSilahi(yAd, r, mk, tip)); mk = dv.mk; kalan = dv.kalan; if (dv.not && r) r.son += dv.not; } kayitEkle({ kim: yAd, ne: `🌊 ${a[0]} → ${hz.ad}: ${mk} hasar`, detay: `${r ? r.detay : ''} ${r ? r.son : tip} · kalan CP ${kalan ?? '?'}`, toplam: mk }); verilen = yEtkiVer(ie, hz, a); }
-  if (hz.k) tpSaldiriBildir(hz, { kim: yAd, ne: '🌊 Yönlendirilen saldırı: ' + a[0], toplam: top, nat, detay: sRow.detay, zs: hz.zs, isabet, kritik: nat === 20, hasar: mk, hasarDetay: r ? r.detay : '', tip, kalan, verilen, parca: r ? r.parca : null });
+  if (isabet && hm) { r = yHasarAt(a[3], krt); mk = Math.max(0, r ? r.toplam : 0); { const hzu = tpHzuAzalt(ie, hz, mk, tip); if (hzu) { mk = hzu.mk; if (r) r.detay += hzu.not; } } { const dv = hasarVer(hz, mk, yaratikSilahi(yAd, r, mk, tip)); mk = dv.mk; kalan = dv.kalan; if (dv.not && r) r.son += dv.not; } kayitEkle({ kim: yAd, ne: `🌊 ${a[0]} → ${hz.ad}: ${mk} hasar`, detay: `${r ? r.detay : ''} ${r ? r.son : tip} · kalan CP ${kalan ?? '?'}`, toplam: mk }); verilen = yEtkiVer(ie, hz, a); }
+  if (hz.k) tpSaldiriBildir(hz, { kim: yAd, ne: '🌊 Yönlendirilen saldırı: ' + a[0], toplam: top, nat, detay: sRow.detay, zs: hz.zs, isabet, kritik: krt, hasar: mk, hasarDetay: r ? r.detay : '', tip, kalan, verilen, parca: r ? r.parca : null });
   ES.cizBekle = true; if (typeof kayitCiz === 'function') kayitCiz();
 }
 { const _tdc = tpDmCevap; tpDmCevap = function (b, m) {

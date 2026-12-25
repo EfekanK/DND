@@ -18,7 +18,7 @@ Object.assign(SAVAS_STILLERI, {
   interception: { ad: 'Araya Girme', aciklama: 'Kalkan ya da silah tutarken 5 ft içindeki birine gelen hasarı tepkiyle 1d10 + uzmanlık bonusu azaltırsın.', kural: '2024' },
   thrown: { ad: 'Fırlatma', aciklama: 'Fırlatılan silahlarla menzilli saldırıda hasara +2.', kural: '2024' },
   unarmed: { ad: 'Silahsız Dövüş', aciklama: 'Silahsız vuruş 1d6 + GÜÇ (ellerin boşsa 1d8); tuttuğun yaratığa tur başında 1d4 ezme.', kural: '2024' },
-  blessed: { ad: 'Kutsal Savaşçı', aciklama: 'Rahip listesinden 2 cantrip öğrenirsin (KAR ile).', kural: '2024' },
+  blessed: { ad: 'Kutsal Savaşçı', aciklama: 'Ruhban listesinden 2 cantrip öğrenirsin (KAR ile).', kural: '2024' },
   druidic: { ad: 'Druid Savaşçı', aciklama: 'Druid listesinden 2 cantrip öğrenirsin (BİL ile).', kural: '2024' },
 });
 SAVAS_STILLERI.gwf.aciklama24 = 'İki elli/çok yönlü silahı iki elle kullanırken hasar zarındaki 1 ve 2\'ler 3 sayılır.';
@@ -107,7 +107,7 @@ const SINIFLAR24 = {
       lore: { ad: 'Bilgi Okulu', en: 'College of Lore', ekBeceri: [[3, 3]], ozellikler: [
         [3, 'Ek Yeterlilikler', 'Seçtiğin üç beceride yeterlilik.'],
         [3, 'Kesici Sözler', 'Tepki ve bir ilham: 60 ft içindeki birinin hasar zarından ya da başarılı kontrol/saldırı zarından ilham zarını düşersin.'],
-        [6, 'Büyülü Keşifler', 'Rahip, Druid ya da Büyücü listesinden 2 büyü her zaman hazır; hazırlık sayına girmez.'],
+        [6, 'Büyülü Keşifler', 'Ruhban, Druid ya da Büyücü listesinden 2 büyü her zaman hazır; hazırlık sayına girmez.'],
         [14, 'Eşsiz Beceri', 'Başarısız kontrol ya da saldırına bir ilham zarı eklersin; yine başarısızsa hak harcanmaz.'],
       ] },
       valor: { ad: 'Yiğitlik Okulu', en: 'College of Valor', zirhlar: ['medium', 'shield'], silahlar: ['martial'], ozellikler: [
@@ -751,11 +751,11 @@ function secGrup(id, k24) { const g = SECIMLER.find(x => x.id === id); return g 
   const av = g('avciAv').secenekler; g('avciAv').k24 = { sayi: g('avciAv').sayi, secenekler: { kolos: av.kolos, ordu: av.ordu } };
   const as = g('avciSavunma').secenekler; g('avciSavunma').k24 = { sayi: g('avciSavunma').sayi, secenekler: { kacis: as.kacis, coklu24: { ad: as.coklu.ad, aciklama: 'Bir yaratık sana vurunca bu tur sana yapacağı diğer tüm saldırılar dezavantajlı.' } } };
   g('kitapCantrip').k24 = { sayi: (s, ch) => (((ch || {}).secimler || {}).cagri || []).includes('pactTome') ? 3 : 0 };
-  g('sirlarLore').k24 = { ad: 'Büyülü Keşifler (Bilgi Okulu)', etiket: 'Keşif', sayi: g('sirlarLore').sayi, aday: b => BUYULER.filter(x => x.seviye <= (b.maxSeviye || 0) && /[CDW]/.test(x.siniflar)).map(x => x.ad), ipucu: 'Rahip, Druid ya da Büyücü listesinden 2 büyü; her zaman hazır, sayıya girmez.' };
+  g('sirlarLore').k24 = { ad: 'Büyülü Keşifler (Bilgi Okulu)', etiket: 'Keşif', sayi: g('sirlarLore').sayi, aday: b => BUYULER.filter(x => x.seviye <= (b.maxSeviye || 0) && /[CDW]/.test(x.siniflar)).map(x => x.ad), ipucu: 'Ruhban, Druid ya da Büyücü listesinden 2 büyü; her zaman hazır, sayıya girmez.' };
   SECIMLER.forEach(x => { const eski = x.sayi; if (!ORTAK.includes(x.id)) x.sayi = (s, ch) => (s.k24 ? 0 : eski(s, ch)); });
   const yeni = (id, ad, sayi, secenekler) => SECIMLER.push({ id, ad, kural: '2024', sayi: (s, ch) => (s.k24 ? sayi(s, ch) : 0), secenekler });
   yeni('ilahiDuzen', 'İlahi Düzen', s => (sv(s, 'cleric') >= 1 ? 1 : 0), { koruyucu: { ad: 'Koruyucu (Protector)', aciklama: 'Savaş silahları ve ağır zırh yeterliliği.' }, mucize: { ad: 'Mucize Yaratan (Thaumaturge)', aciklama: 'Bir rahip cantripi daha; Arkana ve Din kontrollerine +BİL (en az 1).' } });
-  yeni('kutsalVurus', 'Kutsanmış Vuruşlar (7. sv)', s => (sv(s, 'cleric') >= 7 ? 1 : 0), { ilahi: { ad: 'İlahi Vuruş (Divine Strike)', aciklama: 'Turda bir silah isabetine +1d8 nekrotik ya da ışıltı (14. sv: 2d8).' }, guclu: { ad: 'Güçlü Büyü (Potent Spellcasting)', aciklama: 'Rahip cantriplerinin hasarına BİL eklenir.' } });
+  yeni('kutsalVurus', 'Kutsanmış Vuruşlar (7. sv)', s => (sv(s, 'cleric') >= 7 ? 1 : 0), { ilahi: { ad: 'İlahi Vuruş (Divine Strike)', aciklama: 'Turda bir silah isabetine +1d8 nekrotik ya da ışıltı (14. sv: 2d8).' }, guclu: { ad: 'Güçlü Büyü (Potent Spellcasting)', aciklama: 'Ruhban cantriplerinin hasarına BİL eklenir.' } });
   yeni('ilkelDuzen', 'İlkel Düzen', s => (sv(s, 'druid') >= 1 ? 1 : 0), { bilge: { ad: 'Büyü Bilgesi (Magician)', aciklama: 'Bir druid cantripi daha; Arkana ve Doğa kontrollerine +BİL (en az 1).' }, bekci: { ad: 'Bekçi (Warden)', aciklama: 'Savaş silahları ve orta zırh yeterliliği.' } });
   yeni('elementOfke', 'Element Öfkesi (7. sv)', s => (sv(s, 'druid') >= 7 ? 1 : 0), { guclu: { ad: 'Güçlü Büyü (Potent Spellcasting)', aciklama: 'Druid cantriplerinin hasarına BİL eklenir.' }, ilkel: { ad: 'İlkel Vuruş (Primal Strike)', aciklama: 'Turda bir silah ya da biçim isabetine +1d8 soğuk, ateş, yıldırım ya da gök gürültüsü (15. sv: 2d8).' } });
   const yb = (l) => s => (alt(s, 'barbarian', 'wildheart') && sv(s, 'barbarian') >= l ? 1 : 0);
@@ -763,7 +763,7 @@ function secGrup(id, k24) { const g = SECIMLER.find(x => x.id === id); return g 
   yeni('yabanYuz', 'Yabanın Yüzü (6. sv)', yb(6), { baykus: { ad: 'Baykuş', aciklama: '60 ft karanlık görüş; varsa +60 ft.' }, panter: { ad: 'Panter', aciklama: 'Yürüme hızın kadar tırmanma hızı.' }, somon: { ad: 'Somon', aciklama: 'Yürüme hızın kadar yüzme hızı.' } });
   yeni('yabanGuc', 'Yabanın Gücü (14. sv)', yb(14), { sahin: { ad: 'Şahin', aciklama: 'Zırhsızken öfke boyunca yürüme hızın kadar uçarsın.' }, aslan: { ad: 'Aslan', aciklama: 'Öfkeliyken 5 ft yanındaki düşmanlar, senden (ya da başka bir Aslan barbardan) başkasına dezavantajla saldırır.' }, koc: { ad: 'Koç', aciklama: 'Öfkeliyken yakın saldırıyla vurduğun Büyük ya da küçük yaratık Yerde olur.' } });
   const stilli = (a, k) => (s, ch) => (ch && ch.stil === a && sv(s, k) >= 2 ? 2 : 0);
-  SECIMLER.push({ id: 'kutsalCantrip', tur: 'buyu', ad: 'Kutsal Savaşçı cantrip\'leri', etiket: 'Stil', sayi: (s, ch) => (s.k24 ? stilli('blessed', 'paladin')(s, ch) : 0), blok: b => b.liste === 'P', aday: () => SEC_BUYU_LISTE('C', 0), ipucu: 'Rahip listesinden 2 cantrip.' },
+  SECIMLER.push({ id: 'kutsalCantrip', tur: 'buyu', ad: 'Kutsal Savaşçı cantrip\'leri', etiket: 'Stil', sayi: (s, ch) => (s.k24 ? stilli('blessed', 'paladin')(s, ch) : 0), blok: b => b.liste === 'P', aday: () => SEC_BUYU_LISTE('C', 0), ipucu: 'Ruhban listesinden 2 cantrip.' },
     { id: 'druidCantrip24', tur: 'buyu', ad: 'Druid Savaşçı cantrip\'leri', etiket: 'Stil', sayi: (s, ch) => (s.k24 ? stilli('druidic', 'ranger')(s, ch) : 0), blok: b => b.liste === 'R', aday: () => SEC_BUYU_LISTE('D', 0), ipucu: 'Druid listesinden 2 cantrip.' });
 }
 { const _sok = secimOnKosul; secimOnKosul = function (on, s, ch) {

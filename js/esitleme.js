@@ -238,7 +238,7 @@ function esIsabetHesapla(hedefler, sd) {
     if (!zs && zs !== 0) return null;
     const vurdu = nat === 20 || sd.kritik === true || (nat !== 1 && top >= zs);
     const dz = k ? kDurum(k).durumlar : (ie.durumlar || []);
-    const kritik = vurdu && (nat === 20 || sd.kritik === true || (sd.sald === 'melee' && (dz.includes('Felçli') || dz.includes('Bilinçsiz'))));
+    const kritik = vurdu && (nat === 20 || sd.kritik === true || ((Array.isArray(sd.yakin) ? sd.yakin.includes(ad) : sd.sald === 'melee') && (dz.includes('Felçli') || dz.includes('Bilinçsiz'))));
     return { ad, zs, vurdu, kritik };
   }).filter(Boolean);
 }
