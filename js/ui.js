@@ -863,7 +863,8 @@ function olaylariBagla() {
       if (oyun.dataset.oyun === 'hasar') {
         let mk = miktar; if (typeof onHasarEmici === 'function') { const r = onHasarEmici(ch.oyun, mk); mk = r.kalan; if (r.not && typeof ozEkle === 'function') ozEkle({ ad: r.not, toplam: miktar, detay: '' }); }
         const emilen = Math.min(gec, mk); gec -= emilen;
-        hp = Math.max(0, hp - (mk - emilen));
+        const onceHp = hp, olumOnce = ch.oyun.olumF || 0, oldu = olumHasar(ch.oyun, hp, mk - emilen, s.hp); hp = Math.max(0, hp - (mk - emilen));
+        if (typeof ozEkle === 'function' && (oldu || (onceHp <= 0 && mk > emilen))) ozEkle({ ad: oldu || (ch.oyun.olumF >= 3 ? '☠ 0 CP\'deyken hasar aldın: üçüncü başarısızlık, karakter öldü' : `☠ 0 CP'deyken hasar aldın: ölüm kurtarması başarısızlığı (${ch.oyun.olumF}/3)`), toplam: '☠', detay: oldu || ch.oyun.olumF >= 3 || olumOnce >= 3 ? '' : 'Yakından kritik vuruşsa bir başarısızlık daha işaretle.' });
         if (typeof amansiz === 'function') { const once = ch.oyun.hp === '' || ch.oyun.hp == null ? s.hp : ch.oyun.hp; ch.oyun.hp = hp; const n = amansiz(ch, +once); if (n) { hp = 1; if (typeof ozEkle === 'function') ozEkle({ ad: n, toplam: '💪', detay: '' }); } }
       } else { hp = Math.min(s.hp, hp + miktar); if (hp > 0) { ch.oyun.olumB = 0; ch.oyun.olumF = 0; } }
       ch.oyun.hp = hp; ch.oyun.gecici = gec || '';

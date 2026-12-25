@@ -129,7 +129,7 @@ document.addEventListener('click', e => {
   if (R) kayitEkle({ kim: 'DM', ne: `💥 ${S.ad}${tur ? ' (' + tur + ')' : ''} hasarı`, detay: `${R.detay}${yet ? ` · KZ ${kz} ${YETENEK_KISA[yet]} kurtarması` : ''}`, toplam: tam });
   secili.forEach(ad => {
     const h = hedefAdla(ad); if (!h) return;
-    if (yet && h.k && typeof tpTehdit === 'function' && tpTehdit(h, { tur: 'kurtarma', kim: 'DM', ne: S.ad, yet, kz, hasar: tam, hasarDetay: R ? R.detay : '', tip: tur, yari: !!yari, durumlar: [] })) return; // çevrimiçi oyuncu kendisi atar
+    if (yet && h.k && typeof tpTehdit === 'function' && tpTehdit(h, { tur: 'kurtarma', kim: 'DM', ne: S.ad, yet, kz, hasar: tam, hasarDetay: R ? R.detay : '', tip: tur, parca: [[tam, tur]], yari: !!yari, durumlar: [] })) return; // çevrimiçi oyuncu kendisi atar
     let mk = tam, not = '';
     if (yet) {
       const K = h.k ? olcOyuncuKurtarma(h.k, yet, kz) : canavarKurtarma(h.x, yet, kz, false);

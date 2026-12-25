@@ -213,7 +213,7 @@ function esDmMesaj(conn, m) {
         if (v2) { const s = v2.find(z => z.ad === ad); if (s && s.kurtarma) mk = s.basari ? (s.yari ? Math.floor(x.hasar / 2) : Math.min(999, Math.max(0, +((m.kurtarma || {}).basariHasar) || 0))) : x.hasar; else if (s && !s.vurdu) return; }
         if (!mk) { x.uyg[ad] = 0; return; }
         const h = hedefAdla(ad); if (!h) return;
-        const dv = hasarVer(h, mk, hBilgi); mk = dv.mk; if (dv.not) x.detay += ` · ${ad}${dv.not.replace(' · ', ' ')}`;
+        const mk0 = mk, dv = hasarVer(h, mk, hBilgi); mk = dv.mk; x.oran = Object.assign(x.oran || {}, { [ad]: mk / mk0 }); if (dv.not) x.detay += ` · ${ad}${dv.not.replace(' · ', ' ')}`;
         x.kalan[ad] = dv.kalan; x.uyg[ad] = mk; if (!mk) return; if (h.k && typeof tpKurtarHasar === 'function') tpKurtarHasar(b, String(m.kaynak || m.gid || ''), ad, mk, x, h); if (x.kalan[ad] === 0 && typeof tpOldurdu === 'function') tpOldurdu(b, ad, x);
       });
       ES.cizBekle = true;
@@ -486,7 +486,7 @@ function esPanelHTML() {
       ${oyuncular || ES.oy ? esOyHTML() : ''}
       <details class="es-ayarlar"${ES.ayarAcik ? ' open' : ''}><summary data-es="ayarAc">⚙ Oturum ayarları</summary>
       <label class="es-sec"><input type="checkbox" data-es-ayar="otoHasar"${dm.esOtoHasar !== false ? ' checked' : ''}> Oyuncuların hedefli hasarını kendiliğinden uygula (zar kaydındaki ↶ ile geri alınır)</label>
-      <label class="es-sec"><input type="checkbox" data-es-ayar="direncOto"${dm.direncOto !== false ? ' checked' : ''}> Yaratıkların direnç, bağışıklık ve zayıflığını hasara kendiliğinden yansıt</label>
+      <label class="es-sec"><input type="checkbox" data-es-ayar="direncOto"${dm.direncOto !== false ? ' checked' : ''}> Yaratıkların direnç, bağışıklık ve zayıflığını, oyuncuların kalıcı dirençlerini hasara kendiliğinden yansıt</label>
       <label class="es-sec"><input type="checkbox" data-es-ayar="canGoster"${dm.esCanGoster ? ' checked' : ''}> Canavarların canını oyunculara göster (inisiyatif ve harita)</label>
       <label class="es-sec"><input type="checkbox" data-es-ayar="turKurali"${dm.turKurali !== false ? ' checked' : ''}> Tur kurallarını uygula (sırası olmayan / eylemi, hareketi bitmiş oyuncu saldıramaz, büyü yapamaz, yürüyemez)</label>
       <label class="es-sec"><input type="checkbox" data-es-ayar="zarGoster"${dm.esZarGoster ? ' checked' : ''}> Kendi zar atışlarımı (canavar saldırıları vb.) oyunculara göster</label>

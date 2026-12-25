@@ -713,6 +713,13 @@ function ozBagla(baglam) {
 /* 0 CP = Bilinçsiz (kural): GÜÇ/ÇEV kurtarmaları otomatik başarısız, saldırılar avantajlı, 5 ft'ten isabet kritik.
    0 CP'ye düşünce Bilinçsiz + Yerde kendiliğinden eklenir; iyileşince (CP > 0) yalnızca otomatik eklenen Bilinçsiz kalkar
    (Yerde kalır: kalkmak için hareketin yarısı harcanır). */
+/* 0 CP kuralları: once = vuruştan önceki CP, kalan = CP'ye geçen hasar, maks = azami CP. Dönen metin: karakter anında öldüyse nedeni */
+function olumHasar(o, once, kalan, maks) {
+  if (!(kalan > 0)) return '';
+  if (kalan - once >= maks) { o.olumB = 0; o.olumF = 3; return `☠ Çok ağır hasar: ${once > 0 ? `0 CP'den sonra artan ${kalan - once}` : `0 CP'deyken alınan ${kalan}`} hasar azami CP'ye (${maks}) ulaştı — anında öldü`; }
+  if (once <= 0) { if (o.olumB >= 3) o.olumB = 0; o.olumF = Math.min(3, (o.olumF || 0) + 1); }
+  return '';
+}
 function bilincsizEsitle(o) {
   if (!o) return o;
   if (!Array.isArray(o.durumlar)) o.durumlar = [];

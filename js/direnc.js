@@ -1,4 +1,4 @@
-/* Yaratıkların direnç / bağışıklık / zayıflığını hasardan otomatik düşme, 5.5 inisiyatif avantajı, 6. seviye yorgunluk. */
+/* Yaratıkların direnç / bağışıklık / zayıflığını ve oyuncuların kalıcı dirençlerini hasardan otomatik düşme, geri alma, 5.5 inisiyatif avantajı, 6. seviye yorgunluk. */
 'use strict';
 
 /* ---------- hasar türleri */
@@ -18,7 +18,43 @@ function direncKapsar(alan, tur, b) {
   });
 }
 /* h: hedef, mk: kurtarmadan sonraki hasar, b: { parca: [[miktar, tür]], silah, buyulu, buyu, yoksay } → { mk, not } */
+/* oyuncunun tür ve sınıfından gelen kalıcı dirençleri: [{ t: [türler] | 'buyu' | 'hepsi', ad, buyusuz }] */
+const KALICI_DIRENC = { 'Cüce Dayanıklılığı': ['zehir'], 'Gürbüz Direnci': ['zehir'], 'Cehennemi Direnç': ['ateş'], 'Göksel Direnç': ['nekrotik', 'ışıyan'], 'Abis Mirası': ['zehir'], 'Yeraltı Mirası': ['nekrotik'], 'Cehennem Mirası': ['ateş'],
+  'Düşünce Kalkanı': ['psişik'], 'Korunan Zihin': ['psişik'], 'Psişik Savunma': ['psişik'], 'Işıltılı Ruh': ['ışıyan'], 'Ölümsüzlüğe Alışkın': ['nekrotik'], 'Savaşın Avatarı': HT_FIZ };
+const ARAZI_DIRENC = { arid: 'ateş', polar: 'soğuk', temperate: 'şimşek', tropical: 'zehir' };
+function oyuncuDirencleri(k) {
+  const s = hesaplaK(k), ch = k.ch, L = [], var_ = new Set((s.ozellikler || []).flatMap(g => (g.liste || []).map(o => String(o.ad)))), ekle = (t, ad, ek) => { t = [].concat(t || []).filter(Boolean); if (t.length) L.push(Object.assign({ t, ad }, ek)); };
+  Object.keys(KALICI_DIRENC).forEach(ad => { if (var_.has(ad)) ekle(KALICI_DIRENC[ad], ad, ad === 'Savaşın Avatarı' && !s.k24 ? { buyusuz: true } : null); });
+  if (var_.has('Hasar Direnci') && s.ejder) ekle(hasarTurleri(trKucuk(s.ejder.hasar)), 'Hasar Direnci');
+  if (s.k24 && var_.has('Elemental Yakınlık') && s.ejderAtasi) ekle(hasarTurleri(trKucuk(s.ejderAtasi.hasar)), 'Elemental Yakınlık');
+  if (s.k24 && var_.has('Doğanın Koruması')) { const e = ch.sinif === 'druid' ? ch : (ch.ekSiniflar || []).find(z => z.sinif === 'druid') || {}; ekle(ARAZI_DIRENC[e.arazi], 'Doğanın Koruması'); }
+  if (var_.has('Büyü Direnci')) ekle('buyu', 'Büyü Direnci');
+  if ((kDurum(k).durumlar || []).includes('Taşlaşmış')) ekle('hepsi', 'taşlaşmış');
+  // Kadimler paladini (7+): kendisi ve auradaki dostlar
+  const J = typeof hrDmJetonlar === 'function' ? hrDmJetonlar() : [], hj = J.find(j => j.ad === ch.ad);
+  for (const k2 of dm.karakterler) {
+    const s2 = hesaplaK(k2), sv = TP_SV(s2, 'paladin'); if (sv < 7 || !(s2.altVar && s2.altVar('paladin', 'ancients')) || mevcutHP(k2, s2) <= 0) continue;
+    if (k2 !== k) { const j2 = J.find(j => j.ad === k2.ch.ad); if (!hj || !j2 || mzMesafe(j2, hj) > (sv >= 18 ? 30 : 10)) continue; }
+    ekle(s2.k24 ? ['nekrotik', 'psişik', 'ışıyan'] : 'buyu', 'Kadimler aurası' + (k2 !== k ? ' (' + k2.ch.ad + ')' : '')); break;
+  }
+  return L;
+}
+function oyuncuDirenc(h, mk, b) {
+  h._dir = null; if (!(mk > 0) || dm.direncOto === false) return { mk, not: '' };
+  const D = oyuncuDirencleri(h.k), P = (b.parca || []).filter(p => p && +p[0] > 0), top = P.reduce((t, p) => t + +p[0], 0); if (!D.length || !top) return { mk, not: '' };
+  const oran = mk / top, not = []; let yeni = 0;
+  const uyar = (d, z) => d.t.includes('hepsi') || (d.t.includes('buyu') ? !!b.buyuAd : d.t.includes(z) && !(d.buyusuz && !(b.silah && !b.buyulu)));
+  const dir = P.map(([n, t]) => {
+    const T = hasarTurleri(t), tur = T.length === 1 ? T[0] : ''; let m = +n * oran; const d = D.find(x => uyar(x, tur));
+    if (d) { m = oran === 1 ? Math.floor(m / 2) : m / 2; not.push(`${tur ? tur + ': ' : ''}dirençli (${d.ad}), yarı`); } else if (T.length > 1 && D.some(x => T.some(z => uyar(x, z)))) not.push('hasar türü belirsiz, direnci elle ayarlayın');
+    yeni += m; return d ? [Math.floor(m), t, 1] : [Math.floor(m), t];
+  });
+  if (!not.length) return { mk, not: '' };
+  yeni = Math.floor(yeni + 1e-9); if (dir.some(p => p[2])) h._dir = dir; // öfke gibi seçmeli dirençler aynı parçayı ikinci kez yarılamasın
+  return { mk: yeni, not: ` · 🛡 ${[...new Set(not)].join(', ')} ${yeni !== mk ? ` (${mk} → ${yeni})` : ''}` };
+}
 function direncHesapla(h, mk, b) {
+  if (h && h.k) return oyuncuDirenc(h, mk, b);
   const y = h && h.x && !h.k ? yaratikBul(h.x.yad) : null; if (!(mk > 0) || !h || !h.x || h.k || dm.direncOto === false) return { mk, not: '' };
   const tas = (h.x.durumlar || []).includes('Taşlaşmış'); if (!tas && !(y && (y.direnc || y.bagisik || y.zayif))) return { mk, not: '' };
   const P = (b.parca || []).filter(p => p && +p[0] > 0); const top = P.reduce((t, p) => t + +p[0], 0); if (!top) return { mk, not: '' };
@@ -39,6 +75,24 @@ function direncHesapla(h, mk, b) {
 }
 /* hasarı dirençle uygular */
 function hasarVer(h, mk, b) { const d = direncHesapla(h, mk, b || {}); return { mk: d.mk, not: d.not, kalan: d.mk > 0 ? hedefHasar(h, d.mk) : h.k ? mevcutHP(h.k, hesaplaK(h.k)) : h.x.hp }; }
+/* geri alınan hasar: araya başka değişiklik girmediyse vuruş öncesine dönülür (0'da kesilen, geçici CP'den ya da hayvan biçiminden giden hasar fazladan can vermesin) */
+const HASAR_ANI = new WeakMap(), HA_ALAN = ['hp', 'gecici', 'olumB', 'olumF', 'form', 'kalkan', 'amansizKul'];
+const haOku = h => h.k ? JSON.stringify(HA_ALAN.map(a => (h.k.ch.oyun || {})[a] ?? null)) : String(h.x.hp);
+if (typeof hedefHasar === 'function' && typeof dm !== 'undefined') { const _hhG = hedefHasar; hedefHasar = function (h, miktar) {
+  if (!h || !(h.k || h.x)) return _hhG.apply(this, arguments); const once = haOku(h), yerde = h.k ? (kDurum(h.k).durumlar || []).includes('Yerde') : true, r = _hhG.apply(this, arguments);
+  HASAR_ANI.set(h.k || h.x, { once, yerde, sonra: haOku(h), miktar: +miktar || 0 }); return r;
+}; }
+function hedefGeri(h, miktar) {
+  if (!(miktar > 0)) return; const A = HASAR_ANI.get(h.k || h.x);
+  if (!A || A.sonra !== haOku(h) || miktar > A.miktar) return hedefIyiles(h, miktar);
+  const net = A.miktar - miktar;
+  if (h.k) { const o = h.k.ch.oyun = h.k.ch.oyun || {}, V = JSON.parse(A.once), oldu = o.olumF >= 3 && !(V[3] >= 3); HA_ALAN.forEach((a, i) => { if (V[i] == null) delete o[a]; else o[a] = V[i]; });
+    if (!A.yerde && o.bilincsizOto) o.durumlar = (o.durumlar || []).filter(d => d !== 'Yerde'); bilincsizEsitle(o);
+    if (oldu) kayitEkle({ kim: h.ad || h.k.ch.ad, ne: '↩ Ölüm geri alındı', detay: 'öldüren hasar geri alındı ya da azaldı', toplam: '↩' });
+    if (net > 0) hpDegistir(h.k, net, 'hasar'); }
+  else h.x.hp = Math.max(0, +A.once - net);
+  HASAR_ANI.set(h.k || h.x, Object.assign(A, { sonra: haOku(h), miktar: net }));
+}
 /* yaratık saldırısı: silah sayılır; "Büyülü Silah" özelliği varsa büyülü */
 function yaratikSilahi(ad, r, mk, tip) {
   const ie = (dm.ini.liste || []).find(z => z.ad === ad); const y = ie && yaratikBul(ie.yad);
@@ -55,6 +109,7 @@ function oyuncuHasarBilgi(m, detay, esId) {
     const L = hasarTurleri(detay); const son = !L.length && ((m.kaynak && HT_SON[key]) || (/üstünlük zarı|silah türünde/i.test(`${detay} ${m.ad || ''}`) && HT_SON[esId]));
     b = son ? { parca: [[m.hasar, son.tur]], silah: true, buyulu: son.buyulu } : { parca: [[m.hasar, L.join('/')]], buyu: true };
   }
+  if (!b.silah && typeof tpBuyuAdBul === 'function') b.buyuAd = tpBuyuAdBul(m.ad);
   b.yoksay = hasarTuru(m.yoksay); return b;
 }
 

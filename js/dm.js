@@ -253,7 +253,7 @@ function buyuDurumKonsKontrol() {
 }
 function hedefIyiles(h, miktar) {
   if (miktar <= 0) return;
-  if (h.k) { const o = h.k.ch.oyun = h.k.ch.oyun || {}; const s = hesaplaK(h.k); o.hp = Math.min(s.hp, mevcutHP(h.k, s) + miktar); return; }
+  if (h.k) { const o = h.k.ch.oyun = h.k.ch.oyun || {}; const s = hesaplaK(h.k); o.hp = Math.min(s.hp, mevcutHP(h.k, s) + miktar); o.olumB = 0; o.olumF = 0; return; }
   if (h.x.hp != null) h.x.hp = Math.min(h.x.maxhp ?? Infinity, h.x.hp + miktar);
 }
 function hedefHasar(h, miktar) {
@@ -261,6 +261,8 @@ function hedefHasar(h, miktar) {
   if (h.x.hp != null) h.x.hp = Math.max(0, h.x.hp - miktar);
   return h.x.hp;
 }
+/* elle uygulanan hasar: oyuncuda kalıcı direnç düşülür, yaratıkta yazan tutar olduğu gibi gider */
+function elleHasar(h, mk, b) { if (h.k && b.parca) { const dv = hasarVer(h, mk, b); return Object.assign(dv, { oran: mk ? dv.mk / mk : 1 }); } return { mk, not: '', oran: 1, kalan: hedefHasar(h, mk) }; }
 function hedefDurum(h, d, ekle) {
   const hedef = h.k ? kDurum(h.k) : h.x; hedef.durumlar = hedef.durumlar || [];
   if (ekle) { if (!hedef.durumlar.includes(d)) hedef.durumlar.push(d); }
@@ -738,7 +740,7 @@ function hpDegistir(k, miktar, tur) {
   let hp = mevcutHP(k, s), gec = parseInt(o.gecici) || 0;
   if (tur === 'hasar') {
     const em = Math.min(gec, miktar); gec -= em; const kalan = miktar - em;
-    if (hp === 0 && kalan > 0) o.olumF = Math.min(3, (o.olumF || 0) + 1);
+    const oldu = olumHasar(o, hp, kalan, s.hp); if (oldu) kayitEkle({ kim: k.ch.ad, ne: oldu, detay: '', toplam: '☠' });
     hp = Math.max(0, hp - kalan);
     if (k.kons && kalan > 0) kayitEkle({ kim: k.ch.ad, ne: `Konsantrasyon kontrolü gerekli (KZ ${Math.max(10, Math.floor(kalan / 2))})`, detay: '', toplam: '!' });
   } else if (tur === 'iyiles') { hp = Math.min(s.hp, hp + miktar); o.olumB = 0; o.olumF = 0; }
@@ -996,7 +998,7 @@ document.addEventListener('click', e => {
         const top = top0 + (typeof tpSatirEk === 'function' ? tpSatirEk(x, sRow, 'saldiri') : 0);
         const neden = [...de.av.map(z => z + ': avantaj'), ...de.dez.map(z => z + ': dezavantaj')].join(', ');
         const otoKritik = h && de.kritik && nat !== 1 && top >= (parseInt(h.zs) || 0);
-        if (!h) { if (hm) { const r = yHasarAt(a[3]); if (r) { kayitEkle({ kim: x.ad, ne: a[0] + ' hasarı', detay: r.detay + ' ' + r.son, toplam: Math.max(0, r.toplam) }); dm.ini.sonHasar = { miktar: Math.max(0, r.toplam), ne: a[0] }; } } break; }
+        if (!h) { if (hm) { const r = yHasarAt(a[3]); if (r) { kayitEkle({ kim: x.ad, ne: a[0] + ' hasarı', detay: r.detay + ' ' + r.son, toplam: Math.max(0, r.toplam) }); dm.ini.sonHasar = { miktar: Math.max(0, r.toplam), ne: a[0], parca: r.parca || [[r.toplam, r.son]], silah: true }; } } break; }
         const isabet = nat === 20 || (nat !== 1 && top >= (parseInt(h.zs) || 0));
         sRow.ne += ` · ZS ${h.zs} → ${isabet ? (nat === 20 || otoKritik ? 'KRİTİK' : 'İSABET') : 'ISKA'}`;
         const tpB = { kim: x.ad, ne: a[0], toplam: top, nat, detay: sRow.detay, zs: h.zs, neden };
@@ -1016,11 +1018,11 @@ document.addEventListener('click', e => {
         const kzS = /KZ\s*(\d+)\s*(GÜÇ|ÇEV|DAY|ZEK|BİL|KAR)/.exec(a[1] || '');
         if (h && h.k && kzS && typeof tpTehdit === 'function') {
           const z = tpZarAt(a[3], false);
-          if (tpTehdit(h, { tur: 'kurtarma', kim: x.ad, ne: a[0], yet: KISA_YET[kzS[2]], kz: +kzS[1], hasar: z.toplam, hasarDetay: z.detay, tip: z.tip, yari: /yarı/i.test(a[1] || ''), durumlar: tpDurumBul(a[1]) })) break;
+          if (tpTehdit(h, { tur: 'kurtarma', kim: x.ad, ne: a[0], yet: KISA_YET[kzS[2]], kz: +kzS[1], hasar: z.toplam, hasarDetay: z.detay, tip: z.tip, parca: z.parca, yari: /yarı/i.test(a[1] || ''), durumlar: tpDurumBul(a[1]) })) break;
         }
         const r = yHasarAt(a[3]); const mk = Math.max(0, r ? r.toplam : 0);
         kayitEkle({ kim: x.ad, ne: a[0] + ' hasarı', detay: (r ? r.detay : '') + ' ' + (r ? r.son : tip) + ' — hedefe uygulamak için düğmeyi kullanın', toplam: mk });
-        dm.ini.sonHasar = { miktar: mk, ne: a[0] };
+        dm.ini.sonHasar = { miktar: mk, ne: a[0], parca: r && r.parca || [[mk, r ? r.son : tip]] };
       } else {
         const kzT = y.k24 && h && h.k && /KZ\s*(\d+)\s*(GÜÇ|ÇEV|DAY|ZEK|BİL|KAR) kurtarması/.exec(a[1] || ''); // hasarsız kurtarmalı eylem (kükreme, ağ…): bağlı oyuncu kendisi atar
         if (kzT && tpDurumBul(a[1]).length && tpTehdit(h, { tur: 'kurtarma', kim: x.ad, ne: a[0], yet: KISA_YET[kzT[2]], kz: +kzT[1], hasar: 0, durumlar: tpDurumBul(a[1]) })) break;
@@ -1032,15 +1034,15 @@ document.addEventListener('click', e => {
       const r = dm.kayit.find(z => z.hid === t.dataset.h); const ad = t.dataset.ad; if (!r) return;
       const h = hedefAdla(ad);
       if (!h) { alert(ad + ' inisiyatif listesinde bulunamadı.'); return; }
-      const mk = Math.floor(r.hasar * +t.dataset.k); const kalan = hedefHasar(h, mk);
+      const dv = elleHasar(h, Math.floor(r.hasar * +t.dataset.k), r), mk = dv.mk, kalan = dv.kalan; r.oran = Object.assign(r.oran || {}, { [ad]: dv.oran });
       r.uyg = Object.assign(r.uyg || {}, { [ad]: mk }); r.kalan = Object.assign(r.kalan || {}, { [ad]: kalan });
       break;
     }
     case 'kayitHasarGeri': {
       const r = dm.kayit.find(z => z.hid === t.dataset.h); const ad = t.dataset.ad; if (!r || !r.uyg || r.uyg[ad] == null) return;
       const h = hedefAdla(ad); if (!h) { alert(ad + ' inisiyatif listesinde bulunamadı.'); return; }
-      const yeni = t.dataset.mod === 'yari' ? Math.floor(r.hasar / 2) : 0;
-      hedefIyiles(h, r.uyg[ad] - yeni);
+      const yeni = t.dataset.mod === 'yari' ? Math.floor(r.hasar / 2 * ((r.oran || {})[ad] ?? 1)) : 0;
+      hedefGeri(h, r.uyg[ad] - yeni);
       if (yeni) r.uyg[ad] = yeni; else delete r.uyg[ad];
       r.kalan = Object.assign(r.kalan || {}, { [ad]: h.k ? mevcutHP(h.k, hesaplaK(h.k)) : h.x.hp });
       break;
@@ -1048,8 +1050,8 @@ document.addEventListener('click', e => {
     case 'sonHasarUygula': {
       const sh = dm.ini.sonHasar; const hv = (document.getElementById('sp-hedef') || {}).value || ''; const h = hedefCoz(hv);
       if (!sh) return; if (!h) { alert('Önce bir hedef seçin.'); return; }
-      dm.ini.sonHedef = hv; const mk = Math.floor(sh.miktar * +t.dataset.k); const kalan = hedefHasar(h, mk);
-      kayitEkle({ kim: h.ad, ne: `${sh.ne}: ${mk} hasar aldı${+t.dataset.k < 1 ? ' (yarı)' : ''}`, detay: `kalan CP ${kalan ?? '?'}`, toplam: mk });
+      dm.ini.sonHedef = hv; const dv = elleHasar(h, Math.floor(sh.miktar * +t.dataset.k), sh), mk = dv.mk, kalan = dv.kalan;
+      kayitEkle({ kim: h.ad, ne: `${sh.ne}: ${mk} hasar aldı${+t.dataset.k < 1 ? ' (yarı)' : ''}`, detay: `kalan CP ${kalan ?? '?'}${dv.not}`, toplam: mk });
       break;
     }
     case 'sureEkle': {

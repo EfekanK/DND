@@ -290,7 +290,8 @@ OYUN SAYFASI (OYUN SIRASINDA)
     * 0 CP: karakter kendiliğinden Bilinçsiz ve Yerde olur. Savaş panelinin başında "💀 0 CP"
       kutusu başarı/başarısızlık dairelerini ve "🎲 Ölüm kurtarması at" düğmesini gösterir
       (doğal 20: 1 CP ile uyanırsınız, hâlâ yerdesiniz). 0 CP'de hasar almak bir başarısızlık,
-      kritik vuruş iki başarısızlık sayılır; 3 başarısızlıkta karakter ölür. İyileşince
+      kritik vuruş iki başarısızlık sayılır; 3 başarısızlıkta karakter ölür. 0'a düşüren
+      hasarın artanı azami CP kadarsa karakter anında ölür. İyileşince
       daireler sıfırlanır ve Bilinçsiz kalkar. Bilinçsiz, Sersemlemiş, Felçli ya da Etkisiz
       karakter tepki (Shield vb.) kullanamaz.
     * BÜYÜ YAPMA: büyü sayfasında her büyünün yanındaki ⚡ düğmesi hangi yuvayla yapılacağını
