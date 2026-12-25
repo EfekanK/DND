@@ -16,7 +16,8 @@ function svSaldirilar(sayfa) {
       const td = tr.querySelectorAll('td');
       const isabet = td[1] ? td[1].textContent.trim() : '', hasar = td[2] ? td[2].textContent.trim() : '';
       const ikon = tr.dataset.rSald === 'ranged' ? '🏹' : tr.dataset.rSald === 'melee' ? '⚔' : '✨';
-      return `<button type="button" class="sv-d"${svOzellikKopya(tr)} title="${esc(tr.dataset.rAd + ' · isabet ' + isabet + ' · ' + hasar + (td[3] ? ' · ' + td[3].textContent.trim() : ''))}"><span class="sv-ikon">${ikon}</span><span class="sv-ad">${esc(tr.dataset.rAd)}</span><small>${esc(isabet)} · ${esc(hasar)}</small></button>`;
+      return `<button type="button" class="sv-d"${svOzellikKopya(tr)} title="${esc(tr.dataset.rAd + ' · isabet ' + isabet + ' · ' + hasar + (td[3] ? ' · ' + td[3].textContent.trim() : ''))}"><span class="sv-ikon">${ikon}</span><span class="sv-ad">${esc(tr.dataset.rAd)}</span><small>${esc(isabet)} · ${esc(hasar)}</small></button>`
+        + (tr.dataset.rFirlat ? `<button type="button" class="sv-d" data-firlat="${esc(tr.dataset.rAd)}" title="${esc(tr.dataset.rAd + ' fırlat · ' + tr.dataset.rFirlat)}"><span class="sv-ikon">🤾</span><span class="sv-ad">${esc(tr.dataset.rAd)}</span><small>fırlat</small></button>` : '');
     });
 }
 function svBuyuler(sayfa) {
@@ -46,10 +47,12 @@ function svSinif(huner) {
   return D.map(d => d.innerHTML).join('');
 }
 function svEsyalar(sayfa) {
-  return [...sayfa.querySelectorAll('[data-sarf]')].map(b => {
+  /* fırlatılabilir silahlar saldırıların yanında zaten var */
+  const silah = new Set([...sayfa.querySelectorAll('[data-firlat]')].map(b => trKucuk(b.dataset.firlat)));
+  return [...sayfa.querySelectorAll('[data-sarf]')].filter(b => { const x = (b.closest('li') || b).querySelector('.s-esya-ad'); return !x || !silah.has(trKucuk(satirAdet(x.textContent).ad)); }).map(b => {
     const ad = ((b.closest('li') || {}).querySelector ? b.closest('li').querySelector('.s-esya-ad') : null);
     const yazi = ad ? ad.textContent.trim() : 'Eşya';
-    return `<button type="button" class="sv-d"${svOzellikKopya(b)} title="${esc(yazi + ' · ' + (b.title || 'kullan'))}"><span class="sv-ikon">${/İç/.test(b.textContent) ? '🧪' : '🎒'}</span><span class="sv-ad">${esc(yazi)}</span></button>`;
+    return `<button type="button" class="sv-d"${svOzellikKopya(b)} title="${esc(yazi + ' · ' + (b.title || 'kullan'))}"><span class="sv-ikon">${/İç/.test(b.textContent) ? '🧪' : /Fırlat/.test(b.textContent) ? '🤾' : '🎒'}</span><span class="sv-ad">${esc(yazi)}</span></button>`;
   });
 }
 const SV_EYLEM = [

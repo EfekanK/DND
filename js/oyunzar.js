@@ -73,10 +73,20 @@ const SARF_RE = /iksir|potion|parşömen|scroll|\bok\b|oklar|cıvata|iğne|mermi
 const trKucuk = t => String(t).toLocaleLowerCase('tr-TR');
 const IKSIR_ZAR = ad => (ad = trKucuk(ad), /destansı|supreme/i.test(ad) ? '10d4+20' : /üstün|superior/i.test(ad) ? '8d4+8' : /büyük|greater/i.test(ad) ? '4d4+4' : '2d4+2');
 const iyilesmeIksiri = ad => /iksir|potion/i.test(trKucuk(ad)) && /iyileşme|şifa|healing/i.test(trKucuk(ad));
+/* fırlatılan eşyalar: h14/h24 hasar (2014 saldırı zarı, 5.5 ÇEV kurtarması) */
+const ESYA_FIRLAT = [
+  [/asit|acid/, { h14: '2d6 asit', h24: '2d6 asit', not14: 'doğaçlama menzilli saldırı (ÇEV)', not24: 'kurtaramayan 2d6 asit alır' }],
+  [/kutsal su|holy water/, { h14: '2d6 ışıma', h24: '2d8 ışıma', not14: 'yalnızca iblis ya da ölümsüz hasar alır; başkasıysa hasar atma', not24: 'yalnızca iblis ya da ölümsüz hasar alır; başkasıysa hasar atma' }],
+  [/simya ateşi|alchemist/, { h14: '1d4 ateş', h24: '1d4 ateş', not14: 'hedef her turunun başında 1d4 ateş alır; eylemle KZ 10 ÇEV kontrolü söndürür', not24: 'kurtaramayan 1d4 ateş alır ve yanar: her turunun başında 1d4 ateş' }],
+  [/(^|şişe )yağ( şişesi)?$|^oil\b/, { not14: 'isabette hedef yağlanır: 1 dakika içinde ateş hasarı alırsa 5 ateş daha', not24: 'kurtaramayan 1 dakika yağlı kalır: ateş hasarı alırsa 5 ateş daha', sor: 'Yağ şişesini hedefe fırlatıyor musun?\n\nTamam: fırlat. İptal: yakıt olarak kullan (yalnızca adedi düşer).' }],
+  [/^(ağ|net)$/, { menzil: 15, kisa: 5, savas: true, durum: ['Kısıtlanmış'], not14: 'isabette Büyük ya da daha küçük hedef Kısıtlanmış olur (DM işaretler); KZ 10 GÜÇ kontrolü ya da 5 kesme hasarı kurtarır', not24: 'kurtaramayan Kısıtlanmış olur; KZ 10 GÜÇ (Atletizm) kurtarır' }],
+];
+function ozFirlatEsya(ad) { const a = trKucuk(ad); if (/iksir|potion|parşömen|scroll/.test(a)) return null; const x = ESYA_FIRLAT.find(z => z[0].test(a)); return x ? x[1] : null; }
 function ozSarfTur(satir) {
   if (/^✨/.test(satir)) return '';
   const a = satirAdet(satir);
   if (iyilesmeIksiri(a.ad)) return 'iksir';
+  if (!/^✨/.test(satir) && (ozFirlatEsya(a.ad) || SILAHLAR.some(w => (w.ozl || []).includes('thrown') && trKucuk(w.ad) === trKucuk(a.ad)))) return 'firlat';
   return SARF_RE.test(trKucuk(a.ad)) || a.adet > 1 ? 'sarf' : '';
 }
 function ozEkipmanSatirlari(ch) { return (ch.ekipman || '').split('\n').map(x => x.trim()).filter(Boolean); }
@@ -146,8 +156,8 @@ function ozSurekliEkler(sec, sald) {
   const L = [];
   if (sec.hex && OZ.ek.hex && sald) L.push({ ad: 'Hex', zar: '1d6', tur: 'nekrotik' });
   if (sec.mark && OZ.ek.mark && sald && sald !== 'buyu') L.push({ ad: "Hunter's Mark", zar: sec.k24 && sec.s.sinifSv('ranger') >= 20 ? '1d10' : '1d6', tur: sec.k24 ? 'güç' : '' });
-  if (sec.iyiSmite && sald === 'melee') L.push({ ad: 'Gelişmiş İlahi Darbe', zar: '1d8', tur: 'ışıltı' });
-  if (sec.ofke && OZ.ek.ofke && sald === 'melee') L.push({ ad: 'Öfke', sabit: sec.ofke });
+  if (sec.iyiSmite && (sald === 'melee' || OZ._firlat)) L.push({ ad: 'Gelişmiş İlahi Darbe', zar: '1d8', tur: 'ışıltı' });
+  if (sec.ofke && OZ.ek.ofke && (sald === 'melee' || (OZ._firlat && sec.k24))) L.push({ ad: 'Öfke', sabit: sec.ofke });
   return L;
 }
 function ozEkAt(el) {
@@ -282,11 +292,11 @@ function ozHasarHesapla(c, ifade, sald, finesse, kritik, gid) {
   let detay = h ? `Hasar${kritik ? ' (kritik)' : ''}: <b>${toplam}</b> ${esc(tur)} <small>${esc(h.detay)}${surekli.map(x => ` + ${esc(x.ad)} ${esc(x.detay)}${x.tur ? ' ' + esc(x.tur) : ''}`).join('')}</small>` : '';
   if (sec) {
     const dg = [];
-    if (sec.sinsi && (sald === 'ranged' || finesse)) dg.push(`<button type="button" class="zp-at" data-oz-ek="sinsi" data-oz-g="${gid}" data-oz-kritik="${kritik ? 1 : 0}">+ Sinsi Saldırı ${sec.sinsi}d6</button>`);
-    if (sec.can && sald === 'melee') dg.push(`<button type="button" class="zp-at" data-oz-ek="can" data-oz-g="${gid}">+ Can İçici ${sec.k24 ? '1d6' : sec.can + ' nekrotik'}</button>`);
+    if (sec.sinsi && ((sald === 'ranged' && !OZ._firlat) || finesse)) dg.push(`<button type="button" class="zp-at" data-oz-ek="sinsi" data-oz-g="${gid}" data-oz-kritik="${kritik ? 1 : 0}">+ Sinsi Saldırı ${sec.sinsi}d6</button>`);
+    if (sec.can && (sald === 'melee' || OZ._firlat)) dg.push(`<button type="button" class="zp-at" data-oz-ek="can" data-oz-g="${gid}">+ Can İçici ${sec.k24 ? '1d6' : sec.can + ' nekrotik'}</button>`);
     if (sec.ilahi && (sald === 'melee' || sald === 'ranged')) dg.push(`<button type="button" class="zp-at" data-oz-ek="ilahi" data-oz-g="${gid}" data-oz-kritik="${kritik ? 1 : 0}">+ İlahi Vuruş ${sec.ilahi.zar}${sec.ilahi.tur ? ' ' + esc(sec.ilahi.tur) : ''}</button>`);
     if (sec.kolos && sald && sald !== 'buyu') dg.push(`<button type="button" class="zp-at" data-oz-ek="kolos" data-oz-g="${gid}" data-oz-kritik="${kritik ? 1 : 0}">+ Kolos Avcısı 1d8</button>`);
-    if (sec.smite && sald === 'melee') {
+    if (sec.smite && (sald === 'melee' || (OZ._firlat && sec.k24))) {
       const sv = [...new Set(ozYuvalar(c.ch, sec.s, 1).filter(y => y.kul < y.max && !String(y.yol).includes('ark')).map(y => y.seviye))].sort((a, b) => a - b);
       sv.forEach(l => dg.push(`<button type="button" class="zp-at" data-oz-ek="smite" data-oz-sv="${l}" data-oz-g="${gid}" data-oz-kritik="${kritik ? 1 : 0}">+ İlahi Darbe ${l}. sv (${(sec.k24 ? 1 + l : Math.min(5, 1 + l)) + (OZ.ek.smiteEk ? 1 : 0)}d8)</button>`));
       const sb = (sec.s.kaynaklar || []).find(x => x.id === 'smite24'); if (sb && ykKalan(c, sb) > 0) dg.push(`<button type="button" class="zp-at" data-oz-ek="smite" data-oz-sv="0" data-oz-g="${gid}" data-oz-kritik="${kritik ? 1 : 0}">+ İlahi Darbe (yuvasız, 2d8)</button>`);
@@ -303,7 +313,7 @@ function ozHasarAt(gid) {
   delete OZ.bekleyen[gid];
   OZ.gecmis.forEach(x => { if (x.gid === gid && x.detay) x.detay = x.detay.replace(/<span class="zp-hasar-bekle"[^]*?<\/span><!--hs-->/, '<span class="zp-kullanildi">hasar atıldı ↓</span>'); });
   const yeni = 'g' + (++OZ.sayac);
-  const r = ozHasarHesapla(c, b.hasar, b.sald, b.finesse, b.kritik, yeni);
+  OZ._firlat = !!b.firlat; let r; try { r = ozHasarHesapla(c, b.hasar, b.sald, b.finesse, b.kritik, yeni); } finally { OZ._firlat = false; }
   const g = { ad: b.ad + ' hasarı' + (b.hedef.length ? ' → ' + b.hedef.join(', ') : ''), gid: yeni, toplam: r.toplam, detay: r.detay, hasar: r.toplam, hedef: b.hedef, kaynak: gid, sinif: b.kritik ? 'nat20' : '' };
   ozEkle(g);
   if (c.kayit) c.kayit(g.ad, g);
@@ -431,7 +441,7 @@ function ozAt(el) {
     if (iskaKesin) sonuc.detay += '<br>Iska (doğal 1).';
     else if (saldiriZari) {
       // iki adım: önce isabet, isabet ettiyse hasar zarı
-      OZ.bekleyen[sonuc.gid] = { ad, hasar: el.dataset.rHasar, sald: el.dataset.rSald || '', finesse: el.dataset.rFinesse !== undefined, kritik, hedef: sonuc.hedef || [] };
+      OZ.bekleyen[sonuc.gid] = { ad, hasar: el.dataset.rHasar, sald: el.dataset.rSald || '', finesse: el.dataset.rFinesse !== undefined, kritik, hedef: sonuc.hedef || [], firlat: !!el.dataset.rAtilan };
       if (!OZ.hedefler.length && OZ.hedefBilgi && OZ.hedefBilgi().length) sonuc.detay += '<br><small class="zp-iska">🎯 Hedef seçilmedi: DM hasarı elle uygulamalı. Önce inisiyatif sırasından hedefinizi seçin.</small>';
       sonuc.detay += `<br><span class="zp-hasar-bekle"><button type="button" class="zp-at ana" data-oz-hasar="${sonuc.gid}">🎲 Hasar at${kritik ? ' (kritik)' : ''}</button> <small>isabet ettiyse</small></span><!--hs-->`;
     } else {
@@ -442,7 +452,7 @@ function ozAt(el) {
       if (OZ.hedefler.length) { sonuc.hedef = OZ.hedefler.slice(); sonuc.ad += ' → ' + sonuc.hedef.join(', '); const kk = /(GÜÇ|ÇEV|DAY|ZEK|BİL|KAR) KZ (\d+)/.exec(el.dataset.rKz || ''); if (kk) sonuc.kurtarma = { yet: KISA_YET[kk[1]], kz: +kk[2], yari: false }; }
     }
   }
-  const cep = el.dataset.rSald === 'ranged' ? ozCephane(c, ad) : '';
+  const cep = el.dataset.rSald === 'ranged' ? ozCephane(c, ad) || (typeof ozAtilan === 'function' ? ozAtilan(c, ad) : '') : '';
   if (cep) sonuc.detay = (sonuc.detay || '') + `<br><small>${esc(cep)}</small>`;
   ozEkle(sonuc);
   if (c.kayit) c.kayit(ad, sonuc);

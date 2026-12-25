@@ -258,7 +258,9 @@ OYUN SAYFASI (OYUN SIRASINDA)
       MENZİL: haritada jetonlar varken menzil dışı hedefe saldıramaz ve büyü yapamazsınız (yakın
       dövüş 5 ft, uzun erimli silah 10 ft, dokunma büyüleri 5 ft). Menzilli silahta uzun
       menzile dezavantaj kendiliğinden eklenir; fırlatılabilir silahla (hançer, cirit) uzaktaki
-      hedefe saldırınca "fırlatıyor musun?" diye sorulur.
+      hedefe saldırınca "fırlatıyor musun?" diye sorulur ya da doğrudan 🤾 Fırlat düğmesine basın.
+      Fırlatılanlar zar panelinde "Yerde" sayılır, alınca "Topla" deyin. Asit, kutsal su, simya
+      ateşi, yağ ve ağ da ekipmandaki 🤾 Fırlat ile atılır (adet kendiliğinden düşer).
       ALAN BÜYÜLERİ: Fireball, Burning Hands, Lightning Bolt, Thunderwave gibi alanlı bir büyüyü
       yaparken "Alanı haritada yerleştireyim mi?" sorulur. Tamam derseniz harita açılır, şekil
       (daire / küp / koni / çizgi) imleci izler; içinde kalan jetonlar turuncu yanar. Tıklayınca

@@ -387,7 +387,11 @@ function hesapla(ch) {
     if (ustK) { const U = USTALIK[ustK]; notlar.push('Ustalık: ' + U.ad); ustalikSatir.push({ ad: `${w.ad}: ${U.ad} (${k24FeatAd(ustK)})`, aciklama: U.aciklama(s, s.mod[yet]) }); }
     if (K24(ch) && w.ozl.includes('heavy') && s.puan[w.tur === 'ranged' ? 'DEX' : 'STR'] < 13) notlar.push(`ağır: ${w.tur === 'ranged' ? 'ÇEV' : 'GÜÇ'} 13 altı, dezavantaj`);
     const guc = s.k24 ? '' : huner('great weapon master') && w.tur === 'melee' && w.ozl.includes('heavy') ? 'bsu' : huner('sharpshooter') && w.tur === 'ranged' ? 'kn' : '';
-    s.saldirilar.push({ guc, ustalik: ustK, tip: w.tur === 'ranged' ? 'ranged' : 'melee', finesse: w.ozl.includes('finesse'), ad: (bb ? `+${bb} ` : '') + w.ad, en: w.id, atak, hasar: `${zar}${hasarBonus ? isaret(hasarBonus) : ''} ${w.hasarTuru}`, not: [...ozl, ...notlar].join(', ') });
+    /* fırlatma: 5.5 Fırlatma stili menzilli atışta hasara +2 */
+    const firlar = w.ozl.includes('thrown'), frEk = firlar && stilVar('thrown') ? 2 : 0; if (frEk) notlar.push('Fırlatma stili: atınca +2 hasar');
+    if (frEk && w.tur === 'ranged') hasarBonus += 2;
+    const frHasar = hasarBonus + (w.tur === 'ranged' ? 0 : frEk);
+    s.saldirilar.push({ firlat: firlar ? { menzil: w.menzil, hasar: `${zar}${frHasar ? isaret(frHasar) : ''} ${w.hasarTuru}` } : null, guc, ustalik: ustK, tip: w.tur === 'ranged' ? 'ranged' : 'melee', finesse: w.ozl.includes('finesse'), ad: (bb ? `+${bb} ` : '') + w.ad, en: w.id, atak, hasar: `${zar}${hasarBonus ? isaret(hasarBonus) : ''} ${w.hasarTuru}`, not: [...ozl, ...notlar].join(', ') });
   });
   // Arbalet Uzmanı: el arbaletiyle bonus saldırı
   if (huner('crossbow expert')) { const ea = s.saldirilar.find(a => a.en === 'Hand crossbow'); if (ea) s.saldirilar.push(Object.assign({}, ea, { ad: `${ea.ad.replace(/^\+\d+ /, '')} (bonus)`, not: 'Arbalet Uzmanı · bonus eylem', guc: ea.guc })); }
@@ -399,7 +403,7 @@ function hesapla(ch) {
   }
   if (altVar('rogue', 'soulknife')) {
     const y = s.mod.DEX > s.mod.STR ? 'DEX' : 'STR';
-    [['Psişik Bıçak', 6, 'çevik, fırlatılır 60/120 ft · Ustalık: Rahatsız Et'], ['Psişik Bıçak (bonus)', 4, 'bonus eylemle ikinci bıçak']].forEach(([ad, z, not]) => s.saldirilar.push({ tip: 'melee', finesse: true, ad, en: 'Psychic Blade', atak: s.mod[y] + s.pb, hasar: `1d${z}${s.mod[y] ? isaret(s.mod[y]) : ''} psişik`, not }));
+    [['Psişik Bıçak', 6, 'çevik, fırlatılır 60/120 ft · Ustalık: Rahatsız Et'], ['Psişik Bıçak (bonus)', 4, 'bonus eylemle ikinci bıçak']].forEach(([ad, z, not]) => s.saldirilar.push({ firlat: { menzil: s.k24 ? '60/120' : '60/60', hasar: `1d${z}${s.mod[y] ? isaret(s.mod[y]) : ''} psişik` }, tip: 'melee', finesse: true, ad, en: 'Psychic Blade', atak: s.mod[y] + s.pb, hasar: `1d${z}${s.mod[y] ? isaret(s.mod[y]) : ''} psişik`, not }));
   }
   // silahsız vuruş
   const dansSv = altVar('bard', 'dance') && zirh.tur === 'none' && !kalkan ? L('bard') : 0;

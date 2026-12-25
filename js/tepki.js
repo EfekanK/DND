@@ -1182,7 +1182,7 @@ function ekoPanelHTML() {
       <button type="button" class="eko-mini" data-eko="atil" title="Atılma (Dash): eylem harcar, hız kadar ek hareket">🏃 Atıl</button>
       ${ozDurumlar(c.ch).durumlar.includes('Yerde') && !(typeof tpEtkisizMi === 'function' && tpEtkisizMi(c)) ? `<button type="button" class="eko-mini" data-eko="kalk" title="Ayağa kalkmak hızının yarısı kadar hareket harcar">🧍 Ayağa kalk (−${kalkmaFt(c.ch, s)} ft)</button>` : ''}
       ${siram && typeof ES !== 'undefined' && ES.conn ? '<button type="button" class="eko-mini eko-bitir" data-eko="bitir" title="DM’e sıranızın bittiğini bildirir; inisiyatif sıradakine geçer">✔ Sıramı bitir</button>' : ''}
-    </div>${(() => { const C = (c.ch.oyun || {}).cephaneSavas || {}; const L = Object.entries(C).filter(([, v]) => v.n > 0); return L.length ? `<div class="eko-cephane">🏹 Harcanan: ${L.map(([k, v]) => `${v.n} ${esc(k)}`).join(', ')} <button type="button" class="eko-mini" data-eko="topla" title="Savaştan sonra harcanan cephanenin yarısı (aşağı yuvarlanır) toplanabilir">Yarısını topla</button><button type="button" class="eko-mini" data-eko="toplaSil" title="Toplamadan sıfırla">✕</button></div>` : ''; })()}</div>`;
+    </div>${(() => { const C = (c.ch.oyun || {}).cephaneSavas || {}; const L = Object.entries(C).filter(([, v]) => v.n > 0); return L.length ? `<div class="eko-cephane">🏹 Harcanan: ${L.map(([k, v]) => `${v.n} ${esc(k)}`).join(', ')} <button type="button" class="eko-mini" data-eko="topla" title="Savaştan sonra harcanan cephanenin yarısı (aşağı yuvarlanır) toplanabilir">Yarısını topla</button><button type="button" class="eko-mini" data-eko="toplaSil" title="Toplamadan sıfırla">✕</button></div>` : ''; })()}${typeof frYerdeHTML === 'function' ? frYerdeHTML(c) : ''}</div>`;
 }
 document.addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('[data-eko]'); if (!t) return;
@@ -1230,18 +1230,15 @@ if (typeof ozAt === 'function' && typeof dm === 'undefined') {
   // eslint-disable-next-line no-global-assign
   ozAt = function (el) {
     const c = tpBaglam(); const d20 = el && el.dataset && el.dataset.r !== undefined && el.dataset.r !== '';
-    if (c && d20 && el.dataset.rTur === 'saldiri' && !OZ._ekoSus && !OZ._mzGec && typeof mzSaldiri === 'function') {
-      const mz = mzSaldiri(c, el); if (!mz) return;
-      if (mz === 'dez') { const eski = OZ.mod, yeni = eski === 'avantaj' ? 'normal' : 'dezavantaj'; OZ.mod = yeni; OZ._mzGec = true; try { return ozAt(el); } finally { OZ._mzGec = false; if (OZ.mod === yeni) OZ.mod = eski; } }
-    }
+    let bonus = false; // menzil ve fırlatma: firlat.js
     if (c && d20 && el.dataset.rTur === 'saldiri' && !OZ._ekoSus && typeof ekoIzin === 'function') {
       const iz = ekoIzin(c, 'saldiri', el.dataset.rAd || 'saldırı'); if (!iz) return;
-      if (iz === 'bonus') { OZ._ekoSus = true; try { return ozAt(el); } finally { OZ._ekoSus = false; } }
+      bonus = iz === 'bonus';
     }
     const o = c ? (c.ch.oyun = c.ch.oyun || {}) : {};
     const anlik = { hp: o.hp, olumB: o.olumB, olumF: o.olumF, kons: o.kons };
     const g0 = OZ.gecmis[0];
-    _ozAtIlham(el);
+    if (bonus) OZ._ekoSus = true; try { _ozAtIlham(el); } finally { if (bonus) OZ._ekoSus = false; }
     const g = OZ.gecmis[0];
     if (!c || !d20 || !g || g === g0 || !g.gid) return;
     OZ.ilhamKayit[g.gid] = { ds: Object.assign({}, el.dataset), anlik, hedefler: OZ.hedefler.slice() };
@@ -1415,13 +1412,15 @@ function mzSaldiri(c, el) {
   const w = a && typeof SILAHLAR !== 'undefined' ? SILAHLAR.find(x => x.id === a.en) : null;
   const uzak = Math.max(...L.map(x => x.ft)); const kim = L.find(x => x.ft === uzak).ad;
   const erim = w && (w.ozl || []).includes('reach') ? 10 : 5;
-  const m = /(\d+)\s*\/\s*(\d+)/.exec((w && w.menzil) || ''); const kisa = m ? +m[1] : 0, uzun = m ? +m[2] : 0;
+  const m = /(\d+)\s*\/\s*(\d+)/.exec((w && w.menzil) || (a && a.firlat && a.firlat.menzil) || ''); const kisa = m ? +m[1] : 0, uzun = m ? +m[2] : 0;
   const menzilli = (el.dataset.rSald || (a && a.tip)) === 'ranged';
   if (!menzilli) {
     if (uzak <= erim) return true;
     if (uzun && uzak <= uzun) { // fırlatılabilir silah
+      if (!a.firlat) return ekoUyar(`📏 Menzil dışı: ${kim} ${uzak} ft uzakta.`);
       if (!confirm(`${kim} ${uzak} ft uzakta: yakın dövüş erimi ${erim} ft. ${a.ad} silahını FIRLATIYOR musun?${uzak > kisa ? ' (uzun menzil: dezavantaj)' : ''}`)) return false;
-      return uzak > kisa ? 'dez' : true;
+      if (uzak > kisa && !tpHunerVar(s, 'sharpshooter')) { OZ.mzNot = `uzun menzil (${uzak} ft > ${kisa} ft): dezavantaj`; return 'firlatDez'; }
+      return 'firlat';
     }
     return ekoUyar(`📏 Menzil dışı: ${kim} ${uzak} ft uzakta, ${a ? a.ad : 'bu saldırı'} ile en fazla ${erim} ft'e vurabilirsin. Önce yaklaş.`);
   }
