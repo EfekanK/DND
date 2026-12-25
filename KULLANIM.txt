@@ -37,9 +37,9 @@ AÇMAK (bu klasörden, internetsiz)
     sorunun sebebi ve tarayıcı sürümü yazar.
   Klasörü taşırsanız kısayolları yeniden oluşturun.
   Kayıtlar tarayıcıda tutulur; karakteri başka bilgisayara "Dosya > Dosyaya kaydet" ile taşıyın.
-  EKRAN BOYUTU: Arayüz ekran çözünürlüğüne göre kendini otomatik büyütür (2K/4K ekranlarda
-  yazılar küçük kalmaz). Yine de küçük/büyük gelirse üst şeritteki "🔍" seçicisinden boyutu
-  elle seçin (seçim kaydedilir; "Oto" ile otomatiğe döner). Ctrl + / Ctrl - de çalışır.
+  EKRAN BOYUTU: Site bilgisayarda %80 boyutla açılır. Küçük/büyük gelirse üst şeritteki "🔍"
+  seçicisinden boyutu elle seçin (seçim kaydedilir). "Otomatik", ekran çözünürlüğüne göre
+  büyütür (2K/4K ekranlar için). Ctrl + / Ctrl - de çalışır.
   KOYU TEMA: Üst şeritteki 🌙 düğmesi koyu temaya, ☀ düğmesi açık temaya geçirir. Seçim
   kaydedilir ve hem karakter oluşturucuda hem DM panelinde geçerli olur. PDF/yazdırma her
   zaman açık renkli (kâğıt) çıkar.
