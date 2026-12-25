@@ -21,7 +21,7 @@ const BUYU_ETKI = {
   'Heroism': { hedef: 1, cok: true, deger: (s, sv, m) => Math.max(1, m), yazi: e => `tur başında ${e.n} geçici CP, korkmaz` },
   'Armor of Agathys': { kendi: true, deger: (s, sv) => 5 * sv, gecici: true, yazi: e => `geçici CP ${e.n}; o bitmeden yakından vurana ${e.n} soğuk hasarı` },
   'Blur': { kendi: true, yazi: () => 'sana saldırılar dezavantajlı' },
-  'Mirror Image': { kendi: true, deger: () => 3, yazi: e => `${e.n} kopya`, is: 'saldırı geldi', isNot: 'Sana saldırı isabet edince (2014: saldırı gelince) bas: kopyaya mı gittiğine zar karar verir' },
+  'Mirror Image': { kendi: true, deger: () => 3, yazi: e => `${e.n} kopya`, is: 'saldırı geldi', isNot: 'Sana saldırı isabet edince (2014: saldırı gelince) bas: kopyaya mı gittiğine zar karar verir. Kör ya da gerçek görüşle saldırana işlemez' },
 };
 /* 5.5 sınıf ve tür yetenekleri (yalnızca kullanana) */
 const YETENEK_ETKI = {
@@ -100,7 +100,7 @@ function etkiKendim(c, ad, n) { etkiKur(c.ch, { id: tpId(), etki: true, ad, n: n
 
 { const _h = hesapla; hesapla = function (ch) {
   const s = _h.apply(this, arguments), o = ch && ch.oyun; if (!s || !o) return s;
-  if ((o.etkiler || []).length || o.etkiHaste || o.etkiGor || o.etkiBitkin || o.etkiKah || o.dsKah) etkiOrtak(o, s.k24);
+  if ((o.etkiler || []).length || o.etkiHaste || o.etkiGor || o.etkiBitkin || o.etkiKah || o.dsKah || o.gvD) etkiOrtak(o, s.k24);
   const L = etkiL(ch); let kat = 1, hp = 0; s.ucma = s.formUcma || 0;
   const zsYaz = (ad, n) => { s.zs += n; s.zsAciklama = (s.zsAciklama || '') + `, ${ad} ${n < 0 ? '−' + -n : '+' + n}`; };
   L.forEach(e => { const T = etkiT(e); if (T.zs) zsYaz(e.ad, T.zs); if (T.hiz) s.hiz += T.hiz; if (e.ad === 'Haste') kat *= 2; if (e.ad === 'Slow') { if (!L.some(z => z.ad === DS_OZGUR)) kat /= 2; s.kurtarma.DEX -= 2; } if (T.hp) hp += +e.n || 0; });
@@ -154,9 +154,9 @@ if (typeof dm !== 'undefined' && typeof oyuncuDirencleri === 'function') { const
 }; }
 /* uzun dinlenmede hepsi, kısa dinlenmede (1 saat) süresi en çok 1 saat olanlar biter */
 { const _ky = kaynakYenile; kaynakYenile = function (ch, s, tur) {
-  const r = _ky.apply(this, arguments), o = ch.oyun || {}, uzun = ['Mage Armor', 'Aid', "Heroes' Feast", 'Death Ward', 'Foresight', 'Mind Blank', DS_DIRILIS];
-  /* Mind Blank 24 saat sürer: ilk uzun dinlenmeyi atlatır; diriliş bitkinliği her uzun dinlenmede 1 azalır */
-  const kalir = e => (e.ad === 'Mind Blank' ? !e.gece && !!(e.gece = 1) : e.ad === DS_DIRILIS && --e.n > 0);
+  const r = _ky.apply(this, arguments), o = ch.oyun || {}, uzun = ['Mage Armor', 'Aid', "Heroes' Feast", 'Death Ward', 'Foresight', 'Mind Blank', DS_DIRILIS, GV_MEYVE];
+  /* Mind Blank ve Goodberry 24 saat sürer: ilk uzun dinlenmeyi atlatır; diriliş bitkinliği her uzun dinlenmede 1 azalır */
+  const kalir = e => (e.ad === 'Mind Blank' || e.ad === GV_MEYVE ? !e.gece && !!(e.gece = 1) : e.ad === DS_DIRILIS && --e.n > 0);
   delete o.etkiHaste; if (Array.isArray(o.etkiler)) { o.etkiler = o.etkiler.filter(e => !e.etki || (tur !== 'uzun' ? e.kons || uzun.includes(e.ad) : kalir(e))); hesapla(ch); }
   if (tur === 'uzun' && o.gorunmez) { delete o.gorunmez; o.durumlar = (o.durumlar || []).filter(d => d !== 'Görünmez'); }
   return r;
@@ -238,7 +238,7 @@ function etkiDisi() {
 }
 /* yoldaşın ZS, CP ve hızı iki sayfada da buradan geçer */
 if (typeof yoldasHesapla === 'function') { const _yh = yoldasHesapla; yoldasHesapla = function (c, s, kayit) {
-  const h = _yh.apply(this, arguments); if (!h || !kayit || !(Array.isArray(kayit.etkiler) || kayit.etkiHaste || kayit.etkiGor || kayit.etkiBitkin)) return h;
+  const h = _yh.apply(this, arguments); if (!h || !kayit || !(Array.isArray(kayit.etkiler) || kayit.etkiHaste || kayit.etkiGor || kayit.etkiBitkin || kayit.gvD)) return h;
   etkiOrtak(kayit, s ? s.k24 : SURUM24.k24); const L = etkiL({ oyun: kayit }); if (!L.length) return h;
   h.zs = etkiYaratikZs(h.zs, h.y, L); h.hiz = String(h.hiz).replace(/(\d+)(\s*ft)/g, (_, n, f) => etkiHiz(+n, L) + f) + (L.some(e => e.ad === 'Fly') ? ', uçma 60 ft' : '');
   const ek = L.reduce((t, e) => t + (etkiT(e).hp ? +e.n || 0 : 0), 0); if (ek) { h.hpMax += ek; if (kayit.hp == null || kayit.hp === '') h.hp = h.hpMax; }
@@ -249,7 +249,7 @@ if (typeof dm !== 'undefined') {
   window.etkiYoldaslar = () => dm.karakterler.flatMap(k => ((k.ch && k.ch.yoldaslar) || []).filter(y => y && (y.etkiler || []).length));
   /* yaratık kaydına işle: ZS ve en yüksek CP farkı saklanır, etki kalkınca geri alınır */
   window.etkiYaratikIsle = function (x) {
-    if (!x || x.kid || x.yoldas || !((x.etkiler || []).length || x.etkiZs || x.etkiHp || x.etkiGor || x.etkiBitkin || x.etkiHaste || x.etkiKah || x.dsKah)) return;
+    if (!x || x.kid || x.yoldas || !((x.etkiler || []).length || x.etkiZs || x.etkiHp || x.etkiGor || x.etkiBitkin || x.etkiHaste || x.etkiKah || x.dsKah || x.gvD)) return;
     etkiOrtak(x, SURUM24.k24); const L = etkiL({ oyun: x }), y = x.yad ? yaratikBul(x.yad) : null;
     const taban = (parseInt(x.zs) || 0) - (x.etkiZs || 0), zs = x.zs == null || x.zs === '' ? null : etkiYaratikZs(taban, y, L);
     if (zs != null) { x.zs = zs; if (zs !== taban) x.etkiZs = zs - taban; else delete x.etkiZs; }
@@ -317,7 +317,7 @@ if (typeof dm !== 'undefined') {
     const L = _ih.apply(this, arguments);
     L.forEach(s => {
       const h = hedefAdla(s.ad), o = h && etkiSahip(h); if (!o) return; const m = h.x && etkiO(o, 'Mirror Image');
-      if (m && (s.vurdu || !SURUM24.k24)) {
+      if (m && (s.vurdu || !SURUM24.k24) && !gvAldanmaz(esId, h, Array.isArray(sd.yakin) ? sd.yakin.includes(s.ad) : sd.sald === 'melee')) {
         const z = SURUM24.k24 ? Array.from({ length: m.n }, () => ozZar(6)) : [ozZar(20)], tut = SURUM24.k24 ? z.some(n => n >= 3) : z[0] >= [11, 8, 6][m.n - 1], y = h.x.yad ? yaratikBul(h.x.yad) : null;
         if (tut) {
           const yok = SURUM24.k24 || +sd.nat === 20 || (+sd.nat !== 1 && +sd.toplam >= 10 + (y ? yMod(y.puan[1]) : 0)); s.vurdu = false; s.kritik = false; if (yok) m.n--; if (m.n < 1) o.etkiler = o.etkiler.filter(e => e !== m);

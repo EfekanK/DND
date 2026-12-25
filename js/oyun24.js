@@ -126,8 +126,7 @@ function eylem24(c, s) {
   if (hv('boon of energy resistance')) ekle({ id: 'enerjiyon', grup: G, ad: '⚡ Enerji yönlendir', eko: 't', hedef: true, zar: '2d12' + o24Mod(s.mod.CON), tur: 'enerji', kur: { yet: 'DEX', kz: kz('CON') }, not: 'Direnç gösterdiğin türden hasar alınca, 60 ft içindeki birine' });
   if (hv('durable')) ekle({ id: 'dayanikli', grup: G, ad: '💪 Hızlı toparlanma (1 can zarı)', eko: 'b', yap: () => { const kl = o.canZari === '' || o.canZari == null ? s.toplamSeviye : +o.canZari; if (kl < 1) { alert('Can zarın kalmadı.'); return false; } o.canZari = kl - 1; }, zar: '1d' + o24CanZar(s), sifa: 'ben' });
   /* çağrılan ruhun saldırıları (konsantrasyon sürdükçe) */
-  if (CAGRI24[o.kons]) { const y = CAGRI24[o.kons](o.konsSv || BUYU_BUL[o.kons].seviye), b0 = (s.tumBuyu || []).find(b => (b.seviyeli || []).some(x => x.ad === o.kons)) || s.buyu || {};
-    y.sal.forEach(([ad, zar, tur, sald, yet], i) => ekle({ id: 'cagri' + i, grup: `👻 ${o.kons}: ZS ${y.zs}, CP ${y.cp}, ${y.hiz}, turda ${y.n} saldırı`, ad: '⚔ ' + ad, ...(yet ? { hedef: true, zar, tur, kur: { yet, kz: b0.dc, yari: true } } : { at: { bonus: b0.atak || 0, hasar: `${zar} ${tur}`, sald } }), not: 'Ruh senden hemen sonra oynar' })); }
+  gvCagri(s, o).forEach(ekle);
   return L;
 }
 const o24CanZar = s => Math.max(...(String(s.canZari || '').match(/d(\d+)/g) || ['d8']).map(z => +z.slice(1)));
@@ -191,9 +190,8 @@ function o24Harca(c, r, n) { return () => { if (!ykHarca(c, r, n)) { alert(`${o2
     return o24Uygula(c, s, x, () => { E.kurnaz24 = (E.kurnaz24 || 0) + 1; E.sinsiDus = (E.sinsiDus || 0) + x.dus; return ` · Sinsi Saldırı ${kalanZar - x.dus}d6 kaldı`; });
   }
   if (x.at) { // büyü saldırısı düğmesi (Okçu)
-    if (x.eko && !ekoIzin(c, x.eko, o24Sade(x.ad))) return; const el = document.createElement('button');
-    Object.assign(el.dataset, { r: String(x.at.bonus), rAd: o24Sade(x.ad), rTur: 'saldiri', rSald: 'buyu', rHasar: x.at.hasar }); // sald 'buyu': karakterin silah ekleri karışmaz
-    const once = OZ.gecmis[0]; OZ._ekoSus = true; try { ozAt(el); } finally { OZ._ekoSus = false; } if (x.eko && OZ.gecmis[0] !== once) ekoHarca(c, x.eko, o24Sade(x.ad)); return;
+    if (x.eko && !ekoIzin(c, x.eko, o24Sade(x.ad))) return; // sald 'buyu': karakterin silah ekleri karışmaz
+    const once = OZ.gecmis[0]; OZ._ekoSus = true; try { gvCagriAt(x); } finally { OZ._ekoSus = false; } if (x.eko && OZ.gecmis[0] !== once) ekoHarca(c, x.eko, o24Sade(x.ad)); return;
   }
   const r = x.kay && o24Kay(s, x.kay); let n = x.n || 1;
   if (x.buyu) { if (r && ykKalan(c, r) < n) { alert(`${o24Sade(r.ad)}: yeterli hak yok (${n} gerekir).`); return; } return buyuHakla(x.buyu, BUYU_BUL[x.buyu].seviye, () => { if (r) ykHarca(c, r, n); c.kaydet(); c.yenile(); ozPanel(); }, { tur: x.eko }); }

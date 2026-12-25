@@ -156,7 +156,7 @@ const koOlumAv = ch => ['Beacon of Hope', 'Holy Aura', 'Foresight'].find(ad => k
 if (!KR_DM) {
   /* seçim gereken büyüler: önce seçim, sonra büyü */
   { const _by = ozBuyuYap; ozBuyuYap = function (ad, yol, sv) {
-    if (!KO_SOR[ad] || !KO_SOR[ad]() || OZ._koTaze === ad) { OZ._koTaze = ''; return _by.apply(this, arguments); }
+    if (!KO_SOR[ad] || !KO_SOR[ad]() || OZ._koTaze === ad || OZ._alanGec) { OZ._koTaze = ''; return _by.apply(this, arguments); }
     if (!ksBuyuIzin(tpBaglam(), ad)) return undefined; const bek = OZ._kimeBekle = {};
     koSec(ad, () => {
       const g0 = OZ.gecmis[0], ek = ad === KO_LANET && +sv >= 5 && !['ritual', 'serbest'].includes(yol) ? Object.assign({}, bek.ek, { konsuz: true }) : bek.ek; OZ._kimeBekle = null; OZ._koTaze = ad;
@@ -325,7 +325,7 @@ if (KR_DM) {
   /* --- Protection from Evil and Good: korunan, bu türden bir yaratıkça büyülenemez ya da korkutulamaz */
   let kaynak = null; const kaynakla = (kim, f) => { const e = kaynak; kaynak = kim; try { return f(); } finally { kaynak = e; } };
   { const _eb = etkiBagisik; etkiBagisik = function (h, d) {
-    const r = _eb.apply(this, arguments); if (r || !kaynak || (d !== 'Büyülenmiş' && d !== 'Korkmuş') || !koE(etkiSahip(h), KO_KOTU)) return r; return koTurKotu(dm.ini.liste.find(z => z.ad === kaynak && !z.kid)) ? KO_KOTU : '';
+    const r = _eb.apply(this, arguments); if (r || !kaynak || (d !== 'Büyülenmiş' && d !== 'Korkmuş') ) return r; const x = dm.ini.liste.find(z => z.ad === kaynak && !z.kid); return koE(etkiSahip(h), KO_KOTU) && koTurKotu(x) ? KO_KOTU : gvCember(h, x);
   }; }
   { const _dc = tpDmCevap; tpDmCevap = function (b, m) { return kaynakla((TP.bekleyen[m && m.id] || {}).kim, () => _dc.apply(this, arguments)); }; }
   { const _yv = yEtkiVer; yEtkiVer = function (x) { return kaynakla(x && x.ad, () => _yv.apply(this, arguments)); }; }

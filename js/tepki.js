@@ -266,7 +266,7 @@ function tpDmBuyu() {
   kayitEkle({ kim, ne: `✨ ${ad}${sv > bb.seviye ? ` (${sv}. sv)` : ''} → ${hedefler.map(h => h.ad).join(', ')}`, detay: (etk.yet ? `KZ ${kz} ${tpYet(etk.yet)} kurtarması${etk.durumlar.length ? ' · başarısızsa ' + etk.durumlar.join(', ') : ''}` : saldiri ? `büyü saldırısı +${atak}` : '') + yuvaNot, toplam: r ? r.toplam : '✨' });
   if (x && !x.kid) etkiSaldirdi(x, !(etk.yet || r || saldiri)); if (x && r) koBuyuZar(x, r);
   const T = TP_BUFF[ad], tekil = !(B.hepsi || ((B.alan || []).length && B.alanAd === ad));
-  hedefler.forEach(h => {
+  gvSuz(hedefler, kim, ad).forEach(h => {
     if (x && tekil && (etk.yet || saldiri || r) && koSiginak(x.kid ? hedefAdla(x.ad) : { x, ad: x.ad }, h, ad)) return;
     const ortak = { kim, ne: ad, buyu: ad, seviye: sv, zar: etk.zar, tip: r ? r.tip : '', parca: r ? r.parca || [[r.toplam, r.tip]] : null, durumlar: etk.durumlar, yari: etk.yari && !!etk.zar, kesin: !!etk.kesin, saldiranDurum: x ? x.durumlar || [] : [] };
     if (etk.yet) {
@@ -639,6 +639,8 @@ if (typeof ozBuyuYap === 'function' && typeof dm === 'undefined') {
       if (L.length && cevrim) esGonder(ES.conn, Object.assign({ t: 'etkiVer', buyu: ad, hedef: L }, etkiMi ? { n, kons } : {}));
     };
     const enCok = () => { const temel = (BUYU_BUL[ad] || {}).seviye || 1, ek = Math.max(0, (parseInt(sv) || temel) - temel); return etkiMi ? T.hedef + (T.cok ? ek : 0) : (T.hedef || 3) + ek; };
+    // Maze: seçili düşmana
+    if (T && T.dusman && OZ.hedefler.length === 1 && etkiDisi().some(x => x.ad === OZ.hedefler[0])) { yap(OZ.hedefler.slice()); return; }
     // Bless gibi müttefik buffı: hedef olarak oyuncu seçilmemişse "kime?" sor
     if (T && !T.kurtarmali && !T.kendi && !OZ.hedefler.some(a => tpOturumdaMi(a) || (a === (ch.ad || 'Ben') && !T.baska))) {
       const bek = OZ._kimeBekle = {}; const max = enCok();
@@ -1486,21 +1488,20 @@ function mzMesafe(a, b) {
 /* hedeflere uzaklıklar: [{ad, ft}] (haritada jetonu olanlar) */
 function mzUzaklik(c, adlar) { const ben = mzBen(c); if (!ben) return []; return adlar.map(ad => { const j = mzJeton(ad); return j ? { ad, ft: mzMesafe(ben, j) } : null; }).filter(Boolean); }
 /* ---- 5 ft içinde düşman varken menzilli saldırı dezavantajlı (düşman görebilmeli ve etkisiz olmamalı) */
-const YT_ETKISIZ = /Etkisiz|Felçli|Taşlaşmış|Sersemlemiş|Bilinçsiz|Kör/;
+const YT_ETKISIZ = /Etkisiz|Felçli|Taşlaşmış|Sersemlemiş|Bilinçsiz|Kör|Başka düzlemde/;
 const ytTehdit = d => !(d || []).some(x => YT_ETKISIZ.test(x));
 const ytYaz = L => `5 ft içinde düşman (${L[0]}${L.length > 1 ? ' +' + (L.length - 1) : ''})`;
 /* oyuncu: dezavantaj nedeni ya da '' */
 function yakinTehdit(c, el) {
   const ds = el.dataset, sald = ds.rSald || '', ad = ds.rAd || ''; if (sald === 'melee' || OZ._mzDez || !mzAktif()) return ''; // uzun menzil dezavantajı zaten var: ikisi üst üste binmez
-  const yol = typeof YJ !== 'undefined' && YJ.atis ? YJ.atis : '', J = ES.harita.jetonlar, ben = yol ? J.find(j => j.yoldas && j.ad === yol) : mzBen(c); if (!ben || (ben.durumlar || []).includes('Görünmez')) return '';
+  const yol = typeof YJ !== 'undefined' && YJ.atis ? YJ.atis : '', J = ES.harita.jetonlar, ben = yol ? J.find(j => j.yoldas && j.ad === yol) : mzBen(c); if (!ben) return ''; const gz = (ben.durumlar || []).includes('Görünmez') || (!yol && ((c.ch.oyun || {}).durumlar || []).includes('Görünmez')); // görünmezi yalnızca onu görebilen rahatsız eder
   if (!yol) {
-    if (((c.ch.oyun || {}).durumlar || []).includes('Görünmez')) return '';
     const s = hesapla(c.ch), silah = sald === 'ranged', buyu = silah ? '' : BUYU_BUL[ad] ? ad : tpBuyuAdBul(ad);
     if (buyu && /yakın (dövüş )?büyü saldırısı/i.test(String((BUYU_DETAY[buyu] || [])[4] || ''))) return '';
     const arb = tpHunerVar(s, 'crossbow expert'), a = (s.saldirilar || []).find(x => x.ad === ad);
     if (s.k24 ? (silah ? tpHunerVar(s, 'sharpshooter') || (arb && /crossbow/i.test((a || {}).en || '')) : buyu && tpHunerVar(s, 'spell sniper')) : arb) return '';
   }
-  const L = ((ES.ini || {}).liste || []).filter(x => { if (x.oyuncu || x.saglik === 'düştü' || !ytTehdit(x.durumlar)) return false; const j = mzJeton(x.ad); return j && !j.oyuncu && !j.yoldas && !j.dustu && mzMesafe(ben, j) <= 5 && !(ben.da || []).includes(j.ad); }).map(x => x.ad);
+  const L = ((ES.ini || {}).liste || []).filter(x => { if (x.oyuncu || x.saglik === 'düştü' || !ytTehdit(x.durumlar) || (gz && !gvEtiketGor(x.durumlar, 5))) return false; const j = mzJeton(x.ad); return j && !j.oyuncu && !j.yoldas && !j.dustu && mzMesafe(ben, j) <= 5 && !(ben.da || []).includes(j.ad); }).map(x => x.ad);
   return L.length ? ytYaz(L) : '';
 }
 /* DM: yan yana iki jetonun arasında duvar ya da kapalı kapı var mı */
@@ -1526,8 +1527,8 @@ function dmBuyuMod(kim, durumlar, h, buyu) {
 function dmUzaklik(a, b) { if (!dmHaritali()) return null; const J = hrDmJetonlar(), p = J.find(j => j.ad === a), q = J.find(j => j.ad === b); return p && q && !p.bekle && !q.bekle ? mzMesafe(p, q) : null; }
 /* DM: x'in 5 ft yakınındaki, onu görebilen karşı taraf */
 function dmTehdit(x) {
-  if (!x || !dmHaritali()) return ''; const H = hrDm(), J = hrDmJetonlar(), ben = J.find(j => j.ad === x.ad); if (!ben || ben.gizli || (ben.durumlar || []).includes('Görünmez')) return '';
-  const L = J.filter(j => { if (j === ben || j.npc || j.bekle || j.dustu || !!(j.oyuncu || j.yoldas) === !!x.kid || !ytTehdit(j.durumlar) || mzMesafe(ben, j) > 5) return false; if (j.oyuncu) { const h = hedefAdla(j.ad); if (h && h.k && String((h.k.ch.oyun || {}).hp) === '0') return false; } return !ytDuvar(H, ben, j); }).map(j => j.ad);
+  if (!x || !dmHaritali()) return ''; const H = hrDm(), J = hrDmJetonlar(), ben = J.find(j => j.ad === x.ad); if (!ben || ben.gizli) return ''; const gz = (ben.durumlar || []).includes('Görünmez');
+  const L = J.filter(j => { if (j === ben || j.npc || j.bekle || j.dustu || !!(j.oyuncu || j.yoldas) === !!x.kid || !ytTehdit(j.durumlar) || mzMesafe(ben, j) > 5) return false; if (j.oyuncu) { const h = hedefAdla(j.ad); if (h && h.k && String((h.k.ch.oyun || {}).hp) === '0') return false; } if (gz) { const h = hedefAdla(j.ad); if (!h || !(h.k || h.x) || !gvGorur(gvDuyu(h), 5)) return false; } return !ytDuvar(H, ben, j); }).map(j => j.ad);
   return L.length ? ytYaz(L) : '';
 }
 /* oyuncuya giden haritada: jetonun hemen yanında ama duvarın arkasında kalanlar */
@@ -1613,7 +1614,7 @@ function alanSor(c, ad, devam) {
       if (!L.length && !(typeof ALAN_KALICI_MI === 'function' && ALAN_KALICI_MI(ad)) && !confirm('Alanda kimse yok. Büyü yine de yapılsın mı?')) { yeniden(); return; }
       OZ._alanSon = r && r.hucreler ? { ad, hucreler: r.hucreler, takip: r.takip, ft: r.ft } : null;
       OZ.hedefler = L.slice(0, 30); if (typeof heykelSor === 'function') OZ.hedefler = heykelSor(c, ad, OZ.hedefler); if (typeof esOyuncuSerit === 'function') esOyuncuSerit();
-      if (OZ.hedefler.includes(c.ch.ad) && !confirm('⚠ Sen de alanın içindesin: kurtarmanı DM atar ve hasarı sen de alırsın. Devam edilsin mi?')) { yeniden(); return; }
+      if (OZ.hedefler.includes(c.ch.ad) && !KO_DOST.includes(ad) && !confirm('⚠ Sen de alanın içindesin: kurtarmanı DM atar ve hasarı sen de alırsın. Devam edilsin mi?')) { yeniden(); return; }
       const g0 = OZ.gecmis[0];
       alanDevam(devam);
       if (OZ._heykelNot) { const g = OZ.gecmis[0]; if (g && g !== g0) { g.detay = (g.detay || '') + `<br><small>${esc(OZ._heykelNot)}</small>`; ozPanel(); } OZ._heykelNot = null; }

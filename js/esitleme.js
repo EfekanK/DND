@@ -176,7 +176,7 @@ function esDmMesaj(conn, m) {
     const hedef = Array.isArray(m.hedef) ? m.hedef.slice(0, 30).map(a => String(a).slice(0, 60)) : [];
     if (hedef.length && typeof m.hasar === 'number' && m.hasar > 0) { x.hedef = hedef; x.hasar = Math.min(999, Math.floor(m.hasar)); x.hid = 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
     if (hedef.length && m.saldiri && typeof m.saldiri.toplam === 'number') {
-      const sonuc = esIsabetHesapla(hedef, m.saldiri, b.esId);
+      ES._atisAd = String(m.ad || ''); const sonuc = esIsabetHesapla(hedef, m.saldiri, b.esId);
       if (sonuc.length) { ES.isabetler[b.esId + ':' + String(m.gid || '')] = sonuc; x.detay += ' · ' + sonuc.map(s => `${s.ad}: ${s.vurdu ? 'isabet' : 'ıska'} (ZS ${s.zs})${s.kritik ? ' kritik' : ''}`).join(', '); esGonder(conn, { t: 'isabet', gid: String(m.gid || ''), sonuc: sonuc.map(s => ({ ad: s.ad, vurdu: s.vurdu, kritik: s.kritik })) }); }
     }
     if (hedef.length && Array.isArray(m.durumVer)) { const dz = m.durumVer.filter(d => DURUMLAR.includes(d)).slice(0, 2); hedef.forEach(ad => { const h = hedefAdla(ad); if (!h || h.k) return; krDurumVer(h, dz, m, b.esId, x.kim); if (dz.length) x.detay += ` · ${ad} → ${dz.join(', ')}`; }); ES.cizBekle = true; }
@@ -207,7 +207,7 @@ function esDmMesaj(conn, m) {
     // hedefli hasar: isabet eden hedeflere kendiliğinden uygula (DM "↶" ile geri alabilir)
     if (x.hid && dm.esOtoHasar !== false) {
       const v = m.kaynak ? ES.isabetler[b.esId + ':' + String(m.kaynak)] : null;
-      x.uyg = {}; x.kalan = {}; const hBilgi = oyuncuHasarBilgi(m, x.detay, b.esId);
+      x.uyg = {}; x.kalan = {}; const hBilgi = Object.assign(oyuncuHasarBilgi(m, x.detay, b.esId), { kim: x.kim });
       x.hedef.forEach(ad => {
         const v2 = v || ES.isabetler[b.esId + ':' + String(m.gid || '')];
         let mk = x.hasar;
