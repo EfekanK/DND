@@ -68,7 +68,7 @@ function zgKap() {
   return d;
 }
 /* o an basılması gereken yerler: zar kartları bunların üstüne gelmesin */
-const ZG_ONEMLI = '#zar-panel .zp-satir.yeni button, [data-eko="bitir"], [data-es="siraBitti"], #dn-kart, .tp-kart, #modal:not([hidden]) button, #modal:not([hidden]) input, #es-panel:not([hidden]) :is(button, textarea, input), .es-kapat, #sayfa [data-sarf], .ok-sec, #dn-isaret:not([hidden]), [data-eylem="iniSonraki"], #savas-bar';
+const ZG_ONEMLI = '#zar-panel .zp-satir.yeni button, [data-eko="bitir"], [data-es="siraBitti"], #dn-kart, .tp-kart, #modal:not([hidden]) button, #modal:not([hidden]) input, #es-panel:not([hidden]) :is(button, textarea, input), .es-kapat, #sayfa [data-sarf], .ok-sec, #dn-isaret:not([hidden]), [data-eylem="iniSonraki"], #savas-bar, .sv-menu:not([hidden])';
 function zgOrtme(d) {
   const K = [...d.querySelectorAll('.zg-kart, .zg-arac button')].map(e => e.getBoundingClientRect()).filter(r => r.width); if (!K.length) return 0;
   const ust = Math.min(...K.map(r => r.top)), alt = Math.max(...K.map(r => r.bottom)); let puan = ust < 0 || alt > innerHeight ? .5 : 0;

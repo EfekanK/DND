@@ -125,6 +125,8 @@ OYUN SAYFASI (OYUN SIRASINDA)
   "🎲 Oyun sayfası" ile karakter sayfasını açın. Sarı alanlar düzenlenebilir:
     * OYUN DÜZENİ (geniş ekran, 1200 px ve üstü): oyun sayfası kendiliğinden oyun tarzı düzende
       açılır. Ortada karakter sayfası, sağda zar kaydı, altta eylem çubuğu durur.
+      Çok büyün varsa çubukta her büyü seviyesi tek düğmedir (noktalar kalan yuvalar);
+      basınca o seviyenin büyüleri yukarı açılır. Eylemler, Sınıf ve Eşyalar da böyledir.
       Çubukta CP, Eylem/Bonus/Tepki/Hareket, saldırılar, genel eylemler (Kaçın, Geri çekil,
       Yardım, Saklan), hazırlanmış büyüler ve büyü yuvası noktaları, sınıf yetenekleri ve sarf
       eşyalar tek tıkla kullanılır. Fare tekerleği çubuğu yana kaydırır.

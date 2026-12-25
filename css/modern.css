@@ -447,3 +447,15 @@
 @media screen { :root:root:root .iz-dar .hx-panel[data-tur="izo"] { top: 70px; transform: none; width: auto; } :root:root:root .iz-dar .hx-panel[data-tur="izo"] > :not(.hx-p-bas) { display: none; } }
 @media screen and (max-width: 760px) { :root:root:root .dn-ic { display: flex; flex-direction: column; } :root:root:root .dn-ic > * { flex: none; } :root:root:root .dn-ic > .dn-oku { flex: 0 1 auto; min-height: 58px; overflow-y: auto; } }
 @media screen { :root:root:root .hr-alan.sablon > .hr-olcu { max-width: calc(100% - 66px); box-sizing: border-box; } }
+
+/* alt bar: çok büyüsü olanda tek satır ve yukarı açılan menüler (js/savas.js) */
+@media screen {
+  :root:root:root .sv-gruplar.menulu { flex-wrap: wrap; overflow: visible; gap: 6px 14px; align-items: stretch; } :root:root:root .menulu > .sv-dz { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; padding: 0; flex: 0 1 auto; } :root:root:root .menulu > .sv-dz + .sv-dz { border-left: 1px solid var(--y-cizgi); border-radius: 0; padding-left: 14px; }
+  :root:root:root .menulu .sv-ac { width: auto; min-width: 66px; min-height: 46px; gap: 5px; padding: 5px 10px; } :root:root:root .menulu .sv-ac .sv-ad { max-width: none; font-size: 13px; }
+  :root:root:root .menulu .sv-ac[aria-expanded="true"] { background: var(--y-yuzey3); border-color: var(--y-vurgu); } :root:root:root .menulu .sv-ac.bitti .sv-ad { color: var(--y-soluk); } :root:root:root .menulu .sv-ac.aktif:not([aria-expanded="true"]) { border-color: #9a5fc0; }
+  :root:root:root .sv-pakt { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 0 8px; color: var(--y-soluk); }
+  :root:root:root .sv-menu { position: fixed; z-index: 3; box-sizing: border-box; min-width: 200px; overflow-y: auto; padding: 10px 12px 12px; background: var(--y-yuzey); border: 1px solid var(--y-cizgi2); border-radius: 14px; box-shadow: var(--y-golge2); } :root:root:root .sv-menu[hidden] { display: none; }
+  :root:root:root .sv-menu .sv-baslik { font-size: 12.5px; margin-bottom: 8px; } :root:root:root .sv-menu p { margin: 0; max-width: 300px; color: var(--y-soluk); }
+  :root:root:root .sv-menu-ic { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } :root:root:root .sv-menu .sv-d { flex-direction: row; justify-content: flex-start; gap: 8px; width: auto; min-width: 150px; min-height: 38px; padding: 6px 12px 6px 10px; flex: 0 1 auto; } :root:root:root .sv-menu .sv-d .sv-ad { max-width: 220px; font-size: 13px; } :root:root:root .sv-menu .sv-d .sv-ikon { font-size: 16px; } :root:root:root .sv-menu .sv-d small { margin-left: auto; }
+  :root:root:root .sv-menu .zp-yk-grup { flex: 1 0 100%; font-size: 12px; color: var(--y-soluk); margin-top: 4px; } :root:root:root .sv-menu .zp-chip { min-height: 32px; font-size: 13px; }
+}

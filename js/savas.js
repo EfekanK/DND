@@ -116,6 +116,56 @@ function svGrup(c, s) {
     return `<div class="sv-uye${ben ? ' ben' : ''}" title="${esc(u.ad)}${ben ? ' (sen)' : u.bagli ? ' · bağlı' : ' · bağlı değil'}"><div class="sv-uye-ust"><span class="es-nokta ${ben || u.bagli ? 'yesil' : 'kirmizi'}"></span><b>${esc(u.ad)}</b></div>${svCpCubuk(can, true) || '<small>CP bilinmiyor</small>'}${svEtiketler(dz, 2)}</div>`;
   }).join('');
 }
+/* ---------- çok büyüsü olanda bar tek satırdır: saldırılar açıkta, her büyü seviyesi (ve eylemler, sınıf, eşyalar) yukarı açılan bir menü */
+const SV_MENU_ESIK = 8; // bundan az büyüsü olanda her şey zaten sığar, bar düz kalır
+function svMenuBar(c, s, B) {
+  const Y = typeof ozYuvalar === 'function' ? ozYuvalar(c.ch, s, 1) : [], yv = {}, pakt = Y.filter(y => /Pakt/.test(y.ad));
+  Y.filter(y => !pakt.includes(y)).forEach(y => { const e = yv[y.seviye] = yv[y.seviye] || { max: 0, kul: 0 }; e.max += y.max; e.kul += y.kul; });
+  const nokta = (max, kul) => `<span class="sv-yuva">${Array.from({ length: max }, (_, i) => `<i class="${i < max - kul ? 'dolu' : ''}"></i>`).join('')}</span>`;
+  /* kurtarma zarlı cantriplerin saldırı satırı Cantrip menüsünde durur */
+  const kok = b => (/data-r-ad="([^"]*)"/.exec(b) || ['', ''])[1].replace(/&#39;/g, "'").replace(/ \(.*\)$/, ''), cSat = b => !/data-r-sald="(melee|ranged)"/.test(b) && (BUYU_BUL[kok(b)] || {}).seviye === 0;
+  const sald = B.sald.filter(b => !cSat(b)), ek = B.sald.filter(b => cSat(b) && !(B.bg[0] || []).some(x => x.includes(/data-r-ad="[^"]*"/.exec(b)[0].replace('data-r-ad', 'data-buyu-yap'))));
+  const M = []; const menu = (id, ad, alt, ic, baslik, sinif = '') => { M.push({ id, ad, alt, ic, baslik, sinif }); };
+  if ((B.bg[0] || []).length || ek.length) menu('0', 'Cantrip', `<small>${(B.bg[0] || []).length + ek.length} büyü</small>`, (B.bg[0] || []).concat(ek).join(''), 'Cantripler · yuva harcamaz');
+  for (let i = 1; i <= 9; i++) {
+    const L = B.bg[i] || [], y = yv[i]; if (!L.length && !y) continue; const kal = y ? y.max - y.kul : 0;
+    menu(String(i), i + '. sv', y ? nokta(y.max, y.kul) : `<small>${L.length} büyü</small>`, L.join('') || `<p>Bu seviyede hazır büyün yok. Alt seviye bir büyüyü yaparken bu yuvayı seçebilirsin.</p>`, `${i}. seviye büyüler${y ? ` · ${kal}/${y.max} yuva kaldı` : ''}`, (y && !kal ? ' bitti' : '') + (L.some(x => /sv-buyu aktif/.test(x)) ? ' aktif' : ''));
+  }
+  M.forEach(m => { m.ic = m.ic.replace(/<small>(?:\d\. sv|cantrip)(?: · (K))?<\/small>/g, (_, k) => (k ? '<small>K</small>' : '')); }); // seviye zaten başlıkta
+  const buyuN = M.length;
+  menu('eylem', 'Eylemler', '', B.eylem, 'Eylemler'); if (B.sinif) menu('sinif', 'Sınıf', '', B.sinif, 'Sınıf yetenekleri'); if (B.huner) menu('huner', 'Hünerler', '', B.huner, 'Hünerler'); if (B.esya) menu('esya', 'Eşyalar', '', B.esya, 'Eşyalar');
+  if (!M.some(m => m.id === SV.menu)) SV.menu = '';
+  const dug = m => `<button type="button" class="sv-d sv-ac${m.sinif}" data-sv-ac="${m.id}" aria-expanded="${m.id === SV.menu}" title="${esc(m.baslik)}"><span class="sv-ad">${m.ad}</span>${m.alt}</button>`;
+  return `${B.grup ? `<section class="sv-grup"><div class="sv-dugmeler">${B.grup}</div></section>` : ''}${sald.length ? `<section class="sv-grup sv-dz">${sald.join('')}</section>` : ''}
+    <section class="sv-grup sv-dz">${pakt.map(y => `<span class="sv-pakt" title="${esc(y.ad)}: ${y.max - y.kul}/${y.max} kaldı"><small>Pakt ${y.seviye}. sv</small>${nokta(y.max, y.kul)}</span>`).join('')}${M.slice(0, buyuN).map(dug).join('')}</section>
+    <section class="sv-grup sv-dz">${M.slice(buyuN).map(dug).join('')}</section>
+    ${M.map(m => `<div class="sv-menu" data-m="${m.id}" role="group" aria-label="${esc(m.baslik)}"${m.id === SV.menu ? '' : ' hidden'}><div class="sv-baslik">${esc(m.baslik)}</div><div class="sv-menu-ic">${m.ic}</div></div>`).join('')}`;
+}
+function svMenuKonum() {
+  const bar = document.getElementById('savas-bar'), m = bar && bar.querySelector('.sv-menu:not([hidden])'), b = m && bar.querySelector(`[data-sv-ac="${m.dataset.m}"]`); if (!b) return;
+  const R = bar.getBoundingClientRect(), o = R.width / (bar.offsetWidth || 1) || 1, r = b.getBoundingClientRect();
+  m.style.maxWidth = Math.min(760, R.width / o) + 'px'; m.style.bottom = (innerHeight - R.top) / o + 8 + 'px'; m.style.maxHeight = Math.max(120, R.top / o - 70) + 'px';
+  m.style.left = Math.max(R.left, Math.min(r.left + r.width / 2 - m.offsetWidth * o / 2, R.right - m.offsetWidth * o)) / o + 'px';
+}
+function svMenuAc(id) {
+  const bar = document.getElementById('savas-bar'); if (!bar) return; SV.menu = id;
+  bar.querySelectorAll('.sv-menu').forEach(m => { m.hidden = m.dataset.m !== id; }); bar.querySelectorAll('[data-sv-ac]').forEach(b => b.setAttribute('aria-expanded', b.dataset.svAc === id));
+  svMenuKonum();
+}
+/* aranan düğme kapalı bir menüdeyse o menüyü açan düğme (öğretici işaret ederken) */
+function svAcan(q) { const e = document.querySelector('#savas-bar .sv-menu[hidden] ' + q); return e ? document.querySelector(`#savas-bar [data-sv-ac="${e.closest('.sv-menu').dataset.m}"]`) : null; }
+window.addEventListener('click', e => {
+  const t = e.target; if (!t.closest) return; const a = t.closest('[data-sv-ac]');
+  if (a) { svMenuAc(SV.menu === a.dataset.svAc ? '' : a.dataset.svAc); return; }
+  if (!SV.menu) return; const m = t.closest('.sv-menu');
+  /* sınıf ve hüner düğmelerine peş peşe basılabilir; büyü, eylem ya da eşya seçilince ve dışarı tıklanınca kapanır */
+  if (!m || (t.closest('button') && !/^(sinif|huner)$/.test(m.dataset.m))) setTimeout(() => svMenuAc(''), 0);
+}, true);
+window.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !SV.menu || (typeof HR !== 'undefined' && HR.sablon) || !document.getElementById('modal').hidden) return; const b = document.querySelector(`#savas-bar [data-sv-ac="${SV.menu}"]`);
+  e.stopPropagation(); svMenuAc(''); if (b) b.focus();
+}, true);
+window.addEventListener('resize', svMenuKonum);
 function svCiz() {
   SV.bekle = 0;
   let bar = document.getElementById('savas-bar');
@@ -128,29 +178,32 @@ function svCiz() {
   const hpMax = s.hp || 0; const hp = o.hp === '' || o.hp == null ? hpMax : +o.hp;
   const grup = (baslik, icerik, ek = '') => icerik ? `<section class="sv-grup"><div class="sv-baslik">${baslik}${ek}</div><div class="sv-dugmeler">${icerik}</div></section>` : '';
   const grupU = svGrup(c, s);
-  const sald = svSaldirilar(sayfa).join('');
+  const saldL = svSaldirilar(sayfa), sald = saldL.join('');
   const eylem = SV_EYLEM.map(([id, ikon, ad, t]) => `<button type="button" class="sv-d" data-sv-eylem="${id}" title="${esc(t)}"><span class="sv-ikon">${ikon}</span><span class="sv-ad">${esc(ad)}</span></button>`).join('');
   const bg = svBuyuler(sayfa);
   const cantrip = (bg[0] || []).join('');
   const buyu = Object.keys(bg).filter(sv => +sv > 0).sort((a, b) => a - b).map(sv => bg[sv].join('')).join('');
   const sinif = svSinif(); const hunerD = svSinif(true);
   const esya = svEsyalar(sayfa).join('');
+  const menulu = Object.keys(bg).some(k => +k > 0) && Object.values(bg).reduce((t, L) => t + L.length, 0) > SV_MENU_ESIK; if (!menulu) SV.menu = '';
+  const mk = bar.querySelector('.sv-menu:not([hidden])'), my = mk ? mk.scrollTop : 0;
   const kaydir = bar.querySelector('.sv-gruplar'); const sx = kaydir ? kaydir.scrollLeft : 0;
   bar.innerHTML = `<div class="sv-ust">
       <div class="sv-kim"><b>${esc(c.ch.ad || 'Karakter')}</b><span class="sv-cp${hp <= hpMax / 4 ? ' kritik' : hp <= hpMax / 2 ? ' yarim' : ''}" title="Can puanı"><i style="width:${hpMax ? Math.max(0, Math.min(100, hp / hpMax * 100)) : 0}%"></i><span>CP ${hp}/${hpMax}${+o.gecici ? ` +${+o.gecici}` : ''}</span></span><small>ZS ${s.zs ?? s.ac ?? '?'} · Hız ${s.hiz || 0} ft</small></div>
       ${typeof ekoPanelHTML === 'function' ? ekoPanelHTML() : ''}
     </div>
-    <div class="sv-gruplar">
-      ${svGrupYan(grupU) ? '' : grup('👥 Grup', grupU)}
+    <div class="sv-gruplar${menulu ? ' menulu' : ''}">
+      ${menulu ? svMenuBar(c, s, { grup: svGrupYan(grupU) ? '' : grupU, sald: saldL, bg, eylem, sinif, huner: hunerD, esya }) : `${svGrupYan(grupU) ? '' : grup('👥 Grup', grupU)}
       ${grup('⚔ Saldırılar', sald)}
       ${grup('🎯 Eylemler', eylem)}
       ${grup('🪄 Cantripler', cantrip)}
       ${grup('✨ Büyüler', buyu, `<span class="sv-yuvalar">${svYuvalar(c, s)}</span>`)}
       ${grup('⚡ Sınıf', sinif)}
       ${grup('🎖 Hünerler', hunerD)}
-      ${grup('🎒 Eşyalar', esya)}
+      ${grup('🎒 Eşyalar', esya)}`}
     </div>`;
   const yeni = bar.querySelector('.sv-gruplar'); if (yeni) yeni.scrollLeft = sx;
+  svMenuKonum(); if (my) { const y = bar.querySelector('.sv-menu:not([hidden])'); if (y) y.scrollTop = my; }
   document.documentElement.style.setProperty('--sv-bar-h', bar.offsetHeight + 'px');
   svSiraCiz(); svGrupYanKonum(); svHarita();
 }
