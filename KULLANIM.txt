@@ -130,6 +130,8 @@ OYUN SAYFASI (OYUN SIRASINDA)
       Çubukta CP, Eylem/Bonus/Tepki/Hareket, saldırılar, genel eylemler (Kaçın, Geri çekil,
       Yardım, Saklan), hazırlanmış büyüler ve büyü yuvası noktaları, sınıf yetenekleri ve sarf
       eşyalar tek tıkla kullanılır. Fare tekerleği çubuğu yana kaydırır.
+      Eylem, Bonus ya da Tepki kutusuna basınca o türden yapabileceklerin listelenir. Savaşta
+      hakkı ya da yuvası bitenler soluk görünür (yine de basılabilir).
       Çevrimiçi oturumda üstte inisiyatif şeridi çıkar: sırası gelen kart turuncu çerçeveli,
       oyuncular yeşil, canavarlar kırmızı kenarlıdır; karta tıklayınca hedef seçilir/bırakılır.
       Eylem çubuğunun başındaki "Grup" kısmında diğer oyuncuların CP'si ve durumları görünür.

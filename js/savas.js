@@ -134,12 +134,83 @@ function svMenuBar(c, s, B) {
   M.forEach(m => { m.ic = m.ic.replace(/<small>(?:\d\. sv|cantrip)(?: · (K))?<\/small>/g, (_, k) => (k ? '<small>K</small>' : '')); }); // seviye zaten başlıkta
   const buyuN = M.length;
   menu('eylem', 'Eylemler', '', B.eylem, 'Eylemler'); if (B.sinif) menu('sinif', 'Sınıf', '', B.sinif, 'Sınıf yetenekleri'); if (B.huner) menu('huner', 'Hünerler', '', B.huner, 'Hünerler'); if (B.esya) menu('esya', 'Eşyalar', '', B.esya, 'Eşyalar');
-  if (!M.some(m => m.id === SV.menu)) SV.menu = '';
+  if (!/^tur-/.test(SV.menu || '') && !M.some(m => m.id === SV.menu)) SV.menu = '';
   const dug = m => `<button type="button" class="sv-d sv-ac${m.sinif}" data-sv-ac="${m.id}" aria-expanded="${m.id === SV.menu}" title="${esc(m.baslik)}"><span class="sv-ad">${m.ad}</span>${m.alt}</button>`;
   return `${B.grup ? `<section class="sv-grup"><div class="sv-dugmeler">${B.grup}</div></section>` : ''}${sald.length ? `<section class="sv-grup sv-dz">${sald.join('')}</section>` : ''}
     <section class="sv-grup sv-dz">${pakt.map(y => `<span class="sv-pakt" title="${esc(y.ad)}: ${y.max - y.kul}/${y.max} kaldı"><small>Pakt ${y.seviye}. sv</small>${nokta(y.max, y.kul)}</span>`).join('')}${M.slice(0, buyuN).map(dug).join('')}</section>
     <section class="sv-grup sv-dz">${M.slice(buyuN).map(dug).join('')}</section>
     ${M.map(m => `<div class="sv-menu" data-m="${m.id}" role="group" aria-label="${esc(m.baslik)}"${m.id === SV.menu ? '' : ' hidden'}><div class="sv-baslik">${esc(m.baslik)}</div><div class="sv-menu-ic">${m.ic}</div></div>`).join('')}`;
+}
+/* ---------- eylem / bonus / tepki: hangi düğme neyi harcar, hakkı bitenler soluk, üstteki kutuya basınca o türün listesi */
+const SV_YK = {
+  b: 'ofke:ofke ilham:ilham ikinci:ikinci ki:ki:yagmur ki:ki:sabir ki:ki:ruzgar ki:ki:sabirB ki:ki:ruzgarB kullan:savasrahibi kullan:adrenalin kullan:smite24 kullan:gozkorkut kullan:tanrisavas kullan:cosku kullan:hasmet kullan:kirilmaz kullan:ayadim kullan:dusmantani kullan:psisicrama kullan:gucsiper kullan:butunluk kullan:yemin20 kullan:isaret kullan:pece kullan:puslugezgin kullan:efsun kullan:duzentrans kullan:kanat kullan:periadim kullan:sifaliisik kullan:durugoru sc:golge sc:savasBuyu sc:kurnaz:atil sc:kurnaz:geri sc:kurnaz:saklan',
+  e: 'mudahale:mudahale nefes:nefes kullan:mudahale24 kullan:isiktac kullan:yucemerhamet kullan:yorulmaz kullan:psipece kullan:cokus kullan:suvari kullan:yildizharita kullan:teleusta kullan:binek kullan:peritakviye kullan:ejderyoldas kullan:hayali kullan:sezgi kullan:arinma sc:yaylim',
+  t: 'kullan:parlama kullan:firtina kullan:alamet24 kullan:gorkemli kullan:buyuhirsiz kullan:denge kullan:buyuleyen kullan:benlik sc:dusus',
+};
+Object.keys(SV_YK).forEach(k => { SV_YK[k] = new Set(SV_YK[k].split(' ')); });
+/* 'saldiri' | 'e' | 'b' | 't' | '' (tur hakkı harcamaz) */
+function svTur(b, c, s) {
+  const d = b.dataset;
+  if (d.svEylem) return 'e';
+  if (d.buyuYap) return ekoBuyuTur(d.buyuYap) || '';
+  if (d.firlat !== undefined) return /\(bonus\)/.test(d.firlat) ? 'b' : 'saldiri';
+  if (d.rAd) return /\(bonus\)/.test(d.rAd) ? 'b' : /^(melee|ranged)$/.test(d.rSald || '') ? 'saldiri' : 'e';
+  if (d.sarf !== undefined) return iyilesmeIksiri(b.querySelector('.sv-ad') ? satirAdet(b.querySelector('.sv-ad').textContent).ad : '') ? (s.k24 ? 'b' : 'e') : /🤾/.test(b.textContent) ? (s.k24 ? 'saldiri' : 'e') : '';
+  if (!d.yk) return '';
+  const [a, id, alt] = d.yk.split(':');
+  if (a === 'el') return s.k24 ? 'b' : 'e';
+  if (a === 'manevra') return (alt && MANEVRALAR[alt] && MANEVRALAR[alt].eko) || '';
+  if (a === 'kullan') { const r = (s.kaynaklar || []).find(x => x.id === id) || {}; if (r.eko || r.buyu) return r.eko || ekoBuyuTur(r.buyu) || ''; }
+  if (id === 'dis') { const D = SC_DISIPLIN[alt] || {}; return D.buyu ? ekoBuyuTur(D.buyu) || '' : D.eko || ''; }
+  if (id === 'kanal') { const x = kanalSecenek(s).find(k => k.id === alt); return (x && x.eko) || ''; }
+  for (const k of ['b', 'e', 't']) if (SV_YK[k].has(d.yk)) return k;
+  const m = /^(Bonus eylem|Eylem|Tepki)(?=[: ])/.exec(b.title || ''); return m ? { B: 'b', E: 'e', T: 't' }[m[1][0]] : /\(bonus\)/.test(b.textContent) ? 'b' : '';
+}
+/* eylem bitince bonus eylemle yapılabilen saldırılar: keşişin silahsız vuruşu, iki hafif silahı olanın öbür eli */
+function svIkinciEl(c, s) {
+  const E = ekoAl(c); if (!ekoZorunlu() || !ekoSiram(c) || (E.b || 0) > 0 || E.sk > 0 || E.serbest > 0 || (E.e || 0) < (E.eMax || 1)) return () => false;
+  const hafif = SILAHLAR.filter(w => w.tur === 'melee' && w.ozl.includes('light')).map(w => trKucuk(w.ad)); let n = 0;
+  ozEkipmanSatirlari(c.ch).forEach(x => { const y = satirAdet(x); if (hafif.includes(trKucuk(y.ad))) n += y.adet || 1; });
+  const kesis = (s.sinifSv ? s.sinifSv('monk') : 0) > 0;
+  return ad => (kesis && /^Silahsız/.test(ad)) || (n > 1 && hafif.includes(trKucuk(ad)));
+}
+function svTurIsle(c, s) {
+  const bar = document.getElementById('savas-bar'), E = ekoAl(c), savas = typeof ES !== 'undefined' && ES.ini && (ES.ini.liste || []).length > 0, o = c.ch.oyun || {};
+  const kal = { e: (E.e || 0) < (E.eMax || 1), b: (E.b || 0) < 1, t: (E.t || 0) < 1 }; kal.saldiri = kal.e || E.sk > 0 || E.serbest > 0;
+  const YZ = { e: 'eylemini', saldiri: 'eylemini', b: 'bonus eylemini', t: 'tepkini' }, ikinci = svIkinciEl(c, s), yuvaVar = {};
+  bar.querySelectorAll('.eko-k[data-eko]').forEach(b => { const k = b.dataset.eko; delete b.dataset.eko; b.dataset.svAc = 'tur-' + k; b.setAttribute('aria-expanded', SV.menu === 'tur-' + k); b.title = `${{ e: 'Eylemle', b: 'Bonus eylemle', t: 'Tepkiyle' }[k]} yapabileceklerini göster`; });
+  bar.querySelectorAll('.sv-gruplar button').forEach(b => {
+    if (b.dataset.svAc) return; const t = svTur(b, c, s); if (t) b.dataset.svTur = t; let n = '';
+    if (t === 'saldiri' && ikinci(b.dataset.rAd || b.dataset.firlat || '')) b.dataset.svTur = 'b';
+    else if (savas && t && !kal[t]) n = `bu tur ${YZ[t]} kullandın`;
+    const ad = b.dataset.buyuYap, bb = ad && BUYU_BUL[ad];
+    if (!n && bb && bb.seviye > 0) {
+      const v = bb.seviye; if (!(v in yuvaVar)) yuvaVar[v] = ozYuvalar(c.ch, s, v).some(y => y.kul < y.max);
+      if (!yuvaVar[v] && !(bb.ritual && !savas)) n = 'uygun yuvan kalmadı';
+      else if (savas && E.yuva24) n = 'bu tur zaten bir yuva harcadın';
+    }
+    if (!n && bb && savas && !s.k24 && ((E.bonusBuyu && !(bb.seviye === 0 && t === 'e')) || (t === 'b' && E.digerBuyu))) n = 'bonus eylemle büyü yapılan tur yalnızca bir cantrip daha yapılır';
+    if (n) { b.classList.add('sv-yok'); b.title += ' · ' + n; }
+  });
+  bar.querySelectorAll('.menulu .sv-ac').forEach(a => { const L = [...bar.querySelectorAll(`.sv-menu[data-m="${a.dataset.svAc}"] button`)]; if (L.length && L.every(b => b.matches('.sv-yok'))) a.classList.add('sv-yok'); });
+}
+/* üstteki Eylem / Bonus / Tepki kutusunun listesi: çubuktaki düğmelerin o türden olanları */
+function svTurMenu() {
+  const bar = document.getElementById('savas-bar'); if (!bar) return; bar.querySelectorAll('.sv-menu[data-m^="tur-"]').forEach(x => x.remove());
+  const k = (/^tur-([ebt])$/.exec(SV.menu || '') || [])[1], c = k && tpBaglam(); if (!c) return;
+  const E = ekoAl(c), G = new Map(); let n = 0;
+  bar.querySelectorAll('.sv-gruplar button[data-sv-tur]').forEach(b => {
+    const t = b.dataset.svTur; if (t !== k && !(t === 'saldiri' && k === 'e')) return;
+    const m = b.closest('.sv-menu, .sv-grup'), bas = m.querySelector('.sv-baslik'), bb = b.dataset.buyuYap && BUYU_BUL[b.dataset.buyuYap];
+    const g = bb ? (bb.seviye ? bb.seviye + '. seviye' : 'Cantrip') : bas ? bas.textContent.replace(/^[^\p{L}]+/u, '').split(' · ')[0].replace('Cantripler', 'Cantrip') : 'Saldırılar';
+    if (!G.has(g)) G.set(g, []); const y = b.cloneNode(true); if (bb) y.querySelectorAll('small').forEach(x => x.remove()); G.get(g).push(y.outerHTML); n++;
+  });
+  const bitti = k === 'e' ? (E.e || 0) >= (E.eMax || 1) : (E[k] || 0) >= 1, ad = { e: 'Eylem', b: 'Bonus eylem', t: 'Tepki' }[k];
+  const p = document.createElement('div'); p.className = 'sv-menu sv-turler'; p.dataset.m = SV.menu; p.setAttribute('role', 'group'); p.setAttribute('aria-label', ad);
+  const bos = k === 't' ? 'Tepki düğmen yok. Fırsat saldırısı gibi tepkiler, sırası gelince ekrana kart olarak çıkar.' : `${ad}le yapabileceğin bir düğmen yok.`;
+  p.innerHTML = `<div class="sv-baslik">${{ e: 'Eylemle', b: 'Bonus eylemle', t: 'Tepkiyle' }[k]} yapabileceklerin${bitti ? ' · bu tur kullandın' : ''}</div><div class="sv-menu-ic">${n ? [...G].map(([g, L]) => `<span class="zp-yk-grup">${esc(g)}</span>${L.join('')}`).join('') : `<p>${bos}</p>`}</div>
+    <div class="sv-tur-alt">${bitti ? '' : `<button type="button" class="eko-mini" data-eko="${k}" title="Listede olmayan bir şey yaptıysan">Elle harca</button>`}${(E[k] || 0) > 0 && !ekoZorunlu() ? `<button type="button" class="eko-mini" data-eko-geri="${k}">Geri al</button>` : ''}</div>`;
+  bar.appendChild(p);
 }
 function svMenuKonum() {
   const bar = document.getElementById('savas-bar'), m = bar && bar.querySelector('.sv-menu:not([hidden])'), b = m && bar.querySelector(`[data-sv-ac="${m.dataset.m}"]`); if (!b) return;
@@ -149,6 +220,7 @@ function svMenuKonum() {
 }
 function svMenuAc(id) {
   const bar = document.getElementById('savas-bar'); if (!bar) return; SV.menu = id;
+  svTurMenu();
   bar.querySelectorAll('.sv-menu').forEach(m => { m.hidden = m.dataset.m !== id; }); bar.querySelectorAll('[data-sv-ac]').forEach(b => b.setAttribute('aria-expanded', b.dataset.svAc === id));
   svMenuKonum();
 }
@@ -185,7 +257,7 @@ function svCiz() {
   const buyu = Object.keys(bg).filter(sv => +sv > 0).sort((a, b) => a - b).map(sv => bg[sv].join('')).join('');
   const sinif = svSinif(); const hunerD = svSinif(true);
   const esya = svEsyalar(sayfa).join('');
-  const menulu = Object.keys(bg).some(k => +k > 0) && Object.values(bg).reduce((t, L) => t + L.length, 0) > SV_MENU_ESIK; if (!menulu) SV.menu = '';
+  const menulu = Object.keys(bg).some(k => +k > 0) && Object.values(bg).reduce((t, L) => t + L.length, 0) > SV_MENU_ESIK; if (!menulu && !/^tur-/.test(SV.menu || '')) SV.menu = '';
   const mk = bar.querySelector('.sv-menu:not([hidden])'), my = mk ? mk.scrollTop : 0;
   const kaydir = bar.querySelector('.sv-gruplar'); const sx = kaydir ? kaydir.scrollLeft : 0;
   bar.innerHTML = `<div class="sv-ust">
@@ -203,6 +275,7 @@ function svCiz() {
       ${grup('🎒 Eşyalar', esya)}`}
     </div>`;
   const yeni = bar.querySelector('.sv-gruplar'); if (yeni) yeni.scrollLeft = sx;
+  svTurIsle(c, s); svTurMenu();
   svMenuKonum(); if (my) { const y = bar.querySelector('.sv-menu:not([hidden])'); if (y) y.scrollTop = my; }
   document.documentElement.style.setProperty('--sv-bar-h', bar.offsetHeight + 'px');
   svSiraCiz(); svGrupYanKonum(); svHarita();

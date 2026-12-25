@@ -459,3 +459,10 @@
   :root:root:root .sv-menu-ic { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } :root:root:root .sv-menu .sv-d { flex-direction: row; justify-content: flex-start; gap: 8px; width: auto; min-width: 150px; min-height: 38px; padding: 6px 12px 6px 10px; flex: 0 1 auto; } :root:root:root .sv-menu .sv-d .sv-ad { max-width: 220px; font-size: 13px; } :root:root:root .sv-menu .sv-d .sv-ikon { font-size: 16px; } :root:root:root .sv-menu .sv-d small { margin-left: auto; }
   :root:root:root .sv-menu .zp-yk-grup { flex: 1 0 100%; font-size: 12px; color: var(--y-soluk); margin-top: 4px; } :root:root:root .sv-menu .zp-chip { min-height: 32px; font-size: 13px; }
 }
+
+/* alt bar: hakkı ya da yuvası bitenler soluk; Eylem / Bonus / Tepki kutusunun listesi (js/savas.js) */
+@media screen {
+  :root:root:root #savas-bar .sv-yok:not(:hover):not(:focus-visible) { opacity: .42; } :root:root:root #savas-bar .sv-ac.sv-yok[aria-expanded="true"] { opacity: 1; }
+  :root:root:root #savas-bar .eko-k[data-sv-ac] { cursor: pointer; } :root:root:root #savas-bar .eko-k[data-sv-ac]:hover, :root:root:root #savas-bar .eko-k[data-sv-ac][aria-expanded="true"] { box-shadow: 0 0 0 1px var(--y-vurgu); }
+  :root:root:root .sv-turler .zp-yk-grup:first-child { margin-top: 0; } :root:root:root .sv-turler .sv-d { min-width: 0; } :root:root:root .sv-tur-alt { display: flex; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--y-cizgi); } :root:root:root .sv-tur-alt:empty { display: none; }
+}

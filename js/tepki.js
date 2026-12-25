@@ -1218,11 +1218,15 @@ document.addEventListener('click', e => {
   ekoKaydet(c);
 }, true);
 document.addEventListener('contextmenu', e => {
-  const t = e.target.closest && e.target.closest('[data-eko="e"], [data-eko="b"], [data-eko="t"]'); if (!t) return;
-  e.preventDefault(); const c = tpBaglam(); if (!c) return; const E = ekoAl(c); const k = t.dataset.eko;
+  const t = e.target.closest && e.target.closest('[data-eko="e"], [data-eko="b"], [data-eko="t"], [data-sv-ac^="tur-"]'); if (!t) return;
+  e.preventDefault(); ekoGeri(t.dataset.eko || t.dataset.svAc.slice(4));
+});
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-eko-geri]'); if (t) ekoGeri(t.dataset.ekoGeri); });
+function ekoGeri(k) {
+  const c = tpBaglam(); if (!c) return; const E = ekoAl(c);
   if (typeof ekoZorunlu === 'function' && ekoZorunlu()) { ekoUyar('🔒 DM tur kurallarını uyguluyor: harcanan eylem geri alınamaz. Yanlışlık olduysa DM’e söyleyin.'); return; }
   E[k] = Math.max(0, (E[k] || 0) - 1); if (k === 'e') E.sk = 0; ekoKaydet(c);
-});
+}
 
 /* ======================= İlham ile yeniden atma (oyuncunun kendi d20 atışları) ======================= */
 /* Sonucu beğenmezseniz ilhamı harcayıp aynı atışı yeniden atarsınız: CP / ölüm kurtarması / konsantrasyon önceki hâline döner,
