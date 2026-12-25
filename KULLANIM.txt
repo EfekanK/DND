@@ -39,7 +39,7 @@ AÇMAK (bu klasörden, internetsiz)
   Kayıtlar tarayıcıda tutulur; karakteri başka bilgisayara "Dosya > Dosyaya kaydet" ile taşıyın.
   EKRAN BOYUTU: Site bilgisayarda %80 boyutla açılır. Küçük/büyük gelirse üst şeritteki "🔍"
   seçicisinden boyutu elle seçin (seçim kaydedilir). "Otomatik", ekran çözünürlüğüne göre
-  büyütür (2K/4K ekranlar için). Ctrl + / Ctrl - de çalışır.
+  büyütür (2K/4K ekranlar için). Oyun sayfasında üst çubuktaki − / + aynı ayardır. Ctrl + / Ctrl - de çalışır.
   KOYU TEMA: Üst şeritteki 🌙 düğmesi koyu temaya, ☀ düğmesi açık temaya geçirir. Seçim
   kaydedilir ve hem karakter oluşturucuda hem DM panelinde geçerli olur. PDF/yazdırma her
   zaman açık renkli (kâğıt) çıkar.

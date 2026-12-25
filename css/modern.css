@@ -416,3 +416,9 @@
   :root:root:root .zg-kendiler:has(> :nth-child(2)) .zg-bas { grid-column: 1 / -1; } :root:root:root .zg-kendiler:has(> :nth-child(2)) .zg-zar { width: 26px; } :root:root:root .zg-kendiler:has(> :nth-child(2)) :is(.zg-zar, .zg-dokum) small { display: none; }
   :root:root:root .zg-kendiler:has(> :nth-child(2)) .zg-dokum { border: 0; margin: 0; padding: 0; } :root:root:root .zg-kendiler:has(> :nth-child(2)) .zg-toplam { margin: 0; }
 }
+
+/* oyun sayfasında boyut seçici */
+.oy-boyut { display: inline-flex; align-items: center; order: 8; }
+:root:root:root .oy-boyut .dugme { min-width: 34px; font-size: 17px !important; padding: 4px 8px !important; }
+:root:root:root .oy-boyut select { background: transparent; border: 0; color: var(--y-soluk); font-size: 13px; padding: 6px 2px; appearance: none; text-align: center; text-align-last: center; width: 72px; cursor: pointer; } :root:root:root .oy-boyut select:hover { color: var(--y-yazi); } :root:root:root .oy-boyut select option { background: var(--y-yuzey); color: var(--y-yazi); }
+@media (max-width: 820px) { :root:root:root #onizleme-araclar:not(.tel-acik) > .oy-boyut { display: none; } :root:root:root .oy-boyut .dugme { min-width: 44px; min-height: 40px; } }

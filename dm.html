@@ -14,12 +14,12 @@ if (window.parent !== window && location.hash === '#oyuncu-macera') (function ()
 })();
 </script>
 <link rel="icon" type="image/png" href="img/simge.png">
-<link rel="stylesheet" href="css/app.css?v=202612250408">
-<link rel="stylesheet" href="css/dm.css?v=202612250408">
-<link rel="stylesheet" href="css/koyu.css?v=202612250408">
-<link rel="stylesheet" href="css/tema.css?v=202612250408">
-<link rel="stylesheet" href="css/cila.css?v=202612250408">
-<link rel="stylesheet" href="css/modern.css?v=202612250408">
+<link rel="stylesheet" href="css/app.css?v=202612250410">
+<link rel="stylesheet" href="css/dm.css?v=202612250410">
+<link rel="stylesheet" href="css/koyu.css?v=202612250410">
+<link rel="stylesheet" href="css/tema.css?v=202612250410">
+<link rel="stylesheet" href="css/cila.css?v=202612250410">
+<link rel="stylesheet" href="css/modern.css?v=202612250410">
 <script>
 /* Tema: açık / koyu (seçim tarayıcıda saklanır; sayfa açılmadan uygulanır, beyaz parlama olmaz) */
 (function () {
@@ -88,8 +88,11 @@ if (window.parent !== window && location.hash === '#oyuncu-macera') (function ()
   hesap();
   var bekle = null;
   window.addEventListener('resize', function () { clearTimeout(bekle); bekle = setTimeout(hesap, 60); });
-  window.olcekAyarla = function (v) { try { localStorage.setItem(ANAHTAR, v); } catch (e) {} hesap(); };
-  document.addEventListener('DOMContentLoaded', function () { var el = document.getElementById('olcek-sec'); if (el) el.value = secim(); });
+  function yaz() { document.querySelectorAll('#olcek-sec, #olcek-oy').forEach(function (el) { el.value = secim(); }); }
+  /* resize: haritanın ve savaş çubuğunun yeri de yeni boyuta uysun */
+  window.olcekAyarla = function (v) { try { localStorage.setItem(ANAHTAR, v); } catch (e) {} hesap(); yaz(); window.dispatchEvent(new Event('resize')); };
+  window.olcekAdim = function (y) { var L = [0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2], f = window.OLCEK, u = y > 0 ? L.filter(function (z) { return z > f + 0.01; })[0] : L.filter(function (z) { return z < f - 0.01; }).pop(); if (u) olcekAyarla(String(u)); };
+  document.addEventListener('DOMContentLoaded', yaz);
 })();
 </script>
 </head>
@@ -108,7 +111,7 @@ if (window.parent !== window && location.hash === '#oyuncu-macera') (function ()
       <a class="dugme" href="index.html">← Karakter Oluşturucu</a>
       <a class="dugme" href="kilavuz.html#dm" target="_blank" rel="noopener" title="Kullanım kılavuzu (yeni sekmede açılır)">❓ Kılavuz</a>
       <button type="button" class="dugme tema-dugme" id="tema-dugme" onclick="temaDegistir()" title="Koyu temaya geç">🌙</button>
-      <label class="olcek-sec" title="Ekran boyutu. Bilgisayarda %80 ile açılır; Otomatik, pencere genişliğine göre büyütür">🔍 <select id="olcek-sec" aria-label="Ekran boyutu" onchange="olcekAyarla(this.value)"><option value="oto">Otomatik</option><option value="0.8">%80</option><option value="0.9">%90</option><option value="1">%100</option><option value="1.1">%110</option><option value="1.25">%125</option><option value="1.5">%150</option><option value="1.75">%175</option><option value="2">%200</option></select></label>
+      <label class="olcek-sec" title="Ekran boyutu. Bilgisayarda %80 ile açılır; Otomatik, pencere genişliğine göre büyütür">🔍 <select id="olcek-sec" aria-label="Ekran boyutu" onchange="olcekAyarla(this.value)"><option value="oto">Otomatik</option><option value="0.6">%60</option><option value="0.7">%70</option><option value="0.8">%80</option><option value="0.9">%90</option><option value="1">%100</option><option value="1.1">%110</option><option value="1.25">%125</option><option value="1.5">%150</option><option value="1.75">%175</option><option value="2">%200</option></select></label>
       </span>
     </nav>
   </header>
@@ -130,55 +133,55 @@ if (window.parent !== window && location.hash === '#oyuncu-macera') (function ()
 <div id="sayfa-goster" hidden><div class="sayfa-arac"><button class="dugme" data-eylem="sayfaKapat">← Panele dön</button><span id="sayfa-baslik"></span></div><div id="sayfa"></div></div>
 <input type="file" id="dosya" accept=".json,application/json" multiple hidden>
 <div id="modal" hidden><div class="modal-kutu"><button type="button" class="modal-kapat" data-eylem="kapat" aria-label="Kapat">×</button><div id="modal-icerik"></div></div></div>
-<script src="js/data.js?v=202612250408"></script>
-<script src="js/spells.js?v=202612250408"></script>
-<script src="js/spelldesc_a.js?v=202612250408"></script>
-<script src="js/spelldesc_b.js?v=202612250408"></script>
-<script src="js/spelldesc_c.js?v=202612250408"></script>
-<script src="js/spelldesc_d.js?v=202612250408"></script>
-<script src="js/personality.js?v=202612250408"></script>
-<script src="js/esyalar.js?v=202612250408"></script>
-<script src="js/kaynaklar.js?v=202612250408"></script>
-<script src="js/ekkurallar.js?v=202612250408"></script>
-<script src="js/kural24.js?v=202612250408"></script>
-<script src="js/siniflar24.js?v=202612250408"></script>
-<script src="js/buyuler24.js?v=202612250408"></script>
-<script src="js/engine.js?v=202612250408"></script>
-<script src="js/gorunum.js?v=202612250408"></script>
-<script src="js/sheet.js?v=202612250408"></script>
-<script src="js/oyunzar.js?v=202612250408"></script>
-<script src="js/yaratiklar.js?v=202612250408"></script>
-<script src="js/yaratiklar24.js?v=202612250408"></script>
-<script src="js/esya24.js?v=202612250408"></script>
-<script src="js/yedek.js?v=202612250408"></script>
-<script src="js/dm.js?v=202612250408"></script>
-<script src="js/dmaraclar.js?v=202612250408"></script>
-<script src="js/defter.js?v=202612250408"></script>
-<script src="js/depo.js?v=202612250408"></script>
-<script src="js/gorsel.js?v=202612250408"></script>
-<script src="js/jetonresim.js?v=202612250408"></script>
-<script src="js/harita.js?v=202612250408"></script>
-<script src="js/harita2.js?v=202612250408"></script>
-<script src="js/harita3.js?v=202612250408"></script>
-<script src="js/zindan.js?v=202612250408"></script>
-<script src="js/lib/peerjs.min.js?v=202612250408"></script>
-<script src="js/esitleme.js?v=202612250408"></script>
-<script src="js/harita4.js?v=202612250408"></script>
-<script src="js/olcu.js?v=202612250408"></script>
-<script src="js/oynot.js?v=202612250408"></script>
-<script src="js/oturum.js?v=202612250408"></script>
-<script src="js/tepki.js?v=202612250408"></script>
-<script src="js/direnc.js?v=202612250408"></script>
-<script src="js/oyun24.js?v=202612250408"></script>
-<script src="js/zarg.js?v=202612250408"></script>
-<script src="js/ekler5.js?v=202612250408"></script>
-<script src="js/ekler6.js?v=202612250408"></script>
-<script src="js/ekler7.js?v=202612250408"></script>
-<script src="js/ekler8.js?v=202612250408"></script>
-<script src="js/icerik.js?v=202612250408"></script>
-<script src="js/sade.js?v=202612250408"></script>
-<script src="js/deneme.js?v=202612250408"></script>
-<script src="js/tur.js?v=202612250408"></script>
-<script src="js/ogretici_dm.js?v=202612250408"></script>
+<script src="js/data.js?v=202612250410"></script>
+<script src="js/spells.js?v=202612250410"></script>
+<script src="js/spelldesc_a.js?v=202612250410"></script>
+<script src="js/spelldesc_b.js?v=202612250410"></script>
+<script src="js/spelldesc_c.js?v=202612250410"></script>
+<script src="js/spelldesc_d.js?v=202612250410"></script>
+<script src="js/personality.js?v=202612250410"></script>
+<script src="js/esyalar.js?v=202612250410"></script>
+<script src="js/kaynaklar.js?v=202612250410"></script>
+<script src="js/ekkurallar.js?v=202612250410"></script>
+<script src="js/kural24.js?v=202612250410"></script>
+<script src="js/siniflar24.js?v=202612250410"></script>
+<script src="js/buyuler24.js?v=202612250410"></script>
+<script src="js/engine.js?v=202612250410"></script>
+<script src="js/gorunum.js?v=202612250410"></script>
+<script src="js/sheet.js?v=202612250410"></script>
+<script src="js/oyunzar.js?v=202612250410"></script>
+<script src="js/yaratiklar.js?v=202612250410"></script>
+<script src="js/yaratiklar24.js?v=202612250410"></script>
+<script src="js/esya24.js?v=202612250410"></script>
+<script src="js/yedek.js?v=202612250410"></script>
+<script src="js/dm.js?v=202612250410"></script>
+<script src="js/dmaraclar.js?v=202612250410"></script>
+<script src="js/defter.js?v=202612250410"></script>
+<script src="js/depo.js?v=202612250410"></script>
+<script src="js/gorsel.js?v=202612250410"></script>
+<script src="js/jetonresim.js?v=202612250410"></script>
+<script src="js/harita.js?v=202612250410"></script>
+<script src="js/harita2.js?v=202612250410"></script>
+<script src="js/harita3.js?v=202612250410"></script>
+<script src="js/zindan.js?v=202612250410"></script>
+<script src="js/lib/peerjs.min.js?v=202612250410"></script>
+<script src="js/esitleme.js?v=202612250410"></script>
+<script src="js/harita4.js?v=202612250410"></script>
+<script src="js/olcu.js?v=202612250410"></script>
+<script src="js/oynot.js?v=202612250410"></script>
+<script src="js/oturum.js?v=202612250410"></script>
+<script src="js/tepki.js?v=202612250410"></script>
+<script src="js/direnc.js?v=202612250410"></script>
+<script src="js/oyun24.js?v=202612250410"></script>
+<script src="js/zarg.js?v=202612250410"></script>
+<script src="js/ekler5.js?v=202612250410"></script>
+<script src="js/ekler6.js?v=202612250410"></script>
+<script src="js/ekler7.js?v=202612250410"></script>
+<script src="js/ekler8.js?v=202612250410"></script>
+<script src="js/icerik.js?v=202612250410"></script>
+<script src="js/sade.js?v=202612250410"></script>
+<script src="js/deneme.js?v=202612250410"></script>
+<script src="js/tur.js?v=202612250410"></script>
+<script src="js/ogretici_dm.js?v=202612250410"></script>
 </body>
 </html>
