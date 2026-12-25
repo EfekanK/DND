@@ -198,8 +198,7 @@ function o24Harca(c, r, n) { return () => { if (!ykHarca(c, r, n)) { alert(`${o2
   const s = hesapla(c.ch), r = o24Kay(s, id), o = c.ch.oyun = c.ch.oyun || {}; if (!r) return;
   const hak = () => (ykKalan(c, r) >= 1 ? true : (alert('Bu yeteneğin hakkı kalmadı (dinlenince yenilenir).'), false));
   if (r.buyu) {
-    if (!hak()) return; const once = OZ.gecmis[0]; ozBuyuYap(r.buyu, 'serbest', (BUYU_BUL[r.buyu] || {}).seviye || 1);
-    if (OZ.gecmis[0] !== once) { ykHarca(c, r); c.kaydet(); c.yenile(); ozPanel(); } return;
+    if (!hak()) return; buyuHakla(r.buyu, (BUYU_BUL[r.buyu] || {}).seviye || 1, () => { ykHarca(c, r); c.kaydet(); c.yenile(); ozPanel(); }); return;
   }
   const ek = {};
   if (r.doldur) { const h = o24Kay(s, r.doldur); ek.yap = () => { if (!hak()) return false; if (o.kaynak) delete o.kaynak[h.id]; if (o.kalan) delete o.kalan[h.id]; }; }

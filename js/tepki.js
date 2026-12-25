@@ -1507,26 +1507,38 @@ function alanBilgi(ad) {
   if ((r = /(\d+)\s*ft\S*\s*yarıçap/i.exec(t))) return { sekil: 'daire', ft: +r[1], kendi };
   return null;
 }
+/* hakla / ki ile yapılan büyü: bedel ancak büyü gerçekten yapılınca düşer; alan haritada seçilecekse yerleştirilene kadar bekler */
+function buyuHakla(ad, sv, bedel) {
+  const once = OZ.gecmis[0]; OZ._alanBekle = ''; OZ._alanBedel = null; ozBuyuYap(ad, 'serbest', sv);
+  if (OZ.gecmis[0] !== once) bedel(); else if (OZ._alanBekle === ad) OZ._alanBedel = bedel;
+}
+function alanDevam(devam) {
+  const once = OZ.gecmis[0], bedel = OZ._alanBedel; OZ._alanGec = true; try { devam(); } finally { OZ._alanGec = false; OZ._alanBekle = ''; OZ._alanBedel = null; }
+  if (bedel && OZ.gecmis[0] !== once) bedel();
+}
 /* true döndürürse büyü şimdilik durur: oyuncu şablonu yerleştirince devam() yeniden çağrılır */
 function alanSor(c, ad, devam) {
   if (OZ._alanGec || typeof ES === 'undefined' || ES.durum !== 'acik' || !ES.harita || typeof hrSablonBaslat !== 'function') return false;
   const A = alanBilgi(ad); const ben = mzBen(c); if (!A || !ben) return false;
+  OZ._alanBekle = ad; OZ._alanBedel = null; document.getElementById('modal').hidden = true; // yuva penceresi haritayı örtmesin
   if (typeof hrOyAc === 'function') hrOyAc();
   setTimeout(() => {
     if (!HR.oyKok) return;
     const mn = mzAktif() ? mzBuyuMenzil(ad) : null;
-    hrSablonBaslat(HR.oyKok, Object.assign({ ad, kaynak: ben.ad, menzil: mn, iptal: () => { hrOyKapat(); if (confirm(`${ad}: alan yerleştirilmedi. Şablonsuz devam edilsin mi? (hedefleri elle seçtiysen)`)) { OZ._alanGec = true; try { devam(); } finally { OZ._alanGec = false; } } }, bitir: (adlar, r) => {
-      if (mn && r && r.merkezFt > mn) { alert(`📏 Menzil dışı: ${ad} en fazla ${mn} ft uzağa yapılır (seçtiğin yer ${r.merkezFt} ft). Yeniden deneyin.`); return; }
+    /* yanlış yere tıklanınca büyüyü baştan seçmeden yeniden yerleştirilir (Esc: vazgeç) */
+    const yeniden = () => hrSablonBaslat(HR.oyKok, S), S = Object.assign({ ad, kaynak: ben.ad, menzil: mn, iptal: () => { hrOyKapat(); if (confirm(`${ad}: alan yerleştirilmedi. Şablonsuz devam edilsin mi? (hedefleri elle seçtiysen)`)) alanDevam(devam); else { OZ._alanBekle = ''; OZ._alanBedel = null; } }, bitir: (adlar, r) => {
+      if (mn && r && r.merkezFt > mn) { alert(`📏 Menzil dışı: ${ad} en fazla ${mn} ft uzağa yapılır (seçtiğin yer ${r.merkezFt} ft). Yeniden deneyin.`); yeniden(); return; }
       const L = adlar.slice();
-      if (!L.length && !(typeof ALAN_KALICI_MI === 'function' && ALAN_KALICI_MI(ad)) && !confirm('Alanda kimse yok. Büyü yine de yapılsın mı?')) return;
+      if (!L.length && !(typeof ALAN_KALICI_MI === 'function' && ALAN_KALICI_MI(ad)) && !confirm('Alanda kimse yok. Büyü yine de yapılsın mı?')) { yeniden(); return; }
       OZ._alanSon = r && r.hucreler ? { ad, hucreler: r.hucreler, takip: r.takip, ft: r.ft } : null;
       OZ.hedefler = L.slice(0, 30); if (typeof heykelSor === 'function') OZ.hedefler = heykelSor(c, ad, OZ.hedefler); if (typeof esOyuncuSerit === 'function') esOyuncuSerit();
-      if (OZ.hedefler.includes(c.ch.ad) && !confirm('⚠ Sen de alanın içindesin: kurtarmanı DM atar ve hasarı sen de alırsın. Devam edilsin mi?')) return;
+      if (OZ.hedefler.includes(c.ch.ad) && !confirm('⚠ Sen de alanın içindesin: kurtarmanı DM atar ve hasarı sen de alırsın. Devam edilsin mi?')) { yeniden(); return; }
       const g0 = OZ.gecmis[0];
-      OZ._alanGec = true; try { devam(); } finally { OZ._alanGec = false; }
+      alanDevam(devam);
       if (OZ._heykelNot) { const g = OZ.gecmis[0]; if (g && g !== g0) { g.detay = (g.detay || '') + `<br><small>${esc(OZ._heykelNot)}</small>`; ozPanel(); } OZ._heykelNot = null; }
       if (typeof hrOyKapat === 'function') hrOyKapat(); else if (typeof hrOyYenile === 'function') hrOyYenile();
-    } }, A));
+    } }, A);
+    yeniden();
   }, 60);
   return true;
 }
@@ -1812,8 +1824,7 @@ function scYap(c, s, id, alt) {
     const D = SC_DISIPLIN[alt]; const r = (s.kaynaklar || []).find(x => x.id === 'ki'); if (!D || !r) return; const O = scSecenek('disiplin', alt);
     if (D.buyu) {
       if (ykKalan(c, r) < D.ki) { alert(`${D.ki} ki gerekir.`); return; }
-      const once = OZ.gecmis[0]; ozBuyuYap(D.buyu, 'serbest', (BUYU_BUL[D.buyu] || {}).seviye || 1);
-      if (OZ.gecmis[0] !== once || document.querySelector('.hr-sablon')) { ykHarca(c, r, D.ki); ozEkle({ ad: `🌊 ${O.ad.replace(/ \(.*\)/, '')}`, toplam: D.ki + ' ki', detay: esc(`${D.buyu} ki ile yapıldı · kalan ${ykKalan(c, r)}/${r.max} ki`) }); c.kaydet(); c.yenile(); }
+      buyuHakla(D.buyu, (BUYU_BUL[D.buyu] || {}).seviye || 1, () => { ykHarca(c, r, D.ki); ozEkle({ ad: `🌊 ${O.ad.replace(/ \(.*\)/, '')}`, toplam: D.ki + ' ki', detay: esc(`${D.buyu} ki ile yapıldı · kalan ${ykKalan(c, r)}/${r.max} ki`) }); c.kaydet(); c.yenile(); });
       return;
     }
     let n = D.ki;
@@ -1860,8 +1871,7 @@ document.addEventListener('click', e => {
   e.preventDefault(); e.stopPropagation();
   const c = OZ.baglam && OZ.baglam(); if (!c) return; const s = hesapla(c.ch);
   const r = (s.kaynaklar || []).find(x => x.id === 'imza' + t.dataset.imza); if (!r || ykKalan(c, r) < 1) { alert('Bu imza büyüsü kısa dinlenmeye kadar kullanıldı.'); return; }
-  const once = OZ.gecmis[0]; ozBuyuYap(t.dataset.ozBuyu, 'serbest', 3);
-  if (OZ.gecmis[0] !== once || document.querySelector('.hr-sablon')) { ykHarca(c, r, 1); c.kaydet(); c.yenile(); }
+  buyuHakla(t.dataset.ozBuyu, 3, () => { ykHarca(c, r, 1); c.kaydet(); c.yenile(); });
 }, true);
 /* Ordu Yıkıcı: yeni turda yeniden kullanılabilir */
 if (typeof ekoSifirla === 'function') { const _es = ekoSifirla; ekoSifirla = function (c) { const r = _es.apply(this, arguments); const E = ekoAl(c); delete E.ordu; return r; }; }
