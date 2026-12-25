@@ -2,7 +2,7 @@
    Karşı tarafta görünmez bir çerçevede gerçek DM paneli çalışır (ogretici_dm.js); iletiler PeerJS yerine postMessage ile gider.
    Hazır kahramanla oynanır: kullanıcının karakteri, notları ve ayarları başlarken kenara konur, bitince aynen geri gelir. Hiçbir şey kaydedilmez. */
 'use strict';
-const OG = { acik: false, adim: 0, b: {}, tik: new Set(), gor: '', yer: 0 };
+const OG = { acik: false, adim: 0, b: {}, tik: new Set(), gor: '' };
 /* yalnızca oyuncu paketinde DM paneli yoktur; o zaman macera da gösterilmez */
 const ogVar = () => !!document.querySelector('a[href="dm.html"]');
 const ogQ = s => [...document.querySelectorAll(s)].find(e => e.offsetWidth && e.offsetHeight && !e.closest('[hidden]') && (!e.checkVisibility || e.checkVisibility({ visibilityProperty: true }))) || null;
@@ -171,7 +171,7 @@ function ogCiz() {
   let e = document.getElementById('dn-kart'); if (!OG.acik) return; if (!e) { e = document.createElement('div'); e.id = 'dn-kart'; e.className = 'og'; e.setAttribute('role', 'status'); document.body.appendChild(e); }
   if (OG.adim < 0) { const h = '<div class="dn-ust"><b>🎭 Öğretici</b></div><div class="dn-ic"><h4>Masa kuruluyor…</h4><p>Harita, zarlar ve canavarlar hazırlanıyor.</p></div><div class="dn-alt"><button type="button" class="dugme kucuk" data-og="bitir">Vazgeç</button></div>'; if (e._h !== h) { e._h = h; e.innerHTML = h; } return; }
   const A = OG_ADIM[OG.adim], n = OG_ADIM.length, K = A && A.koc ? ogKoc() : null; OG.koc = K; const o0 = A ? (A.koc && ES.ini && (+ES.ini.tur || 1) > 1 ? '' : A.o) : OG_SON, o = typeof o0 === 'function' ? o0() : o0, B = A ? OG_ADIM.filter(z => z.b === A.b) : [];
-  const h = `<div class="dn-ust"><b>🎭 ${A ? A.b : 'Son'}</b><small>${A ? `${B.indexOf(A) + 1} / ${B.length}` : ''}</small></div><i class="dn-cubuk"><b style="width:${OG.adim / n * 100}%"></b></i>
+  const h = `<div class="dn-ust"><b>🎭 ${A ? A.b : 'Son'}</b>${o ? '<button type="button" class="dugme kucuk dn-ac" title="Hikâyeyi oku">📖 Hikâye</button>' : ''}<small>${A ? `${B.indexOf(A) + 1} / ${B.length}` : ''}</small></div><i class="dn-cubuk"><b style="width:${OG.adim / n * 100}%"></b></i>
     <div class="dn-ic"><h4>${A ? A.a : 'Macera bitti, artık hazırsın'}${A && A.koc && ES.ini ? ` · Tur ${+ES.ini.tur || 1}` : ''}</h4>${o ? `<blockquote class="dn-oku"><small>🛡 DM anlatıyor</small>${o}</blockquote>` : ''}<p>${A && !A.dev ? '<b class="dn-is">Şimdi:</b> ' : ''}${A ? (K ? K.m : A.m) : 'Gerçek oyunda da her şey böyle: DM sana bir <b>davet bağlantısı</b> gönderir, tıklayınca bu sayfa açılır. Kâğıdını <b>📁 Dosya</b> menüsünden PDF olarak indirir ya da dosyaya kaydedersin. Şimdi kendi kahramanını yap ya da var olana dön.'}</p></div>
     <div class="dn-alt">${A ? `${A.dev ? '' : `<button type="button" class="dugme kucuk" data-og="atla">${A.koc ? 'Savaşı geç' : 'Adımı geç'}</button>`}<button type="button" class="dugme kucuk" data-og="bitir">Bitir</button>${A.dev ? `<button type="button" class="dugme kucuk ana" data-og="ileri">${A.dev}</button>` : ''}` : '<button type="button" class="dugme kucuk" data-og="bitir">Sayfama dön</button><button type="button" class="dugme kucuk ana" data-og="yeni">✚ Karakterimi yap</button>'}</div>`;
   if (e._h !== h) { e._h = h; e.innerHTML = h; } ogIsaret(A, K);
@@ -195,9 +195,7 @@ function ogIsaret(A, K) {
     const d = ES.harita || {}, P = Math.max(10, +d.hucre || 50), X = v => (+d.ox || 0) + v * P, Y = v => (+d.oy || 0) + v * P, h = c ? `<line x1="${X(c[0])}" y1="${Y(c[1])}" x2="${X(c[2])}" y2="${Y(c[3])}"/><circle cx="${X(c[0])}" cy="${Y(c[1])}" r="${P / 5}"/><circle cx="${X(c[2])}" cy="${Y(c[3])}" r="${P / 5}"/>` : `<rect x="${X(k[0]) + 2}" y="${Y(k[1]) + 2}" width="${P - 4}" height="${P - 4}" rx="6"/>`;
     if (g._h !== h) { g._h = h; g.innerHTML = h; }
   }
-  /* kart işaretin üstüne geliyorsa karşı köşeye geçer */
-  const e = document.getElementById('dn-kart'), H = [b, g && g.isConnected ? g.firstElementChild : null].filter(Boolean).map(z => z.getBoundingClientRect()), a = e.getBoundingClientRect(), m = 8;
-  if (H.some(q => q.right > a.left - m && q.left < a.right + m && q.bottom > a.top - m && q.top < a.bottom + m) && Date.now() - OG.yer > 1500) { OG.yer = Date.now(); e.classList.toggle('dn-ustte'); }
+  kartYerlestir(document.getElementById('dn-kart'), [b ? r : null, ...(g && g.isConnected ? g.children : [])], OG.adim + '|' + (b ? OG.gor : 'harita'));
 }
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-og]'); if (!b) return; const is = b.dataset.og;

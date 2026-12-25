@@ -259,3 +259,20 @@ if (typeof dm !== 'undefined' && typeof kayitCiz === 'function') window.addEvent
   b.onclick = () => { dm.sagKapali = !dm.sagKapali; dmKaydet(); uygula(); window.dispatchEvent(new Event('resize')); };
   document.body.appendChild(b); uygula();
 });
+
+/* öğretici kartı (DM ve oyuncu): basılacak yerlerin üstüne gelmez. Boş köşe varsa oraya geçer, yoksa kısalır
+   (hikâye 📖 ile açılır), o da yetmezse işaretlerin arasındaki boşluğa oturur. Yeri uygunsa kıpırdamaz. */
+function kartYerlestir(e, H, key) {
+  if (!e) return; const m = 8, R = H.filter(z => z && z.isConnected).map(z => z.getBoundingClientRect()).filter(q => q.width && q.bottom > 0 && q.top < innerHeight);
+  const yeni = e._yer !== key, ort = (u, b) => { const k = e.getBoundingClientRect(); return R.reduce((n, q) => n + Math.max(0, Math.min(q.right, k.right) + m - Math.max(q.left, k.left)) * Math.max(0, Math.min(q.bottom, b) + m - Math.max(q.top, u)), 0); };
+  const simdi = () => { const k = e.getBoundingClientRect(); return ort(k.top, k.bottom); };
+  if (yeni) { e._yer = key; e._oku = false; } if (!yeni && !simdi()) return;
+  const koy = (ust, y) => { e.classList.toggle('dn-ustte', ust); e.style.top = y == null ? '' : y + 'px'; e.style.bottom = y == null ? '' : 'auto'; };
+  const eski = e.classList.contains('dn-ustte'), dene = () => { for (const u of [eski, !eski]) { koy(u); if (!simdi()) return true; } return false; };
+  if (!e._oku) e.classList.remove('dn-kisa'); if (dene() || e._oku) return;
+  e.classList.add('dn-kisa'); if (dene()) return;
+  const k = e.getBoundingClientRect(), o = k.width / e.offsetWidth || 1, h = k.height; let iyi = null;
+  [m, innerHeight - h - m, ...R.flatMap(q => [q.top - h - m - 2, q.bottom + m + 2])].filter(y => y >= 0 && y + h <= innerHeight).forEach(y => { const n = ort(y, y + h); if (!iyi || n < iyi[0]) iyi = [n, y]; });
+  if (iyi) koy(false, iyi[1] / o);
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.dn-ac'); if (!b) return; const k = b.closest('#dn-kart'); k._oku = true; k.classList.remove('dn-kisa'); });

@@ -441,3 +441,9 @@
 .zar-donuyor #zar-panel .zp-satir.yeni :is(.zp-toplam, .zp-detay) { opacity: 0; } #zar-panel .zp-satir.yeni :is(.zp-toplam, .zp-detay) { transition: opacity .2s; }
 
 :root:root:root #zg-tepsi .zg-kart { pointer-events: none; cursor: default; }
+
+/* öğretici kartı: yer dar olunca kısa hâli */
+@media screen { :root:root:root .dn-ac { display: none; } :root:root:root .dn-kisa .dn-ac { display: inline-flex; margin-left: auto; margin-right: 8px; } :root:root:root .dn-kisa .dn-oku { display: none; } :root:root:root .dn-kisa .dn-ic { max-height: 20vh; margin: 4px 0 6px; } :root:root:root .dn-kisa .dn-cubuk { margin-top: 4px; } }
+@media screen { :root:root:root .iz-dar .hx-panel[data-tur="izo"] { top: 70px; transform: none; width: auto; } :root:root:root .iz-dar .hx-panel[data-tur="izo"] > :not(.hx-p-bas) { display: none; } }
+@media screen and (max-width: 760px) { :root:root:root .dn-ic { display: flex; flex-direction: column; } :root:root:root .dn-ic > * { flex: none; } :root:root:root .dn-ic > .dn-oku { flex: 0 1 auto; min-height: 58px; overflow-y: auto; } }
+@media screen { :root:root:root .hr-alan.sablon > .hr-olcu { max-width: calc(100% - 66px); box-sizing: border-box; } }

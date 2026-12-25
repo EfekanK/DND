@@ -526,7 +526,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') hrOyKapat();
 function hrSablonBaslat(k, S) {
   HR.sablon = Object.assign({ kok: k }, S); k.classList.add('sablon');
   const ipucu = k.querySelector('.hr-olcu'); ipucu.hidden = false; ipucu.classList.remove('asim');
-  ipucu.style.left = '8px'; ipucu.style.top = '8px';
+  const rz = k.querySelector('.hv-rozet'); ipucu.style.left = '8px'; ipucu.style.top = (rz && rz.offsetHeight ? rz.offsetTop + rz.offsetHeight + 8 : 8) + 'px'; // saat kutusunun altında
   ipucu.textContent = `📐 ${S.ad || 'Alan'}: ${S.ft} ft ${({ daire: 'yarıçap', kup: 'küp', koni: 'koni', cizgi: 'çizgi' })[S.sekil]}${S.sekil === 'daire' ? ` (çap ${2 * S.ft} ft = ${2 * S.ft / 5} kare)` : ` (${S.ft / 5} kare)`} · yerleştirmek için tıklayın (Esc: iptal)`;
 }
 function hrSablonKapat() {

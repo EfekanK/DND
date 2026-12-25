@@ -495,7 +495,7 @@ function izBasla() {
   const k = HR.dmKok; if (!k) return;
   const H = hrDm(); if (!H.resimId) { alert('Önce bir harita resmi yükleyin.'); return; }
   H.izgara = true; dmKaydet(); hrDmYenile();
-  k._izOt = true; k._mod = ''; k._alt = ''; hxCiz(k); k.classList.add('iz-boya');
+  k._izOt = true; k._mod = ''; k._alt = ''; hxCiz(k); k.classList.add('iz-boya'); k.classList.remove('iz-dar');
   hxPanelYaz(k, 'izo', izPanelHTML(null));
 }
 function izPanelHTML(b) {
@@ -503,7 +503,7 @@ function izPanelHTML(b) {
   return `<div class="hx-p-bas"><b>📐 Izgarayı oturt</b><button type="button" data-izo="bitir" title="Kapat">×</button></div>
     ${b ? `<p class="hx-p-not">Kutunun içinde kaç kare var?</p>
       <div class="hx-p-sat"><label>Yatay <input type="number" min="1" max="60" value="${b.nx}" data-izo-n="x" style="width:60px"></label><label>Dikey <input type="number" min="1" max="60" value="${b.ny}" data-izo-n="y" style="width:60px"></label><button type="button" class="dugme ana" data-izo="uygula">✓ Uygula</button></div>`
-    : `<ol class="hx-p-not iz-adim"><li>Haritayı yakınlaştırın (tekerlek ya da +).</li><li>Resimdeki <b>bir karenin köşesinden</b> başlayıp birkaç kare ötedeki (ör. 3×3 ya da 5×5) <b>karşı köşeye</b> sürükleyin. Ne kadar çok kare alırsanız o kadar hassas olur.</li><li>Kutudaki kare sayısını yazıp Uygula'ya basın.</li></ol>`}
+    : `<ol class="hx-p-not iz-adim"><li>Haritayı yakınlaştırın (tekerlek ya da +).</li><li>Resimdeki <b>bir karenin köşesinden</b> başlayıp birkaç kare ötedeki (ör. 3×3 ya da 5×5) <b>karşı köşeye</b> sürükleyin. Ne kadar çok kare alırsanız o kadar hassas olur.</li><li>Kutudaki kare sayısını yazıp Uygula'ya basın.</li></ol><div class="hx-p-sat"><button type="button" class="dugme ana" data-izo="gizle" title="Pencereyi küçültür; kutuyu çizince geri gelir">🗺 Haritayı göster</button></div>`}
     <div class="hx-p-sat iz-ince"><span>İnce ayar:</span>
       <button type="button" class="dugme kucuk" data-izo-k="ox:-1" title="Izgarayı 1 px sola">←</button><button type="button" class="dugme kucuk" data-izo-k="ox:1" title="1 px sağa">→</button>
       <button type="button" class="dugme kucuk" data-izo-k="oy:-1" title="1 px yukarı">↑</button><button type="button" class="dugme kucuk" data-izo-k="oy:1" title="1 px aşağı">↓</button>
@@ -537,7 +537,7 @@ if (typeof hxBas === 'function') {
       const g = +hrDm().hucre || 50;
       IZ.kutu = { x: Math.min(ax, bx), y: Math.min(ay, by), w, h, nx: Math.max(1, Math.round(w / g)), ny: Math.max(1, Math.round(h / g)) };
       setTimeout(() => on.remove(), 1200);
-      hxPanelYaz(k, 'izo', izPanelHTML(IZ.kutu));
+      k.classList.remove('iz-dar'); hxPanelYaz(k, 'izo', izPanelHTML(IZ.kutu));
       const i = k.querySelector('[data-izo-n="x"]'); if (i) { i.focus(); i.select(); }
     };
     window.addEventListener('pointermove', hr); window.addEventListener('pointerup', son); window.addEventListener('pointercancel', son);
@@ -558,7 +558,8 @@ document.addEventListener('click', e => {
     IZ.kutu.nx = Math.max(1, +k.querySelector('[data-izo-n="x"]').value || 1); IZ.kutu.ny = Math.max(1, +k.querySelector('[data-izo-n="y"]').value || 1);
     izUygula(IZ.kutu); IZ.kutu = null; hxPanelYaz(k, 'izo', izPanelHTML(null)); return;
   }
-  if (a === 'bitir') { k._izOt = false; k.classList.remove('iz-boya'); IZ.kutu = null; hxPanelKapat(k); ciz(); }
+  if (a === 'gizle') { k.classList.add('iz-dar'); return; } // yalnızca başlık kalır, ızgara modu sürer
+  if (a === 'bitir') { k._izOt = false; k.classList.remove('iz-boya', 'iz-dar'); IZ.kutu = null; hxPanelKapat(k); ciz(); }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches && e.target.matches('[data-izo-n]')) { e.preventDefault(); const b = document.querySelector('[data-izo="uygula"]'); if (b) b.click(); } });
 
