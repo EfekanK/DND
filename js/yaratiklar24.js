@@ -187,7 +187,7 @@ function yEtkiVer(x, h, a) {
   const e = a && a[4]; if (!e || !h) return [];
   const hy = h.x ? yaratikBul(h.x.yad) : null; if (hy && e.b != null) { const i = BOY_SIRA.indexOf(String(hy.tur || '').split(' ')[0]); if (i > e.b) { kayitEkle({ kim: h.ad, ne: `${a[0]}: ${e.d.join(', ')} olmadı`, detay: 'hedef çok büyük', toplam: '—' }); return []; } }
   const bag = trKucuk((hy && hy.durumBagisik) || ''); const O = h.k ? kDurum(h.k) : h.x; O.durumlar = O.durumlar || [];
-  const verilen = e.d.filter(d => !bag.includes(trKucuk(d)) && !O.durumlar.includes(d)); if (!verilen.length) return [];
+  const verilen = e.d.filter(d => !bag.includes(trKucuk(d)) && !etkiBagisik(h, d) && !O.durumlar.includes(d)); if (!verilen.length) return [];
   verilen.forEach(d => { hedefDurum(h, d, true); if (e.s) { dm.ini.sureler = dm.ini.sureler || []; dm.ini.sureler.push({ hedef: h.k ? 'k:' + h.k.id : 'm:' + h.x.ad, hedefAd: h.ad, durum: d, sure: 1, bitisTur: dm.ini.tur + 1, sahip: x.ad }); } });
   if (verilen.includes('Yakalanmış')) O.yakalayan = x.ad;
   kayitEkle({ kim: h.ad, ne: `${a[0]}: ${verilen.join(', ')}`, detay: `${x.ad} vurdu${e.s ? ', ' + x.ad + ' adlı yaratığın sonraki turunda biter' : ''}`, toplam: '⚠' });

@@ -28,12 +28,51 @@ const YETENEK_ETKI = {
   'Ejder Kanatları': { sure: 600, ucma: () => 60, yazi: () => 'uçma 60 ft' },
   'Ejder Uçuşu': { sure: 100, ucma: s => s.hiz, yazi: () => 'uçma (yürüme hızın kadar)' },
   'Tanrıların Öfkesi': { sure: 10, ucma: s => s.hiz, yazi: () => 'uçma; nekrotik, psişik, ışıltı direnci' },
+  'Haste yorgunluğu': { yazi: () => 'sonraki turunun sonuna dek hareket ve eylem yok' },
   'Psi Sıçrayışı': { sure: 1, turSonu: true, ucma: s => 2 * s.hiz, yazi: () => 'tur sonuna dek iki kat hızla uçma' },
 };
 const etkiT = e => (e && e.etki && (BUYU_ETKI[e.ad] || YETENEK_ETKI[e.ad])) || null;
 const etkiL = ch => { const L = ((ch && ch.oyun) || {}).etkiler; return Array.isArray(L) ? L.filter(etkiT) : []; };
 const etkiVar = (ch, ad) => etkiL(ch).find(e => e.ad === ad) || null;
 function etkiYazi(e) { const T = etkiT(e); return T ? T.yazi(e) : ''; }
+
+/* ---- oyuncu (ch.oyun), yaratık (inisiyatif kaydı) ve yoldaş (ch.yoldaslar[i]) aynı alanları kullanır */
+const ETKI_BAGISIK = { 'Korkmuş': ['Heroism', "Heroes' Feast"], 'Zehirlenmiş': ["Heroes' Feast"] }, HASTE_SON = 'Haste yorgunluğu', BLUR_ETIKET = 'Bulanık (Blur)';
+const etkiSahip = h => (!h ? null : h.k ? (h.k.ch.oyun = h.k.ch.oyun || {}) : h.x ? h.x._y || h.x : null);
+const etkiO = (o, ad) => etkiVar({ oyun: o }, ad);
+function etkiBagisik(h, d) { const o = etkiSahip(h), e = o && (ETKI_BAGISIK[d] || []).map(ad => etkiO(o, ad)).find(Boolean); return e ? e.ad : ''; }
+/* sahibi şu an savaş listesinde mi */
+function etkiSavasta(o) {
+  if (typeof dm !== 'undefined') return ((dm.ini || {}).liste || []).some(x => { if (x === o) return true; const k = x.kid && kBul(x.kid); return !!k && (k.ch.oyun === o || (k.ch.yoldaslar || []).includes(o)); });
+  return typeof ES !== 'undefined' && !!ES.ini && (ES.ini.liste || []).some(x => x.esId ? x.esId === ch.esId : x.ad === ch.ad) && (ch.oyun === o || (ch.yoldaslar || []).includes(o));
+}
+/* etkilerin durumlara ve geçici CP'ye işlenişi */
+function etkiOrtak(o, k24) {
+  if (!Array.isArray(o.etkiler)) o.etkiler = [];
+  const sil = ad => { o.etkiler = o.etkiler.filter(e => !(e.etki && e.ad === ad)); };
+  const durum = (bayrak, d, var_, kalsin) => {
+    if (var_ && !o[bayrak]) { if (!(o.durumlar || []).includes(d)) { o[bayrak] = 1; o.durumlar = [...(Array.isArray(o.durumlar) ? o.durumlar : []), d]; } }
+    else if (!var_ && o[bayrak]) { delete o[bayrak]; if (!kalsin) o.durumlar = (o.durumlar || []).filter(z => z !== d); }
+  };
+  // Armor of Agathys geçici CP bitince biter; Heroism (2014) bitince verdiği geçici CP de gider
+  if (!(parseInt(o.gecici) > 0) && etkiO(o, 'Armor of Agathys')) sil('Armor of Agathys');
+  if (o.etkiKah && !etkiO(o, 'Heroism')) { if (!k24 && (parseInt(o.gecici) || 0) <= o.etkiKah) o.gecici = ''; delete o.etkiKah; }
+  // Haste bitince: sonraki turunun sonuna dek hareket ve eylem yok (5.5: Etkisiz)
+  if (etkiO(o, 'Haste')) o.etkiHaste = 1;
+  else if (o.etkiHaste) { delete o.etkiHaste; if (etkiSavasta(o)) o.etkiler = o.etkiler.filter(e => e.ad !== HASTE_SON).concat([{ id: tpId(), etki: true, ad: HASTE_SON, n: 0, zar: '', turler: [], kons: false, kimden: 'Haste' }]); }
+  if (etkiO(o, HASTE_SON) && !etkiSavasta(o)) sil(HASTE_SON);
+  durum('etkiBitkin', 'Etkisiz', k24 && !!etkiO(o, HASTE_SON));
+  durum('etkiGor', 'Görünmez', etkiL({ oyun: o }).some(e => etkiT(e).gorunmez), o.gorunmez || o.saklandi || o.bosBeden || (o.buyuDurum || []).some(z => z.d === 'Görünmez'));
+  Object.keys(ETKI_BAGISIK).forEach(d => { if ((o.durumlar || []).includes(d) && ETKI_BAGISIK[d].some(ad => etkiO(o, ad))) o.durumlar = o.durumlar.filter(z => z !== d); });
+}
+/* yaratığın ZS'si: giydiği zırh varsa Mage Armor işlemez */
+function etkiYaratikZs(zs, y, L) {
+  const v = ad => L.some(e => e.ad === ad), nt = String((y || {}).zsNot || '');
+  if (v('Mage Armor') && y && (/doğal/i.test(nt) || !/zırh|deri|zincir|pullu|plaka|göğüslük/i.test(nt))) zs = Math.max(zs, 13 + Math.floor((y.puan[1] - 10) / 2));
+  L.forEach(e => { zs += etkiT(e).zs || 0; });
+  return v('Barkskin') ? Math.max(zs, SURUM24.k24 ? 17 : 16) : zs;
+}
+const etkiHiz = (h, L) => L.some(e => e.ad === HASTE_SON) ? 0 : (h + (L.some(e => e.ad === 'Longstrider') ? 10 : 0)) * (L.some(e => e.ad === 'Haste') ? 2 : 1);
 
 /* etkiyi karaktere yazar; aynı adlı eskisinin yerine geçer (CP artışı üst üste binmez) */
 function etkiKur(ch, E) {
@@ -49,22 +88,19 @@ function etkiKendim(c, ad, n) { etkiKur(c.ch, { id: tpId(), etki: true, ad, n: n
 
 { const _h = hesapla; hesapla = function (ch) {
   const s = _h.apply(this, arguments), o = ch && ch.oyun; if (!s || !o) return s;
-  // Armor of Agathys geçici CP bitince biter; Heroism (2014) bitince verdiği geçici CP de gider
-  if (!(parseInt(o.gecici) > 0) && etkiVar(ch, 'Armor of Agathys')) o.etkiler = o.etkiler.filter(e => !(e.etki && e.ad === 'Armor of Agathys'));
-  if (o.etkiKah && !etkiVar(ch, 'Heroism')) { if (!s.k24 && (parseInt(o.gecici) || 0) <= o.etkiKah) o.gecici = ''; delete o.etkiKah; }
-  const L = etkiL(ch); let kat = 1, hp = 0, gor = false; s.ucma = 0;
+  if ((o.etkiler || []).length || o.etkiHaste || o.etkiGor || o.etkiBitkin || o.etkiKah) etkiOrtak(o, s.k24);
+  const L = etkiL(ch); let kat = 1, hp = 0; s.ucma = 0;
   const zsYaz = (ad, n) => { s.zs += n; s.zsAciklama = (s.zsAciklama || '') + `, ${ad} +${n}`; };
-  L.forEach(e => { const T = etkiT(e); if (T.zs) zsYaz(e.ad, T.zs); if (T.hiz) s.hiz += T.hiz; if (e.ad === 'Haste') kat = 2; if (T.hp) hp += +e.n || 0; if (T.gorunmez) gor = true; });
+  L.forEach(e => { const T = etkiT(e); if (T.zs) zsYaz(e.ad, T.zs); if (T.hiz) s.hiz += T.hiz; if (e.ad === 'Haste') kat = 2; if (T.hp) hp += +e.n || 0; });
   if (L.some(e => e.ad === 'Barkskin')) { const en = s.k24 ? 17 : 16; if (s.zs < en) { s.zs = en; s.zsAciklama = 'Barkskin'; } }
   s.hiz *= kat; L.forEach(e => { const T = etkiT(e); if (T.ucma) s.ucma = Math.max(s.ucma, T.ucma(s, e)); });
   if (L.some(e => e.ad === 'Doğuştan Efsun')) { const ana = s.buyuDC; (s.tumBuyu || []).forEach(b => { if (/Efsuncu/i.test(b.sinifAd || '')) { const eski = b.dc; b.dc += 1; if (ana === eski) s.buyuDC = ana + 1; } }); }
   s.hp += hp;
   if (typeof o.hp === 'number' && (+o.etkiHp || 0) > hp) o.hp = Math.min(o.hp, s.hp); // artış kalktı
   if (hp) o.etkiHp = hp; else delete o.etkiHp;
-  if (gor && !o.etkiGor) { o.etkiGor = 1; o.durumlar = [...new Set([...(Array.isArray(o.durumlar) ? o.durumlar : []), 'Görünmez'])]; }
-  else if (!gor && o.etkiGor) { delete o.etkiGor; if (!o.gorunmez && !o.saklandi && !o.bosBeden) o.durumlar = (o.durumlar || []).filter(d => d !== 'Görünmez'); }
   return s;
 }; }
+if (typeof hizEngeli === 'function') { const _he = hizEngeli; hizEngeli = function (ch) { return _he.apply(this, arguments) || (etkiVar(ch, HASTE_SON) ? HASTE_SON : ''); }; }
 /* uçan, yürüme hızı yerine uçma hızını kullanabilir */
 if (typeof hareketHizi === 'function') { const _hh = hareketHizi; hareketHizi = function (ch, s) { const h = _hh.apply(this, arguments); return h > 0 ? Math.max(h, (s || hesapla(ch)).ucma || 0) : h; }; }
 { const _de = durumEtkisi; durumEtkisi = function (dz, tur, yet) {
@@ -73,9 +109,9 @@ if (typeof hareketHizi === 'function') { const _hh = hareketHizi; hareketHizi = 
   if (tur === 'kurtarma' && yet === 'WIS' && !dz.k24 && L.includes("Heroes' Feast")) r.av.push("Heroes' Feast");
   return r;
 }; }
-/* DM: Blur yapmış oyuncuya saldırı */
-if (typeof dm !== 'undefined') { const _sd = saldiriDurumModu; saldiriDurumModu = function (a, b, yakin, ie, hedefAd) {
-  const r = _sd.apply(this, arguments), h = hedefAd ? hedefAdla(hedefAd) : null; if (h && h.k && etkiVar(h.k.ch, 'Blur')) r.dez.push('Blur'); return r;
+/* Blur yapmış olana saldırı: DM kaydından, oyuncu savaş listesindeki etiketten bilir */
+{ const _sd = saldiriDurumModu; saldiriDurumModu = function (a, b, yakin, ie, hedefAd) {
+  const r = _sd.apply(this, arguments), h = hedefAd && typeof dm !== 'undefined' ? hedefAdla(hedefAd) : null; if ((b || []).includes(BLUR_ETIKET) || (h && etkiO(etkiSahip(h), 'Blur'))) r.dez.push('Blur'); return r;
 }; }
 /* DM: etkiden gelen hasar dirençleri */
 if (typeof dm !== 'undefined' && typeof oyuncuDirencleri === 'function') { const _od = oyuncuDirencleri; oyuncuDirencleri = function (k) {
@@ -85,7 +121,7 @@ if (typeof dm !== 'undefined' && typeof oyuncuDirencleri === 'function') { const
 /* uzun dinlenmede hepsi, kısa dinlenmede (1 saat) süresi en çok 1 saat olanlar biter */
 { const _ky = kaynakYenile; kaynakYenile = function (ch, s, tur) {
   const r = _ky.apply(this, arguments), o = ch.oyun || {}, uzun = ['Mage Armor', 'Aid', "Heroes' Feast"];
-  if (Array.isArray(o.etkiler)) { o.etkiler = o.etkiler.filter(e => !e.etki || (tur !== 'uzun' && (e.kons || uzun.includes(e.ad)))); hesapla(ch); }
+  delete o.etkiHaste; if (Array.isArray(o.etkiler)) { o.etkiler = o.etkiler.filter(e => !e.etki || (tur !== 'uzun' && (e.kons || uzun.includes(e.ad)))); hesapla(ch); }
   if (tur === 'uzun' && o.gorunmez) { delete o.gorunmez; o.durumlar = (o.durumlar || []).filter(d => d !== 'Görünmez'); }
   return r;
 }; }
@@ -99,12 +135,14 @@ if (typeof dm === 'undefined') {
     etkiSil(c.ch, 'Invisibility'); setTimeout(() => { ozEkle({ ad: '👁 Invisibility bitti', toplam: '👁', detay: 'Saldırdın ya da büyü yaptın.' }); c.kaydet(); c.yenile(); }, 0); return r;
   };
   /* tur sonu ve tur başı */
-  const _ts = gorunmezTurSonu; gorunmezTurSonu = function (c) { const r = _ts.apply(this, arguments); etkiL(c.ch).filter(e => etkiT(e).turSonu).forEach(e => { etkiSil(c.ch, e.ad); c.kaydet(); }); return r; };
+  const _ts = gorunmezTurSonu; gorunmezTurSonu = function (c) { const r = _ts.apply(this, arguments); etkiL(c.ch).filter(e => etkiT(e).turSonu || (e.ad === HASTE_SON && e.basladi)).forEach(e => { etkiSil(c.ch, e.ad); c.kaydet(); }); return r; };
   const _es = ekoSifirla; ekoSifirla = function (c, yeniTur) {
     const r = _es.apply(this, arguments); if (!c) return r; const E = ekoAl(c); delete E.haste;
+    const y = yeniTur && etkiVar(c.ch, HASTE_SON); if (y) y.basladi = 1;
     const h = yeniTur && etkiVar(c.ch, 'Heroism'); if (h) { const o = c.ch.oyun, v = parseInt(o.gecici) || 0; if ((+h.n || 0) > v) { o.gecici = +h.n; o.etkiKah = +h.n; } }
     return r;
   };
+  { const _iz = ekoIzin; ekoIzin = function (c, tur, ne) { return ekoZorunlu() && c && etkiVar(c.ch, HASTE_SON) && (tur !== 't' || K24(c.ch)) ? ekoUyar('💤 Haste bitti: sonraki turunun sonuna kadar hareket edemez, eylem yapamazsın.') : _iz.apply(this, arguments); }; }
   /* Doğuştan Efsun: büyü saldırıları; İri Biçim: GÜÇ ve Atletizm kontrolleri avantajlı */
   const _at = ozAt; ozAt = function (el) {
     const d = (el && el.dataset) || {}, c = tpBaglam(); let ad = '';
@@ -143,4 +181,143 @@ function gokselSec(cb) {
   const m = document.getElementById('modal'), ic = document.getElementById('modal-icerik');
   ic.innerHTML = '<h3>Göksel Açılış</h3><p>Hangi biçim? Hepsi 1 dakika sürer ve turda bir kez hasarına yeterlilik bonusunu ekler.</p><div class="oz-secenek"><button type="button" class="dugme">🪽 Göksel Kanatlar: hızın kadar uçma</button><button type="button" class="dugme">☀ İçsel Işıma: tur sonunda 10 ft içindekilere ışıltı hasarı</button><button type="button" class="dugme">💀 Nekrotik Kefen: 10 ft içindekiler korkabilir</button></div>';
   ic.querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => { m.hidden = true; cb(i + 1); })); m.hidden = false;
+}
+
+
+/* ======================= yaratık, NPC ve yoldaş üzerindeki etkiler ======================= */
+/* oyuncu: "kime?" listesine savaştaki yaratıklar ve haritadaki yoldaşlar */
+function etkiDisi() {
+  if (typeof ES === 'undefined' || ES.durum !== 'acik') return []; const L = [];
+  const ekle = (ad, not) => { if (ad && !L.some(x => x.ad === ad)) L.push({ ad, not }); };
+  (((ES.harita || {}).jetonlar) || []).filter(j => j.yoldas).forEach(j => ekle(j.ad, 'yoldaş'));
+  (((ES.ini || {}).liste) || []).filter(x => !x.oyuncu).forEach(x => ekle(x.ad, 'yaratık / NPC'));
+  return L;
+}
+/* yoldaşın ZS, CP ve hızı iki sayfada da buradan geçer */
+if (typeof yoldasHesapla === 'function') { const _yh = yoldasHesapla; yoldasHesapla = function (c, s, kayit) {
+  const h = _yh.apply(this, arguments); if (!h || !kayit || !(Array.isArray(kayit.etkiler) || kayit.etkiHaste || kayit.etkiGor || kayit.etkiBitkin)) return h;
+  etkiOrtak(kayit, s ? s.k24 : SURUM24.k24); const L = etkiL({ oyun: kayit }); if (!L.length) return h;
+  h.zs = etkiYaratikZs(h.zs, h.y, L); h.hiz = String(h.hiz).replace(/(\d+)(\s*ft)/g, (_, n, f) => etkiHiz(+n, L) + f) + (L.some(e => e.ad === 'Fly') ? ', uçma 60 ft' : '');
+  const ek = L.reduce((t, e) => t + (etkiT(e).hp ? +e.n || 0 : 0), 0); if (ek) { h.hpMax += ek; if (kayit.hp == null || kayit.hp === '') h.hp = h.hpMax; }
+  return h;
+}; }
+
+if (typeof dm !== 'undefined') {
+  window.etkiYoldaslar = () => dm.karakterler.flatMap(k => ((k.ch && k.ch.yoldaslar) || []).filter(y => y && (y.etkiler || []).length));
+  /* yaratık kaydına işle: ZS ve en yüksek CP farkı saklanır, etki kalkınca geri alınır */
+  window.etkiYaratikIsle = function (x) {
+    if (!x || x.kid || x.yoldas || !((x.etkiler || []).length || x.etkiZs || x.etkiHp || x.etkiGor || x.etkiBitkin || x.etkiHaste || x.etkiKah)) return;
+    etkiOrtak(x, SURUM24.k24); const L = etkiL({ oyun: x }), y = x.yad ? yaratikBul(x.yad) : null;
+    const taban = (parseInt(x.zs) || 0) - (x.etkiZs || 0), zs = x.zs == null || x.zs === '' ? null : etkiYaratikZs(taban, y, L);
+    if (zs != null) { x.zs = zs; if (zs !== taban) x.etkiZs = zs - taban; else delete x.etkiZs; }
+    const hp = L.reduce((t, e) => t + (etkiT(e).hp ? +e.n || 0 : 0), 0), once = x.etkiHp || 0;
+    if (hp !== once && x.maxhp != null) { x.maxhp += hp - once; if (x.hp != null && hp < once) x.hp = Math.min(x.hp, x.maxhp); }
+    if (hp) x.etkiHp = hp; else delete x.etkiHp;
+  };
+  window.etkiKurH = function (h, E) {
+    if (h.k) return etkiKur(h.k.ch, E);
+    const o = etkiSahip(h), T = etkiT(E), eski = etkiO(o, E.ad), fark = T.hp ? Math.max(0, E.n - (eski ? +eski.n || 0 : 0)) : 0;
+    if (fark && h.x.hp != null) h.x.hp = h.x.hp + fark;
+    o.etkiler = (Array.isArray(o.etkiler) ? o.etkiler : []).filter(e => e.ad !== E.ad).concat([E]);
+    if (T.gecici) o.gecici = Math.max(parseInt(o.gecici) || 0, E.n);
+    etkiYaratikIsle(o === h.x ? o : null);
+  };
+  /* yaratığın yaptığı büyü */
+  window.etkiNpc = function (h, ad, kim, sv) {
+    const T = Object.prototype.hasOwnProperty.call(BUYU_ETKI, ad) ? BUYU_ETKI[ad] : null; if (!T) return false;
+    const x = dm.ini.liste.find(z => z.ad === kim && !z.kid), y = x && x.yad ? yaratikBul(x.yad) : null, bb = BUYU_BUL[ad] || {};
+    const E = { id: tpId(), etki: true, ad, n: T.deger ? T.deger({}, Math.max(+sv || 0, bb.seviye || 1), y ? Math.max(...y.puan.slice(3).map(yMod)) : 3) : 0, zar: '', turler: [], tek: false, kons: false, dmKons: !!bb.kons, kimden: kim, kaynakEsId: 'dm' };
+    etkiKurH(h, E); kayitEkle({ kim: h.ad, ne: `✨ ${ad}`, detay: etkiYazi(E) + (bb.kons ? ' · konsantrasyon sürdükçe' : ''), toplam: '▲', oyuncu: !!h.k }); ES.cizBekle = true; return true;
+  };
+  /* yaratığın konsantrasyonuna bağlı etkiler; sonra bütün yaratıklar güncellenir */
+  window.etkiDuzen = function () {
+    let degisti = false;
+    [...dm.karakterler.map(k => ({ ad: k.ch.ad, o: k.ch.oyun || {}, k })), ...dm.ini.liste.filter(x => !x.kid).concat(etkiYoldaslar()).map(x => ({ ad: x.ad || x.yad, o: x }))].forEach(({ ad, o, k }) => {
+      if (!(o.etkiler || []).some(e => e.dmKons)) return;
+      const giden = o.etkiler.filter(e => { if (!e.dmKons) return false; const x = dm.ini.liste.find(z => z.ad === e.kimden && !z.kid); if (x && x.kons === e.ad && !(x.hp <= 0 && x.hp != null)) { e.goruldu = true; return false; } return !!e.goruldu; });
+      if (!giden.length) return; o.etkiler = o.etkiler.filter(e => !giden.includes(e)); degisti = true; if (k) hesaplaK(k);
+      kayitEkle({ kim: ad, ne: `${giden.map(e => e.ad).join(', ')} sona erdi`, detay: `${giden[0].kimden}: konsantrasyon bitti`, toplam: '✓', oyuncu: true });
+    });
+    dm.ini.liste.forEach(etkiYaratikIsle); return degisti;
+  };
+  { const _k = tpEtkiKonsKontrol; tpEtkiKonsKontrol = function () { const a = _k.apply(this, arguments), b = etkiDuzen(); return a || b; }; }
+  { const _c = ciz; ciz = function () { try { etkiDuzen(); } catch (e) { console.warn('etki', e); } return _c.apply(this, arguments); }; }
+
+  /* Invisibility: saldıran ya da büyü yapan yaratık görünür olur */
+  window.etkiSaldirdi = function (x) {
+    const e = x && !x.kid && etkiO(x, 'Invisibility'); if (!e) return;
+    x.etkiler = x.etkiler.filter(z => z !== e); if (e.dmKons && e.kimden === x.ad && x.kons === e.ad) x.kons = '';
+    etkiYaratikIsle(x); kayitEkle({ kim: x.ad, ne: '👁 Invisibility bitti', detay: 'saldırdı ya da büyü yaptı', toplam: '👁', oyuncu: true });
+  };
+  /* korkmaz, zehirlenmez */
+  { const _hd = hedefDurum; hedefDurum = function (h, d, ekle) {
+    const b = ekle && etkiBagisik(h, d); if (b) { kayitEkle({ kim: h.ad, ne: `✨ ${b}: ${d} olmadı`, detay: 'etki sürdükçe bağışık', toplam: '🛡' }); return; } return _hd.apply(this, arguments);
+  }; }
+  { const _bv = buyuDurumVer; buyuDurumVer = function (ie, durumlar, bilgi) { return _bv.call(this, ie, durumlar.filter(d => !etkiBagisik({ x: ie }, d)), bilgi); }; }
+
+  /* Armor of Agathys: yakından vuran soğuk hasarı alır. etkiKarsi hasardan önce, etkiKarsiVur sonra çağrılır */
+  const KARSI = new WeakMap(), kAnah = h => (h.k ? h.k.ch.oyun : etkiSahip(h)) || h;
+  window.etkiKarsi = function (h) { const o = etkiSahip(h), e = o && parseInt(o.gecici) > 0 && etkiO(o, 'Armor of Agathys'); return e ? Object.assign({}, e) : null; };
+  window.etkiKarsiVur = function (e, h, v) {
+    const dv = hasarVer(v, e.n, { parca: [[e.n, 'soğuk']], buyu: true, buyuAd: e.ad }); KARSI.set(kAnah(h), { e, v, mk: dv.mk });
+    kayitEkle({ kim: h.ad, ne: `❄ Armor of Agathys → ${v.ad}: ${dv.mk} soğuk hasarı`, detay: `yakından vurdu${dv.not} · kalan CP ${dv.kalan ?? '?'}`, toplam: dv.mk, oyuncu: true });
+  };
+  /* vuruşun hasarı geri alınırsa kalkan sürer; vuruş ıskaya dönerse soğuk hasarı da geri alınır */
+  { const _hg = hedefGeri; hedefGeri = function (h) { const r = _hg.apply(this, arguments), K = h && KARSI.get(kAnah(h)), o = K && etkiSahip(h); if (o && parseInt(o.gecici) > 0 && !etkiO(o, K.e.ad)) o.etkiler = (o.etkiler || []).concat([K.e]); return r; }; }
+  { const _yg = yEtkiGeri; yEtkiGeri = function (P, h) {
+    const r = _yg.apply(this, arguments), K = P && h && KARSI.get(kAnah(h)); if (!K || K.v.ad !== P.kim) return r; KARSI.delete(kAnah(h));
+    if (K.mk) { hedefGeri(K.v, K.mk); kayitEkle({ kim: h.ad, ne: `↩ Armor of Agathys: ${K.v.ad} ${K.mk} CP geri aldı`, detay: 'saldırı ıskaladı', toplam: '↩', oyuncu: true }); } return r;
+  }; }
+
+  /* oyuncunun saldırısı: Mirror Image kopyaları ve Armor of Agathys */
+  { const _ih = esIsabetHesapla; esIsabetHesapla = function (hedefler, sd, esId) {
+    const L = _ih.apply(this, arguments);
+    L.forEach(s => {
+      const h = hedefAdla(s.ad), o = h && etkiSahip(h); if (!o) return; const m = h.x && etkiO(o, 'Mirror Image');
+      if (m && (s.vurdu || !SURUM24.k24)) {
+        const z = SURUM24.k24 ? Array.from({ length: m.n }, () => ozZar(6)) : [ozZar(20)], tut = SURUM24.k24 ? z.some(n => n >= 3) : z[0] >= [11, 8, 6][m.n - 1], y = h.x.yad ? yaratikBul(h.x.yad) : null;
+        if (tut) {
+          const yok = SURUM24.k24 || +sd.nat === 20 || (+sd.nat !== 1 && +sd.toplam >= 10 + (y ? yMod(y.puan[1]) : 0)); s.vurdu = false; s.kritik = false; if (yok) m.n--; if (m.n < 1) o.etkiler = o.etkiler.filter(e => e !== m);
+          kayitEkle({ kim: s.ad, ne: `🪞 Mirror Image: saldırı kopyaya gitti`, detay: `${SURUM24.k24 ? z.length + 'd6' : 'd20'}[${z.join(', ')}] · ${yok ? 'kopya yok oldu, kalan ' + m.n : 'kopya duruyor'}`, toplam: '🪞', oyuncu: true });
+        }
+      }
+      const vuran = esId && esDmKarakter(esId), yakin = Array.isArray(sd.yakin) ? sd.yakin.includes(s.ad) : sd.sald === 'melee', kars = s.vurdu && yakin && vuran && !(h.k && h.k === vuran) ? etkiKarsi(h) : null;
+      if (kars) etkiKarsiVur(kars, h, { k: vuran, ad: vuran.ch.ad });
+    });
+    return L;
+  }; }
+  { const _ig = esIniGorunum; esIniGorunum = function () {
+    const r = _ig.apply(this, arguments); if (r) dm.ini.liste.forEach((x, i) => { const k = x.kid && kBul(x.kid); if (r.liste[i] && etkiO((k ? k.ch.oyun : x) || {}, 'Blur')) r.liste[i].durumlar = [...r.liste[i].durumlar, BLUR_ETIKET]; }); return r;
+  }; }
+
+  /* İçsel Işıma: turunun sonunda 10 ft içindeki herkese yeterlilik bonusu kadar ışıltı hasarı */
+  window.etkiIsima = function (k) {
+    const pb = hesaplaK(k).pb, J = hrDmJetonlar(), ben = J.find(j => j.ad === k.ch.ad), H = hrDm();
+    const L = ben && H.konum[ben.ad] ? J.filter(j => j !== ben && !j.bekle && !j.npc && H.konum[j.ad] && mzMesafe(ben, j) <= 10).map(j => hedefAdla(j.ad)).filter(h => h && (h.k ? mevcutHP(h.k, hesaplaK(h.k)) > 0 : !(h.x.hp != null && h.x.hp <= 0))) : null;
+    const haritali = typeof dmHaritali === 'function' ? dmHaritali() : true;
+    if (L && haritali && !L.length) return;
+    const satir = { kim: k.ch.ad, hid: tpHid(), hasar: pb, parca: [[pb, 'ışıyan']], uyg: {}, kalan: {}, oran: {}, toplam: pb, oyuncu: true, ne: '☀ İçsel Işıma: 10 ft içindekilere ' + pb + ' ışıltı hasarı', detay: 'tur sonu' };
+    if (L && haritali) { satir.hedef = L.map(h => h.ad); L.forEach(h => { const dv = hasarVer(h, pb, { parca: [[pb, 'ışıyan']] }); satir.uyg[h.ad] = dv.mk; satir.kalan[h.ad] = dv.kalan; satir.oran[h.ad] = dv.mk / pb; if (dv.not) satir.detay += ` · ${h.ad}${dv.not.replace(' · ', ' ')}`; }); }
+    else { satir.hedef = dm.ini.liste.filter(x => !x.kid && !(x.hp != null && x.hp <= 0)).map(x => x.ad); satir.detay = 'harita yok: 10 ft içindekilere aşağıdan uygula'; }
+    kayitEkle(satir);
+  };
+  { const _ii = iniIlerle; iniIlerle = function () {
+    const bul = x => { const k = x && x.kid && kBul(x.kid); return !x ? [] : k ? [{ o: k.ch.oyun = k.ch.oyun || {}, k, ad: k.ch.ad }, ...(k.ch.yoldaslar || []).filter(y => y && y.etkiler).map(y => ({ o: y, ad: y.ad || y.yad }))] : [{ o: x, ad: x.ad, x }]; };
+    const cikan = dm.ini.liste[dm.ini.sira];
+    bul(cikan).forEach(({ o, k, ad }) => {
+      const g = k && etkiO(o, 'Göksel Açılış'); if (g && g.n === 2) try { etkiIsima(k); } catch (e) { console.warn('ışıma', e); }
+      const y = etkiO(o, HASTE_SON); if (y && y.basladi) { o.etkiler = o.etkiler.filter(e => e !== y); if (k) hesaplaK(k); else if (o === cikan) etkiYaratikIsle(o); else etkiOrtak(o, SURUM24.k24); kayitEkle({ kim: ad, ne: `💤 ${HASTE_SON} geçti`, detay: '', toplam: '✔', oyuncu: true }); }
+    });
+    const r = _ii.apply(this, arguments);
+    bul(dm.ini.liste[dm.ini.sira]).forEach(({ o, k }) => {
+      const y = etkiO(o, HASTE_SON); if (y) y.basladi = 1;
+      const h = !(k && tpBaglanti(k)) && etkiO(o, 'Heroism'); if (h && (+h.n || 0) > (parseInt(o.gecici) || 0)) { o.gecici = +h.n; o.etkiKah = +h.n; } // bağlı oyuncu kendi sayfasında alır
+    });
+    dm.ini.liste.forEach(etkiYaratikIsle); return r;
+  }; }
+  { const _sp = siradakiPanel; siradakiPanel = function () { const x = dm.ini.liste[dm.ini.sira], k = x && x.kid && kBul(x.kid); return (x && etkiO((k ? k.ch.oyun : x) || {}, HASTE_SON) ? `<div class="sp-satir srp-uyari">💤 <b>${esc(x.ad)}: Haste bitti.</b> Bu tur hareket edemez, eylem yapamaz.</div>` : '') + _sp.apply(this, arguments); }; }
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-etki-kaldir]'); if (!b) return; e.stopPropagation(); const h = hedefAdla(b.dataset.kim), o = etkiSahip(h); if (!o) return;
+    o.etkiler = (o.etkiler || []).filter(z => !(z.etki && z.ad === b.dataset.etkiKaldir)); if (h.k) hesaplaK(h.k); else etkiYaratikIsle(h.x); dmKaydet(); ES.cizBekle = true; ciz();
+  }, true);
 }

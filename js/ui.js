@@ -871,6 +871,7 @@ function olaylariBagla() {
       if (oyun.dataset.oyun === 'hasar') ozKonsHasar(ch, s, miktar);
       ciz(false); return;
     }
+    if (t.closest('[data-ks-kusan], [data-ks-cikar]')) { if (ksTik(ch, t)) ciz(false); return; }
     if (t.closest('[data-esya-sil]')) {
       const i = +t.closest('[data-esya-sil]').dataset.esyaSil;
       const satirlar = (ch.ekipman || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);

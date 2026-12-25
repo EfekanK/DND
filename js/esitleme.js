@@ -175,7 +175,7 @@ function esDmMesaj(conn, m) {
     const hedef = Array.isArray(m.hedef) ? m.hedef.slice(0, 30).map(a => String(a).slice(0, 60)) : [];
     if (hedef.length && typeof m.hasar === 'number' && m.hasar > 0) { x.hedef = hedef; x.hasar = Math.min(999, Math.floor(m.hasar)); x.hid = 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
     if (hedef.length && m.saldiri && typeof m.saldiri.toplam === 'number') {
-      const sonuc = esIsabetHesapla(hedef, m.saldiri);
+      const sonuc = esIsabetHesapla(hedef, m.saldiri, b.esId);
       if (sonuc.length) { ES.isabetler[b.esId + ':' + String(m.gid || '')] = sonuc; x.detay += ' · ' + sonuc.map(s => `${s.ad}: ${s.vurdu ? 'isabet' : 'ıska'} (ZS ${s.zs})${s.kritik ? ' kritik' : ''}`).join(', '); esGonder(conn, { t: 'isabet', gid: String(m.gid || ''), sonuc: sonuc.map(s => ({ ad: s.ad, vurdu: s.vurdu, kritik: s.kritik })) }); }
     }
     if (hedef.length && Array.isArray(m.durumVer)) { const dz = m.durumVer.filter(d => DURUMLAR.includes(d)).slice(0, 2); hedef.forEach(ad => { const h = hedefAdla(ad); if (!h || h.k) return; dz.forEach(d => hedefDurum(h, d, true)); if (dz.length) x.detay += ` · ${ad} → ${dz.join(', ')}`; }); ES.cizBekle = true; }

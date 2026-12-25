@@ -77,9 +77,11 @@ function direncHesapla(h, mk, b) {
 function hasarVer(h, mk, b) { const d = direncHesapla(h, mk, b || {}); return { mk: d.mk, not: d.not, kalan: d.mk > 0 ? hedefHasar(h, d.mk) : h.k ? mevcutHP(h.k, hesaplaK(h.k)) : h.x.hp }; }
 /* geri alınan hasar: araya başka değişiklik girmediyse vuruş öncesine dönülür (0'da kesilen, geçici CP'den ya da hayvan biçiminden giden hasar fazladan can vermesin) */
 const HASAR_ANI = new WeakMap(), HA_ALAN = ['hp', 'gecici', 'olumB', 'olumF', 'form', 'kalkan', 'amansizKul'];
-const haOku = h => h.k ? JSON.stringify(HA_ALAN.map(a => (h.k.ch.oyun || {})[a] ?? null)) : String(h.x.hp);
+const haOku = h => h.k ? JSON.stringify(HA_ALAN.map(a => (h.k.ch.oyun || {})[a] ?? null)) : `${h.x.hp}|${parseInt(h.x.gecici) || 0}`;
+/* yaratığın geçici CP'si hasarı önce karşılar; kalan hasarı döndürür */
+function xGecici(x, m) { const g = parseInt(x.gecici) || 0, em = Math.min(g, Math.max(0, +m || 0)); if (em) x.gecici = g - em || ''; return m - em; }
 if (typeof hedefHasar === 'function' && typeof dm !== 'undefined') { const _hhG = hedefHasar; hedefHasar = function (h, miktar) {
-  if (!h || !(h.k || h.x)) return _hhG.apply(this, arguments); const once = haOku(h), yerde = h.k ? (kDurum(h.k).durumlar || []).includes('Yerde') : true, r = _hhG.apply(this, arguments);
+  if (!h || !(h.k || h.x)) return _hhG.apply(this, arguments); const once = haOku(h), yerde = h.k ? (kDurum(h.k).durumlar || []).includes('Yerde') : true, r = h.x ? _hhG.call(this, h, xGecici(h.x, miktar)) : _hhG.apply(this, arguments);
   HASAR_ANI.set(h.k || h.x, { once, yerde, sonra: haOku(h), miktar: +miktar || 0 }); return r;
 }; }
 function hedefGeri(h, miktar) {
@@ -90,7 +92,7 @@ function hedefGeri(h, miktar) {
     if (!A.yerde && o.bilincsizOto) o.durumlar = (o.durumlar || []).filter(d => d !== 'Yerde'); bilincsizEsitle(o);
     if (oldu) kayitEkle({ kim: h.ad || h.k.ch.ad, ne: '↩ Ölüm geri alındı', detay: 'öldüren hasar geri alındı ya da azaldı', toplam: '↩' });
     if (net > 0) hpDegistir(h.k, net, 'hasar'); }
-  else h.x.hp = Math.max(0, +A.once - net);
+  else { const [hp0, g0] = String(A.once).split('|'); h.x.gecici = +g0 || ''; const kal = xGecici(h.x, net); if (isFinite(hp0)) h.x.hp = Math.max(0, +hp0 - kal); }
   HASAR_ANI.set(h.k || h.x, Object.assign(A, { sonra: haOku(h), miktar: net }));
 }
 /* yaratık saldırısı: silah sayılır; "Büyülü Silah" özelliği varsa büyülü */

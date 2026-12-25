@@ -186,7 +186,7 @@ function hedefAdla(ad) {
 function canavarKurtarma(ie, yet, kz, buyuya) {
   const y = ie.yad ? yaratikBul(ie.yad) : null;
   const bonus = y ? yKurtarma(y, yet) : 0;
-  const e = durumEtkisi({ durumlar: ie.durumlar || [], yorgunluk: 0 }, 'kurtarma', yet);
+  const e = durumEtkisi({ durumlar: ie.durumlar || [], etkiler: ie.etkiler || [], yorgunluk: 0, k24: SURUM24.k24 }, 'kurtarma', yet);
   const av = [...e.av], dez = [...e.dez];
   if (buyuya && y && (y.ozellikler || []).some(o => /Büyü Direnci/.test(o[0]))) av.push('büyü direnci');
   const mod = av.length && !dez.length ? 'avantaj' : dez.length && !av.length ? 'dezavantaj' : 'normal';
@@ -385,7 +385,7 @@ function iniHTML() {
     if (x.kid) {
       const k = kBul(x.kid);
       if (k) { const s = hesaplaK(k); hpH = `${mevcutHP(k, s)} / ${s.hp}`; zs = s.zs; }
-    } else hpH = `<input type="number" class="ini-hp" data-ini-hp="${i}" value="${x.hp ?? ''}"> / ${x.maxhp ?? '—'}`;
+    } else hpH = `<input type="number" class="ini-hp" data-ini-hp="${i}" value="${x.hp ?? ''}"> / ${x.maxhp ?? '—'}${parseInt(x.gecici) ? ` <small title="geçici CP">+${parseInt(x.gecici)}</small>` : ''}`;
     return `<tr class="${i === dm.ini.sira ? 'sirada' : ''}${x.kid ? ' oyuncu' : ''}${x.hp === 0 && !x.kid ? ' olu' : ''}">
       <td class="ini-ok">${i === dm.ini.sira ? '▶' : ''}</td>
       <td><input type="number" class="ini-deger" data-ini-deger="${i}" value="${x.deger}"></td>
@@ -970,7 +970,7 @@ document.addEventListener('click', e => {
     case 'iniHasar': {
       const i = +t.dataset.i, x = dm.ini.liste[i];
       const mk = parseInt((document.querySelector(`[data-ini-miktar="${i}"]`) || {}).value) || 0;
-      if (x.hp != null) x.hp = Math.max(0, x.hp - mk);
+      if (x.hp != null) x.hp = Math.max(0, x.hp - xGecici(x, mk));
       break;
     }
     case 'iniSil': { const i = +t.dataset.i; dm.ini.liste.splice(i, 1); if (dm.ini.sira >= dm.ini.liste.length) dm.ini.sira = 0; break; }
@@ -996,6 +996,7 @@ document.addEventListener('click', e => {
         const zm = zarModuBirlestir(dm.zarModu, de);
         const top0 = d20At(a[2], x.ad, a[0] + (h ? ' → ' + h.ad : '') + (de.av.length || de.dez.length ? ` [${[...de.av.map(z => z + ': avantaj'), ...de.dez.map(z => z + ': dezavantaj')].join(', ')}]` : ''), zm); let nat = dm.kayit[0].nat; const sRow = dm.kayit[0];
         const top = top0 + (typeof tpSatirEk === 'function' ? tpSatirEk(x, sRow, 'saldiri') : 0);
+        etkiSaldirdi(x);
         const neden = [...de.av.map(z => z + ': avantaj'), ...de.dez.map(z => z + ': dezavantaj')].join(', ');
         const otoKritik = h && de.kritik && nat !== 1 && top >= (parseInt(h.zs) || 0);
         if (!h) { if (hm) { const r = yHasarAt(a[3]); if (r) { kayitEkle({ kim: x.ad, ne: a[0] + ' hasarı', detay: r.detay + ' ' + r.son, toplam: Math.max(0, r.toplam) }); dm.ini.sonHasar = { miktar: Math.max(0, r.toplam), ne: a[0], parca: r.parca || [[r.toplam, r.son]], silah: true }; } } break; }
@@ -1009,12 +1010,14 @@ document.addEventListener('click', e => {
         if (!hm) { kayitEkle({ kim: x.ad, ne: `${a[0]} isabet → ${h.ad}`, detay: 'hasar yok / özel etki', toplam: '✓' }); if (typeof tpSaldiriBildir === 'function') { tpSaldiriBildir(h, Object.assign(tpB, { isabet: true, hasar: 0 })); if (kzR) tpTehdit(h, { tur: 'kurtarma', kim: x.ad, ne: a[0], yet: KISA_YET[kzR[2]], kz: +kzR[1], hasar: 0, durumlar: tpDurumBul(a[1]) }); } break; }
         const krt = nat === 20 || otoKritik; const r = yHasarAt(a[3], krt); let mk = Math.max(0, r ? r.toplam : 0);
         const hzu = typeof tpHzuAzalt === 'function' ? tpHzuAzalt(x, h, mk, tip) : null; if (hzu) { mk = hzu.mk; if (r) r.detay += hzu.not; }
-        const dv = hasarVer(h, mk, yaratikSilahi(x.ad, r, mk, tip)); mk = dv.mk; const kalan = dv.kalan;
+        const kars = yakin ? etkiKarsi(h) : null, dv = hasarVer(h, mk, yaratikSilahi(x.ad, r, mk, tip)); mk = dv.mk; const kalan = dv.kalan;
         kayitEkle({ kim: x.ad, ne: `${krt ? 'KRİTİK! ' : ''}${a[0]} → ${h.ad}: ${mk} hasar${otoKritik && nat !== 20 ? ' (' + de.kritik + ' hedefe yakından)' : ''}`, detay: `${r ? r.detay : ''} ${r ? r.son : tip}${dv.not} · kalan CP ${kalan ?? '?'}`, toplam: mk });
+        if (kars) etkiKarsiVur(kars, h, { x, ad: x.ad });
         tpB.verilen = yEtkiVer(x, h, a);
         dm.ini.sonHasar = null;
         if (typeof tpSaldiriBildir === 'function') { tpSaldiriBildir(h, Object.assign(tpB, { isabet: true, kritik: krt, hasar: mk, hasarDetay: r ? r.detay : '', tip, kalan, parca: r ? r.parca : null })); if (kzR && tpDurumBul(a[1]).length) tpTehdit(h, { tur: 'kurtarma', kim: x.ad, ne: a[0], yet: KISA_YET[kzR[2]], kz: +kzR[1], hasar: 0, durumlar: tpDurumBul(a[1]) }); }
       } else if (hm) {
+        etkiSaldirdi(x);
         const kzS = /KZ\s*(\d+)\s*(GÜÇ|ÇEV|DAY|ZEK|BİL|KAR)/.exec(a[1] || '');
         if (h && h.k && kzS && typeof tpTehdit === 'function') {
           const z = tpZarAt(a[3], false);
@@ -1131,6 +1134,7 @@ document.getElementById('sayfa').addEventListener('click', e => {
     const tur = say.dataset.sayac;
     if (tur === 'ilham') o.ilham = !o.ilham;
     else { const yol = 'oyun.' + tur, mevcut = yolOku(k.ch, yol) || 0; const i = [...say.parentNode.querySelectorAll(`[data-sayac="${tur}"]`)].indexOf(say); yolAyarla(k.ch, yol, i < mevcut ? i : i + 1); }
+  } else if (e.target.closest('[data-ks-kusan], [data-ks-cikar]')) { if (!ksTik(k.ch, e.target)) return;
   } else if (e.target.closest('[data-esya-sil]')) {
     const satir = (k.ch.ekipman || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
     satir.splice(+e.target.closest('[data-esya-sil]').dataset.esyaSil, 1); k.ch.ekipman = satir.join('\n');

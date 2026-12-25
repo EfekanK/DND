@@ -472,3 +472,15 @@
 
 /* süren etki etiketindeki düğme (Haste, Mirror Image) */
 :root:root:root #zar-panel [data-tp-etki-is] { font-size: 11px; line-height: 1.3; padding: 2px 8px; margin: 0 4px; border: 1px solid currentColor !important; border-radius: 8px; width: auto; min-height: 0; }
+
+/* favoriler ve kuşanma */
+:root:root:root .sv-fav-duzen { width: auto; min-width: 0; padding: 5px 10px; color: var(--y-soluk); border: 1px dashed var(--y-cizgi2) !important; background: transparent; }
+:root:root:root .sv-fav-duzen[aria-pressed="true"] { color: var(--y-yazi); border-style: solid !important; border-color: var(--y-vurgu) !important; }
+:root:root:root .sv-favda { display: none !important; }
+:root:root:root .sv-fav .sv-dugmeler { align-items: center; } :root:root:root .sv-fav .zp-chip { min-height: 40px; font-size: 13px; }
+:root:root:root .sv-fav-not { color: var(--y-soluk); font-size: 12px; max-width: 230px; line-height: 1.3; }
+:root:root:root .menulu > .sv-fav > .sv-baslik { display: none; } :root:root:root .menulu > .sv-fav > .sv-dugmeler { display: flex; flex-wrap: wrap; gap: 4px; }
+:root:root:root .sv-duzen button[data-fav] { position: relative; outline: 1px dashed var(--y-cizgi2); outline-offset: -2px; opacity: 1 !important; }
+:root:root:root .sv-duzen button[data-fav]::after { content: '☆'; position: absolute; top: 1px; right: 4px; font-size: 13px; line-height: 1; color: var(--y-soluk); }
+:root:root:root .sv-duzen button.sv-favli[data-fav] { outline: 1px solid var(--y-vurgu); } :root:root:root .sv-duzen button.sv-favli[data-fav]::after { content: '★'; color: #f2c14e; }
+:root:root:root .sayfa .s-kusanili { opacity: .75; } :root:root:root .sayfa .s-kusanili:hover { opacity: 1; } :root:root:root .sayfa .s-kusan { font-weight: 600; }

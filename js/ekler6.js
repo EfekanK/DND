@@ -92,7 +92,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') zrPopKapat()
 /* yaratığın en yüksek hızı (yürüme, uçma, yüzme…); kıpırdayamıyorsa 0 */
 function yurHiz(x) {
   if ((x.durumlar || []).some(d => /Yakalanmış|Kısıtlanmış|Felçli|Taşlaşmış|Bilinçsiz|Etkisiz/.test(d))) return 0;
-  const y = x.yad && yaratikBul(x.yad); const L = y ? [...String(y.hiz || '').matchAll(/(\d+)\s*ft/g)].map(m => +m[1]) : []; return L.length ? Math.max(...L) : 30;
+  const y = x.yad && yaratikBul(x.yad); const L = y ? [...String(y.hiz || '').matchAll(/(\d+)\s*ft/g)].map(m => +m[1]) : []; const E = etkiL({ oyun: x }); return etkiHiz(Math.max(L.length ? Math.max(...L) : 30, E.some(e => e.ad === 'Fly') ? 60 : 0), E);
 }
 /* sırası gelen jetonun bu turki hareketi: { ft, hiz, uzak: oyuncunun kendi sayacı } */
 function yurBilgi() {
