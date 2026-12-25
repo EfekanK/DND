@@ -380,6 +380,7 @@ function hesapla(ch) {
     });
     if (w.menzil) ozl.push('menzil ' + w.menzil + ' ft');
     if (!uzman) notlar.push('yeterlilik yok');
+    if (kalkan && w.ozl.includes('two-handed')) notlar.push('iki el ister: önce kalkanı çıkar');
     const bb = Math.max(0, ...etkin.filter(e => e.tur === 'silah' && e.hedef === w.id).map(e => e.bonus));
     if (bb) { atak += bb; hasarBonus += bb; notlar.push('büyülü'); }
     if (s.k24 && huner('great weapon master') && w.ozl.includes('heavy')) { hasarBonus += s.pb; notlar.push(`Büyük Silah Ustası +${s.pb} (Saldırı eyleminde)`); }

@@ -146,6 +146,7 @@ if (typeof dm === 'undefined') {
   /* Doğuştan Efsun: büyü saldırıları; İri Biçim: GÜÇ ve Atletizm kontrolleri avantajlı */
   const _at = ozAt; ozAt = function (el) {
     const d = (el && el.dataset) || {}, c = tpBaglam(); let ad = '';
+    if (c && d.rTur === 'saldiri' && d.rSald !== 'buyu' && !ksIkiEl(c, d.rAd)) return;
     if (c && d.rTur === 'saldiri' && d.rSald === 'buyu' && etkiVar(c.ch, 'Doğuştan Efsun')) ad = 'Doğuştan Efsun';
     if (c && d.rTur === 'kontrol' && etkiVar(c.ch, 'İri Biçim') && [YETENEK_AD.STR + ' kontrolü', BECERILER.athletics.ad].includes(d.rAd)) ad = 'İri Biçim';
     if (!ad) return _at.apply(this, arguments);

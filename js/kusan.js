@@ -55,6 +55,15 @@ function ksDugme(ch, s, k) {
   const yet = b.tur === 'silah' || !s.zirhP || s.zirhP.has(b.tur === 'kalkan' ? 'shield' : b.v.tur) ? '' : ' ⚠ yeterliliğin yok';
   return ` <button type="button" class="oyun-only s-sarf s-kusan" data-ks-kusan="${k.satir}" title="${b.tur === 'silah' ? 'Eline al: saldırılarına eklenir' : b.tur === 'kalkan' ? 'Tak: ZS +2' : 'Giy: ' + (ch.zirh && ch.zirh !== 'none' ? 'üstündeki zırh çantaya döner' : 'ZS değişir')}${yet}">Kuşan</button>`;
 }
+/* iki elli silahla saldırırken kalkan takılı olamaz; oyuncu yine de derse o silah için bir daha sorulmaz */
+const KS_IKI = new Set();
+function ksIkiEl(c, ad) {
+  if (!c.ch.kalkan) { KS_IKI.clear(); return true; }
+  const a = (hesapla(c.ch).saldirilar || []).find(x => x.ad === ad), w = a && SILAHLAR.find(x => x.id === a.en);
+  if (!w || !w.ozl.includes('two-handed') || KS_IKI.has(w.id)) return true;
+  if (!confirm(`${w.ad} iki el ister ama kalkanın takılı.\nKalkanı Ekipman bölümündeki "Çıkar" ile bırakabilirsin (savaşta 1 eylem).\n\nYine de saldırılsın mı?`)) return false;
+  KS_IKI.add(w.id); return true;
+}
 /* sayfadaki tıklama; değişiklik olduysa true */
 function ksTik(ch, t) {
   const a = t.closest && t.closest('[data-ks-kusan]'), b = t.closest && t.closest('[data-ks-cikar]');
