@@ -25,7 +25,7 @@ function kaynaklarHesapla(ch, s) {
   if (ch.irk === 'dragonborn') ekle('nefes', 'Nefes Silahı', 1, 'kisa', `${kademe([[1, 2], [6, 3], [11, 4], [16, 5]], svT)}d6, KZ ${8 + M.CON + s.pb}`);
   if (ch.irk === 'halforc') ekle('dayanik', 'Amansız Dayanıklılık', 1, 'uzun', '0 yerine 1 CP');
   if (ch.irk === 'y_dragonborn') { ekle('nefes', 'Nefes Silahı', s.pb, 'uzun', `${s.nefesZar}, KZ ${s.nefesDC}`); if (svT >= 5) ekle('ejderucus', 'Ejder Uçuşu', 1, 'uzun', '10 dakika uçuş'); }
-  if (ch.irk === 'y_orc') { ekle('dayanik', 'Amansız Dayanıklılık', 1, 'uzun', '0 yerine 1 CP'); ekle('adrenalin', 'Adrenalin Patlaması', s.pb, 'kisa', `bonus eylem Atılma, ${s.pb} geçici CP`); }
+  if (ch.irk === 'y_orc') { ekle('dayanik', 'Amansız Dayanıklılık', 1, 'uzun', '0 yerine 1 CP'); ekle('adrenalin', 'Adrenalin Patlaması', s.pb, 'kisa', `bonus eylem Atılma, ${s.pb} geçici CP`, false, { eko: 'b', atilma: true, zar: String(s.pb), sifa: 'gecici' }); }
   if (ch.irk === 'y_dwarf') ekle('tasbilgi', 'Taş Bilgisi (titreşim duyusu)', s.pb, 'uzun', '60 ft, 10 dk');
   if (ch.irk === 'y_goliath') { ekle('devsoyu', s.alt.ozellikler[0][0], s.pb, 'uzun', s.alt.ad); if (svT >= 5) ekle('iribicim', 'İri Biçim', 1, 'uzun', '10 dakika'); }
   if (ch.irk === 'y_aasimar') { ekle('sifadokunus', 'Şifalı Dokunuş', 1, 'uzun', `${s.pb}d4 CP`); if (svT >= 3) ekle('gokselacilis', 'Göksel Açılış', 1, 'uzun', `1 dk, +${s.pb} hasar`); }

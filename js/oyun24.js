@@ -197,10 +197,18 @@ function o24Harca(c, r, n) { return () => { if (!ykHarca(c, r, n)) { alert(`${o2
   const [a, id] = v.split(':'); const c = a === 'kullan' ? tpBaglam() : null; if (!c || !K24(c.ch)) return _yt24.apply(this, arguments);
   const s = hesapla(c.ch), r = o24Kay(s, id), o = c.ch.oyun = c.ch.oyun || {}; if (!r) return;
   const hak = () => (ykKalan(c, r) >= 1 ? true : (alert('Bu yeteneğin hakkı kalmadı (dinlenince yenilenir).'), false));
-  if (r.buyu) {
-    if (!hak()) return; buyuHakla(r.buyu, (BUYU_BUL[r.buyu] || {}).seviye || 1, () => { ykHarca(c, r); c.kaydet(); c.yenile(); ozPanel(); }); return;
+  const buyuYap = ad => buyuHakla(ad, (BUYU_BUL[ad] || {}).seviye || 1, () => { ykHarca(c, r); c.kaydet(); c.yenile(); ozPanel(); });
+  if (r.buyu) { if (hak()) buyuYap(r.buyu); return; }
+  if (r.buyuSec) {
+    if (!hak()) return; const L = r.buyuSec === 'cember' ? ((ARAZI24[c.ch.arazi] || {}).b || []).filter(([l, ad]) => TP_SV(s, 'druid') >= l && (BUYU_BUL[ad] || {}).seviye > 0).map(x => x[1]) : r.buyuSec;
+    if (!L.length) { alert('Önce karakter oluşturucuda çember arazini seç.'); return; }
+    const m = document.getElementById('modal'), ic = document.getElementById('modal-icerik');
+    ic.innerHTML = `<h3>${esc(r.ad)}</h3><p>Hangi büyü yapılsın? Yuva harcanmaz.${r.id === 'hayali' ? ' Çağırdığın yaratığın CP’si yarıdır.' : ''}</p><div class="oz-secenek">${L.map(ad => `<button type="button" class="dugme">${esc(ad)}</button>`).join('')}</div>`;
+    ic.querySelectorAll('.oz-secenek button').forEach((b, i) => b.addEventListener('click', () => { m.hidden = true; buyuYap(L[i]); })); m.hidden = false; return;
   }
+  if (id === 'smite24') { alert('İlahi Darbe isabetten sonra yapılır: yakın saldırın isabet edince zar panelindeki "+ İlahi Darbe (yuvasız, 2d8)" düğmesine bas.'); return; }
   const ek = {};
+  if (r.atilma) ek.yap = () => { const E = ekoAl(c); E.ftEk = (E.ftEk || 0) + hareketHizi(c.ch, s); };
   if (r.doldur) { const h = o24Kay(s, r.doldur); ek.yap = () => { if (!hak()) return false; if (o.kaynak) delete o.kaynak[h.id]; if (o.kalan) delete o.kalan[h.id]; }; }
   if (r.puanVer) { const h = o24Kay(s, r.puanVer[0]); ek.yap = () => { if (!hak()) return false; o24Ver(c, h, r.puanVer[1]); }; }
   if (r.pakt) ek.yap = () => { if (!hak()) return false; const y = ozYuvalar(c.ch, s, 1).find(x => x.yol === 'oyun.pakt'); if (!y || !y.kul) { alert('Harcanmış pakt yuvan yok.'); return false; } o.pakt = Math.max(0, y.kul - Math.ceil(y.max * r.pakt)); };

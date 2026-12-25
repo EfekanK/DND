@@ -2670,6 +2670,7 @@ function hunerEkHTML(c, s, d) {
   if (id === 'savasBuyucu' || id === 'hzuBilgi') { ozPanel(); return; }
   if (id === 'sansiBuk') {
     const r = (s.kaynaklar || []).find(x => x.id === 'buyuPuani'); const sbn = s.k24 ? 1 : 2; if (!r || ykKalan(c, r) < sbn) { alert(`${sbn} büyücülük puanı gerekir.`); return; }
+    if (!ekoIzin(c, 't', 'Şansı Bükme')) return; OZ._ekoBekle = { tur: 't' };
     ykHarca(c, r, sbn); const z = ozIfade('1d4');
     return ykBitir(c, { ad: '🎲 Şansı Bükme', toplam: '±' + z.toplam, detay: esc(`${z.detay}: gördüğün bir yaratığın saldırı, kontrol ya da kurtarma zarına ekle ya da çıkar (tepki) · kalan ${ykKalan(c, r)} puan`) });
   }
@@ -2759,7 +2760,7 @@ if (typeof ozAt === 'function') {
   const benAd = c.ch.ad || 'Ben';
   if (id === 'firtina') {
     const hedef = OZ.hedefler.slice(0, 1); if (!hedef.length) { alert('Önce sana vuran yaratığı hedef olarak seçin.'); return; }
-    if (!ykHarca(c, r)) return yok(); const kz = (s.buyu && s.buyu.dc) || 8 + s.pb + s.mod.WIS;
+    if (ykKalan(c, r) < 1) return yok(); if (!ekoIzin(c, 't', 'Fırtınanın Gazabı')) return; OZ._ekoBekle = { tur: 't' }; ykHarca(c, r); const kz = (s.buyu && s.buyu.dc) || 8 + s.pb + s.mod.WIS;
     const tur = confirm('Gök gürültüsü mü? (Tamam = gök gürültüsü, İptal = yıldırım)') ? 'gök gürültüsü' : 'yıldırım'; const z = ozIfade('2d8');
     return ykBitir(c, { ad: `⚡ Fırtınanın Gazabı → ${hedef[0]}`, toplam: z.toplam, hedef, hasar: z.toplam, gid: 'fg' + Date.now().toString(36), detay: esc(`${z.detay} ${tur} · tepki · KZ ${kz} ÇEV kurtarması, başarıda yarı${kal()}`), kurtarma: { yet: 'DEX', kz, yari: true, buyu: 'Fırtınanın Gazabı' } });
   }

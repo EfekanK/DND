@@ -649,16 +649,16 @@ function sinifKaynaklari24(id, sv, alt, s, M, ekle, kademe) {
     case 'druid':
       if (sv >= 2) ekle('vahsi', 'Vahşi Biçim (Wild Shape)', kademe([[2, 2], [6, 3], [17, 4]], sv), U, '', false, { kisa1: true });
       if (sv >= 5) ekle('dirilis', 'Yabanın Dirilişi', 1, U, '1 Vahşi Biçim hakkı → 1. sv yuva');
-      if (alt === 'land' && sv >= 6) { ekle('dogal', 'Doğal Toparlanma', 1, U, `${Math.ceil(sv / 2)} seviyelik yuva, kısa dinlenmede`); ekle('cemberbedava', 'Yuvasız çember büyüsü', 1, U); }
+      if (alt === 'land' && sv >= 6) { ekle('dogal', 'Doğal Toparlanma', 1, U, `${Math.ceil(sv / 2)} seviyelik yuva, kısa dinlenmede`); ekle('cemberbedava', 'Yuvasız çember büyüsü', 1, U, '', false, { buyuSec: 'cember' }); }
       if (alt === 'moon' && sv >= 10) ekle('ayadim', 'Ay Işığı Adımı', bir('WIS'), U, '30 ft ışınlanma', false, { eko: 'b' });
-      if (alt === 'stars') { ekle('yildizharita', 'Yuvasız Guiding Bolt', bir('WIS'), U); if (sv >= 6) ekle('alamet24', 'Kozmik Alamet', bir('WIS'), U, '±1d6', false, { eko: 't', zar: '1d6', aciklama: 'Bir d20 testine ekle (çift gün) ya da çıkar (tek gün).' }); }
+      if (alt === 'stars') { ekle('yildizharita', 'Yuvasız Guiding Bolt', bir('WIS'), U, '', false, { buyu: 'Guiding Bolt' }); if (sv >= 6) ekle('alamet24', 'Kozmik Alamet', bir('WIS'), U, '±1d6', false, { eko: 't', zar: '1d6', aciklama: 'Bir d20 testine ekle (çift gün) ya da çıkar (tek gün).' }); }
       break;
     case 'fighter':
       ekle('ikinci', 'İkinci Soluk (Second Wind)', kademe([[1, 2], [4, 3], [10, 4]], sv), U, `1d10+${sv} CP`, false, { kisa1: true });
       if (sv >= 2) ekle('atilim', 'Eylem Atılımı (Action Surge)', sv >= 17 ? 2 : 1, K);
       if (sv >= 9) ekle('yilmaz', 'Yılmaz (Indomitable)', kademe([[9, 1], [13, 2], [17, 3]], sv), U, `yeniden at, +${sv}`, false, { ekSayi: sv });
       if (alt === 'battlemaster') { ekle('ustunluk', 'Üstünlük Zarı', kademe([[3, 4], [7, 5], [15, 6]], sv), K, 'd' + kademe([[3, 8], [10, 10], [18, 12]], sv)); if (sv >= 7) ekle('dusmantani', 'Düşmanını Tanı', 1, U, '', false, { eko: 'b' }); }
-      if (alt === 'psiwarrior') { psi(); if (sv >= 7) ekle('psisicrama', 'Psi Sıçrayışı', 1, K, 'iki kat hızda uçuş', false, { eko: 'b' }); if (sv >= 15) ekle('gucsiper', 'Güç Siperi', 1, U, 'yarım siper, 1 dk', false, { eko: 'b' }); if (sv >= 18) ekle('teleusta', 'Yuvasız Telekinesis', 1, U); }
+      if (alt === 'psiwarrior') { psi(); if (sv >= 7) ekle('psisicrama', 'Psi Sıçrayışı', 1, K, 'iki kat hızda uçuş', false, { eko: 'b' }); if (sv >= 15) ekle('gucsiper', 'Güç Siperi', 1, U, 'yarım siper, 1 dk', false, { eko: 'b' }); if (sv >= 18) ekle('teleusta', 'Yuvasız Telekinesis', 1, U, '', false, { buyu: 'Telekinesis' }); }
       break;
     case 'monk': {
       const d = kademe([[1, 6], [5, 8], [11, 10], [17, 12]], sv);
@@ -670,7 +670,7 @@ function sinifKaynaklari24(id, sv, alt, s, M, ekle, kademe) {
       ekle('el', 'Şifalı Eller (Lay on Hands) havuzu', 5 * sv, U, 'CP', true);
       if (sv >= 2) ekle('smite24', 'Yuvasız İlahi Darbe', 1, U, '2d8 ışıltı, bonus eylem');
       if (sv >= 3) ekle('kanal', 'İlahi Kanal (Channel Divinity)', sv >= 11 ? 3 : 2, U, '', false, { kisa1: true });
-      if (sv >= 5) ekle('binek', 'Yuvasız Find Steed', 1, U);
+      if (sv >= 5) ekle('binek', 'Yuvasız Find Steed', 1, U, '', false, { buyu: 'Find Steed' });
       if (alt === 'glory' && sv >= 15) ekle('gorkemli', 'Görkemli Savunma', bir('CHA'), U, `ZS +${bir('CHA')}`, false, { eko: 't' });
       if (alt === 'ancients' && sv >= 15) ekle('nobetci', 'Ölümsüz Nöbetçi', 1, U, `1 CP + ${3 * sv}`, false, { zar: `${3 * sv}`, sifa: 'ben' });
       if (alt && sv >= 20) ekle('yemin20', { devotion: 'Kutsal Hale', glory: 'Yaşayan Efsane', ancients: 'Kadim Şampiyon', vengeance: 'İntikam Meleği' }[alt] || 'Yemin gücü', 1, U, 'ya da 5. sv yuva', false, { eko: 'b' });
@@ -680,7 +680,7 @@ function sinifKaynaklari24(id, sv, alt, s, M, ekle, kademe) {
       if (sv >= 10) ekle('yorulmaz', 'Yorulmaz', bir('WIS'), U, `1d8${isr(Math.max(0, M.WIS))} geçici CP`, false, { eko: 'e', zar: `1d8${isr(Math.max(0, M.WIS))}`, sifa: 'gecici' });
       if (sv >= 14) ekle('pece', 'Doğanın Peçesi', bir('WIS'), U, 'Görünmez', false, { eko: 'b' });
       if (alt === 'gloomstalker') ekle('dehset', 'Dehşetli Vuruş', bir('WIS'), U, sv >= 11 ? '2d8 psişik' : '2d6 psişik', false, { gizli: true });
-      if (alt === 'feywanderer') { if (sv >= 11) ekle('peritakviye', 'Yuvasız Summon Fey', 1, U); if (sv >= 15) ekle('puslugezgin', 'Yuvasız Misty Step', bir('WIS'), U, '', false, { buyu: 'Misty Step' }); }
+      if (alt === 'feywanderer') { if (sv >= 11) ekle('peritakviye', 'Yuvasız Summon Fey', 1, U, '', false, { buyu: 'Summon Fey' }); if (sv >= 15) ekle('puslugezgin', 'Yuvasız Misty Step', bir('WIS'), U, '', false, { buyu: 'Misty Step' }); }
       break;
     case 'rogue':
       if (alt === 'soulknife') { psi(); if (sv >= 13) ekle('psipece', 'Psişik Peçe', 1, U, '1 saat Görünmez', false, { eko: 'e' }); if (sv >= 17) ekle('zihinparca', 'Zihni Parçala', 1, U, `KZ ${s24KZ(s, 'DEX')} BİL`, false, { kur: { yet: 'WIS', kz: s24KZ(s, 'DEX'), durum: 'Sersemlemiş' } }); }
@@ -693,12 +693,12 @@ function sinifKaynaklari24(id, sv, alt, s, M, ekle, kademe) {
       if (sv >= 5) ekle('efsuntop', 'Efsun Toparlanması', 1, U, `kısa dinlenmede ${Math.floor(sv / 2)} puan`, false, { puanVer: ['buyuPuani', Math.floor(sv / 2)] });
       if (alt === 'wildmagic') { ekle('talih', 'Talihin Akışı (Tides of Chaos)', 1, U); if (sv >= 18) ekle('ehlidalga', 'Ehlileştirilmiş Dalga', 1, U); }
       if (alt === 'clockwork') { ekle('denge', 'Dengeyi Kurma', bir('CHA'), U, '', false, { eko: 't' }); if (sv >= 14) ekle('duzentrans', 'Düzen Transı', 1, U, '1 dk', false, { eko: 'b' }); if (sv >= 18) ekle('suvari', 'Saat Süvarileri', 1, U, '100 CP dağıt', false, { eko: 'e' }); }
-      if (alt === 'draconic') { if (sv >= 14) ekle('kanat', 'Ejder Kanatları', 1, U, '1 saat 60 ft uçuş', false, { eko: 'b' }); if (sv >= 18) ekle('ejderyoldas', 'Yuvasız Summon Dragon', 1, U); }
+      if (alt === 'draconic') { if (sv >= 14) ekle('kanat', 'Ejder Kanatları', 1, U, '1 saat 60 ft uçuş', false, { eko: 'b' }); if (sv >= 18) ekle('ejderyoldas', 'Yuvasız Summon Dragon', 1, U, '', false, { buyu: 'Summon Dragon' }); }
       if (alt === 'aberrant' && sv >= 18) ekle('cokus', 'Büken Çöküş', 1, U, `KZ ${s24KZ(s, 'CHA')} GÜÇ, 3d10 güç`, false, { eko: 'e', zar: '3d10', kur: { yet: 'STR', kz: s24KZ(s, 'CHA'), yari: true } });
       break;
     case 'warlock':
       if (sv >= 2) ekle('kurnazlik', 'Büyülü Kurnazlık', 1, U, sv >= 20 ? 'tüm pakt yuvaları' : 'pakt yuvalarının yarısı', false, { pakt: sv >= 20 ? 1 : 0.5 });
-      if (sv >= 9) ekle('hamitemas', 'Yuvasız Contact Other Plane', 1, U);
+      if (sv >= 9) ekle('hamitemas', 'Yuvasız Contact Other Plane', 1, U, '', false, { buyu: 'Contact Other Plane' });
       if (alt === 'archfey') { ekle('periadim', 'Yuvasız Misty Step', bir('CHA'), U, '', false, { buyu: 'Misty Step' }); if (sv >= 10) ekle('buyuleyen', 'Büyüleyen Savunma', 1, U, 'hasar yarı', false, { eko: 't' }); }
       if (alt === 'celestial') { ekle('sifaliisik', 'Şifalı Işık (d6)', 1 + sv, U, `d6, bir kerede en çok ${bir('CHA')}`, false, { eko: 'b', zar: '1d6', sifa: 'biri', coklu: bir('CHA') }); if (sv >= 14) ekle('yakan', 'Yakan İntikam', 1, U, `2d8${isr(M.CHA)} ışıltı`, false, { zar: `2d8${isr(M.CHA)}`, hasar: 'ışıltı' }); }
       if (alt === 'fiend' && sv >= 6) ekle('iblisSans', 'Karanlığın Şansı', bir('CHA'), U, '+1d10', false, { zar: '1d10', aciklama: 'Kontrol ya da kurtarmaya ekle.' });
@@ -707,7 +707,7 @@ function sinifKaynaklari24(id, sv, alt, s, M, ekle, kademe) {
     case 'wizard':
       ekle('toparlanma', 'Arkana Toparlanması', 1, U, `${Math.ceil(sv / 2)} seviyelik yuva, kısa dinlenmede`);
       if (alt === 'divination') ekle('kehanet', 'Kehanet zarları (Portent)', sv >= 14 ? 3 : 2, U, 'uzun dinlenmede d20 at, yaz');
-      if (alt === 'illusion') { if (sv >= 6) ekle('hayali', 'Yuvasız Summon Beast / Fey', 2, U); if (sv >= 10) ekle('benlik', 'Yanıltıcı Benlik', 1, K, 'saldırı ıskalar', false, { eko: 't' }); }
+      if (alt === 'illusion') { if (sv >= 6) ekle('hayali', 'Yuvasız Summon Beast / Fey', 2, U, '', false, { eko: 'e', buyuSec: ['Summon Beast', 'Summon Fey'] }); if (sv >= 10) ekle('benlik', 'Yanıltıcı Benlik', 1, K, 'saldırı ıskalar', false, { eko: 't' }); }
       break;
   }
 }

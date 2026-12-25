@@ -143,8 +143,8 @@ function svMenuBar(c, s, B) {
 }
 /* ---------- eylem / bonus / tepki: hangi düğme neyi harcar, hakkı bitenler soluk, üstteki kutuya basınca o türün listesi */
 const SV_YK = {
-  b: 'ofke:ofke ilham:ilham ikinci:ikinci ki:ki:yagmur ki:ki:sabir ki:ki:ruzgar ki:ki:sabirB ki:ki:ruzgarB kullan:savasrahibi kullan:adrenalin kullan:smite24 kullan:gozkorkut kullan:tanrisavas kullan:cosku kullan:hasmet kullan:kirilmaz kullan:ayadim kullan:dusmantani kullan:psisicrama kullan:gucsiper kullan:butunluk kullan:yemin20 kullan:isaret kullan:pece kullan:puslugezgin kullan:efsun kullan:duzentrans kullan:kanat kullan:periadim kullan:sifaliisik kullan:durugoru sc:golge sc:savasBuyu sc:kurnaz:atil sc:kurnaz:geri sc:kurnaz:saklan',
-  e: 'mudahale:mudahale nefes:nefes kullan:mudahale24 kullan:isiktac kullan:yucemerhamet kullan:yorulmaz kullan:psipece kullan:cokus kullan:suvari kullan:yildizharita kullan:teleusta kullan:binek kullan:peritakviye kullan:ejderyoldas kullan:hayali kullan:sezgi kullan:arinma sc:yaylim',
+  b: 'ofke:ofke ilham:ilham ikinci:ikinci ki:ki:yagmur ki:ki:sabir ki:ki:ruzgar ki:ki:sabirB ki:ki:ruzgarB kullan:savasrahibi kullan:gozkorkut kullan:tanrisavas kullan:cosku kullan:hasmet kullan:kirilmaz kullan:ayadim kullan:dusmantani kullan:psisicrama kullan:gucsiper kullan:butunluk kullan:yemin20 kullan:isaret kullan:pece kullan:puslugezgin kullan:efsun kullan:duzentrans kullan:kanat kullan:periadim kullan:sifaliisik kullan:durugoru sc:golge sc:savasBuyu sc:kurnaz:atil sc:kurnaz:geri sc:kurnaz:saklan',
+  e: 'mudahale:mudahale nefes:nefes kullan:mudahale24 kullan:isiktac kullan:yucemerhamet kullan:yorulmaz kullan:psipece kullan:cokus kullan:suvari kullan:sezgi kullan:arinma sc:yaylim',
   t: 'kullan:parlama kullan:firtina kullan:alamet24 kullan:gorkemli kullan:buyuhirsiz kullan:denge kullan:buyuleyen kullan:benlik sc:dusus',
 };
 Object.keys(SV_YK).forEach(k => { SV_YK[k] = new Set(SV_YK[k].split(' ')); });
