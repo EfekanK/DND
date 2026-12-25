@@ -466,3 +466,6 @@
   :root:root:root #savas-bar .eko-k[data-sv-ac] { cursor: pointer; } :root:root:root #savas-bar .eko-k[data-sv-ac]:hover, :root:root:root #savas-bar .eko-k[data-sv-ac][aria-expanded="true"] { box-shadow: 0 0 0 1px var(--y-vurgu); }
   :root:root:root .sv-turler .zp-yk-grup:first-child { margin-top: 0; } :root:root:root .sv-turler .sv-d { min-width: 0; } :root:root:root .sv-tur-alt { display: flex; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--y-cizgi); } :root:root:root .sv-tur-alt:empty { display: none; }
 }
+
+/* çok seçenekli büyü penceresi */
+.buyu-sec-cok { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }

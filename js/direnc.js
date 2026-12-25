@@ -159,6 +159,7 @@ const HIZ_SIFIR = ['Yakalanmış', 'Kısıtlanmış', 'Felçli', 'Taşlaşmış'
 function hizEngeli(ch) {
   const { durumlar: D, yorgunluk: y, k24 } = ozDurumlar(ch); const o = (ch && ch.oyun) || {};
   if (typeof o.hp === 'number' && o.hp <= 0) return '0 CP';
+  if ((o.eko || {}).nisan) return 'Sabit Nişan';
   return D.find(d => HIZ_SIFIR.includes(d) || (d === 'Sersemlemiş' && !k24)) || (!k24 && y >= 5 ? `yorgunluk ${y}` : '');
 }
 function hareketHizi(ch, s) { if (hizEngeli(ch)) return 0; const h = (s || hesapla(ch)).hiz || 0; return !K24(ch) && (+(ch.oyun || {}).yorgunluk || 0) >= 2 ? Math.floor(h / 2) : h; }
@@ -219,6 +220,7 @@ if (typeof ozSarfKullan === 'function') {
 
 /* 5.5: Saklanma KZ 15; başarılıysa saldırana ya da büyü yapana kadar Görünmez sayılırsın */
 function saklanmaBitir(c) {
+  if (typeof gorunmezTetik === 'function') gorunmezTetik(c);
   const o = c.ch.oyun || {}; if (!o.saklandi) return; delete o.saklandi; o.durumlar = (o.durumlar || []).filter(d => d !== 'Görünmez'); c.kaydet();
 }
 function saklanmaSonuc(c, g0) {

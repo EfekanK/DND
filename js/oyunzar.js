@@ -510,7 +510,8 @@ function ozBuyuYap(ad, yol, sv) {
     yolAyarla(c.ch, yol, y.kul + 1);
     not = `${y.ad} harcandı · kalan ${y.max - y.kul - 1}/${y.max}`;
   }
-  if (bb && bb.kons) {
+  const konsuz = OZ._buyuEk && OZ._buyuEk.ad === ad && OZ._buyuEk.konsuz; if (konsuz) not += ' · konsantrasyon istemez, 1 dk';
+  if (bb && bb.kons && !konsuz) {
     if (o.kons && o.kons !== ad) not += ` · ${o.kons} konsantrasyonu bitti`;
     o.kons = ad; not += ' · konsantrasyon başladı';
     c.buyuYapildi && c.buyuYapildi(true);

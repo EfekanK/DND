@@ -34,16 +34,16 @@ const PROF_BONUS = s => 2 + Math.floor((s - 1) / 4);
 
 /* ------------------------------------------------------------------ IRKLAR */
 const EJDER_SOYLARI = {
-  Black: { ad: 'Siyah', hasar: 'Asit', nefes: '1,5×9 m çizgi (ÇEV kurtarma)' },
-  Blue: { ad: 'Mavi', hasar: 'Yıldırım', nefes: '1,5×9 m çizgi (ÇEV kurtarma)' },
-  Brass: { ad: 'Pirinç', hasar: 'Ateş', nefes: '1,5×9 m çizgi (ÇEV kurtarma)' },
-  Bronze: { ad: 'Bronz', hasar: 'Yıldırım', nefes: '1,5×9 m çizgi (ÇEV kurtarma)' },
-  Copper: { ad: 'Bakır', hasar: 'Asit', nefes: '1,5×9 m çizgi (ÇEV kurtarma)' },
-  Gold: { ad: 'Altın', hasar: 'Ateş', nefes: '4,5 m koni (ÇEV kurtarma)' },
-  Green: { ad: 'Yeşil', hasar: 'Zehir', nefes: '4,5 m koni (DAY kurtarma)' },
-  Red: { ad: 'Kırmızı', hasar: 'Ateş', nefes: '4,5 m koni (ÇEV kurtarma)' },
-  Silver: { ad: 'Gümüş', hasar: 'Soğuk', nefes: '4,5 m koni (DAY kurtarma)' },
-  White: { ad: 'Beyaz', hasar: 'Soğuk', nefes: '4,5 m koni (DAY kurtarma)' },
+  Black: { ad: 'Siyah', hasar: 'Asit', nefes: '5×30 ft çizgi (ÇEV kurtarma)' },
+  Blue: { ad: 'Mavi', hasar: 'Yıldırım', nefes: '5×30 ft çizgi (ÇEV kurtarma)' },
+  Brass: { ad: 'Pirinç', hasar: 'Ateş', nefes: '5×30 ft çizgi (ÇEV kurtarma)' },
+  Bronze: { ad: 'Bronz', hasar: 'Yıldırım', nefes: '5×30 ft çizgi (ÇEV kurtarma)' },
+  Copper: { ad: 'Bakır', hasar: 'Asit', nefes: '5×30 ft çizgi (ÇEV kurtarma)' },
+  Gold: { ad: 'Altın', hasar: 'Ateş', nefes: '15 ft koni (ÇEV kurtarma)' },
+  Green: { ad: 'Yeşil', hasar: 'Zehir', nefes: '15 ft koni (DAY kurtarma)' },
+  Red: { ad: 'Kırmızı', hasar: 'Ateş', nefes: '15 ft koni (ÇEV kurtarma)' },
+  Silver: { ad: 'Gümüş', hasar: 'Soğuk', nefes: '15 ft koni (DAY kurtarma)' },
+  White: { ad: 'Beyaz', hasar: 'Soğuk', nefes: '15 ft koni (DAY kurtarma)' },
 };
 
 const IRKLAR = {
@@ -52,7 +52,7 @@ const IRKLAR = {
     silahlar: ['Battleaxe', 'Handaxe', 'Light hammer', 'Warhammer'], karanlikGorus: 18,
     araclarSecim: "Demirci, bira yapımcısı veya taş ustası aletlerinden biri",
     ozellikler: [
-      ['Karanlık Görüş', '18 m (60 ft) içinde loş ışığı parlak, karanlığı loş ışık gibi görür (renksiz).'],
+      ['Karanlık Görüş', '60 ft içinde loş ışığı parlak, karanlığı loş ışık gibi görür (renksiz).'],
       ['Cüce Dayanıklılığı', 'Zehre karşı kurtarma zarlarında avantaj; zehir hasarına direnç.'],
       ['Cüce Savaş Eğitimi', 'Savaş baltası, el baltası, hafif çekiç ve savaş çekicinde uzmanlık.'],
       ['Taş Bilgisi', 'Taş işçiliğinin kökeniyle ilgili Tarih kontrollerinde uzmanlık bonusunun iki katını ekler.'],
@@ -68,7 +68,7 @@ const IRKLAR = {
   elf: {
     ad: 'Elf', en: 'Elf', hiz: 30, boyut: 'Orta', bonus: { DEX: 2 }, diller: ['Ortak', 'Elf dili'], beceriler: ['perception'],
     ozellikler: [
-      ['Karanlık Görüş', '18 m (60 ft) içinde karanlıkta görebilir.'],
+      ['Karanlık Görüş', '60 ft içinde karanlıkta görebilir.'],
       ['Keskin Duyular', 'Algı becerisinde uzmanlık.'],
       ['Peri Soyu', 'Büyülenmeye karşı kurtarmada avantaj; büyüyle uyutulamaz.'],
       ['Trans', 'Uyumak yerine 4 saat meditasyon yaparak uzun dinlenmenin faydasını alır.'],
@@ -84,13 +84,13 @@ const IRKLAR = {
       wood: { ad: 'Orman Elfi', en: 'Wood Elf', bonus: { WIS: 1 }, hiz: 35, silahlar: ['Longsword', 'Shortsword', 'Shortbow', 'Longbow'],
         ozellikler: [
           ['Elf Silah Eğitimi', 'Uzun kılıç, kısa kılıç, kısa yay ve uzun yayda uzmanlık.'],
-          ['Hızlı Ayaklar', 'Temel yürüme hızı 35 ft (10,5 m).'],
+          ['Hızlı Ayaklar', 'Temel yürüme hızı 35 ft.'],
           ['Yaban Maskesi', 'Yalnızca yaprak, yağmur, kar, sis gibi doğal örtüyle hafifçe gizlenmişken bile saklanmayı deneyebilir.'],
         ] },
       drow: { ad: 'Kara Elf', en: 'Drow', bonus: { CHA: 1 }, silahlar: ['Rapier', 'Shortsword', 'Hand crossbow'],
         irkBuyuleri: [[1, 'Dancing Lights', 'cantrip'], [3, 'Faerie Fire', '1/uzun dinlenme'], [5, 'Darkness', '1/uzun dinlenme']], irkBuyuYetenek: 'CHA',
         ozellikler: [
-          ['Üstün Karanlık Görüş', 'Karanlık görüş 36 m (120 ft).'],
+          ['Üstün Karanlık Görüş', 'Karanlık görüş 120 ft.'],
           ['Güneş Işığı Hassasiyeti', 'Doğrudan güneş ışığında saldırılarda ve görmeye dayalı Algı kontrollerinde dezavantaj.'],
           ['Drow Büyüsü', 'Dancing Lights bilir; 3. seviyede Faerie Fire, 5. seviyede Darkness (her biri uzun dinlenmede 1 kez). Karizma ile.'],
           ['Drow Silah Eğitimi', 'Meç, kısa kılıç ve el arbaletinde uzmanlık.'],
@@ -136,7 +136,7 @@ const IRKLAR = {
   gnome: {
     ad: 'Gnom', en: 'Gnome', hiz: 25, boyut: 'Küçük', bonus: { INT: 2 }, diller: ['Ortak', 'Gnom dili'],
     ozellikler: [
-      ['Karanlık Görüş', '18 m (60 ft) içinde karanlıkta görebilir.'],
+      ['Karanlık Görüş', '60 ft içinde karanlıkta görebilir.'],
       ['Gnom Kurnazlığı', 'Büyüye karşı Zekâ, Bilgelik ve Karizma kurtarmalarında avantaj.'],
     ],
     altirklar: {
@@ -157,7 +157,7 @@ const IRKLAR = {
     ad: 'Yarı Elf', en: 'Half-Elf', hiz: 30, boyut: 'Orta', bonus: { CHA: 2 }, serbestBonus: { adet: 2, miktar: 1, haric: ['CHA'] },
     diller: ['Ortak', 'Elf dili'], ekDil: 1, serbestBeceri: 2,
     ozellikler: [
-      ['Karanlık Görüş', '18 m (60 ft) içinde karanlıkta görebilir.'],
+      ['Karanlık Görüş', '60 ft içinde karanlıkta görebilir.'],
       ['Peri Soyu', 'Büyülenmeye karşı kurtarmada avantaj; büyüyle uyutulamaz.'],
       ['Beceri Çok Yönlülüğü', 'Seçtiği iki beceride uzmanlık.'],
     ],
@@ -166,7 +166,7 @@ const IRKLAR = {
   halforc: {
     ad: 'Yarı Ork', en: 'Half-Orc', hiz: 30, boyut: 'Orta', bonus: { STR: 2, CON: 1 }, diller: ['Ortak', 'Ork dili'], beceriler: ['intimidation'],
     ozellikler: [
-      ['Karanlık Görüş', '18 m (60 ft) içinde karanlıkta görebilir.'],
+      ['Karanlık Görüş', '60 ft içinde karanlıkta görebilir.'],
       ['Tehditkâr', 'Gözdağı becerisinde uzmanlık.'],
       ['Amansız Dayanıklılık', 'Can puanı 0\'a düştüğünde ölmüyorsa 1 CP ile ayakta kalır (uzun dinlenmede 1 kez).'],
       ['Vahşi Saldırılar', 'Yakın dövüş silahıyla kritik vuruşta silahın hasar zarlarından birini bir kez daha atıp ekler.'],
@@ -177,7 +177,7 @@ const IRKLAR = {
     ad: 'Tiefling', en: 'Tiefling', hiz: 30, boyut: 'Orta', bonus: { CHA: 2, INT: 1 }, diller: ['Ortak', 'Cehennem dili'],
     irkBuyuleri: [[1, 'Thaumaturgy', 'cantrip'], [3, 'Hellish Rebuke', '2. seviye, 1/uzun dinlenme'], [5, 'Darkness', '1/uzun dinlenme']], irkBuyuYetenek: 'CHA',
     ozellikler: [
-      ['Karanlık Görüş', '18 m (60 ft) içinde karanlıkta görebilir.'],
+      ['Karanlık Görüş', '60 ft içinde karanlıkta görebilir.'],
       ['Cehennemi Direnç', 'Ateş hasarına direnç.'],
       ['Cehennem Mirası', 'Thaumaturgy bilir; 3. seviyede Hellish Rebuke (2. seviyeden), 5. seviyede Darkness (her biri uzun dinlenmede 1 kez). Karizma ile.'],
     ],
@@ -219,7 +219,7 @@ const ARKAPLANLAR = {
     ekipman: 'Mürekkep şişesi, tüy kalem, küçük bıçak, bir meslektaşın mektubu, günlük kıyafet', para: 10 },
   sailor: { ad: 'Denizci', en: 'Sailor', beceriler: ['athletics', 'perception'], araclar: ['Seyrüsefer aletleri', 'Deniz taşıtları'], ekDil: 0,
     ozellik: ['Gemi Yolculuğu', 'Kendisi ve yoldaşları için gemilerde bedava yolculuk ayarlayabilir.'],
-    ekipman: 'Pim çubuğu (sopa), 15 m ipek ip, uğurlu muska, günlük kıyafet', para: 10 },
+    ekipman: 'Pim çubuğu (sopa), 50 ft ipek ip, uğurlu muska, günlük kıyafet', para: 10 },
   soldier: { ad: 'Asker', en: 'Soldier', beceriler: ['athletics', 'intimidation'], araclar: ['Bir oyun takımı', 'Kara taşıtları'], ekDil: 0,
     ozellik: ['Askerî Rütbe', 'Eski ordusunun askerleri rütbesini tanır; ondan yardım alabilir.'],
     ekipman: 'Rütbe nişanı, savaş ganimeti, oyun takımı, günlük kıyafet', para: 10 },
@@ -236,7 +236,7 @@ const SAVAS_STILLERI = {
   defense: { ad: 'Savunma', aciklama: 'Zırh giyerken ZS +1.' },
   dueling: { ad: 'Düello', aciklama: 'Tek elde yakın dövüş silahı tutup başka silah tutmazken hasara +2.' },
   gwf: { ad: 'Büyük Silah Dövüşü', aciklama: 'İki elli/çok yönlü silahla hasar zarında 1 veya 2 gelirse yeniden atılır.' },
-  protection: { ad: 'Koruma', aciklama: 'Kalkan tutarken, 1,5 m içindeki bir müttefike yapılan saldırıya tepkiyle dezavantaj verir.' },
+  protection: { ad: 'Koruma', aciklama: 'Kalkan tutarken, 5 ft içindeki bir müttefike yapılan saldırıya tepkiyle dezavantaj verir.' },
   twf: { ad: 'İki Silahla Dövüş', aciklama: 'İkinci silah saldırısının hasarına yetenek değiştiricisini ekler.' },
 };
 
@@ -271,7 +271,7 @@ const SINIFLAR = {
         [3, 'Çılgınlık', 'Öfkelenirken çılgınlığa girebilir: her tur bonus eylemle bir yakın dövüş saldırısı; bitince 1 yorgunluk.'],
         [6, 'Akılsız Öfke', 'Öfkeliyken büyülenemez ve korkutulamaz.'],
         [10, 'Korkutucu Varlık', 'Eylemle bir yaratığı korkutabilir (BİL kurtarması, KZ 8 + PB + KAR).'],
-        [14, 'Misilleme', '1,5 m içindeki yaratık ona hasar verdiğinde tepkiyle yakın dövüş saldırısı yapar.'],
+        [14, 'Misilleme', '5 ft içindeki yaratık ona hasar verdiğinde tepkiyle yakın dövüş saldırısı yapar.'],
       ] },
       totem: { ad: 'Totem Savaşçısı Yolu', en: 'Path of the Totem Warrior', ozellikler: [
         [3, 'Ruh Arayıcı', 'Beast Sense ve Speak with Animals\'ı ritüel olarak yapabilir.'],
@@ -298,7 +298,7 @@ const SINIFLAR = {
       [2, 'Dinlenme Şarkısı', s => `Kısa dinlenmede iyileşen müttefikler ek d${s.seviye >= 17 ? 12 : s.seviye >= 13 ? 10 : s.seviye >= 9 ? 8 : 6} CP kazanır.`],
       [3, 'Uzmanlık', 'Uzman olduğu iki beceride uzmanlık bonusu ikiye katlanır (10. seviyede iki tane daha).'],
       [5, 'İlham Kaynağı', 'Ozan İlhamı kısa dinlenmede de yenilenir.'],
-      [6, 'Karşı Büyü Ezgisi', 'Eylemle 9 m içindeki dostlara korkutulma/büyülenmeye karşı kurtarmada avantaj sağlar.'],
+      [6, 'Karşı Büyü Ezgisi', 'Eylemle 30 ft içindeki dostlara korkutulma/büyülenmeye karşı kurtarmada avantaj sağlar.'],
       [10, 'Büyülü Sırlar', 'Herhangi bir sınıfın listesinden iki büyü öğrenir (14 ve 18. seviyede tekrar).'],
       [20, 'Üstün İlham', 'İnisiyatif attığında hiç ilham zarı kalmamışsa bir tane kazanır.'],
     ],
@@ -327,7 +327,7 @@ const SINIFLAR = {
     ozellikler: [
       [1, 'Büyü Yapma', 'Bilgelik ile büyü yapar; her uzun dinlenmeden sonra ruhban listesinden BİL + seviye kadar büyü hazırlar. Ritüel yapabilir.'],
       [2, 'İlahi Kanal', s => `${s.seviye >= 18 ? 3 : s.seviye >= 6 ? 2 : 1} kez/kısa dinlenme. Ölümsüzleri Kovma ve alan etkisi.`],
-      [2, 'Ölümsüzleri Kovma', s => `9 m içindeki ölümsüzler BİL kurtarması (KZ ${s.buyuDC}) yapar; başaramayan 1 dakika kaçar.`],
+      [2, 'Ölümsüzleri Kovma', s => `30 ft içindeki ölümsüzler BİL kurtarması (KZ ${s.buyuDC}) yapar; başaramayan 1 dakika kaçar.`],
       [5, 'Ölümsüzleri Yok Etme', s => `Kovmada başarısız olan ve ND ${s.seviye >= 17 ? 4 : s.seviye >= 14 ? 3 : s.seviye >= 11 ? 2 : s.seviye >= 8 ? 1 : '1/2'} veya altı ölümsüzler yok olur.`],
       [10, 'İlahi Müdahale', 'Tanrısından yardım ister; d100 ≤ ruhban seviyesi ise başarılı (20. seviyede otomatik).'],
     ],
@@ -346,7 +346,7 @@ const SINIFLAR = {
         ozellikler: [
           [1, 'Ek Uzmanlık', 'Ağır zırhta uzmanlık.'],
           [1, 'Yaşamın Öğrencisi', 'İyileştirme büyüleri ek olarak 2 + büyü seviyesi kadar CP iyileştirir.'],
-          [2, 'İlahi Kanal: Yaşamı Koru', s => `9 m içindeki yaratıklar arasında ${5 * s.seviye} CP dağıtır (en fazla CP\'nin yarısına kadar).`],
+          [2, 'İlahi Kanal: Yaşamı Koru', s => `30 ft içindeki yaratıklar arasında ${5 * s.seviye} CP dağıtır (en fazla CP\'nin yarısına kadar).`],
           [6, 'Kutsanmış Şifacı', 'Başkasını iyileştirdiğinde kendisi de 2 + büyü seviyesi CP iyileşir.'],
           [8, 'İlahi Vuruş', s => `Turda bir kez silah vuruşuna +${s.seviye >= 14 ? 2 : 1}d8 ışıma hasarı.`],
           [17, 'Yüce Şifa', 'İyileştirme zarları yerine en yüksek değeri kullanır.'],
@@ -355,8 +355,8 @@ const SINIFLAR = {
         buyuler: ['Burning Hands', 'Faerie Fire', 'Flaming Sphere', 'Scorching Ray', 'Daylight', 'Fireball', 'Guardian of Faith', 'Wall of Fire', 'Flame Strike', 'Scrying'],
         ozellikler: [
           [1, 'Ek Cantrip', 'Light cantrip\'ini bilir.'],
-          [1, 'Uyarıcı Parlama', s => `Tepkiyle 9 m içindeki saldırgana dezavantaj verir (${Math.max(1, s.mod.WIS)} kez/uzun dinlenme).`],
-          [2, 'İlahi Kanal: Şafağın Işıltısı', s => `Büyülü karanlığı dağıtır; 9 m içindeki düşmanlara 2d10+${s.seviye} ışıma hasarı (DAY kurtarması, başarıda yarı).`],
+          [1, 'Uyarıcı Parlama', s => `Tepkiyle 30 ft içindeki saldırgana dezavantaj verir (${Math.max(1, s.mod.WIS)} kez/uzun dinlenme).`],
+          [2, 'İlahi Kanal: Şafağın Işıltısı', s => `Büyülü karanlığı dağıtır; 30 ft içindeki düşmanlara 2d10+${s.seviye} ışıma hasarı (DAY kurtarması, başarıda yarı).`],
           [6, 'Gelişmiş Parlama', 'Uyarıcı Parlama müttefikleri de korur.'],
           [8, 'Güçlü Büyü', 'Ruhban cantrip hasarına BİL değiştiricisini ekler.'],
           [17, 'Işık Halesi', 'Parlak ışık yayar; düşmanlar ateş/ışıma büyülerine karşı dezavantajlı kurtarır.'],
@@ -377,7 +377,7 @@ const SINIFLAR = {
           [1, 'Ek Uzmanlıklar', 'Savaş silahları ve ağır zırhta uzmanlık.'],
           [1, 'Fırtınanın Gazabı', s => `Tepkiyle saldırgana 2d8 yıldırım/gök gürültüsü hasarı (ÇEV kurtarması, başarıda yarı) — ${Math.max(1, s.mod.WIS)} kez/uzun dinlenme.`],
           [2, 'İlahi Kanal: Yıkıcı Gazap', 'Yıldırım veya gök gürültüsü hasarını zar atmadan en yüksek değerle verir.'],
-          [6, 'Gök Gürültüsü Vuruşu', 'Yıldırım hasarı verdiği Büyük veya daha küçük yaratığı 3 m iter.'],
+          [6, 'Gök Gürültüsü Vuruşu', 'Yıldırım hasarı verdiği Büyük veya daha küçük yaratığı 10 ft iter.'],
           [8, 'İlahi Vuruş', s => `Turda bir kez silah vuruşuna +${s.seviye >= 14 ? 2 : 1}d8 gök gürültüsü hasarı.`],
           [17, 'Fırtınadan Doğan', 'Açık havada yürüme hızında uçabilir.'],
         ] },
@@ -396,7 +396,7 @@ const SINIFLAR = {
           [1, 'Ek Uzmanlıklar', 'Savaş silahları ve ağır zırhta uzmanlık.'],
           [1, 'Savaş Rahibi', s => `Saldırı eyleminde bonus eylemle bir silah saldırısı daha (${Math.max(1, s.mod.WIS)} kez/uzun dinlenme).`],
           [2, 'İlahi Kanal: Yönlendirilmiş Vuruş', 'Saldırı zarına +10 ekler.'],
-          [6, 'İlahi Kanal: Savaş Tanrısının Kutsaması', 'Tepkiyle 9 m içindeki bir müttefikin saldırısına +10 ekler.'],
+          [6, 'İlahi Kanal: Savaş Tanrısının Kutsaması', 'Tepkiyle 30 ft içindeki bir müttefikin saldırısına +10 ekler.'],
           [8, 'İlahi Vuruş', s => `Turda bir kez silah vuruşuna +${s.seviye >= 14 ? 2 : 1}d8 silah türünde hasar.`],
           [17, 'Savaşın Avatarı', 'Büyüsel olmayan silahların ezme/delme/kesme hasarına direnç.'],
         ] },
@@ -472,7 +472,7 @@ const SINIFLAR = {
           [3, 'Silah Bağı', 'İki silahla bağ kurar; silahsızlandırılamaz, bonus eylemle eline çağırır.'],
           [7, 'Savaş Büyüsü', 'Cantrip yaptığında bonus eylemle bir silah saldırısı yapabilir.'],
           [10, 'Büyülü Vuruş', 'Silahla vurduğu yaratık bir sonraki büyüsüne karşı dezavantajlı kurtarır.'],
-          [15, 'Gizemli Atak', 'Atılım kullandığında 9 m ışınlanabilir.'],
+          [15, 'Gizemli Atak', 'Atılım kullandığında 30 ft ışınlanabilir.'],
           [18, 'Gelişmiş Savaş Büyüsü', 'Büyü yaptığında bonus eylemle silah saldırısı yapabilir.'],
         ] },
     },
@@ -512,7 +512,7 @@ const SINIFLAR = {
       ] },
       shadow: { ad: 'Gölge Yolu', en: 'Way of Shadow', bonusCantrip: 'Minor Illusion', ozellikler: [
         [3, 'Gölge Sanatları', '2 ki ile Darkness, Darkvision, Pass without Trace veya Silence yapar; Minor Illusion bilir.'],
-        [6, 'Gölge Adımı', 'Loş ışıkta veya karanlıkta bonus eylemle 18 m içindeki başka bir loş ya da karanlık yere ışınlanır; o turdaki ilk yakın saldırısı avantajlı.'],
+        [6, 'Gölge Adımı', 'Loş ışıkta veya karanlıkta bonus eylemle 60 ft içindeki başka bir loş ya da karanlık yere ışınlanır; o turdaki ilk yakın saldırısı avantajlı.'],
         [11, 'Gölge Pelerini', 'Loş ışıkta veya karanlıkta eylemle görünmez olur; saldırınca, büyü yapınca ya da parlak ışığa girince biter.'],
         [17, 'Fırsatçı', 'Yakındaki yaratığa başka biri vurunca tepkiyle saldırır.'],
       ] },
@@ -530,7 +530,7 @@ const SINIFLAR = {
     ekipman: 'Bir savaş silahı ve kalkan (veya iki savaş silahı), beş cirit (veya basit yakın dövüş silahı), rahip veya kâşif çantası, zincir zırh, kutsal sembol',
     buyu: { tur: 'half', yetenek: 'CHA', liste: 'P', hazirlik: 'prepared', baslangic: 2, cantrip: null, odak: 'Kutsal sembol' },
     ozellikler: [
-      [1, 'İlahi Sezi', s => `Eylemle 18 m içindeki göksel, iblis ve ölümsüzleri sezer (${1 + Math.max(0, s.mod.CHA)} kez/uzun dinlenme).`],
+      [1, 'İlahi Sezi', s => `Eylemle 60 ft içindeki göksel, iblis ve ölümsüzleri sezer (${1 + Math.max(0, s.mod.CHA)} kez/uzun dinlenme).`],
       [1, 'El Koyma', s => `Uzun dinlenmede yenilenen ${5 * s.seviye} CP\'lik şifa havuzu; 5 puanla bir hastalık/zehir de giderilir.`],
       [2, 'Savaş Stili', s => `${s.stil ? s.stil.ad + ': ' + s.stil.aciklama : 'Bir savaş stili seçer.'}`],
       [2, 'Büyü Yapma', 'Karizma ile büyü yapar; KAR + seviyenin yarısı kadar büyü hazırlar.'],
@@ -605,7 +605,7 @@ const SINIFLAR = {
         [3, 'Korucunun Yoldaşı', s => `Orta boy ya da daha küçük, ND 1/4 veya altı bir hayvan yoldaş edinir. PB'si ZS'sine, saldırı ve hasarına, yeterli olduğu beceri ve kurtarmalara eklenir; azami CP'si kendi değeri ya da ${4 * s.seviye} (4 × korucu seviyesi), hangisi yüksekse.`],
         [7, 'Olağanüstü Eğitim', 'Yoldaşı bonus eylemle Atılma, Kaçınma, Geri Çekilme veya Yardım yapabilir.'],
         [11, 'Hayvani Öfke', 'Yoldaşı Saldırı eyleminde iki kez saldırır.'],
-        [15, 'Büyü Paylaşımı', 'Kendine yaptığı büyüler 9 m içindeki yoldaşını da etkileyebilir.'],
+        [15, 'Büyü Paylaşımı', 'Kendine yaptığı büyüler 30 ft içindeki yoldaşını da etkileyebilir.'],
       ] },
     },
   },
@@ -618,13 +618,13 @@ const SINIFLAR = {
     uzmanlik: [[1, 2], [6, 2]], hirsizAletiUzmanlik: true,
     ozellikler: [
       [1, 'Uzmanlık', 'Seçtiği iki beceride (veya hırsız aletlerinde) uzmanlık bonusu iki katına çıkar; 6. seviyede iki tane daha.'],
-      [1, 'Sinsi Saldırı', s => `Turda bir kez avantajlı (veya hedefin 1,5 m yakınında müttefik varken) çeviklik/menzilli silah saldırısına +${Math.ceil(s.seviye / 2)}d6.`],
+      [1, 'Sinsi Saldırı', s => `Turda bir kez avantajlı (veya hedefin 5 ft yakınında müttefik varken) çeviklik/menzilli silah saldırısına +${Math.ceil(s.seviye / 2)}d6.`],
       [1, 'Hırsız Argosu', 'Sıradan konuşmaya gizli mesajlar saklayabildiği bir argo ve işaret sistemi.'],
       [2, 'Kurnaz Eylem', 'Bonus eylemle Atılma, Geri Çekilme veya Saklanma.'],
       [5, 'Tekinsiz Kaçınma', 'Gördüğü saldırganın vuruşunun hasarını tepkiyle yarıya indirir.'],
       [7, 'Kaçınma', 'ÇEV kurtarmasıyla yarı hasar alınan etkilerde başarıda hiç, başarısızlıkta yarı hasar.'],
       [11, 'Güvenilir Yetenek', 'Uzman olduğu kontrollerde d20 sonucu 9 veya altıysa 10 sayılır.'],
-      [14, 'Kör Sezgi', '3 m içindeki gizli veya görünmez yaratıkların yerini bilir.'],
+      [14, 'Kör Sezgi', '10 ft içindeki gizli veya görünmez yaratıkların yerini bilir.'],
       [15, 'Kaygan Zihin', 'Bilgelik kurtarmalarında uzmanlık.'],
       [18, 'Yakalanmaz', 'Etkisiz değilken ona yapılan saldırılar avantaj alamaz.'],
       [20, 'Şans Darbesi', 'Iskalanan saldırıyı vuruşa veya başarısız kontrolü 20\'ye çevirir (kısa dinlenmede 1 kez).'],
@@ -677,7 +677,7 @@ const SINIFLAR = {
           [1, 'Ejder Dayanıklılığı', 'Maks. CP her seviyede +1; zırhsızken ZS = 13 + ÇEV.'],
           [6, 'Elemental Yakınlık', s => `${s.ejderAtasi ? s.ejderAtasi.hasar : 'Ata türü'} hasarı veren büyülerde hasara KAR ekler; 1 efsun puanıyla 1 saat direnç.`],
           [14, 'Ejder Kanatları', 'Bonus eylemle kanat çıkarır; yürüme hızı kadar uçar.'],
-          [18, 'Ejder Varlığı', '5 efsun puanıyla 18 m\'lik korku veya hayranlık aurası.'],
+          [18, 'Ejder Varlığı', '5 efsun puanıyla 60 ft\'lik korku veya hayranlık aurası.'],
         ] },
       wildmagic: { ad: 'Vahşi Büyü', en: 'Wild Magic', ozellikler: [
         [1, 'Vahşi Büyü Dalgası', '1. seviye ve üstü büyü yaptığında d20\'de 1 gelirse rastgele bir büyü etkisi oluşur.'],
@@ -706,10 +706,10 @@ const SINIFLAR = {
     altsiniflar: {
       archfey: { ad: 'Peri Hükümdarı', en: 'The Archfey', genisListe: ['Faerie Fire', 'Sleep', 'Calm Emotions', 'Phantasmal Force', 'Blink', 'Plant Growth', 'Dominate Beast', 'Greater Invisibility', 'Dominate Person', 'Seeming'],
         ozellikler: [
-          [1, 'Peri Varlığı', 'Eylemle 3 m küpteki yaratıkları büyüler veya korkutur (BİL kurtarması, kısa dinlenmede 1 kez).'],
-          [6, 'Sisli Kaçış', 'Hasar aldığında tepkiyle görünmez olup 18 m ışınlanır; sonraki turunun başına ya da saldırana/büyü yapana dek görünmez kalır (kısa/uzun dinlenmede 1 kez).'],
+          [1, 'Peri Varlığı', 'Eylemle 10 ft küpteki yaratıkları büyüler veya korkutur (BİL kurtarması, kısa dinlenmede 1 kez).'],
+          [6, 'Sisli Kaçış', 'Hasar aldığında tepkiyle görünmez olup 60 ft ışınlanır; sonraki turunun başına ya da saldırana/büyü yapana dek görünmez kalır (kısa/uzun dinlenmede 1 kez).'],
           [10, 'Büyüleyici Savunmalar', 'Büyülenmeye bağışık; büyüleme girişimini saldırgana yansıtabilir.'],
-          [14, 'Karanlık Sanrı', 'Eylemle 18 m içindeki bir yaratığı illüzyon dünyasına hapseder: BİL kurtarması, başarısızsa 1 dakika büyülenir veya korkar (konsantrasyon; kısa/uzun dinlenmede 1 kez).'],
+          [14, 'Karanlık Sanrı', 'Eylemle 60 ft içindeki bir yaratığı illüzyon dünyasına hapseder: BİL kurtarması, başarısızsa 1 dakika büyülenir veya korkar (konsantrasyon; kısa/uzun dinlenmede 1 kez).'],
         ] },
       fiend: { ad: 'İblis', en: 'The Fiend', genisListe: ['Burning Hands', 'Command', 'Blindness/Deafness', 'Scorching Ray', 'Fireball', 'Stinking Cloud', 'Fire Shield', 'Wall of Fire', 'Flame Strike', 'Hallow'],
         ozellikler: [
@@ -720,7 +720,7 @@ const SINIFLAR = {
         ] },
       greatoldone: { ad: 'Kadim Varlık', en: 'The Great Old One', genisListe: ['Dissonant Whispers', "Tasha's Hideous Laughter", 'Detect Thoughts', 'Phantasmal Force', 'Clairvoyance', 'Sending', 'Dominate Beast', "Evard's Black Tentacles", 'Dominate Person', 'Telekinesis'],
         ozellikler: [
-          [1, 'Uyanmış Zihin', '9 m içindeki bir yaratıkla telepatik konuşur.'],
+          [1, 'Uyanmış Zihin', '30 ft içindeki bir yaratıkla telepatik konuşur.'],
           [6, 'Entropik Koruma', 'Tepkiyle saldırıya dezavantaj verir; ıskalarsa ona karşı sonraki saldırısında avantaj (kısa/uzun dinlenmede 1 kez).'],
           [10, 'Düşünce Kalkanı', 'Düşünceleri okunamaz; psişik hasara direnç ve ona psişik hasar veren yaratık aynı miktarda hasar alır.'],
           [14, 'Köle Yaratma', 'Etkisiz bir insansıyı kalıcı olarak büyüler.'],
@@ -744,14 +744,14 @@ const SINIFLAR = {
       abjuration: { ad: 'Koruma Okulu', en: 'School of Abjuration', ozellikler: [
         [2, 'Koruma Uzmanı', 'Abjuration büyülerini kitaba yarı zaman ve yarı altınla kopyalar.'],
         [2, 'Büyülü Kalkan', s => `Abjuration büyüsü yapınca ${2 * s.seviye + s.mod.INT} CP\'lik bir koruma kalkanı oluşur.`],
-        [6, 'Yansıtılan Kalkan', 'Kalkanı tepkiyle 9 m içindeki bir dostun aldığı hasarı emmek için kullanır.'],
+        [6, 'Yansıtılan Kalkan', 'Kalkanı tepkiyle 30 ft içindeki bir dostun aldığı hasarı emmek için kullanır.'],
         [10, 'Gelişmiş Koruma', 'Abjuration büyüleri için yapılan kontrollere PB ekler.'],
         [14, 'Büyü Direnci', 'Büyülere karşı kurtarmada avantaj; büyü hasarına direnç.'],
       ] },
       conjuration: { ad: 'Çağırma Okulu', en: 'School of Conjuration', ozellikler: [
         [2, 'Çağırma Uzmanı', 'Conjuration büyülerini yarı zaman ve altınla kopyalar.'],
         [2, 'Küçük Çağırma', 'Eylemle 1 saat süren cansız bir nesne yaratır.'],
-        [6, 'Zararsız Yer Değiştirme', 'Eylemle 9 m ışınlanır veya Küçük/Orta boy gönüllü bir yaratıkla yer değiştirir; uzun dinlenmede ya da 1. seviye ve üstü bir conjuration büyüsü yapınca yenilenir.'],
+        [6, 'Zararsız Yer Değiştirme', 'Eylemle 30 ft ışınlanır veya Küçük/Orta boy gönüllü bir yaratıkla yer değiştirir; uzun dinlenmede ya da 1. seviye ve üstü bir conjuration büyüsü yapınca yenilenir.'],
         [10, 'Odaklı Çağırma', 'Conjuration büyüsünde hasar konsantrasyonu bozmaz.'],
         [14, 'Dayanıklı Çağrılar', 'Çağırdığı yaratıklar 30 geçici CP kazanır.'],
       ] },
@@ -764,7 +764,7 @@ const SINIFLAR = {
       ] },
       enchantment: { ad: 'Büyüleme Okulu', en: 'School of Enchantment', ozellikler: [
         [2, 'Büyüleme Uzmanı', 'Enchantment büyülerini yarı zaman ve altınla kopyalar.'],
-        [2, 'Hipnotik Bakış', 'Eylemle 1,5 m içindeki bir yaratığı büyüleyip sersemletir.'],
+        [2, 'Hipnotik Bakış', 'Eylemle 5 ft içindeki bir yaratığı büyüleyip sersemletir.'],
         [6, 'İçgüdüsel Büyü', 'Tepkiyle saldırıyı başka bir yaratığa yönlendirir.'],
         [10, 'Bölünmüş Büyüleme', 'Tek hedefli enchantment büyüsü iki hedefi etkileyebilir.'],
         [14, 'Anı Değiştirme', 'Büyülediği yaratığın büyülendiğini unutmasını sağlar.'],

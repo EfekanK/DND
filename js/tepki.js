@@ -621,8 +621,8 @@ if (typeof ozBuyuYap === 'function' && typeof dm === 'undefined') {
     };
     // Bless gibi müttefik buffı: hedef olarak oyuncu seçilmemişse "kime?" sor
     if (T && !T.kurtarmali && !OZ.hedefler.some(a => tpOturumdaMi(a) || a === (ch.ad || 'Ben'))) {
-      const temel = (BUYU_BUL[ad] || {}).seviye || 1; const max = (T.hedef || 3) + Math.max(0, (parseInt(sv) || temel) - temel);
-      tpKisiSec({ baslik: `✨ ${ad} kimlere?`, aciklama: `${T.turler.map(x => x === 'saldiri' ? 'saldırı' : x).join(' ve ')} zarlarına +${T.zar}${T.kons ? ' (konsantrasyon)' : ''}.`, benDahil: true, coklu: true, max }, sec => yap(sec));
+      const bek = OZ._kimeBekle = {}; const temel = (BUYU_BUL[ad] || {}).seviye || 1; const max = (T.hedef || 3) + Math.max(0, (parseInt(sv) || temel) - temel);
+      tpKisiSec({ baslik: `✨ ${ad} kimlere?`, aciklama: `${T.turler.map(x => x === 'saldiri' ? 'saldırı' : x).join(' ve ')} zarlarına +${T.zar}${T.kons ? ' (konsantrasyon)' : ''}.`, benDahil: true, coklu: true, max }, sec => { const g0 = OZ.gecmis[0]; buyuEkle(ad, bek.ek, () => yap(sec)); if (bek.bedel && OZ.gecmis[0] !== g0) bek.bedel(); });
       return;
     }
     yap(null);
@@ -895,7 +895,7 @@ const YK_ACIKLAMA = {
   atilim: 'Bu tur bir ek eylem kazanırsınız.',
   yilmaz: 'Başarısız bir kurtarma zarını yeniden atın (yeni sonucu kullanmak zorundasınız).',
   kanal: 'İlahi Kanal kullanıldı (seçtiğiniz etkiyi DM\'e söyleyin).',
-  sezgi: 'Eylem: 18 m içindeki göksel, iblis ve ölümsüzleri sezersiniz.',
+  sezgi: 'Eylem: 60 ft içindeki göksel, iblis ve ölümsüzleri sezersiniz.',
   vahsi: 'Hayvan biçimine girdiniz (biçimin CP\'si ve istatistikleri DM ile).',
   dogal: 'Kısa dinlenmede harcanmış yuvaları geri alın.',
   toparlanma: 'Kısa dinlenmede harcanmış yuvaları geri alın.',
@@ -1019,7 +1019,7 @@ function ykTik(v) {
   else if (!r) return;
   else if (a === 'ilham') {
     if (ykKalan(c, r) < 1) return yok();
-    tpKisiSec({ baslik: `🎵 Ozan İlhamı (${r.not}) kime?`, aciklama: 'Bonus eylem · 18 m içinde sizi duyabilen bir yaratık (kendiniz hariç).', benDahil: false }, sec => {
+    tpKisiSec({ baslik: `🎵 Ozan İlhamı (${r.not}) kime?`, aciklama: 'Bonus eylem · 60 ft içinde sizi duyabilen bir yaratık (kendiniz hariç).', benDahil: false }, sec => {
       if (!ykHarca(c, r)) return yok();
       const ad = sec[0]; const gitti = tpOturumdaMi(ad) && typeof ES !== 'undefined' && ES.conn;
       if (gitti) esGonder(ES.conn, { t: 'etkiVer', tur: 'ilham', zar: r.not, hedef: [ad] });
@@ -1180,8 +1180,7 @@ function ekoSaldiri(c) {
 }
 function ekoBuyu(ad) {
   const c = tpBaglam(); if (!c) return;
-  const z = String(((typeof BUYU_DETAY !== 'undefined' && BUYU_DETAY[ad]) || [])[0] || '');
-  const tur = /bonus/i.test(z) ? 'b' : /tepki/i.test(z) ? 't' : /eylem/i.test(z) ? 'e' : null;
+  const tur = ekoBuyuTur(ad); // Hızlı Büyü ve hakla yapılan büyüler kendi süresinden farklı hak harcar
   if (tur) ekoHarca(c, tur, ad);
 }
 function ekoBekleyenIsle(c) {
@@ -1205,7 +1204,7 @@ function ekoIniKontrol() {
   const ben = x.esId ? x.esId === c.ch.esId : x.ad === c.ch.ad;
   const anah = ES.ini.tur + ':' + ES.ini.sira;
   const E = ekoAl(c);
-  const once = OZ._ekoBen; OZ._ekoBen = ben;
+  const once = OZ._ekoBen; OZ._ekoBen = ben; if (once === true && !ben && typeof gorunmezTurSonu === 'function') gorunmezTurSonu(c);
   if (ben && E.anah !== anah) { ekoSifirla(c, true); E.anah = anah; ekoKaydet(c); }
   else if (once !== ben && typeof ozPanel === 'function') ozPanel(); // sıra geçti: "Sıra sizde" ve bitir düğmesi kalkar
 }
@@ -1272,7 +1271,7 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
 function ekoGeri(k) {
   const c = tpBaglam(); if (!c) return; const E = ekoAl(c);
   if (typeof ekoZorunlu === 'function' && ekoZorunlu()) { ekoUyar('🔒 DM tur kurallarını uyguluyor: harcanan eylem geri alınamaz. Yanlışlık olduysa DM’e söyleyin.'); return; }
-  E[k] = Math.max(0, (E[k] || 0) - 1); if (k === 'e') E.sk = 0; ekoKaydet(c);
+  E[k] = Math.max(0, (E[k] || 0) - 1); if (k === 'e') E.sk = 0; if (k === 'b') delete E.nisan; ekoKaydet(c);
 }
 
 /* ======================= İlham ile yeniden atma (oyuncunun kendi d20 atışları) ======================= */
@@ -1326,7 +1325,7 @@ document.addEventListener('click', e => {
 /* Yalnızca çevrimiçi oturumda inisiyatif açıkken ve DM "Tur kurallarını uygula"yı kapatmadıysa işler. */
 function ekoZorunlu() { return typeof ES !== 'undefined' && ES.durum === 'acik' && ES.ini && Array.isArray(ES.ini.liste) && ES.ini.liste.length > 0 && ES.ini.kural !== false; }
 function ekoSiram(c) { const x = ES.ini && ES.ini.liste[ES.ini.sira]; return !!x && (x.esId ? x.esId === c.ch.esId : x.ad === c.ch.ad); }
-function ekoBuyuTur(ad) { const z = String(((typeof BUYU_DETAY !== 'undefined' && BUYU_DETAY[ad]) || [])[0] || ''); return /bonus/i.test(z) ? 'b' : /tepki/i.test(z) ? 't' : /eylem/i.test(z) ? 'e' : null; }
+function ekoBuyuTur(ad) { if (OZ._buyuEk && OZ._buyuEk.ad === ad && OZ._buyuEk.tur) return OZ._buyuEk.tur; const z = String(((typeof BUYU_DETAY !== 'undefined' && BUYU_DETAY[ad]) || [])[0] || ''); return /bonus/i.test(z) ? 'b' : /tepki/i.test(z) ? 't' : /eylem/i.test(z) ? 'e' : null; }
 function ekoKalanFt(c) { const E = ekoAl(c); return Math.max(0, (hesapla(c.ch).hiz || 0) + (E.ftEk || 0) - (E.ft || 0)); }
 function ekoUyar(metin) { // bildirim varsa aynı yazı panelde yinelenmez
   OZ.ekoUyari = typeof esBildirimGoster === 'function' ? null : { metin, zaman: Date.now() };
@@ -1559,12 +1558,14 @@ function alanBilgi(ad) {
   return null;
 }
 /* hakla / ki ile yapılan büyü: bedel ancak büyü gerçekten yapılınca düşer; alan haritada seçilecekse yerleştirilene kadar bekler */
-function buyuHakla(ad, sv, bedel) {
-  const once = OZ.gecmis[0]; OZ._alanBekle = ''; OZ._alanBedel = null; ozBuyuYap(ad, 'serbest', sv);
-  if (OZ.gecmis[0] !== once) bedel(); else if (OZ._alanBekle === ad) OZ._alanBedel = bedel;
+/* ek: { tur: büyünün kendi süresi yerine harcanan hak ('e' | 'b'), konsuz: konsantrasyon istemez } */
+function buyuHakla(ad, sv, bedel, ek) {
+  const once = OZ.gecmis[0]; OZ._alanBekle = ''; OZ._alanBedel = null; OZ._kimeBekle = null; buyuEkle(ad, ek, () => ozBuyuYap(ad, 'serbest', sv));
+  if (OZ.gecmis[0] !== once) bedel(); else if (OZ._alanBekle === ad) { OZ._alanBedel = bedel; OZ._alanEk = [ad, ek]; } else if (OZ._kimeBekle) Object.assign(OZ._kimeBekle, { bedel, ek });
 }
+function buyuEkle(ad, ek, is) { const e0 = OZ._buyuEk; OZ._buyuEk = ek ? Object.assign({ ad }, ek) : null; try { is(); } finally { OZ._buyuEk = e0; } }
 function alanDevam(devam) {
-  const once = OZ.gecmis[0], bedel = OZ._alanBedel; OZ._alanGec = true; try { devam(); } finally { OZ._alanGec = false; OZ._alanBekle = ''; OZ._alanBedel = null; }
+  const once = OZ.gecmis[0], bedel = OZ._alanBedel, [ekAd, ek] = bedel && OZ._alanEk || []; OZ._alanGec = true; try { buyuEkle(ekAd, ek, devam); } finally { OZ._alanGec = false; OZ._alanBekle = ''; OZ._alanBedel = null; }
   if (bedel && OZ.gecmis[0] !== once) bedel();
 }
 /* true döndürürse büyü şimdilik durur: oyuncu şablonu yerleştirince devam() yeniden çağrılır */

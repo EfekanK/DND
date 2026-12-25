@@ -636,13 +636,13 @@ function sinifKaynaklari24(id, sv, alt, s, M, ekle, kademe) {
       ekle('ilham', 'Ozan İlhamı', bir('CHA'), sv >= 5 ? K : U, 'd' + kademe([[1, 6], [5, 8], [10, 10], [15, 12]], sv));
       if (alt === 'glamour') {
         ekle('kandiran', 'Kandıran Büyü', 1, U, `KZ ${s24KZ(s, 'CHA')} BİL`, false, { kur: { yet: 'WIS', kz: s24KZ(s, 'CHA'), durum: 'Büyülenmiş' } });
-        if (sv >= 6) ekle('hasmet', 'Haşmet Pelerini', 1, U, 'yuvasız Command, 1 dk', false, { eko: 'b' });
+        if (sv >= 6) ekle('hasmet', 'Haşmet Pelerini', 1, U, 'yuvasız Command, 1 dk', false, { eko: 'b', buyu: 'Command', surdur: 'Haşmet Pelerini' });
         if (sv >= 14) ekle('kirilmaz', 'Kırılmaz Haşmet', 1, K, `KZ ${s24KZ(s, 'CHA')} KAR`, false, { eko: 'b' });
       }
       break;
     case 'cleric':
       if (sv >= 2) ekle('kanal', 'İlahi Kanal (Channel Divinity)', kademe([[2, 2], [6, 3], [18, 4]], sv), U, '', false, { kisa1: true });
-      if (sv >= 10) ekle('mudahale24', 'İlahi Müdahale', 1, U, sv >= 20 ? '5. sv\'ye kadar rahip büyüsü ya da Wish' : '5. sv\'ye kadar rahip büyüsü, yuvasız', false, { eko: 'e' });
+      if (sv >= 10) ekle('mudahale24', 'İlahi Müdahale', 1, U, sv >= 20 ? '5. sv\'ye kadar rahip büyüsü ya da Wish' : '5. sv\'ye kadar rahip büyüsü, yuvasız', false, { eko: 'e', buyuSec: 'rahip' });
       if (alt === 'war') ekle('savasrahibi', 'Savaş Rahibi (bonus saldırı)', bir('WIS'), K);
       if (alt === 'light') { ekle('parlama', 'Koruyucu Parlama', bir('WIS'), sv >= 6 ? K : U, sv >= 6 ? `hedefe 2d6${isr(M.WIS)} geçici CP` : ''); if (sv >= 17) ekle('isiktac', 'Işık Tacı', bir('WIS'), U, '1 dk', false, { eko: 'e' }); }
       break;
@@ -678,12 +678,12 @@ function sinifKaynaklari24(id, sv, alt, s, M, ekle, kademe) {
     case 'ranger':
       ekle('isaret', "Yuvasız Hunter's Mark", kademe([[1, 2], [5, 3], [9, 4], [13, 5], [17, 6]], sv), U, '', false, { buyu: "Hunter's Mark" });
       if (sv >= 10) ekle('yorulmaz', 'Yorulmaz', bir('WIS'), U, `1d8${isr(Math.max(0, M.WIS))} geçici CP`, false, { eko: 'e', zar: `1d8${isr(Math.max(0, M.WIS))}`, sifa: 'gecici' });
-      if (sv >= 14) ekle('pece', 'Doğanın Peçesi', bir('WIS'), U, 'Görünmez', false, { eko: 'b' });
+      if (sv >= 14) ekle('pece', 'Doğanın Peçesi', bir('WIS'), U, 'Görünmez', false, { eko: 'b', gorunmez: { son: 1 } });
       if (alt === 'gloomstalker') ekle('dehset', 'Dehşetli Vuruş', bir('WIS'), U, sv >= 11 ? '2d8 psişik' : '2d6 psişik', false, { gizli: true });
       if (alt === 'feywanderer') { if (sv >= 11) ekle('peritakviye', 'Yuvasız Summon Fey', 1, U, '', false, { buyu: 'Summon Fey' }); if (sv >= 15) ekle('puslugezgin', 'Yuvasız Misty Step', bir('WIS'), U, '', false, { buyu: 'Misty Step' }); }
       break;
     case 'rogue':
-      if (alt === 'soulknife') { psi(); if (sv >= 13) ekle('psipece', 'Psişik Peçe', 1, U, '1 saat Görünmez', false, { eko: 'e' }); if (sv >= 17) ekle('zihinparca', 'Zihni Parçala', 1, U, `KZ ${s24KZ(s, 'DEX')} BİL`, false, { kur: { yet: 'WIS', kz: s24KZ(s, 'DEX'), durum: 'Sersemlemiş' } }); }
+      if (alt === 'soulknife') { psi(); if (sv >= 13) ekle('psipece', 'Psişik Peçe', 1, U, '1 saat Görünmez', false, { eko: 'e', gorunmez: { biter: 'hasar' } }); if (sv >= 17) ekle('zihinparca', 'Zihni Parçala', 1, U, `KZ ${s24KZ(s, 'DEX')} BİL`, false, { kur: { yet: 'WIS', kz: s24KZ(s, 'DEX'), durum: 'Sersemlemiş' } }); }
       if (alt === 'arcanetrickster' && sv >= 17) ekle('buyuhirsiz', 'Büyü Hırsızı', 1, U, `KZ ${s24KZ(s, 'INT')} ZEK`, false, { eko: 't' });
       if (sv >= 20) ekle('sans', 'Şans Darbesi', 1, K);
       break;
