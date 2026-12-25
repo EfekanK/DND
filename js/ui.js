@@ -914,7 +914,19 @@ function kisaDinlenme() {
   const s = hesapla(ch);
   kaynakYenile(ch, s, 'kisa');
   const yenilenen = s.kaynaklar.filter(r => r.yenilenme === 'kisa' || r.kisa1).map(r => r.ad + (r.kisa1 ? ' (1 hak)' : ''));
-  alert('Kısa dinlenme: ' + [s.buyu && s.buyu.pakt ? 'Pakt yuvaları' : '', ...yenilenen].filter(Boolean).join(', ') + (yenilenen.length || (s.buyu && s.buyu.pakt) ? ' yenilendi.' : 'yenilenen kaynak yok.') + ' İyileşmek için zar panelindeki ya da savaş çubuğundaki "🎲 Can zarı harca" düğmesine basın.');
+  kisaDinlenmePencere([s.buyu && s.buyu.pakt ? 'Pakt yuvaları' : '', ...yenilenen].filter(Boolean));
+}
+
+/* kısa dinlenme penceresi: yenilenenler ve can zarı harcama tek yerde */
+function kisaDinlenmePencere(L, not) {
+  const s = hesapla(ch), o = ch.oyun || {}, kalan = o.canZari === '' || o.canZari == null ? s.toplamSeviye : +o.canZari, hp = o.hp === '' || o.hp == null ? s.hp : +o.hp, dolu = hp >= s.hp, y = Math.max(...(String(s.canZari || '').match(/d(\d+)/g) || ['d8']).map(z => +z.slice(1)));
+  document.getElementById('modal-icerik').innerHTML = `<h3>☕ Kısa dinlenme</h3>
+    <p>${L.length ? '<b>Yenilendi:</b> ' + esc(L.join(', ')) : 'Kısa dinlenmede yenilenen bir yeteneğin yok.'}</p>
+    <div class="kd-can"><i style="width:${s.hp ? Math.max(0, Math.min(100, hp / s.hp * 100)) : 0}%"></i><span>CP ${hp} / ${s.hp}</span></div>
+    <p class="kd-not" aria-live="polite">${not ? esc(not) : dolu ? 'Canın zaten dolu.' : `Can zarı harcayarak iyileşebilirsin. Her zar: 1d${y} ${isaret(s.mod.CON)}.`}</p>
+    <div class="kd-dugme"><button type="button" class="dugme${dolu || kalan < 1 ? '' : ' ana'}" data-kd="zar"${dolu || kalan < 1 ? ' disabled' : ''}>🎲 Can zarı harca <small>${kalan}/${s.toplamSeviye}</small></button><button type="button" class="dugme${dolu || kalan < 1 ? ' ana' : ''}" data-eylem="kapat">Tamam</button></div>`;
+  document.getElementById('modal').hidden = false;
+  const b = document.querySelector('#modal [data-kd]'); if (b) b.onclick = () => { const once = OZ.gecmis[0]; ykTik('sc:canZari'); const g = OZ.gecmis[0]; kisaDinlenmePencere(L, g && g !== once ? `${g.toplam} CP iyileştin.` : ''); };
 }
 
 function zarAt() {

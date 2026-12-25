@@ -67,17 +67,45 @@ function zgKap() {
   }
   return d;
 }
+/* o an basılması gereken yerler: zar kartları bunların üstüne gelmesin */
+const ZG_ONEMLI = '#zar-panel .zp-satir.yeni button, [data-eko="bitir"], [data-es="siraBitti"], #dn-kart, .tp-kart, #modal:not([hidden]) button, #modal:not([hidden]) input, #es-panel:not([hidden]) :is(button, textarea, input), .es-kapat, #sayfa [data-sarf], .ok-sec, #dn-isaret:not([hidden]), [data-eylem="iniSonraki"], #savas-bar';
+function zgOrtme(d) {
+  const K = [...d.querySelectorAll('.zg-kart, .zg-arac button')].map(e => e.getBoundingClientRect()).filter(r => r.width); if (!K.length) return 0;
+  const ust = Math.min(...K.map(r => r.top)), alt = Math.max(...K.map(r => r.bottom)); let puan = ust < 0 || alt > innerHeight ? .5 : 0;
+  document.querySelectorAll(ZG_ONEMLI).forEach(e => {
+    const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.top > innerHeight || (e.checkVisibility && !e.checkVisibility({ visibilityProperty: true }))) return;
+    let al = 0; K.forEach(k => { al += Math.max(0, Math.min(r.right, k.right) - Math.max(r.left, k.left)) * Math.max(0, Math.min(r.bottom, k.bottom) - Math.max(r.top, k.top)); });
+    puan += Math.min(1, al / (r.width * r.height));
+  });
+  return puan;
+}
+function zgYer(d) {
+  const alt = d.dataset.alt || '', o = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--olcek')) || 1, H = innerHeight / o;
+  const koy = ([l, t, tr]) => { d.style.left = l; d.style.right = 'auto'; d.style.top = t; d.style.bottom = t ? 'auto' : alt; d.style.transform = tr; };
+  const orta = 'translateX(-50%)', Y = [['50%', '', orta], ['50%', Math.round(H * .32) + 'px', orta], ['50%', '60px', orta], ['10px', '', 'none'], ['10px', Math.round(H * .3) + 'px', 'none'], ['10px', '60px', 'none']];
+  let en = null; for (const y of Y) { koy(y); const p = zgOrtme(d); if (!en || p < en.p - .05) en = { p, y }; if (p < .02) break; } koy(en.y);
+}
 function zgGoster() {
   const G = ZG.bekleyen.splice(0); if (!G.length) return;
+  /* zarlar önce ekranda yuvarlanır, sonuç yazısı durunca çıkar */
+  let ms = 0; try { if (typeof zar3dAt === 'function') ms = zar3dAt(G); } catch (e) { console.error(e); }
+  if (!ms) { zgKartlar(G, false); return; }
+  /* peş peşe atışlarda kartlar atış sırasıyla çıkar */
+  const simdi = performance.now(); ms = Math.max(ms, (ZG.sonDurus || 0) - simdi); ZG.sonDurus = simdi + ms;
+  /* kendi sonucun, zar durana kadar yan listede de gizli kalır */
+  if (G.some(g => !g.uzak)) { document.body.classList.add('zar-donuyor'); clearTimeout(ZG.gizSaat); ZG.gizSaat = setTimeout(() => document.body.classList.remove('zar-donuyor'), ms); }
+  setTimeout(() => zgKartlar(G, true), ms);
+}
+function zgKartlar(G, uc) {
   const d = zgKap();
   const kendi = G.filter(g => !g.uzak), uzak = G.filter(g => g.uzak);
   const kart = (g, buyuk) => {
     const say = g.zarlar.length; const goster = g.zarlar.slice(0, buyuk ? 14 : 8);
     const krit = g.nat === 20 ? ' k20' : g.nat === 1 ? ' k1' : '';
     const top = g.toplam !== undefined && g.toplam !== '' && g.toplam !== null ? String(g.toplam).replace(/<[^>]*>/g, '') : '';
-    return `<div class="zg-kart${buyuk ? ' buyuk' : ''}${g.uzak ? ' uzak' : ''}${krit}"${typeof zrStil === 'function' ? zrStil(g.renk) : ''}>
+    return `<div class="zg-kart${uc ? ' uc' : ''}${buyuk ? ' buyuk' : ''}${g.uzak ? ' uzak' : ''}${krit}"${typeof zrStil === 'function' ? zrStil(g.renk) : ''}>
       <div class="zg-bas"><b>${esc(g.kim)}</b><span>${esc(g.ne.slice(0, 70))}</span></div>
-      <div class="zg-zarlar">${goster.map((z, i) => zgSvg(z.y, z.n, z.dus ? 'dus' : '').replace('<span class="zg-zar', `<span style="--i:${i}" data-son="${z.n}" class="zg-zar`)).join('')}${say > goster.length ? `<span class="zg-fazla">+${say - goster.length}</span>` : ''}</div>
+      ${uc && g.zarlar.length <= 14 ? '' : `<div class="zg-zarlar">${goster.map((z, i) => zgSvg(z.y, z.n, z.dus ? 'dus' : '').replace('<span class="zg-zar', `<span style="--i:${i}" data-son="${z.n}" class="zg-zar`)).join('')}${say > goster.length ? `<span class="zg-fazla">+${say - goster.length}</span>` : ''}</div>`}
       ${zgDokum(g, top)}
       ${top ? `<div class="zg-toplam">${krit === ' k20' ? '<em>KRİTİK!</em>' : krit === ' k1' ? '<em>Doğal 1</em>' : ''}<b>${esc(top)}</b></div>` : ''}
     </div>`;
@@ -89,7 +117,8 @@ function zgGoster() {
     + '<div class="zg-arac"><button type="button" data-zg="sustur" title="Zar animasyonunu kapat">🔕</button><button type="button" data-zg="kapat" title="Kapat">×</button></div>';
   d.innerHTML = html; d.classList.add('gorunur');
   /* oyun sayfasında alttaki saldırı/büyü çubuğunun üstünde durur, düğmeleri örtmez */
-  const sb = document.getElementById('savas-bar'), q = sb && !document.querySelector('#hr-oy:not([hidden]):not(.mini)') && getComputedStyle(sb).position === 'fixed' ? sb.getBoundingClientRect() : null, o = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--olcek')) || 1, bos = q && q.height ? (innerHeight - q.top) / o : 0; d.style.bottom = bos > 0 && bos < innerHeight / o * .55 ? Math.round(bos + 8) + 'px' : '';
+  const sb = document.getElementById('savas-bar'), q = sb && !document.querySelector('#hr-oy:not([hidden]):not(.mini)') && getComputedStyle(sb).position === 'fixed' ? sb.getBoundingClientRect() : null, o = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--olcek')) || 1, bos = q && q.height ? (innerHeight - q.top) / o : 0; d.dataset.alt = bos > 0 && bos < innerHeight / o * .55 ? Math.round(bos + 8) + 'px' : '';
+  zgYer(d); clearInterval(ZG.yerSaat); ZG.yerSaat = setInterval(() => { if (!d.classList.contains('gorunur')) { clearInterval(ZG.yerSaat); return; } if (zgOrtme(d) > .15) zgYer(d); }, 350);
   /* yuvarlanırken sayılar değişsin, sonra gerçek sonuçta dursun */
   d.querySelectorAll('.zg-kart:not(.eski) .zg-zar').forEach((z, i) => {
     const y = +(z.className.match(/\bd(\d+)/) || [0, 20])[1]; const t = z.querySelector('text'); const son = z.dataset.son;

@@ -219,7 +219,7 @@ function ozEkPanelHTML(c) {
     ${ekler ? `<div class="zp-durumlar">${ekler}</div>` : ''}
   </details>`;
 }
-try { OZ.mod = localStorage.getItem('dnd5e-zarmodu') || 'normal'; } catch (e) { /* yok */ }
+OZ.mod = 'normal'; try { localStorage.removeItem('dnd5e-zarmodu'); } catch (e) { /* yok */ }
 
 function ozZar(y) { return 1 + Math.floor(Math.random() * y); }
 /* "2d6+3", "1d8-1", "4" → { toplam, detay, zarSayisi } ; kritikte zar sayısı ikiye katlanır */
@@ -250,7 +250,7 @@ function ozPanel() {
     p.id = 'zar-panel';
     document.body.appendChild(p);
   }
-  p.innerHTML = `${typeof tpEtkiHTML === 'function' ? tpEtkiHTML() : ''}${typeof ekoPanelHTML === 'function' ? ekoPanelHTML() : ''}${typeof ykPanelHTML === 'function' ? ykPanelHTML() : ''}<div class="zp-mod">${['normal', 'avantaj', 'dezavantaj'].map(m => `<button type="button" data-oz-mod="${m}" class="${OZ.mod === m ? 'aktif' : ''}" title="Sonraki d20 atışları">${m === 'normal' ? 'Normal' : m === 'avantaj' ? 'Avantaj' : 'Dezavantaj'}</button>`).join('')}<button type="button" data-oz-kapat title="Zar geçmişini temizle" aria-label="Zar geçmişini temizle">🧹</button></div>
+  p.innerHTML = `${typeof tpEtkiHTML === 'function' ? tpEtkiHTML() : ''}${typeof ekoPanelHTML === 'function' ? ekoPanelHTML() : ''}${typeof ykPanelHTML === 'function' ? ykPanelHTML() : ''}<div class="zp-mod">${['normal', 'avantaj', 'dezavantaj'].map(m => `<button type="button" data-oz-mod="${m}" class="${OZ.mod === m ? 'aktif' : ''}" title="Yalnızca sıradaki d20 atışı; sonra Normal'e döner">${m === 'normal' ? 'Normal' : m === 'avantaj' ? 'Avantaj' : 'Dezavantaj'}</button>`).join('')}<button type="button" data-oz-kapat title="Zar geçmişini temizle" aria-label="Zar geçmişini temizle">🧹</button></div>
     ${(() => { const c = OZ.baglam && OZ.baglam(); return c ? ozEkPanelHTML(c) : ''; })()}
     ${ozSerbestHTML()}
     <div class="zp-liste">${OZ.gecmis.length ? OZ.gecmis.map((g, i) => `<div class="zp-satir${i === 0 ? ' yeni' : ''}${g.sinif ? ' ' + g.sinif : ''}"><div class="zp-ust"><b>${typeof kaLinkle === 'function' ? kaLinkle(g.ad) : esc(g.ad)}</b>${g.toplam !== undefined ? `<span class="zp-toplam">${esc(g.toplam)}</span>` : ''}</div>${g.detay ? `<div class="zp-detay">${g.detay}</div>` : ''}</div>`).join('') : '<div class="zp-ipucu">Yetenek, kurtarma, beceri, inisiyatif veya saldırı satırına tıklayın. Büyülerin yanındaki ⚡ ile büyü yapılır.</div>'}</div>`;
@@ -259,7 +259,11 @@ function ozPanel() {
 function ozSerbestHTML() {
   return `<div class="zp-serbest">${['d4', 'd6', 'd8', 'd10', 'd12', 'd20', 'd100'].map(d => `<button type="button" data-oz-serbest="${d}">${d}</button>`).join('')}<input id="zp-ifade" placeholder="2d6+3" value="${esc(OZ.serbestIfade || '')}" aria-label="Zar ifadesi"><button type="button" data-oz-serbest="ifade" title="Yazılan ifadeyi at">At</button></div>${OZ.hedefler.length ? `<div class="zp-hedef">🎯 Hedef: <b>${OZ.hedefler.map(esc).join(', ')}</b> <button type="button" data-oz-hedef-temizle title="Hedefi kaldır">×</button></div>` : ''}`;
 }
-function ozEkle(g) { OZ.gecmis.unshift(g); OZ.gecmis = OZ.gecmis.slice(0, 5); ozPanel(); }
+function ozEkle(g) {
+  OZ.gecmis.unshift(g); OZ.gecmis = OZ.gecmis.slice(0, 5); ozPanel();
+  /* seçilen avantaj/dezavantaj tek atışlıktır; aynı büyünün bütün ışınları tek atış sayılır */
+  if (OZ.mod !== 'normal' && !OZ.modSaat && /d20\[/.test(String(g.detay || ''))) OZ.modSaat = setTimeout(() => { OZ.modSaat = 0; if (OZ.mod !== 'normal') { OZ.mod = 'normal'; ozPanel(); } }, 0);
+}
 
 /* ---------- hasar zarı (saldırıdan sonra ya da kurtarmalı etkilerde) */
 function ozHasarHesapla(c, ifade, sald, finesse, kritik, gid) {
@@ -664,7 +668,7 @@ function ozBagla(baglam) {
     if (!document.body.classList.contains('onizleme')) return;
     const t = e.target;
     const m = t.closest('[data-oz-mod]');
-    if (m) { OZ.mod = m.dataset.ozMod; try { localStorage.setItem('dnd5e-zarmodu', OZ.mod); } catch (er) { /* yok */ } ozPanel(); return; }
+    if (m) { OZ.mod = m.dataset.ozMod; ozPanel(); return; }
     if (t.closest('[data-oz-kapat]')) { OZ.gecmis = []; ozPanel(); return; }
     const ekA = t.closest('[data-oz-ek-ac]');
     if (ekA) { OZ.ek[ekA.dataset.ozEkAc] = !OZ.ek[ekA.dataset.ozEkAc]; if (ekA.dataset.ozEkAc === 'ofke') { const c = baglam(); if (c) { (c.ch.oyun = c.ch.oyun || {}).ofkeli = OZ.ek.ofke; c.kaydet(); } } ozPanel(); return; }

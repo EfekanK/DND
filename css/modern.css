@@ -422,3 +422,22 @@
 :root:root:root .oy-boyut .dugme { min-width: 34px; font-size: 17px !important; padding: 4px 8px !important; }
 :root:root:root .oy-boyut select { background: transparent; border: 0; color: var(--y-soluk); font-size: 13px; padding: 6px 2px; appearance: none; text-align: center; text-align-last: center; width: 72px; cursor: pointer; } :root:root:root .oy-boyut select:hover { color: var(--y-yazi); } :root:root:root .oy-boyut select option { background: var(--y-yuzey); color: var(--y-yazi); }
 @media (max-width: 820px) { :root:root:root #onizleme-araclar:not(.tel-acik) > .oy-boyut { display: none; } :root:root:root .oy-boyut .dugme { min-width: 44px; min-height: 40px; } }
+
+/* dar ekranda savaş eylemleri zar panelinde */
+.zp-eylem { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 6px 8px; }
+@media (min-width: 1200px) { body.onizleme.savas .zp-eylem { display: none; } }
+@media (max-width: 820px) { :root:root:root .zp-eylem .zp-chip { min-height: 38px; padding: 6px 11px; font-size: 14px; } }
+@media print { .zp-eylem { display: none; } }
+.kd-can { position: relative; height: 26px; border-radius: 9px; overflow: hidden; background: var(--y-yuzey3); margin: 12px 0 8px; } .kd-can i { position: absolute; inset: 0 auto 0 0; background: #2e7d32; transition: width .3s; } .kd-can span { position: relative; display: block; text-align: center; line-height: 26px; font-weight: 600; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.kd-dugme { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; } .kd-dugme .dugme { flex: 1 1 150px; min-height: 40px; }
+
+/* ekrana düşen zarlar ve altındaki kısa sonuç */
+#zar3d { position: fixed; left: 0; top: 0; z-index: 2499; pointer-events: none; } #zar3d[hidden] { display: none; }
+@media print { #zar3d { display: none; } }
+:root:root:root .zg-kart.uc { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 16px; padding: 9px 16px; min-width: 200px; }
+:root:root:root .zg-kart.uc .zg-bas { grid-column: 1 / -1; margin: 0; } :root:root:root .zg-kart.uc .zg-dokum { border: 0; margin: 0; padding: 0; text-align: left; } :root:root:root .zg-kart.uc .zg-d-sat { justify-content: flex-start; } :root:root:root .zg-kart.uc .zg-d-sat b, :root:root:root .zg-kart.uc .zg-d-sat b + *, :root:root:root .zg-kart.uc .zg-d-sat u:has(+ b), :root:root:root .zg-kart.uc .zg-dokum small { display: none; }
+:root:root:root .zg-kart.uc .zg-toplam { margin: 0; grid-column: 2; } :root:root:root .zg-kart.uc .zg-toplam b { font-size: 26px; animation-delay: 0s; } :root:root:root .zg-kart.uc .zg-toplam em { animation-delay: 0s; font-size: 13px; }
+
+.zar-donuyor #zar-panel .zp-satir.yeni :is(.zp-toplam, .zp-detay) { opacity: 0; } #zar-panel .zp-satir.yeni :is(.zp-toplam, .zp-detay) { transition: opacity .2s; }
+
+:root:root:root #zg-tepsi .zg-kart { pointer-events: none; cursor: default; }

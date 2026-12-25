@@ -281,7 +281,7 @@ OYUN SAYFASI (OYUN SIRASINDA)
       tıklayın; d20 + bonus atılır. Saldırıda önce yalnızca isabet zarı atılır; isabet ettiyse
       sonucun altındaki "🎲 Hasar at" ile hasar zarı atılır (doğal 20'de hasar zarları iki katı,
       doğal 1 ıska). Sonuç sağ alttaki zar panelinde görünür; panelin üstünden Normal / Avantaj /
-      Dezavantaj seçilir. Ölüm kurtarmaları kutusundaki "🎲 At" sonucu dairelere işler.
+      Dezavantaj seçilir (tek atış için; sonra Normal'e döner). Ölüm kurtarmaları kutusundaki "🎲 At" sonucu dairelere işler.
     * 0 CP: karakter kendiliğinden Bilinçsiz ve Yerde olur. Savaş panelinin başında "💀 0 CP"
       kutusu başarı/başarısızlık dairelerini ve "🎲 Ölüm kurtarması at" düğmesini gösterir
       (doğal 20: 1 CP ile uyanırsınız, hâlâ yerdesiniz). 0 CP'de hasar almak bir başarısızlık,

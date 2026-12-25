@@ -237,7 +237,14 @@ function svMasa(p) {
 }
 if (typeof esArayuz === 'function') { const _ea = esArayuz; esArayuz = function () { const r = _ea.apply(this, arguments); svMasa(); return r; }; }
 if (typeof esIniYan === 'function') { const _ey = esIniYan; esIniYan = function () { const r = _ey.apply(this, arguments); svSiraCiz(); svHarita(); return r; }; }
-{ const _op = ozPanel; ozPanel = function () { const p = _op.apply(this, arguments); svMasa(p); svPlanla(); return p; }; }
+/* alt çubuk yalnızca geniş ekranda var; dar ekranda ve telefonda aynı eylemler zar panelinde durur */
+function svPanelEylem(p) {
+  if (!p || typeof dm !== 'undefined' || !(typeof tpBaglam === 'function' && tpBaglam())) return;
+  const e = document.createElement('div'); e.className = 'zp-eylem';
+  e.innerHTML = '<span class="zp-yk-grup">🎯 Eylemler</span>' + SV_EYLEM.map(([id, ikon, ad, t]) => `<button type="button" class="zp-chip" data-sv-eylem="${id}" title="${esc(t)}">${ikon} ${esc(ad)}</button>`).join('');
+  const m = p.querySelector('.zp-mod'); if (m) m.before(e);
+}
+{ const _op = ozPanel; ozPanel = function () { const p = _op.apply(this, arguments); svPanelEylem(p || document.getElementById('zar-panel')); svMasa(p); svPlanla(); return p; }; }
 
 document.addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('[data-sv-eylem]'); if (!t) return;
