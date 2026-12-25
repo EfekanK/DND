@@ -185,7 +185,8 @@ function hedefAdla(ad) {
 /* canavar kurtarması: yaratığın kurtarma bonusu, durumları, Büyü Direnci */
 function canavarKurtarma(ie, yet, kz, buyuya) {
   const y = ie.yad ? yaratikBul(ie.yad) : null;
-  const bonus = (y ? yKurtarma(y, yet) : 0) - (yet === 'DEX' && (ie.etkiler || []).some(z => z.ad === 'Slow') ? 2 : 0);
+  let bonus = (y ? yKurtarma(y, yet) : 0) - (yet === 'DEX' && (ie.etkiler || []).some(z => z.ad === 'Slow') ? 2 : 0);
+  if (y && krZihin(ie.etkiler) && (yet === 'INT' || yet === 'CHA')) bonus -= yMod(y.puan[yet === 'INT' ? 3 : 5] || 10) + 5;
   const e = durumEtkisi({ durumlar: ie.durumlar || [], etkiler: ie.etkiler || [], yorgunluk: 0, k24: SURUM24.k24 }, 'kurtarma', yet);
   const av = [...e.av], dez = [...e.dez];
   if (buyuya && y && (y.ozellikler || []).some(o => /Büyü Direnci/.test(o[0]))) av.push('büyü direnci');

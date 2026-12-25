@@ -15,7 +15,7 @@ const BUYU_ETKI = {
   'Greater Invisibility': { hedef: 1, gorunmez: true, yazi: () => 'Görünmez; saldırınca bitmez' },
   'Aid': { hedef: 3, deger: (s, sv) => 5 * Math.max(1, sv - 1), hp: true, yazi: e => `CP ve üst sınırı +${e.n}` },
   'Stoneskin': { hedef: 1, yazi: () => (SURUM24.k24 ? 'ezme, delme, kesme direnci' : 'büyüsüz ezme, delme, kesme direnci') },
-  'Protection from Poison': { hedef: 1, yazi: () => 'zehir direnci, zehirlenme kurtarması avantajlı' },
+  'Protection from Poison': { hedef: 1, yazi: () => 'zehirlenme kalkar; zehir direnci, zehirlenme kurtarması avantajlı' },
   'Enlarge/Reduce': { hedef: 1, istemsiz: true, deger: () => (confirm('Büyütme mi yapıyorsun?\n\nTamam: büyüt. İptal: küçült.') ? 1 : 2), yazi: e => (e.n === 2 ? 'küçüldü: GÜÇ kontrol ve kurtarması dezavantajlı, silah hasarı −1d4' : e.n === 1 ? 'büyüdü: GÜÇ kontrol ve kurtarması avantajlı, silah hasarı +1d4' : 'bir boy büyür ya da küçülür') },
   "Heroes' Feast": { hedef: 12, deger: () => ozIfade('2d10').toplam, hp: true, yazi: e => `CP ve üst sınırı +${e.n}, korkmaz` + (SURUM24.k24 ? '' : ', BİL kurtarma avantajlı') },
   'Heroism': { hedef: 1, cok: true, deger: (s, sv, m) => Math.max(1, m), yazi: e => `tur başında ${e.n} geçici CP, korkmaz` },
@@ -27,6 +27,11 @@ const BUYU_ETKI = {
 const YETENEK_ETKI = {
   'Slow': { zs: -2, yazi: () => 'ZS ve ÇEV kurtarması −2, hız yarı, tepki yok; turunda ya eylem ya bonus eylem' },
   'Confusion': { yazi: () => 'tepki yok; tur başında 1d10: 1 rastgele yürür, 2–6 bir şey yapmaz, 7–8 rastgele birine saldırır, 9–10 serbest' },
+  "Otto's Irresistible Dance": { hiz0: true, yazi: () => 'dans ediyor: hızı 0, saldırıları ve ÇEV kurtarması dezavantajlı, ona saldırılar avantajlı; eylemiyle BİL kurtarmasını başarırsa × ile kaldırın' },
+  'Staggering Smite': { yazi: () => 'sıradaki turunun sonuna dek saldırı ve kontrolleri dezavantajlı, tepki yok' },
+  'Power Word Stun': { hiz0: true, yazi: () => 'hızı 0, büyücünün sıradaki turunun başına dek' },
+  'Feeblemind': { yazi: () => 'ZEK ve KAR 1; büyü yapamaz, büyülü eşya kullanamaz, konuşamaz; 30 günde bir ZEK kurtarması' },
+  'Befuddlement': { yazi: () => 'büyü yapamaz, Büyü eylemi kullanamaz; 30 günde bir ZEK kurtarması' },
   'Doğuştan Efsun': { sure: 10, yazi: () => 'efsuncu büyü KZ +1, büyü saldırıları avantajlı' },
   'Göksel Açılış': { sure: 10, ucma: (s, e) => (e.n === 1 ? s.hiz : 0), yazi: e => ['kanatlar: uçma', 'ışıma: tur sonunda 10 ft içindekilere hasar', 'nekrotik kefen'][e.n - 1] + '; turda bir kez ek hasar' },
   'İri Biçim': { sure: 100, hiz: 10, yazi: () => 'hız +10 ft, GÜÇ kontrolleri avantajlı' },
@@ -77,7 +82,7 @@ function etkiYaratikZs(zs, y, L) {
   L.forEach(e => { zs += etkiT(e).zs || 0; });
   return v('Barkskin') ? Math.max(zs, SURUM24.k24 ? 17 : 16) : zs;
 }
-const etkiHiz = (h, L) => L.some(e => e.ad === HASTE_SON) ? 0 : (h + (L.some(e => e.ad === 'Longstrider') ? 10 : 0)) * (L.some(e => e.ad === 'Haste') ? 2 : 1) * (L.some(e => e.ad === 'Slow') ? 0.5 : 1);
+const etkiHiz = (h, L) => L.some(e => e.ad === HASTE_SON || (etkiT(e) || {}).hiz0) ? 0 : (h + (L.some(e => e.ad === 'Longstrider') ? 10 : 0)) * (L.some(e => e.ad === 'Haste') ? 2 : 1) * (L.some(e => e.ad === 'Slow') ? 0.5 : 1);
 
 /* etkiyi karaktere yazar; aynı adlı eskisinin yerine geçer (CP artışı üst üste binmez) */
 function etkiKur(ch, E) {
@@ -106,7 +111,7 @@ function etkiKendim(c, ad, n) { etkiKur(c.ch, { id: tpId(), etki: true, ad, n: n
   if (hp) o.etkiHp = hp; else delete o.etkiHp;
   return s;
 }; }
-if (typeof hizEngeli === 'function') { const _he = hizEngeli; hizEngeli = function (ch) { return _he.apply(this, arguments) || (etkiVar(ch, HASTE_SON) ? HASTE_SON : ''); }; }
+if (typeof hizEngeli === 'function') { const _he = hizEngeli; hizEngeli = function (ch) { return _he.apply(this, arguments) || (etkiVar(ch, HASTE_SON) ? HASTE_SON : (etkiL(ch).find(e => etkiT(e).hiz0) || {}).ad || ''); }; }
 /* uçan, yürüme hızı yerine uçma hızını kullanabilir */
 if (typeof hareketHizi === 'function') { const _hh = hareketHizi; hareketHizi = function (ch, s) { const h = _hh.apply(this, arguments); return h > 0 ? Math.max(h, (s || hesapla(ch)).ucma || 0) : h; }; }
 { const _de = durumEtkisi; durumEtkisi = function (dz, tur, yet) {

@@ -127,7 +127,7 @@ function tpDmCevap(b, m) {
     if (typeof tpOyTekrarIsle === 'function') tpOyTekrarIsle(P, h, basari, verilen);
     // Bane gibi kurtarmalı zar etkileri
     if (!basari && TP_BUFF[P.buyu] && TP_BUFF[P.buyu].kurtarmali && tpEtkiEkle(h, P.buyu, 'dm', P.kim)) verilen.push(`${P.buyu} (zarlarına −${TP_BUFF[P.buyu].zar})`);
-    if (!basari && krTekrarEtki(h, P.buyu, P.kz, 'dm', P.kim)) verilen.push(P.buyu);
+    if (!basari && krTekrarEtki(h, P.buyu, P.kz, 'dm', P.kim)) verilen.push(P.buyu); if (basari && !P.oyTekrar) krBasariEtki(h, P.buyu, 'dm', P.kim);
     const sonucYazi = `${basari ? 'kurtardı' : 'kurtaramadı'}${mk ? ` · ${mk} hasar${kac ? ' (Kaçınma)' : ''}` : (P.hasar ? ' · hasar yok' + (kac ? ' (Kaçınma)' : '') : '')}${verilen.length ? ' · ' + verilen.join(', ') : ''}`;
     if (P.satir) P.satir.ne = P.satir.ne.replace(/⏳.*$/, (basari ? '✓ ' : '✗ ') + sonucYazi);
     kayitEkle({ kim: h.ad, ne: `${tpYet(P.yet)} kurtarması (KZ ${P.kz}) → ${sonucYazi}`, detay: (m.detay || '') + (m.oto ? ` · otomatik başarısız (${m.oto})` : '') + dv.not + (mk ? ` · kalan CP ${kalan ?? '?'}` : ''), toplam: +m.toplam, nat: +m.nat || null, oyuncu: true });
@@ -275,9 +275,10 @@ function tpDmBuyu() {
         const dv = hasarVer(h, c.basari && !etk.kesin ? (etk.yari && r ? Math.floor(r.toplam / 2) : 0) : (r ? r.toplam : 0), { parca: r ? r.parca || [[r.toplam, r.tip]] : [], buyu: true }); const mk = dv.mk, kalan = dv.kalan;
         const ver = !c.basari && etk.durumlar.length ? buyuDurumVer(h.x, etk.durumlar, { buyu: ad, esId: 'dm', kim, yet: etk.yet, kz, tekrar: etk.tekrar, kons: etk.kons }) : [];
         if (!c.basari && T && T.kurtarmali && tpEtkiEkle(h, ad, 'dm', kim)) ver.push(ad);
-        if (!c.basari && krTekrarEtki(h, ad, kz, 'dm', kim)) ver.push(ad);
+        if (!c.basari && krTekrarEtki(h, ad, kz, 'dm', kim)) ver.push(ad); if (c.basari) krBasariEtki(h, ad, 'dm', kim);
         kayitEkle({ kim: h.ad, ne: `${tpYet(etk.yet)} kurtarması (KZ ${kz}) → ${c.basari ? 'kurtardı' : 'kurtaramadı'}${mk ? ` · ${mk} hasar` : ''}${ver.length ? ' · ' + ver.join(', ') : ''}`, detay: `${c.detay}${dv.not}${mk ? ` · kalan CP ${kalan ?? '?'}` : ''}`, toplam: c.toplam, nat: c.nat });
-      } else if (r) kayitEkle({ kim, ne: `${ad} → ${h.ad}: KZ ${kz} ${tpYet(etk.yet)} (oyuncu bağlı değil)`, detay: r.detay + ' — kurtarmaya göre uygulayın', toplam: r.toplam, hid: tpHid(), hedef: [h.ad], hasar: r.toplam, parca: r.parca || [[r.toplam, r.tip]], buyu: true, buyuAd: ad });
+      } else if (krBagsiz(h, ad, sv, etk, kz, kim, r)) return;
+      else if (r) kayitEkle({ kim, ne: `${ad} → ${h.ad}: KZ ${kz} ${tpYet(etk.yet)} (oyuncu bağlı değil)`, detay: r.detay + ' — kurtarmaya göre uygulayın', toplam: r.toplam, hid: tpHid(), hedef: [h.ad], hasar: r.toplam, parca: r.parca || [[r.toplam, r.tip]], buyu: true, buyuAd: ad });
       else kayitEkle({ kim, ne: `${ad} → ${h.ad}: KZ ${kz} ${tpYet(etk.yet)} kurtarması (oyuncu bağlı değil)`, detay: etk.durumlar.length ? `kurtaramazsa ${etk.durumlar.join(', ')} — oyuncu zarı atsın, durumu karttan ekleyin` : 'oyuncu zarı atsın, sonucu elle uygulayın', toplam: '⏳' });
       return;
     }
@@ -685,7 +686,7 @@ function tpEtkiKonsKontrol() {
     const kalan = o.etkiler.filter(e => {
       if (!e.kons) return true;
       const y = esDmKarakter(e.kaynakEsId); if (!y) return true;
-      return ((y.ch.oyun || {}).kons || '') === e.ad;
+      return krKonsSurer(e, ((y.ch.oyun || {}).kons || '') === e.ad);
     });
     if (kalan.length !== o.etkiler.length) {
       const giden = o.etkiler.filter(e => !kalan.includes(e));
@@ -803,6 +804,7 @@ function tpDmFirsat(yAd, hAd, satir) {
 }
 /* oyuncu: fırsat saldırısı kartı — yakın dövüş saldırı satırlarından biriyle saldır */
 function tpFirsatKart(m) {
+  { const c = tpBaglam(); if (c && (tpEtkisizMi(c) || krTepkiYok(c))) return; } // tepki kullanamaz
   TP.kartlar.push({ id: m.id, tur: 'firsat', v: m, zaman: Date.now(), bitti: false, sonuc: '' });
   tpCiz();
 }
@@ -844,6 +846,7 @@ function tpEtkiEtiket(x) {
 /* oyuncunun kurtarmalı büyüsü (Bane): kurtaramayan canavarlara etki */
 function tpKurtarmaEtki(buyu, kur, esId, kim, kz) {
   kur.forEach(s => { const h = !s.basari && KR_TEKRAR[buyu] ? hedefAdla(s.ad) : null; if (h && krTekrarEtki(h, buyu, kz, esId, kim)) (s.durumlar = s.durumlar || []).push(buyu); });
+  kur.forEach(s => { const h = s.basari ? hedefAdla(s.ad) : null; if (h) krBasariEtki(h, buyu, esId, kim); });
   const T = TP_BUFF[buyu]; if (!T || !T.kurtarmali) return;
   kur.forEach(s => { if (s.basari) return; const ie = dm.ini.liste.find(z => z.ad === s.ad && !z.kid); if (ie && tpEtkiEkle({ x: ie, ad: ie.ad }, buyu, esId, kim)) (s.durumlar = s.durumlar || []).push(buyu); });
 }
@@ -3570,7 +3573,7 @@ function tpDmHedefHP(h) { return h.k ? mevcutHP(h.k, hesaplaK(h.k)) : (h.x.hp ??
 { const _tpDmBuyuO = tpDmBuyu; tpDmBuyu = function () {
   const x = dm.ini.liste[dm.ini.sira]; const B = dm.ini.spB || {};
   const ad = String(B.ad || '').trim(); const bb = BUYU_BUL[ad];
-  const OZEL = ['Power Word Kill', 'Power Word Stun', 'Power Word Heal', 'Mass Heal'].concat(SURUM24.k24 ? [] : ['Sleep', 'Color Spray']);
+  const OZEL = ['Power Word Kill', 'Power Word Stun', 'Power Word Heal', 'Mass Heal'].concat(SURUM24.k24 ? [] : ['Sleep', 'Color Spray', "Otto's Irresistible Dance"]);
   if (!bb || !(TP_SIFA[ad] || OZEL.includes(ad))) return _tpDmBuyuO.apply(this, arguments);
   const sv = Math.max(bb.seviye, +B.sv || bb.seviye); const fark = Math.max(0, sv - (bb.seviye || 1));
   let hedefler;
@@ -3623,7 +3626,7 @@ function tpEtkisizMi(c) {
 }
 { const _tpSecenekE = tpSecenekler; tpSecenekler = function (k, c, s) {
   const L = _tpSecenekE.apply(this, arguments);
-  if (!Array.isArray(L) || !L.length || !tpEtkisizMi(c)) return L;
+  if (!Array.isArray(L) || !L.length || !(tpEtkisizMi(c) || krTepkiYok(c))) return L;
   const tepki = a => ['shield', 'parry', 'riposte', 'duellocu', 'tekinsiz', 'firsat', 'devKatili', 'akinti', 'kesici', 'saptir'].includes(a) || /^(karsi|rebuke):/.test(a);
   const kalan = L.filter(x => !tepki(x[0]));
   if (kalan.length === 1 && kalan[0][0] === 'tamam') return [];

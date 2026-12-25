@@ -34,6 +34,22 @@ function krBec(tur, yet, ad) {
   if (c && tur === 'kurtarma' && K24(c)) { const s = hesapla(c); if (yet === 'DEX' && TP_SV(s, 'barbarian') >= 2 && !krEtkisiz(dz.durumlar)) r.av.push('Tehlike Sezgisi'); if (['INT', 'WIS', 'CHA'].includes(yet) && tpOzellik(s, 'Gnom Kurnazlığı')) r.av.push('Gnom Kurnazlığı'); }
   return r;
 }; }
+/* Otto's Irresistible Dance, 2014 Staggering Smite; 2014 Feeblemind: ZEK ve KAR 1 */
+const KR_DANS = 'Dans ediyor (Otto)', krE = (L, ad) => (Array.isArray(L) ? L : []).some(e => e && e.etki && e.ad === ad), OTTO = "Otto's Irresistible Dance";
+/* Slow, Confusion ve 2014 Staggering Smite altındayken tepki yok */
+function krTepkiYok(c) { const L = ((c && c.ch && c.ch.oyun) || {}).etkiler; return ['Slow', 'Confusion', 'Staggering Smite'].find(ad => krE(L, ad)) || ''; }
+{ const _ei = ekoIzin; ekoIzin = function (c, tur, ne) { const n = tur === 't' ? krTepkiYok(c) : ''; return n ? ekoUyar(`⛓ ${n} etkisindesin: tepki kullanamazsın.`) : _ei.apply(this, arguments); }; }
+{ const _de = durumEtkisi; durumEtkisi = function (dz, tur, yet) {
+  const r = _de.apply(this, arguments), L = dz && dz.etkiler; if (!L || !L.length) return r;
+  if ((tur === 'saldiri' || (tur === 'kurtarma' && yet === 'DEX')) && krE(L, OTTO)) r.dez.push('dans ediyor');
+  if ((tur === 'saldiri' || tur === 'kontrol') && krE(L, 'Staggering Smite')) r.dez.push('Staggering Smite'); return r;
+}; }
+{ const _h = hesapla; hesapla = function (ch) {
+  const s = _h.apply(this, arguments); if (!s || !krZihin(((ch || {}).oyun || {}).etkiler)) return s;
+  ['INT', 'CHA'].forEach(y => { const f = -5 - s.mod[y]; if (!f) return; s.puan = Object.assign({}, s.puan, { [y]: 1 }); s.mod = Object.assign({}, s.mod, { [y]: -5 }); s.kurtarma[y] += f; Object.keys(s.beceri || {}).forEach(b => { if ((BECERILER[b] || {}).y === y) s.beceri[b].bonus += f; }); });
+  return s;
+}; }
+{ const _ek = etkiKur; etkiKur = function (ch, E) { const r = _ek.apply(this, arguments), o = ch.oyun || {}; if (E && E.ad === 'Protection from Poison' && (o.durumlar || []).includes('Zehirlenmiş')) o.durumlar = o.durumlar.filter(d => d !== 'Zehirlenmiş'); return r; }; }
 /* Güvenilir Yetenek: yeterli beceride 10 altı 10 sayılır. Yıkılmaz Güç / Boyun Eğmez Kudret: GÜÇ sonucu en az GÜÇ değeri */
 function krAltSinir(ch, s, B, d) {
   if (!B || !s) return d;
@@ -81,6 +97,11 @@ function krKartEtki(ch, s, v) {
   const r = _sd.apply(this, arguments), h = KR_DM && hedefAd ? hedefAdla(hedefAd) : null; if (!h || !h.k || !r.av.length || krEtkisiz(b)) return r;
   const s = hesaplaK(h.k); if (tpOzellik(s, 'Yakalanmaz') || tpOzellik(s, 'Ele Geçmez')) r.av = []; return r;
 }; }
+{ const _sd = saldiriDurumModu; saldiriDurumModu = function (a, b, yakin, ie, hedefAd) {
+  const r = _sd.apply(this, arguments), h = KR_DM && hedefAd ? hedefAdla(hedefAd) : null, o = h && etkiSahip(h);
+  if ((b || []).includes(KR_DANS) || (o && krE(o.etkiler, OTTO))) { const s = h && h.k && !krEtkisiz(b) ? hesaplaK(h.k) : null; if (!s || !(tpOzellik(s, 'Yakalanmaz') || tpOzellik(s, 'Ele Geçmez'))) r.av.push('hedef dans ediyor'); }
+  if (ie && krE(ie.etkiler, OTTO)) r.dez.push('saldıran dans ediyor'); if (ie && krE(ie.etkiler, 'Staggering Smite')) r.dez.push('Staggering Smite'); return r;
+}; }
 { const _es = ozEkSecenek; ozEkSecenek = function () { const r = _es.apply(this, arguments); if (r && r.ofke && krAgir(r.s)) r.ofke = 0; return r; }; }
 { const _se = ozSurekliEkler; ozSurekliEkler = function (sec, sald) {
   const L = _se.apply(this, arguments), c = (sald === 'melee' || sald === 'ranged') && OZ.baglam && OZ.baglam(), e = c && etkiVar(c.ch, 'Enlarge/Reduce');
@@ -90,7 +111,7 @@ function krKartEtki(ch, s, v) {
 /* ======================= büyü yapma engelleri: öfke, hayvan biçimi ======================= */
 let krIzinOk = '';
 function krBuyuEngel(c, ad) {
-  const o = c.ch.oyun || {}; if (o.ofkeli) return 'Öfkeliyken büyü yapamazsın.';
+  const o = c.ch.oyun || {}, z = krZihin(o.etkiler, true); if (z) return `${z} etkisindesin: büyü yapamazsın.`; if (o.ofkeli) return 'Öfkeliyken büyü yapamazsın.';
   if (!o.form) return ''; const s = hesapla(c.ch); if (tpOzellik(s, 'Hayvan Büyüleri')) return '';
   if (s.k24 && s.altVar && s.altVar('druid', 'moon') && ['Cure Wounds', 'Moonbeam', 'Starry Wisp', 'Conjure Animals', 'Fount of Moonlight', 'Mass Cure Wounds'].includes(ad)) return '';
   return 'Hayvan biçimindeyken büyü yapamazsın.';
@@ -290,7 +311,7 @@ function krBuyuSon(c, ad, sv, hdf) {
       if (tamam) yz += 'başardın: tek kelimeyle yanıtlanan beş soru sorabilirsin'; else { const z = ozIfade('6d6'); yz += `başaramadın: ${z.toplam} psişik (${z.detay}) · ${krKendiHasar(c, z.toplam)} · uzun dinlenmeye dek ${k ? 'Etkisiz' : 'delirirsin (eylem yapamaz, anlaşılır konuşamazsın)'}; Greater Restoration bitirir`; if (k && !(o.durumlar = o.durumlar || []).includes('Etkisiz')) o.durumlar.push('Etkisiz'); }
       ykBitir(c, { ad: '⚡ Contact Other Plane', toplam: d.toplam, sinif: 'buyu', detay: esc(yz) }); return true;
     }
-    case "Otto's Irresistible Dance": if (!k) ozEkle({ ad: '💃 ' + ad, toplam: '💃', sinif: 'buyu', detay: 'Hedef kurtarma atmadan dans eder: hareketi biter, saldırı ve ÇEV kurtarmaları dezavantajlı, ona saldırılar avantajlı. Eylemiyle BİL kurtarması atıp kurtulabilir.' }); return !k;
+    case "Otto's Irresistible Dance": if (!k) ozEkle({ ad: '💃 ' + ad, toplam: '💃', sinif: 'buyu', detay: 'Hedef kurtarma atmadan dans eder: hareketi biter, saldırı ve ÇEV kurtarmaları dezavantajlı, ona saldırılar avantajlı. Eylemiyle BİL kurtarması atıp kurtulabilir.' }); if (!k && hdf.length && typeof ES !== 'undefined' && ES.durum === 'acik' && ES.conn) esGonder(ES.conn, { t: 'esikBuyu', buyu: ad, sv, hedef: hdf, havuz: 0, kz: krKZ(c) }); return !k;
     case 'Power Word Heal': case 'Mass Heal': {
       const kit = ad === 'Mass Heal', T = kit ? (k ? ['Kör', 'Sağır', 'Zehirlenmiş'] : ['Kör', 'Sağır']) : ['Büyülenmiş', 'Korkmuş', 'Felçli', 'Sersemlemiş'].concat(k ? ['Zehirlenmiş'] : []);
       tpKisiSec({ baslik: `💚 ${ad} kime?`, aciklama: `${kit ? 'Toplam 700 CP paylaşılır' : 'Bütün CP\'si dolar'}; ${T.join(', ')} durumları kalkar.`, benDahil: true, coklu: kit, max: kit ? 30 : 1, secili: hdf }, sec => krIyilestir(c, ad, kit ? 700 : 0, T, sec)); return true;
@@ -311,20 +332,57 @@ function krIstemsiz(ad, L, n, kons) {
   krGiris(c, { ad: `⚡ ${ad}`, hdf: L, yet: 'CON', buyu: ad, n, kons, not: n === 2 ? 'başaramayan küçülür' : 'başaramayan büyür' });
 }
 
+/* zihni çökmüş: 2014 ZEK ve KAR 1 (Feeblemind), 5.5 yalnızca büyü yasağı (Befuddlement) */
+function krZihin(L, buyu) { const e = (Array.isArray(L) ? L : []).find(z => z && z.etki && (z.ad === 'Feeblemind' || (buyu && z.ad === 'Befuddlement'))); return e ? e.ad : ''; }
+
 /* ======================= DM masası ======================= */
 const KR_BITIS = [[/^Sersemletici Darbe/, k => (k ? 'bas' : 'son')], [/^(Korkutma|Korkutan)/, () => 'son'], [/^(Ray of Sickness|Color Spray|Peri Varlığı|Korkutucu Varlık)/, () => 'son'], [/^(Telekinesis|Staggering Smite)/, k => (k ? 'son' : '')], [/^Körlet/, () => 'hson']];
 const krBitisTur = ad => { const b = KR_BITIS.find(x => x[0].test(String(ad || ''))); return b ? b[1](SURUM24.k24) : ''; };
 /* başaramayana durum dışında etki ya da süreli hasar bırakan büyüler */
 const KR_TEKRAR = {
   'Slow': { etki: true, yet: 'WIS' }, 'Confusion': { etki: true, yet: 'WIS' }, 'Enlarge/Reduce': { etki: true },
+  "Otto's Irresistible Dance": { etki: true, k24: true }, 'Staggering Smite': { etki: true, k24: false, kons: false, bit: 'hson' },
+  'Feeblemind': { etki: true, kons: false }, 'Befuddlement': { etki: true, kons: false },
   'Phantasmal Killer': { dot: (f, k) => ({ zar: `${4 + f}d10`, tur: 'psişik', zaman: 'son', yet: 'WIS', durum: k ? '' : 'Korkmuş', durumBitir: true }) },
   'Weird': { dot: (f, k) => ({ zar: k ? '5d10' : '4d10', tur: 'psişik', zaman: 'son', yet: 'WIS', durum: 'Korkmuş', durumBitir: true }) },
   'Ensnaring Strike': { dot: f => ({ zar: `${1 + f}d6`, tur: 'delme', zaman: 'bas', yet: '', durum: 'Kısıtlanmış' }) },
 };
+/* etkiyi yazar; bit: 'bas' büyücünün sıradaki turunun başı, 'hson' hedefin sıradaki turunun sonu */
+function krEtkiVer(h, ad, esId, kim, ek, kons, bit) {
+  if (ad === "Otto's Irresistible Dance" && etkiBagisik(h, 'Büyülenmiş')) return false; // büyülenemeyen dans etmez
+  const E = Object.assign({ id: tpId(), etki: true, ad, n: 0, zar: '', turler: [], tek: false, kons: kons && esId !== 'dm', dmKons: kons && esId === 'dm', kimden: kim, kaynakEsId: esId }, ek);
+  if (bit) {
+    const L = dm.ini.liste, kAd = z => { const k = z.kid && kBul(z.kid); return k ? k.ch.ad : z.ad; }, hd = L.find(z => (h.k ? z.kid === h.k.id : z === h.x)), by = L.find(z => kAd(z) === kim), T = bit === 'bas' ? by || hd : hd;
+    if (T) E.krBit = { tip: bit === 'bas' && by ? 'bas' : 'son', ad: T.ad, n: !(bit === 'bas' && by) && L[dm.ini.sira] === T ? 2 : 1 };
+  }
+  etkiKurH(h, E); return true;
+}
+/* kurtarmayı başarana da kısa etkisi olan büyüler (5.5 Otto's Irresistible Dance: sıradaki turunun sonuna dek dans) */
+function krBasariEtki(h, ad, esId, kim) {
+  if (ad !== "Otto's Irresistible Dance" || !SURUM24.k24 || !h || !krEtkiVer(h, ad, esId, kim, {}, false, 'hson')) return;
+  kayitEkle({ kim: h.ad, ne: '💃 ' + ad + ': yine de dans ediyor', detay: 'kurtardı: yalnızca sıradaki turunun sonuna dek', toplam: '💃', oyuncu: true });
+}
+/* yapanın konsantrasyon bilgisi etkiden birkaç saniye geç gelebilir; görülmeden bitmiş sayılmaz */
+const KR_KONS = new Map();
+function krKonsSurer(e, var_) {
+  const z = KR_KONS.get(e.id) || { ilk: Date.now(), gor: false }; KR_KONS.set(e.id, z); if (var_) z.gor = true;
+  return var_ || (!z.gor && Date.now() - z.ilk < 6000);
+}
+/* oturuma bağlı olmayan oyuncu: masada attığı sonuç sorulur, boşsa site atar; etki kendiliğinden işlenir */
+function krBagsiz(h, ad, sv, etk, kz, kim, r) {
+  const T = Object.prototype.hasOwnProperty.call(KR_TEKRAR, ad) ? KR_TEKRAR[ad] : null; if (!h.k || !T || (T.k24 != null && T.k24 !== SURUM24.k24)) return false;
+  const y = prompt(`${h.ad} oturuma bağlı değil.\n${ad}: KZ ${kz} ${YETENEK_AD[etk.yet]} kurtarması.\n\nMasada attığı sonucu yaz (bonusuyla). Boş bırakırsan site atar.`, ''); if (y === null) return false;
+  const n = parseInt(y), z = isNaN(n) ? krDmKurtarma(h.k, etk.yet, kz, { buyu: ad, durumlar: etk.durumlar }) : { toplam: n, basari: n >= kz, detay: 'masada atıldı' };
+  const mk0 = r ? (z.basari && !etk.kesin ? (etk.yari ? Math.floor(r.toplam / 2) : 0) : r.toplam) : 0, dv = mk0 ? hasarVer(h, mk0, { parca: r.parca || [[r.toplam, r.tip]], buyu: true, buyuAd: ad }) : null, ver = z.basari ? [] : etk.durumlar.filter(d => !etkiBagisik(h, d));
+  ver.forEach(d => hedefDurum(h, d, true)); tpOyTekrarIsle({ buyu: ad, seviye: sv, yet: etk.yet, kz, kim }, h, z.basari, ver);
+  if (!z.basari && krTekrarEtki(h, ad, kz, 'dm', kim, sv)) ver.push(ad); if (z.basari) krBasariEtki(h, ad, 'dm', kim);
+  kayitEkle({ kim: h.ad, ne: `${ad}: ${YETENEK_KISA[etk.yet]} kurtarması (KZ ${kz}) → ${z.basari ? 'kurtardı' : 'kurtaramadı'}${dv ? ` · ${dv.mk} hasar` : ''}${ver.length ? ' · ' + ver.join(', ') : ''}`, detay: `${z.detay}${dv ? `${dv.not} · kalan CP ${dv.kalan ?? '?'}` : ''}`, toplam: z.toplam, oyuncu: true });
+  return true;
+}
 function krTekrarEtki(h, ad, kz, esId, kim, sv) {
-  const T = Object.prototype.hasOwnProperty.call(KR_TEKRAR, ad) ? KR_TEKRAR[ad] : null; if (!T || !h) return false;
+  const T = Object.prototype.hasOwnProperty.call(KR_TEKRAR, ad) ? KR_TEKRAR[ad] : null; if (!T || !h || (T.k24 != null && T.k24 !== SURUM24.k24)) return false;
   const B = ES._kurBaglam || {}; sv = +sv || (esId === 'dm' ? +((dm.ini.spB || {}).sv) : +B.sv) || 0; kz = Math.max(1, Math.min(40, +kz || 13));
-  if (T.etki) { const dmMi = esId === 'dm'; etkiKurH(h, { id: tpId(), etki: true, ad, n: +B.n || 0, zar: '', turler: [], tek: false, kons: !dmMi, dmKons: dmMi, kimden: kim, kaynakEsId: esId, krYet: T.yet || '', krKz: kz }); return true; }
+  if (T.etki) return krEtkiVer(h, ad, esId, kim, { n: +B.n || 0, krYet: T.yet || '', krKz: kz }, T.kons !== false, T.bit);
   const v = T.dot(Math.max(0, sv - ((BUYU_BUL[ad] || {}).seviye || 0)), SURUM24.k24), hedef = h.k ? 'k:' + h.k.id : 'm:' + h.ad;
   if (v.durum && !((h.k ? kDurum(h.k).durumlar : h.x.durumlar) || []).includes(v.durum)) return false; // bağışık
   dm.ini.dotlar = (dm.ini.dotlar || []).filter(d => !(d.ad === ad && d.hedef === hedef));
@@ -388,8 +446,17 @@ if (KR_DM) {
       kayitEkle({ kim: k ? k.ch.ad : ie.ad, ne: `${e.ad}: tur sonu ${YETENEK_KISA[e.krYet]} kurtarması → ${r.basari ? 'kurtuldu' : 'sürüyor'}`, detay: `${r.detay}${r.oto ? '' : ' = ' + r.toplam} (KZ ${e.krKz})`, toplam: r.basari ? '✓' : '✗', oyuncu: true }); if (r.basari) bit();
     });
   }
+  /* belli bir anda biten etkiler */
+  function krEtkiBit(tip, ie) {
+    const isle = (o, ad, sonra) => {
+      if (!(o.etkiler || []).some(e => e.krBit)) return;
+      const G = o.etkiler.filter(e => { const b = e.krBit; return b && b.tip === tip && b.ad === ie.ad && --b.n <= 0; }); if (!G.length) return;
+      o.etkiler = o.etkiler.filter(e => !G.includes(e)); sonra(); G.forEach(e => kayitEkle({ kim: ad, ne: `⏱ ${e.ad} sona erdi`, detay: 'süresi doldu', toplam: '⏱', oyuncu: true }));
+    };
+    dm.karakterler.forEach(k => isle(k.ch.oyun || {}, k.ch.ad, () => hesaplaK(k))); dm.ini.liste.filter(x => !x.kid).forEach(x => isle(x, x.ad, () => etkiYaratikIsle(x)));
+  }
   function krTurOlay(tip, ie) {
-    if (!ie) return;
+    if (!ie) return; krEtkiBit(tip, ie);
     dm.ini.liste.forEach(h => {
       if (!(h.krBit || []).length) return; const k = h.kid && kBul(h.kid);
       h.krBit = h.krBit.filter(z => {
@@ -409,6 +476,9 @@ if (KR_DM) {
       if ((dm.ini.dotlar || []).some(d => d.kons && d.kons.esId === 'dm')) dm.ini.dotlar = dm.ini.dotlar.filter(d => { if (!d.kons || d.kons.esId !== 'dm') return true; const x = dm.ini.liste.find(z => z.ad === d.kons.kim); return !x || x.kid || x.kons === d.kons.buyu; });
     } catch (e) { console.warn(e); } return r;
   }; }
+  /* dans eden hedef oyuncuların listesinde de görünür: saldırıları kendiliğinden avantajlı */
+  { const _ig = esIniGorunum; esIniGorunum = function () { const r = _ig.apply(this, arguments); if (r) dm.ini.liste.forEach((x, i) => { const k = x.kid && kBul(x.kid); if (r.liste[i] && krE(((k ? k.ch.oyun : x) || {}).etkiler, OTTO)) r.liste[i].durumlar = [...r.liste[i].durumlar, KR_DANS]; }); return r; }; }
+  { const _kh = etkiKurH; etkiKurH = function (h, E) { const r = _kh.apply(this, arguments); if (E && E.ad === 'Protection from Poison' && !h.k) { const o = etkiSahip(h); o.durumlar = (o.durumlar || []).filter(d => d !== 'Zehirlenmiş'); if (o.buyuDurum) o.buyuDurum = o.buyuDurum.filter(z => z.d !== 'Zehirlenmiş'); } return r; }; }
   /* Stoneskin, Protection from Poison */
   const FIZ3 = HT_FIZ;
   { const _od = oyuncuDirencleri; oyuncuDirencleri = function (k) {
@@ -441,7 +511,7 @@ if (KR_DM) {
     }
     return r;
   }; }
-  { const _db = tpDmBuyu; tpDmBuyu = function () { if (!krYapabilir(dm.ini.liste[dm.ini.sira])) return; return _db.apply(this, arguments); }; }
+  { const _db = tpDmBuyu; tpDmBuyu = function () { const x = dm.ini.liste[dm.ini.sira]; if (!krYapabilir(x)) return; const z = x && !x.kid && krZihin(x.etkiler, true); if (z && !confirm(`${x.ad} ${z} etkisinde: büyü yapamaz.\n\nYine de yapsın mı?`)) return; return _db.apply(this, arguments); }; }
   { const _ev = tpDmEtkiVer; tpDmEtkiVer = function (b, m) {
     if (m.tur !== 'krTam') return _ev.apply(this, arguments); const kay = esDmKarakter(b.esId); if (!kay) return; ES.cizBekle = true;
     krIyiles((Array.isArray(m.hedef) ? m.hedef : []).slice(0, 30).map(a => hedefAdla(String(a))).filter(Boolean), String(m.ad || 'İyileştirme').slice(0, 40), m.havuz ? Math.min(700, Math.max(0, +m.havuz || 0)) : 0, (Array.isArray(m.temizle) ? m.temizle : []).filter(d => DURUMLAR.includes(d)), kay.ch.ad);
@@ -467,6 +537,7 @@ function krEsikUygula(ad, sv, hedefler, v) {
   };
   if (ad === 'Power Word Heal') return krIyiles(hedefler.slice(0, 1), ad, 0, ['Büyülenmiş', 'Korkmuş', 'Felçli', 'Sersemlemiş'].concat(k ? ['Zehirlenmiş'] : []), kim);
   if (ad === 'Mass Heal') return krIyiles(hedefler, ad, 700, k ? ['Kör', 'Sağır', 'Zehirlenmiş'] : ['Kör', 'Sağır'], kim);
+  if (ad === "Otto's Irresistible Dance") return hedefler.slice(0, 1).forEach(h => (krEtkiVer(h, ad, v.esId, kim, {}, true) ? yaz(h, '💃 Dans etmeye başladı', 'kurtarma yok; eylemiyle BİL kurtarması (KZ ' + v.kz + ') atıp kurtulabilir', '💃') : yaz(h, ad + ': etkilenmedi', 'büyülenemez', '🛡')));
   if (ad === 'Power Word Kill') return hedefler.slice(0, 1).forEach(h => {
     const hp = hpOku(h);
     if (hp <= 100) { if (h.k) { const o = h.k.ch.oyun = h.k.ch.oyun || {}; o.hp = 0; o.olumB = 0; o.olumF = 3; bilincsizEsitle(o); } else h.x.hp = 0; return yaz(h, '☠ Power Word Kill: öldü', `CP ${hp} ≤ 100`, '☠'); }
@@ -474,6 +545,7 @@ function krEsikUygula(ad, sv, hedefler, v) {
     const z = tpZarAt('12d12 psişik', false), dv = hasarVer(h, z.toplam, { parca: z.parca, buyu: true, buyuAd: ad }); yaz(h, `${ad}: ${dv.mk} psişik hasar`, `${z.detay}${dv.not} · CP 100'den fazlaydı · kalan CP ${dv.kalan ?? '?'}`, dv.mk);
   });
   if (ad === 'Power Word Stun') return hedefler.slice(0, 1).forEach(h => {
+    if (hpOku(h) > 150 && k) krEtkiVer(h, ad, v.esId, kim, {}, false, 'bas');
     if (hpOku(h) > 150) return yaz(h, `${ad}: ${k ? 'hızı 0 (büyücünün sıradaki turunun başına dek)' : 'etkisiz'}`, 'CP 150\'den fazla', k ? '⛓' : '✗');
     if (ver(h, 'Sersemlemiş', true)) yaz(h, `${ad}: Sersemlemiş`, `her turunun sonunda DAY kurtarması (KZ ${v.kz})`, '💫');
   });
@@ -487,7 +559,7 @@ function krEsikUygula(ad, sv, hedefler, v) {
   kayitEkle({ kim, ne: `${ad}: ${etk.length ? etk.join(', ') + ' → ' + durum : 'kimse etkilenmedi'}`, detay: `havuz ${z.toplam} (${z.detay}), en düşük CP'den başlayarak${notlar.length ? ' · ' + notlar.join(', ') : ''}${sl ? ' · hasar alan ya da eylemle sarsılan uyanır' : ' · büyücünün bir sonraki turunun sonuna dek'}`, toplam: z.toplam, oyuncu: true });
 }
 function krEsikMesaj(b, m) {
-  const k = esDmKarakter(b.esId), ad = String(m.buyu || ''); if (!k || !['Power Word Kill', 'Power Word Stun', 'Sleep', 'Color Spray'].includes(ad)) return;
+  const k = esDmKarakter(b.esId), ad = String(m.buyu || ''); if (!k || !['Power Word Kill', 'Power Word Stun', 'Sleep', 'Color Spray', "Otto's Irresistible Dance"].includes(ad)) return; if (/^(Sleep|Color|Otto)/.test(ad) && SURUM24.k24) return;
   const L = (Array.isArray(m.hedef) ? m.hedef : []).slice(0, 30).map(a => hedefAdla(String(a))).filter(Boolean);
   krEsikUygula(ad, Math.max(1, Math.min(9, +m.sv || 1)), L, { kim: k.ch.ad || 'Oyuncu', esId: b.esId, kz: Math.min(40, Math.max(1, +m.kz || 13)), havuz: Math.min(400, Math.max(0, Math.floor(+m.havuz) || 0)) });
 }
