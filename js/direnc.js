@@ -88,7 +88,7 @@ function hedefGeri(h, miktar) {
   if (!(miktar > 0)) return; const A = HASAR_ANI.get(h.k || h.x);
   if (!A || A.sonra !== haOku(h) || miktar > A.miktar) return hedefIyiles(h, miktar);
   const net = A.miktar - miktar;
-  if (h.k) { const o = h.k.ch.oyun = h.k.ch.oyun || {}, V = JSON.parse(A.once), oldu = o.olumF >= 3 && !(V[3] >= 3); HA_ALAN.forEach((a, i) => { if (V[i] == null) delete o[a]; else o[a] = V[i]; });
+  if (h.k) { const o = h.k.ch.oyun = h.k.ch.oyun || {}, V = JSON.parse(A.once); if (o.amansizKul && !V[HA_ALAN.indexOf('amansizKul')] && o.kaynak) delete o.kaynak.dayanik; const oldu = o.olumF >= 3 && !(V[3] >= 3); HA_ALAN.forEach((a, i) => { if (V[i] == null) delete o[a]; else o[a] = V[i]; });
     if (!A.yerde && o.bilincsizOto) o.durumlar = (o.durumlar || []).filter(d => d !== 'Yerde'); bilincsizEsitle(o);
     if (oldu) kayitEkle({ kim: h.ad || h.k.ch.ad, ne: '↩ Ölüm geri alındı', detay: 'öldüren hasar geri alındı ya da azaldı', toplam: '↩' });
     if (net > 0) hpDegistir(h.k, net, 'hasar'); }

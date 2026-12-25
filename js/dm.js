@@ -185,7 +185,7 @@ function hedefAdla(ad) {
 /* canavar kurtarması: yaratığın kurtarma bonusu, durumları, Büyü Direnci */
 function canavarKurtarma(ie, yet, kz, buyuya) {
   const y = ie.yad ? yaratikBul(ie.yad) : null;
-  const bonus = y ? yKurtarma(y, yet) : 0;
+  const bonus = (y ? yKurtarma(y, yet) : 0) - (yet === 'DEX' && (ie.etkiler || []).some(z => z.ad === 'Slow') ? 2 : 0);
   const e = durumEtkisi({ durumlar: ie.durumlar || [], etkiler: ie.etkiler || [], yorgunluk: 0, k24: SURUM24.k24 }, 'kurtarma', yet);
   const av = [...e.av], dez = [...e.dez];
   if (buyuya && y && (y.ozellikler || []).some(o => /Büyü Direnci/.test(o[0]))) av.push('büyü direnci');
@@ -360,13 +360,14 @@ function dotTetikle(zaman, ie) {
     if (d.zaman !== zaman) return true;
     const h = hedefCoz(d.hedef); if (!h || (h.x && h.x.maxhp && h.x.hp === 0)) return false;
     if (h.ad !== ie.ad) return true;
+    if (d.durum && !((h.k ? kDurum(h.k).durumlar : h.x.durumlar) || []).includes(d.durum)) return false; // durum kalktıysa hasar da biter
     let yari = false;
     if (d.yet && d.kz) {
       let r;
       if (h.x) r = canavarKurtarma(h.x, d.yet, d.kz, false);
-      else { const s = hesaplaK(h.k); const z = 1 + Math.floor(Math.random() * 20); const b = ((s.kurtarma || {})[d.yet] || 0) + yorgunCeza(h.k.ch); r = { toplam: z + b, basari: z + b >= d.kz, detay: `d20[${z}]${b >= 0 ? '+' : ''}${b}`, oto: false }; }
+      else r = krDmKurtarma(h.k, d.yet, d.kz, { buyu: true, tip: d.tur, durumlar: d.durumBitir ? [d.durum] : [] });
       if (r.basari && d.mod === 'yari') { yari = true; kayitEkle({ kim: h.ad, ne: `${d.ad}: ${YETENEK_KISA[d.yet]} kurtarması başarılı → yarı hasar`, detay: `${r.detay} = ${r.toplam} (KZ ${d.kz})`, toplam: '½', oyuncu: true }); }
-      else if (r.basari) { kayitEkle({ kim: h.ad, ne: `${d.ad}: ${YETENEK_KISA[d.yet]} kurtarması başarılı → etki bitti`, detay: `${r.detay} = ${r.toplam} (KZ ${d.kz})`, toplam: '✓', oyuncu: true }); return false; }
+      else if (r.basari) { kayitEkle({ kim: h.ad, ne: `${d.ad}: ${YETENEK_KISA[d.yet]} kurtarması başarılı → etki bitti`, detay: `${r.detay} = ${r.toplam} (KZ ${d.kz})`, toplam: '✓', oyuncu: true }); if (d.durumBitir) krDurumBitir(h, d.kons ? d.kons.buyu : d.ad); return false; }
       else
       kayitEkle({ kim: h.ad, ne: `${d.ad}: ${YETENEK_KISA[d.yet]} kurtarması başarısız`, detay: `${r.detay}${r.oto ? '' : ' = ' + r.toplam} (KZ ${d.kz})`, toplam: '✗', oyuncu: true });
     }
@@ -943,8 +944,7 @@ document.addEventListener('click', e => {
       const v = document.getElementById('grup-beceri').value;
       dm.karakterler.forEach(x => {
         const sx = hesaplaK(x);
-        if (v.startsWith('kurtarma:')) { const y = v.split(':')[1]; d20At(sx.kurtarma[y] + yorgunCeza(x.ch), x.ch.ad, YETENEK_AD[y] + ' kurtarması'); }
-        else d20At(sx.beceri[v].bonus + yorgunCeza(x.ch), x.ch.ad, BECERILER[v].ad);
+        krGrupAt(x, sx, v);
       });
       break;
     }
@@ -982,7 +982,7 @@ document.addEventListener('click', e => {
     case 'spAlan': if (typeof tpDmAlan === 'function') tpDmAlan(); return;
     case 'spAlanSil': if (dm.ini.spB) dm.ini.spB.alan = []; break;
     case 'sirEylem': {
-      const x = dm.ini.liste[dm.ini.sira]; const y = x && yaratikBul(x.yad); if (!y) return;
+      const x = dm.ini.liste[dm.ini.sira]; const y = x && yaratikBul(x.yad); if (!y || !krYapabilir(x)) return;
       const a = y.eylemler[+t.dataset.e]; const hv = (document.getElementById('sp-hedef') || {}).value || '';
       dm.ini.sonHedef = hv; const h = hedefCoz(hv);
       const hm = a[3] && /^(\d*d\d+(?:[+-]\d+)?|\d+)/.exec(a[3]);

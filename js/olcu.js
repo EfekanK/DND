@@ -108,14 +108,7 @@ function olcHasarAc(k, adlar, r, ad) {
   k._olcS = Object.assign({}, son, { ad, adlar, r });
   hxPanelYaz(k, 'olch', olcHasarHTML(k._olcS));
 }
-function olcOyuncuKurtarma(kk, yet, kz) {
-  const s = hesaplaK(kk); const bonus = ((s.kurtarma && s.kurtarma[yet]) || 0) + yorgunCeza(kk.ch);
-  const e = typeof durumEtkisi === 'function' ? durumEtkisi(typeof kDurum === 'function' ? Object.assign({}, kDurum(kk), { k24: K24(kk.ch), zirhDez: zirhDezAl(kk.ch) }) : { durumlar: [], yorgunluk: 0 }, 'kurtarma', yet) : { av: [], dez: [], oto: '' };
-  const mod = e.av.length && !e.dez.length ? 'avantaj' : e.dez.length && !e.av.length ? 'dezavantaj' : 'normal';
-  const a = zarAt(20), c = zarAt(20); const nat = mod === 'avantaj' ? Math.max(a, c) : mod === 'dezavantaj' ? Math.min(a, c) : a;
-  const toplam = nat + bonus;
-  return { toplam, basari: !e.oto && toplam >= kz, detay: e.oto ? `(${e.oto}: otomatik başarısız)` : `d20[${mod === 'normal' ? a : a + ',' + c}]${bonus >= 0 ? '+' : ''}${bonus}${mod !== 'normal' ? ' (' + mod + ')' : ''}` };
-}
+function olcOyuncuKurtarma(kk, yet, kz) { return krDmKurtarma(kk, yet, kz, { buyu: true }); }
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-olch-uygula]'); if (!b || typeof dm === 'undefined') return;
   const k = b.closest('.hr-alan'); const S = k && k._olcS; if (!S) return;

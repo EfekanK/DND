@@ -151,6 +151,7 @@ function esDmMesaj(conn, m) {
     ES.cizBekle = true;
   } else if (m.t === 'dotVer' && b.esId && typeof tpDmDotVer === 'function') { tpDmDotVer(b, m); ES.cizBekle = true;
   } else if (m.t === 'alanVer' && b.esId && typeof tpDmAlanVer === 'function') { tpDmAlanVer(b, m); ES.cizBekle = true;
+  } else if (m.t === 'esikBuyu' && b.esId) { krEsikMesaj(b, m); ES.cizBekle = true;
   } else if (m.t === 'etkiVer' && b.esId && typeof tpDmEtkiVer === 'function') { tpDmEtkiVer(b, m);
   } else if (m.t === 'tpCevap' && b.esId && typeof tpDmCevap === 'function') { tpDmCevap(b, m);
   } else if ((m.t === 'jeton' || m.t === 'haritaIste' || m.t === 'gorselIste' || m.t === 'cizim' || m.t === 'cizimSil') && typeof haritaDmMesaj === 'function') { haritaDmMesaj(b, m);
@@ -178,9 +179,9 @@ function esDmMesaj(conn, m) {
       const sonuc = esIsabetHesapla(hedef, m.saldiri, b.esId);
       if (sonuc.length) { ES.isabetler[b.esId + ':' + String(m.gid || '')] = sonuc; x.detay += ' · ' + sonuc.map(s => `${s.ad}: ${s.vurdu ? 'isabet' : 'ıska'} (ZS ${s.zs})${s.kritik ? ' kritik' : ''}`).join(', '); esGonder(conn, { t: 'isabet', gid: String(m.gid || ''), sonuc: sonuc.map(s => ({ ad: s.ad, vurdu: s.vurdu, kritik: s.kritik })) }); }
     }
-    if (hedef.length && Array.isArray(m.durumVer)) { const dz = m.durumVer.filter(d => DURUMLAR.includes(d)).slice(0, 2); hedef.forEach(ad => { const h = hedefAdla(ad); if (!h || h.k) return; dz.forEach(d => hedefDurum(h, d, true)); if (dz.length) x.detay += ` · ${ad} → ${dz.join(', ')}`; }); ES.cizBekle = true; }
+    if (hedef.length && Array.isArray(m.durumVer)) { const dz = m.durumVer.filter(d => DURUMLAR.includes(d)).slice(0, 2); hedef.forEach(ad => { const h = hedefAdla(ad); if (!h || h.k) return; krDurumVer(h, dz, m, b.esId, x.kim); if (dz.length) x.detay += ` · ${ad} → ${dz.join(', ')}`; }); ES.cizBekle = true; }
     if (hedef.length && m.kurtarma && YETENEK_KISA[m.kurtarma.yet] && +m.kurtarma.kz > 0) {
-      ES._kurBaglam = { buyu: String(m.kurtarma.buyu || '').slice(0, 60), kim: x.kim, key: b.esId + ':' + String(m.gid || ''), yari: !!m.kurtarma.yari };
+      ES._kurBaglam = { buyu: String(m.kurtarma.buyu || '').slice(0, 60), kim: x.kim, key: b.esId + ':' + String(m.gid || ''), yari: !!m.kurtarma.yari, durumlar: Array.isArray(m.kurtarma.durumlar) ? m.kurtarma.durumlar.map(String).slice(0, 3) : [], sv: Math.min(9, +m.kurtarma.sv || 0), n: Math.min(2, +m.kurtarma.n || 0) };
       const kur = esKurtarmaAt(hedef, String(m.kurtarma.yet), Math.min(40, +m.kurtarma.kz), !!m.kurtarma.yari, Array.isArray(m.kurtarma.dez) ? m.kurtarma.dez.map(String) : null, Array.isArray(m.kurtarma.koru) ? m.kurtarma.koru.map(String).slice(0, 6) : null);
       if (kur.length) {
         ES.isabetler[b.esId + ':' + String(m.gid || '')] = kur;
@@ -198,7 +199,7 @@ function esDmMesaj(conn, m) {
           ie.kiskirt = { kim: x.kim, kalan: sirada ? 2 : 1 };
           x.detay += ` · ${s.ad} kışkırtıldı: ${x.kim} dışındakilere saldırıları dezavantajlı`;
         });
-        if (typeof tpKurtarmaEtki === 'function') tpKurtarmaEtki(String(m.kurtarma.buyu || ''), kur, b.esId, x.kim);
+        if (typeof tpKurtarmaEtki === 'function') tpKurtarmaEtki(String(m.kurtarma.buyu || ''), kur, b.esId, x.kim, +m.kurtarma.kz);
         esGonder(conn, { t: 'isabet', gid: String(m.gid || ''), sonuc: kur.map(s => ({ ad: s.ad, kurtarma: true, basari: s.basari, yari: s.yari, vurdu: !s.basari, durumlar: s.durumlar || [], toplam: s.oto ? null : s.toplam, yet: s.yet, oto: s.oto || '' })) });
         ES.cizBekle = true;
       }
@@ -210,7 +211,7 @@ function esDmMesaj(conn, m) {
       x.hedef.forEach(ad => {
         const v2 = v || ES.isabetler[b.esId + ':' + String(m.gid || '')];
         let mk = x.hasar;
-        if (v2) { const s = v2.find(z => z.ad === ad); if (s && s.kurtarma) mk = s.basari ? (s.yari ? Math.floor(x.hasar / 2) : Math.min(999, Math.max(0, +((m.kurtarma || {}).basariHasar) || 0))) : x.hasar; else if (s && !s.vurdu) return; }
+        if (v2) { const s = v2.find(z => z.ad === ad); if (s && s.kurtarma) mk = s.basari ? (s.yari ? Math.floor(x.hasar / 2) : Math.min(999, Math.max(0, +((m.kurtarma || {}).basariHasar) || 0))) : x.hasar; else if (s && !s.vurdu) { if (!s.yariIska) return; mk = Math.floor(x.hasar / 2); } }
         if (!mk) { x.uyg[ad] = 0; return; }
         const h = hedefAdla(ad); if (!h) return;
         const mk0 = mk, dv = hasarVer(h, mk, hBilgi); mk = dv.mk; x.oran = Object.assign(x.oran || {}, { [ad]: mk / mk0 }); if (dv.not) x.detay += ` · ${ad}${dv.not.replace(' · ', ' ')}`;
@@ -239,7 +240,7 @@ function esIsabetHesapla(hedefler, sd) {
     const vurdu = nat === 20 || sd.kritik === true || (nat !== 1 && top >= zs);
     const dz = k ? kDurum(k).durumlar : (ie.durumlar || []);
     const kritik = vurdu && (nat === 20 || sd.kritik === true || ((Array.isArray(sd.yakin) ? sd.yakin.includes(ad) : sd.sald === 'melee') && (dz.includes('Felçli') || dz.includes('Bilinçsiz'))));
-    return { ad, zs, vurdu, kritik };
+    return { ad, zs, vurdu, kritik, yariIska: !vurdu && sd.yariIska === true };
   }).filter(Boolean);
 }
 /* oyuncunun büyüsüne karşı canavarların kurtarma zarları (oyuncu karakterleri kendi atar) */
@@ -248,11 +249,11 @@ function esKurtarmaAt(hedefler, yet, kz, yari) {
     const ie = (dm.ini.liste || []).find(z => z.ad === ad);
     const hk = typeof hedefAdla === 'function' ? hedefAdla(ad) : null;
     if (hk && hk.k) { // alandaki oyuncu (büyüyü yapan da olabilir): kurtarmayı DM atar
-      const s = hesaplaK(hk.k); const d = 1 + Math.floor(Math.random() * 20); const b = ((s.kurtarma || {})[yet] || 0) + yorgunCeza(hk.k.ch); const au = typeof tpAura === 'function' ? tpAura(hk) : 0;
-      const top = d + b + au; let basari = top >= kz, yr = basari && yari; let detay = `d20[${d}]${b >= 0 ? '+' : ''}${b}${au ? ' +' + au + ' aura' : ''}`;
-      if (yet === 'DEX' && yari && (s.ozellikler || []).some(g => (g.liste || []).some(o => o.ad === 'Kaçınma'))) { if (basari) { yr = false; detay += ' · Kaçınma: hasar yok'; } else { basari = true; yr = true; detay += ' · Kaçınma: yarı hasar'; } }
-      const sonuc = { ad, yet, toplam: top, basari, yari: yr, kurtarma: true, vurdu: !basari, detay, oto: false, oyuncu: true };
-      if (typeof tpKurtarBildir === 'function') tpKurtarBildir(hk, sonuc, { d, bonus: b + au, kz, yariBuyu: !!yari, kac: detay.includes('Kaçınma') });
+      const B = ES._kurBaglam || {}, R = krDmKurtarma(hk.k, yet, kz, { buyu: krBuyuMu(B.buyu), durumlar: B.durumlar || [] });
+      let basari = R.basari, yr = basari && yari, detay = R.detay;
+      if (yet === 'DEX' && yari && krKacinma(hk.k.ch, hesaplaK(hk.k))) { if (basari) { yr = false; detay += ' · Kaçınma: hasar yok'; } else { basari = true; yr = true; detay += ' · Kaçınma: yarı hasar'; } }
+      const sonuc = { ad, yet, toplam: R.toplam, basari, yari: yr, kurtarma: true, vurdu: !basari, detay, oto: R.oto, oyuncu: true };
+      if (typeof tpKurtarBildir === 'function') tpKurtarBildir(hk, sonuc, { d: R.nat, bonus: R.bonus, kz, yariBuyu: !!yari, kac: detay.includes('Kaçınma'), oto: R.oto });
       return sonuc;
     }
     if (!ie || ie.kid) return null;

@@ -537,7 +537,7 @@ const SINIFLAR = {
       [2, 'İlahi Darbe', 'Yakın dövüş vuruşunda büyü yuvası harcayarak 2d8 (+1d8/yuva seviyesi, azami 5d8) ışıma hasarı; ölümsüz/iblise +1d8.'],
       [3, 'İlahi Sağlık', 'Hastalıklara bağışık.'],
       [5, 'Ek Saldırı', 'Saldırı eyleminde iki kez saldırır.'],
-      [6, 'Koruma Aurası', s => `${s.seviye >= 18 ? 9 : 3} m içindeki kendisi ve dostları kurtarma zarlarına +${Math.max(1, s.mod.CHA)} ekler.`],
+      [6, 'Koruma Aurası', s => `${s.seviye >= 18 ? 30 : 10} ft içindeki kendisi ve dostları kurtarma zarlarına +${Math.max(1, s.mod.CHA)} ekler.`],
       [10, 'Cesaret Aurası', 'Aura içindeki dostlar bilinçliyken korkutulamaz.'],
       [11, 'Gelişmiş İlahi Darbe', 'Yakın dövüş silah vuruşları ek 1d8 ışıma hasarı verir.'],
       [14, 'Arındırıcı Dokunuş', s => `Eylemle bir büyü etkisini sonlandırır (${Math.max(1, s.mod.CHA)} kez/uzun dinlenme).`],

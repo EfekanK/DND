@@ -270,7 +270,7 @@ function ozSerbestHTML() {
   return `<div class="zp-serbest">${['d4', 'd6', 'd8', 'd10', 'd12', 'd20', 'd100'].map(d => `<button type="button" data-oz-serbest="${d}">${d}</button>`).join('')}<input id="zp-ifade" placeholder="2d6+3" value="${esc(OZ.serbestIfade || '')}" aria-label="Zar ifadesi"><button type="button" data-oz-serbest="ifade" title="Yazılan ifadeyi at">At</button></div>${OZ.hedefler.length ? `<div class="zp-hedef">🎯 Hedef: <b>${OZ.hedefler.map(esc).join(', ')}</b> <button type="button" data-oz-hedef-temizle title="Hedefi kaldır">×</button></div>` : ''}`;
 }
 function ozEkle(g) {
-  OZ.gecmis.unshift(g); OZ.gecmis = OZ.gecmis.slice(0, 5); ozPanel();
+  OZ.gecmis.unshift(g); OZ.gecmis = OZ.gecmis.filter((x, i) => i < 5 || (i < 14 && (OZ.krT || {})[x.gid])); ozPanel();
   /* seçilen avantaj/dezavantaj tek atışlıktır; aynı büyünün bütün ışınları tek atış sayılır */
   if (OZ.mod !== 'normal' && !OZ.modSaat && /d20\[/.test(String(g.detay || ''))) OZ.modSaat = setTimeout(() => { OZ.modSaat = 0; if (OZ.mod !== 'normal') { OZ.mod = 'normal'; ozPanel(); } }, 0);
 }
@@ -288,9 +288,9 @@ function ozHasarHesapla(c, ifade, sald, finesse, kritik, gid) {
   if (typeof elementUsta === 'function') elementUsta(c, ifade, h);
   const tur = String(ifade).replace(/^\s*(\d+\s*×\s*)?\d*d?\d+(\s*[+\-−]\s*\d+)?\s*/, '').trim();
   const sec = sald ? ozEkSecenek(c.ch) : null;
-  const surekli = sec ? ozSurekliEkler(sec, sald).map(x => { const r = x.sabit ? { toplam: x.sabit, detay: '+' + x.sabit } : ozIfade(x.zar, kritik); return { ad: x.ad, tur: x.tur, toplam: r.toplam, detay: r.detay }; }) : [];
+  const surekli = sec ? ozSurekliEkler(sec, sald).map(x => { const r = x.sabit ? { toplam: x.sabit, detay: (x.sabit < 0 ? '−' + -x.sabit : '+' + x.sabit) } : ozIfade(x.zar, kritik); return { ad: x.ad, tur: x.tur, toplam: r.toplam, detay: r.detay }; }) : [];
   if (sald && typeof kritikEkler === 'function') surekli.push(...kritikEkler(c, ifade, sald, kritik));
-  const toplam = (h ? h.toplam : 0) + surekli.reduce((a, x) => a + x.toplam, 0);
+  const toplam = Math.max(0, (h ? h.toplam : 0) + surekli.reduce((a, x) => a + x.toplam, 0));
   let detay = h ? `Hasar${kritik ? ' (kritik)' : ''}: <b>${toplam}</b> ${esc(tur)} <small>${esc(h.detay)}${surekli.map(x => ` + ${esc(x.ad)} ${esc(x.detay)}${x.tur ? ' ' + esc(x.tur) : ''}`).join('')}</small>` : '';
   if (sec) {
     const dg = [];
@@ -438,11 +438,11 @@ function ozAt(el) {
   const saldiriZari = el.dataset.r !== undefined && el.dataset.r !== '';
   if (saldiriZari && el.dataset.rTur === 'saldiri' && OZ.hedefler.length) {
     sonuc.hedef = OZ.hedefler.slice(); sonuc.ad += ' → ' + sonuc.hedef.join(', ');
-    sonuc.saldiri = { toplam: sonuc.toplam, nat: sonuc.sinif === 'nat20' && !sonuc.kritikNat ? 20 : sonuc.sinif === 'nat1' ? 1 : 0, sald: el.dataset.rSald || '', kritik: !!sonuc.kritikNat };
+    sonuc.saldiri = { toplam: sonuc.toplam, nat: sonuc.sinif === 'nat20' && !sonuc.kritikNat ? 20 : sonuc.sinif === 'nat1' ? 1 : 0, sald: el.dataset.rSald || '', kritik: !!sonuc.kritikNat, yariIska: K24(c.ch) && !!el.dataset.rHasar && krGucluCantrip(c, ad) };
     if (typeof yakin5 === 'function') sonuc.saldiri.yakin = sonuc.hedef.filter(h => yakin5(c, el, h)); // 5 ft içindekiler: felçli/bilinçsizse isabet kritik
   }
   if (el.dataset.rHasar) {
-    if (iskaKesin) sonuc.detay += '<br>Iska (doğal 1).';
+    if (iskaKesin && !(K24(c.ch) && krGucluCantrip(c, ad))) sonuc.detay += '<br>Iska (doğal 1).';
     else if (saldiriZari) {
       // iki adım: önce isabet, isabet ettiyse hasar zarı
       OZ.bekleyen[sonuc.gid] = { ad, hasar: el.dataset.rHasar, sald: el.dataset.rSald || '', finesse: el.dataset.rFinesse !== undefined, kritik, hedef: sonuc.hedef || [], firlat: !!el.dataset.rAtilan };
@@ -453,7 +453,7 @@ function ozAt(el) {
       const r = ozHasarHesapla(c, el.dataset.rHasar, '', false, false, sonuc.gid);
       sonuc.detay = (sonuc.detay ? sonuc.detay + '<br>' : '') + r.detay;
       sonuc.hasar = r.toplam;
-      if (OZ.hedefler.length) { sonuc.hedef = OZ.hedefler.slice(); sonuc.ad += ' → ' + sonuc.hedef.join(', '); const kk = /(GÜÇ|ÇEV|DAY|ZEK|BİL|KAR) KZ (\d+)/.exec(el.dataset.rKz || ''); if (kk) sonuc.kurtarma = { yet: KISA_YET[kk[1]], kz: +kk[2], yari: false }; }
+      if (OZ.hedefler.length) { sonuc.hedef = OZ.hedefler.slice(); sonuc.ad += ' → ' + sonuc.hedef.join(', '); const kk = /(GÜÇ|ÇEV|DAY|ZEK|BİL|KAR) KZ (\d+)/.exec(el.dataset.rKz || ''); if (kk) sonuc.kurtarma = { yet: KISA_YET[kk[1]], kz: +kk[2], yari: krGucluCantrip(c, ad), buyu: tpBuyuAdBul(ad) }; }
     }
   }
   const cep = el.dataset.rSald === 'ranged' ? ozCephane(c, ad) || (typeof ozAtilan === 'function' ? ozAtilan(c, ad) : '') : '';
@@ -534,6 +534,7 @@ function ozBuyuYap(ad, yol, sv) {
   c.kaydet(); c.yenile();
   // kurtarmasız hasar büyüleri: saldırı zarlı (Guiding Bolt, Scorching Ray…) ya da otomatik isabet (Magic Missile)
   const svE = yol === 'ritual' || yol === 'serbest' ? (bb ? bb.seviye : 0) : +sv;
+  if (krBuyuSon(c, ad, svE, hdf, gid)) return;
   if (typeof tpBuyuIyiles === 'function' && typeof TP_SIFA !== 'undefined' && TP_SIFA[ad]) { tpBuyuIyiles(c, ad, svE); return; }
   if (!etk.yet || !etk.zar || etk.zarOnce || etk.ekSaldiri) ozBuyuHasar(c, ad, svE, etk, hdf);
 }

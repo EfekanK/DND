@@ -546,7 +546,7 @@ function hesapla(ch) {
   }
   /* ---- Vahşi Biçim (oyunda) ve Arkana Kalkanı */
   { const o = ch.oyun || {};
-    if (o.form && typeof YARATIK_BUL !== 'undefined' && YARATIK_BUL[o.form.yad]) { const y = YARATIK_BUL[o.form.yad]; const fz = s.k24 && altVar('druid', 'moon') ? Math.max(y.zs, 13 + s.mod.WIS) : y.zs; s.form = { ad: o.form.ad, y, hp: o.form.hp, max: o.form.max, zs: fz }; s.zsAsil = s.zs; s.zs = fz; }
+    if (o.form && typeof YARATIK_BUL !== 'undefined' && YARATIK_BUL[o.form.yad]) { const y = YARATIK_BUL[o.form.yad]; const fz = s.k24 && altVar('druid', 'moon') ? Math.max(y.zs, 13 + s.mod.WIS) : y.zs; s.form = { ad: o.form.ad, y, hp: o.form.hp, max: o.form.max, zs: fz }; s.zsAsil = s.zs; s.zs = fz; { const hz = String(y.hiz || ''), m = /^\s*(\d+)/.exec(hz), u = /uçma (\d+)/.exec(hz); if (m) { s.hizAsil = s.hiz; s.hiz = Math.max(0, +m[1] + (typeof yorgunHiz === 'function' ? yorgunHiz(ch) : 0)); s.formUcma = u ? +u[1] : 0; } } }
     if (s.altVar && s.altVar('wizard', 'abjuration') && s.sinifSv('wizard') >= (s.k24 ? 3 : 2)) s.kalkanMax = 2 * s.sinifSv('wizard') + s.mod.INT; }
   { const hs = (ch.hunerSecim || {})['elemental adept']; const g = s.ozellikler.find(x => x.baslik === 'Hünerler (Feats)'); if (hs && hs.tur && g) g.liste.forEach(o => { if (/^Element Ustası/.test(o.ad)) o.aciklama += ` Seçilen tür: ${hs.tur}.`; }); }
   { const hs = ch.hunerSecim || {}; const g = s.ozellikler.find(x => x.baslik === 'Hünerler (Feats)'); if (g) g.liste.forEach(o => {

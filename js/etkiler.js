@@ -14,6 +14,9 @@ const BUYU_ETKI = {
   'Invisibility': { hedef: 1, cok: true, gorunmez: true, yazi: () => 'Görünmez; saldırınca ya da büyü yapınca biter' },
   'Greater Invisibility': { hedef: 1, gorunmez: true, yazi: () => 'Görünmez; saldırınca bitmez' },
   'Aid': { hedef: 3, deger: (s, sv) => 5 * Math.max(1, sv - 1), hp: true, yazi: e => `CP ve üst sınırı +${e.n}` },
+  'Stoneskin': { hedef: 1, yazi: () => (SURUM24.k24 ? 'ezme, delme, kesme direnci' : 'büyüsüz ezme, delme, kesme direnci') },
+  'Protection from Poison': { hedef: 1, yazi: () => 'zehir direnci, zehirlenme kurtarması avantajlı' },
+  'Enlarge/Reduce': { hedef: 1, istemsiz: true, deger: () => (confirm('Büyütme mi yapıyorsun?\n\nTamam: büyüt. İptal: küçült.') ? 1 : 2), yazi: e => (e.n === 2 ? 'küçüldü: GÜÇ kontrol ve kurtarması dezavantajlı, silah hasarı −1d4' : e.n === 1 ? 'büyüdü: GÜÇ kontrol ve kurtarması avantajlı, silah hasarı +1d4' : 'bir boy büyür ya da küçülür') },
   "Heroes' Feast": { hedef: 12, deger: () => ozIfade('2d10').toplam, hp: true, yazi: e => `CP ve üst sınırı +${e.n}, korkmaz` + (SURUM24.k24 ? '' : ', BİL kurtarma avantajlı') },
   'Heroism': { hedef: 1, cok: true, deger: (s, sv, m) => Math.max(1, m), yazi: e => `tur başında ${e.n} geçici CP, korkmaz` },
   'Armor of Agathys': { kendi: true, deger: (s, sv) => 5 * sv, gecici: true, yazi: e => `geçici CP ${e.n}; o bitmeden yakından vurana ${e.n} soğuk hasarı` },
@@ -22,6 +25,8 @@ const BUYU_ETKI = {
 };
 /* 5.5 sınıf ve tür yetenekleri (yalnızca kullanana) */
 const YETENEK_ETKI = {
+  'Slow': { zs: -2, yazi: () => 'ZS ve ÇEV kurtarması −2, hız yarı, tepki yok; turunda ya eylem ya bonus eylem' },
+  'Confusion': { yazi: () => 'tepki yok; tur başında 1d10: 1 rastgele yürür, 2–6 bir şey yapmaz, 7–8 rastgele birine saldırır, 9–10 serbest' },
   'Doğuştan Efsun': { sure: 10, yazi: () => 'efsuncu büyü KZ +1, büyü saldırıları avantajlı' },
   'Göksel Açılış': { sure: 10, ucma: (s, e) => (e.n === 1 ? s.hiz : 0), yazi: e => ['kanatlar: uçma', 'ışıma: tur sonunda 10 ft içindekilere hasar', 'nekrotik kefen'][e.n - 1] + '; turda bir kez ek hasar' },
   'İri Biçim': { sure: 100, hiz: 10, yazi: () => 'hız +10 ft, GÜÇ kontrolleri avantajlı' },
@@ -72,7 +77,7 @@ function etkiYaratikZs(zs, y, L) {
   L.forEach(e => { zs += etkiT(e).zs || 0; });
   return v('Barkskin') ? Math.max(zs, SURUM24.k24 ? 17 : 16) : zs;
 }
-const etkiHiz = (h, L) => L.some(e => e.ad === HASTE_SON) ? 0 : (h + (L.some(e => e.ad === 'Longstrider') ? 10 : 0)) * (L.some(e => e.ad === 'Haste') ? 2 : 1);
+const etkiHiz = (h, L) => L.some(e => e.ad === HASTE_SON) ? 0 : (h + (L.some(e => e.ad === 'Longstrider') ? 10 : 0)) * (L.some(e => e.ad === 'Haste') ? 2 : 1) * (L.some(e => e.ad === 'Slow') ? 0.5 : 1);
 
 /* etkiyi karaktere yazar; aynı adlı eskisinin yerine geçer (CP artışı üst üste binmez) */
 function etkiKur(ch, E) {
@@ -89,11 +94,11 @@ function etkiKendim(c, ad, n) { etkiKur(c.ch, { id: tpId(), etki: true, ad, n: n
 { const _h = hesapla; hesapla = function (ch) {
   const s = _h.apply(this, arguments), o = ch && ch.oyun; if (!s || !o) return s;
   if ((o.etkiler || []).length || o.etkiHaste || o.etkiGor || o.etkiBitkin || o.etkiKah) etkiOrtak(o, s.k24);
-  const L = etkiL(ch); let kat = 1, hp = 0; s.ucma = 0;
-  const zsYaz = (ad, n) => { s.zs += n; s.zsAciklama = (s.zsAciklama || '') + `, ${ad} +${n}`; };
-  L.forEach(e => { const T = etkiT(e); if (T.zs) zsYaz(e.ad, T.zs); if (T.hiz) s.hiz += T.hiz; if (e.ad === 'Haste') kat = 2; if (T.hp) hp += +e.n || 0; });
+  const L = etkiL(ch); let kat = 1, hp = 0; s.ucma = s.formUcma || 0;
+  const zsYaz = (ad, n) => { s.zs += n; s.zsAciklama = (s.zsAciklama || '') + `, ${ad} ${n < 0 ? '−' + -n : '+' + n}`; };
+  L.forEach(e => { const T = etkiT(e); if (T.zs) zsYaz(e.ad, T.zs); if (T.hiz) s.hiz += T.hiz; if (e.ad === 'Haste') kat *= 2; if (e.ad === 'Slow') { kat /= 2; s.kurtarma.DEX -= 2; } if (T.hp) hp += +e.n || 0; });
   if (L.some(e => e.ad === 'Barkskin')) { const en = s.k24 ? 17 : 16; if (s.zs < en) { s.zs = en; s.zsAciklama = 'Barkskin'; } }
-  s.hiz *= kat; L.forEach(e => { const T = etkiT(e); if (T.ucma) s.ucma = Math.max(s.ucma, T.ucma(s, e)); });
+  s.hiz = Math.floor(s.hiz * kat); L.forEach(e => { const T = etkiT(e); if (T.ucma) s.ucma = Math.max(s.ucma, T.ucma(s, e)); });
   if (L.some(e => e.ad === 'Doğuştan Efsun')) { const ana = s.buyuDC; (s.tumBuyu || []).forEach(b => { if (/Efsuncu/i.test(b.sinifAd || '')) { const eski = b.dc; b.dc += 1; if (ana === eski) s.buyuDC = ana + 1; } }); }
   s.hp += hp;
   if (s.asiriYuk) { s.hiz = Math.min(s.hiz, 5); s.ucma = Math.min(s.ucma, 5); }
@@ -197,8 +202,8 @@ if (typeof dm === 'undefined') {
     ykBitir(c, { ad: '🪞 Mirror Image', toplam: tut ? 'kopya' : 'sen', detay: esc(`${s.k24 ? z.length + 'd6' : 'd20'}[${z.join(', ')}] · ${tut ? 'saldırı kopyaya gitti, sana isabet etmez' + (yok ? `; kopya yok oldu, kalan ${e.n}` : '; kopya duruyor') : 'saldırı sana geldi'}`) });
   }, true);
   /* 2014 False Life (5.5'i oyun24.js yapar) */
-  { const _ba = ozBuyuAc; ozBuyuAc = function () { return ksBuyuIzin(tpBaglam()) ? _ba.apply(this, arguments) : undefined; }; }
-  { const _bz = ozBuyuYap; ozBuyuYap = function () { return ksBuyuIzin(tpBaglam()) ? _bz.apply(this, arguments) : undefined; }; }
+  { const _ba = ozBuyuAc; ozBuyuAc = function (ad) { return ksBuyuIzin(tpBaglam(), ad) ? _ba.apply(this, arguments) : undefined; }; }
+  { const _bz = ozBuyuYap; ozBuyuYap = function (ad) { return ksBuyuIzin(tpBaglam(), ad) ? _bz.apply(this, arguments) : undefined; }; }
   const _by = ozBuyuYap; ozBuyuYap = function (ad, yol, sv) {
     const g0 = OZ.gecmis[0], r = _by.apply(this, arguments), c = tpBaglam(); if (ad !== 'False Life' || !c || K24(c.ch) || OZ.gecmis[0] === g0) return r;
     const o = c.ch.oyun, z = ozIfade(`1d4+${4 + 5 * Math.max(0, (+sv || 1) - 1)}`); o.gecici = Math.max(parseInt(o.gecici) || 0, z.toplam);
