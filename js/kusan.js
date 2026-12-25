@@ -64,8 +64,16 @@ function ksIkiEl(c, ad) {
   if (!confirm(`${w.ad} iki el ister ama kalkanın takılı.\nKalkanı Ekipman bölümündeki "Çıkar" ile bırakabilirsin (savaşta 1 eylem).\n\nYine de saldırılsın mı?`)) return false;
   KS_IKI.add(w.id); return true;
 }
+/* yeterliliksiz zırhla büyü yapılamaz; DM izin verdiyse o zırh için bir daha sorulmaz */
+let ksBuyuOk = '';
+function ksBuyuIzin(c) {
+  const z = c ? hesapla(c.ch).zirhCeza || '' : ''; if (!z) { ksBuyuOk = ''; return true; } const anah = z + '|' + (c.ch.esId || c.ch.ad || ''); if (ksBuyuOk === anah) return true;
+  if (!confirm(`${z} için yeterliliğin yok: bunu taşırken büyü yapamazsın.\nEkipman bölümündeki "Çıkar" ile çıkarabilirsin.\n\nDM izin verdiyse Tamam'a bas.`)) return false;
+  ksBuyuOk = anah; return true;
+}
 /* sayfadaki tıklama; değişiklik olduysa true */
 function ksTik(ch, t) {
+  ksBuyuOk = '';
   const a = t.closest && t.closest('[data-ks-kusan]'), b = t.closest && t.closest('[data-ks-cikar]');
   return a ? ksKusan(ch, +a.dataset.ksKusan) : b ? ksCikar(ch, b.dataset.ksCikar) : false;
 }

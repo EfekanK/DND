@@ -155,7 +155,7 @@ function srpPasif(x) {
 }
 function srpAt() {
   const L = dm.ini.liste.filter(x => x.kid || x.hp !== 0); const cT = SRP.taraf === 'c'; const giz = L.filter(x => !!x.kid !== cT), goz = L.filter(x => !!x.kid === cT);
-  SRP.S = { giz: giz.map(x => { const z = zarAt(20), b = srpGizlilik(x); return { ad: x.ad, z, b, t: z + b }; }), goz: goz.map(x => ({ ad: x.ad, p: srpPasif(x) })) };
+  SRP.S = { giz: giz.map(x => { const k = x.kid && kBul(x.kid), dz = !!k && durumEtkisi(ozDurumlar(k.ch), 'kontrol', 'stealth'), z1 = zarAt(20), z = dz && dz.dez.length && !dz.av.length ? Math.min(z1, zarAt(20)) : z1, b = srpGizlilik(x); return { ad: x.ad, z, b, t: z + b }; }), goz: goz.map(x => ({ ad: x.ad, p: srpPasif(x) })) };
   /* gizlenenlerden birini bile fark eden sürprize uğramaz */
   const en = Math.min(...SRP.S.giz.map(g => g.t)); SRP.S.goz.forEach(g => { g.s = SRP.S.giz.length > 0 && en > g.p; });
 }

@@ -2255,7 +2255,7 @@ function scPanel4(c, s, d) {
     if (!ekoIzin(c, 'b', 'Kurnaz Eylem')) return; OZ._ekoBekle = { tur: 'b' };
     if (alt === 'atil') { E.ftEk = (E.ftEk || 0) + (s.hiz || 30); return ykBitir(c, { ad: '🗝 Kurnaz Eylem: Atılma', toplam: '+' + (s.hiz || 30) + ' ft', detay: '' }); }
     if (alt === 'geri') return ykBitir(c, { ad: '🗝 Kurnaz Eylem: Geri Çekilme', toplam: '↩', detay: esc('Bu tur hareketin fırsat saldırısına yol açmaz') });
-    const d = ozD20((s.beceri.stealth || {}).bonus || 0, OZ.mod, 'kontrol'); return ykBitir(c, { ad: '🗝 Kurnaz Eylem: Saklan (Gizlilik)', toplam: d.toplam, detay: esc(d.detay) });
+    const zm = kontrolModu(c, 'stealth'), d = ozD20((s.beceri.stealth || {}).bonus || 0, zm.mod, 'kontrol'); return ykBitir(c, { ad: '🗝 Kurnaz Eylem: Saklan (Gizlilik)', toplam: d.toplam, detay: esc(d.detay + zm.not) });
   }
   if (id === 'kanal') {
     const K = kanalSecenek(s).find(x => x.id === alt); const r = (s.kaynaklar || []).find(x => x.id === 'kanal'); if (!K || !r) return;
@@ -3359,9 +3359,9 @@ if (typeof tpOldurdu === 'function') { const _toB = tpOldurdu; tpOldurdu = funct
   if (id === 'kalkanIt') {
     const E = ekoAl(c); if ((E.b || 0) >= 1 && !confirm('Bu turun bonus eylemini zaten kullandın. Yine de itilsin mi?')) return;
     E.b = (E.b || 0) + 1; E.son = 'Kalkan Ustası: itme'; ekoKaydet(c);
-    const b = ((s.beceri || {}).athletics || {}).bonus || 0; const d = ozD20(b, OZ.mod, 'kontrol');
+    const b = ((s.beceri || {}).athletics || {}).bonus || 0; const zm = kontrolModu(c, 'athletics'), d = ozD20(b, zm.mod, 'kontrol');
     const hdf = OZ.hedefler.slice(0, 1);
-    return ykBitir(c, { ad: `🛡 Kalkanla itme${hdf.length ? ' → ' + hdf[0] : ''}`, toplam: d.toplam, sinif: d.nat === 20 ? 'nat20' : d.nat === 1 ? 'nat1' : '', detay: esc(`${d.detay} Atletizm · hedef Atletizm ya da Akrobasi ile karşı koyar; kazanırsan 5 ft itilir ya da yere düşer (bonus eylem)`) });
+    return ykBitir(c, { ad: `🛡 Kalkanla itme${hdf.length ? ' → ' + hdf[0] : ''}`, toplam: d.toplam, sinif: d.nat === 20 ? 'nat20' : d.nat === 1 ? 'nat1' : '', detay: esc(`${d.detay}${zm.not} Atletizm · hedef Atletizm ya da Akrobasi ile karşı koyar; kazanırsan 5 ft itilir ya da yere düşer (bonus eylem)`) });
   }
   if (id === 'canZari') {
     const o = c.ch.oyun = c.ch.oyun || {}; const kalan = o.canZari === '' || o.canZari == null ? s.toplamSeviye : +o.canZari;

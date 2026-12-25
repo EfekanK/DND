@@ -301,13 +301,17 @@ function hesapla(ch) {
     s.zsAciklama = zirh.ad;
     const zb = Math.max(0, ...etkin.filter(e => e.tur === 'zirh').map(e => e.bonus));
     if (zb) { zs += zb; s.zsAciklama = `+${zb} ${zirh.ad}`; }
-    if (!zirhP.has(zirh.tur)) s.uyarilar.push(`${zirh.ad} için yeterlilik yok (saldırı, GÜÇ/ÇEV kontrol ve kurtarmalarında dezavantaj, büyü yapamaz).`);
+    if (zirh.gizlilikDez && !(zirh.tur === 'medium' && !s.k24 && huner('medium armor master'))) s.gizliDez = zirh.ad;
+    if (!zirhP.has(zirh.tur)) s.zirhCeza = zirh.ad, s.uyarilar.push(`${zirh.ad} için yeterlilik yok (saldırı, GÜÇ/ÇEV kontrol ve kurtarmalarında dezavantaj, büyü yapamaz).`);
     if (stilVar('defense')) { zs += 1; s.zsAciklama += ', Savunma stili'; }
   }
   if (kalkan) {
     const kb = Math.max(0, ...etkin.filter(e => e.tur === 'kalkan').map(e => e.bonus));
-    zs += 2 + kb; s.zsAciklama += kb ? ` + ${'+' + kb} kalkan` : ' + kalkan';
-    if (!zirhP.has('shield')) s.uyarilar.push('Kalkan için yeterlilik yok.');
+    /* yeterliliksiz kalkan: 5.5'te ZS vermez, 2014'te zırh gibi ceza verir */
+    const kYet = zirhP.has('shield');
+    if (kYet || !s.k24) { zs += 2 + kb; s.zsAciklama += kb ? ` + ${'+' + kb} kalkan` : ' + kalkan'; }
+    if (!kYet && !s.k24) s.zirhCeza = s.zirhCeza || 'Kalkan';
+    if (!kYet) s.uyarilar.push(s.k24 ? 'Kalkan için yeterlilik yok: ZS vermez.' : 'Kalkan için yeterlilik yok (saldırı, GÜÇ/ÇEV kontrol ve kurtarmalarında dezavantaj, büyü yapamaz).');
   }
   etkin.forEach(e => { if (e.zs) { zs += e.zs; s.zsAciklama += ', ' + e.ad.replace(/ \(.*\)/, ''); } });
   // Çift Silahlı: kalkansız, iki ayrı tek elli yakın dövüş silahı varsa ZS +1
@@ -325,8 +329,8 @@ function hesapla(ch) {
   if (huner('mobile') || huner('speedy')) hiz += 10;
   if (huner('boon of speed')) hiz += 30;
   s.yuk = yukHesapla(ch, s);
-  if (s.yuk.toplam > s.yuk.kapasite) s.uyarilar.push(`Yük ${s.yuk.toplam} lb, taşıma kapasitesi ${s.yuk.kapasite} lb: aşırı yüklü (hız 5 ft'e düşer).`);
-  else if (ch.yukVaryant && s.yuk.toplam > s.yuk.agir) { hiz -= 20; s.yukDurum = 'Ağır yüklü: hız −20 ft; GÜÇ/ÇEV/DAY kontrol, saldırı ve kurtarmalarında dezavantaj.'; }
+  if (s.yuk.toplam > s.yuk.kapasite) s.uyarilar.push(`Yük ${s.yuk.toplam} lb, taşıma kapasitesi ${s.yuk.kapasite} lb: aşırı yüklü (hız 5 ft'e düşer).`), s.asiriYuk = true, hiz = Math.min(hiz, 5), s.yukDurum = 'Aşırı yüklü: hız 5 ft.';
+  else if (ch.yukVaryant && s.yuk.toplam > s.yuk.agir) { hiz -= 20; s.agirYuk = true; s.yukDurum = 'Ağır yüklü: hız −20 ft; GÜÇ/ÇEV/DAY kontrol, saldırı ve kurtarmalarında dezavantaj.'; }
   else if (ch.yukVaryant && s.yuk.toplam > s.yuk.yuklu) { hiz -= 10; s.yukDurum = 'Yüklü: hız −10 ft.'; }
   s.hiz = Math.max(0, hiz);
 
@@ -389,12 +393,20 @@ function hesapla(ch) {
     const ustK = s.ustalik.includes(w.id) ? SILAH_USTALIK[w.id] : '';
     if (ustK) { const U = USTALIK[ustK]; notlar.push('Ustalık: ' + U.ad); ustalikSatir.push({ ad: `${w.ad}: ${U.ad} (${k24FeatAd(ustK)})`, aciklama: U.aciklama(s, s.mod[yet]) }); }
     if (K24(ch) && w.ozl.includes('heavy') && s.puan[w.tur === 'ranged' ? 'DEX' : 'STR'] < 13) notlar.push(`ağır: ${w.tur === 'ranged' ? 'ÇEV' : 'GÜÇ'} 13 altı, dezavantaj`);
+    if (!s.k24 && w.ozl.includes('heavy') && s.boyut === 'Küçük') notlar.push('ağır: Küçük boydasın, dezavantaj');
+    const agirDez = w.ozl.includes('heavy') && (s.k24 ? s.puan[w.tur === 'ranged' ? 'DEX' : 'STR'] < 13 && `ağır silah, ${w.tur === 'ranged' ? 'ÇEV' : 'GÜÇ'} 13 altı` : s.boyut === 'Küçük' && 'ağır silah, Küçük boy') || '';
     const guc = s.k24 ? '' : huner('great weapon master') && w.tur === 'melee' && w.ozl.includes('heavy') ? 'bsu' : huner('sharpshooter') && w.tur === 'ranged' ? 'kn' : '';
     /* fırlatma: 5.5 Fırlatma stili menzilli atışta hasara +2 */
     const firlar = w.ozl.includes('thrown'), frEk = firlar && stilVar('thrown') ? 2 : 0; if (frEk) notlar.push('Fırlatma stili: atınca +2 hasar');
     if (frEk && w.tur === 'ranged') hasarBonus += 2;
     const frHasar = hasarBonus + (w.tur === 'ranged' ? 0 : frEk);
-    s.saldirilar.push({ firlat: firlar ? { menzil: w.menzil, hasar: `${zar}${frHasar ? isaret(frHasar) : ''} ${w.hasarTuru}` } : null, guc, ustalik: ustK, tip: w.tur === 'ranged' ? 'ranged' : 'melee', finesse: w.ozl.includes('finesse'), ad: (bb ? `+${bb} ` : '') + w.ad, en: w.id, atak, hasar: `${zar}${hasarBonus ? isaret(hasarBonus) : ''} ${w.hasarTuru}`, not: [...ozl, ...notlar].join(', ') });
+    s.saldirilar.push({ firlat: firlar ? { menzil: w.menzil, hasar: `${zar}${frHasar ? isaret(frHasar) : ''} ${w.hasarTuru}` } : null, guc, ustalik: ustK, tip: w.tur === 'ranged' ? 'ranged' : 'melee', finesse: w.ozl.includes('finesse'), ad: (bb ? `+${bb} ` : '') + w.ad, en: w.id, atak, hasar: `${zar}${hasarBonus ? isaret(hasarBonus) : ''} ${w.hasarTuru}`, not: [...ozl, ...notlar].join(', '), dez: agirDez, gwf: w.tur === 'melee' && w.ozl.includes('two-handed') && stilVar('gwf') });
+    /* çok yönlü silah iki elle: kalkan yokken ayrı satır */
+    const cy = (w.ozl.find(o => o.startsWith('versatile')) || '').split(':')[1];
+    if (cy && !kalkan) {
+      const iz = monk && zarMax('1d' + dovusZari) > zarMax(cy) ? '1d' + dovusZari : cy, ib = hasarBonus - (stilVar('dueling') ? 2 : 0), a = s.saldirilar[s.saldirilar.length - 1];
+      if (iz !== zar) s.saldirilar.push(Object.assign({}, a, { ad: a.ad + ' (iki elle)', hasar: `${iz}${ib ? isaret(ib) : ''} ${w.hasarTuru}`, firlat: null, gwf: stilVar('gwf'), not: ['iki elle', ...notlar.filter(n => !/^Düello|^Fırlatma stili/.test(n))].join(', ') }));
+    }
   });
   // Arbalet Uzmanı: el arbaletiyle bonus saldırı
   if (huner('crossbow expert')) { const ea = s.saldirilar.find(a => a.en === 'Hand crossbow'); if (ea) s.saldirilar.push(Object.assign({}, ea, { ad: `${ea.ad.replace(/^\+\d+ /, '')} (bonus)`, not: 'Arbalet Uzmanı · bonus eylem', guc: ea.guc })); }
@@ -402,7 +414,7 @@ function hesapla(ch) {
   if (huner('polearm master')) {
     const sa = s.saldirilar.find(a => ['Glaive', 'Halberd', 'Quarterstaff', 'Spear', ...(s.k24 ? ['Pike', 'Lance'] : [])].includes(a.en));
     if (sa) { let b = (/[+\-]\d+/.exec(sa.hasar.split(' ')[0]) || ['+0'])[0]; if (s.k24 && huner('great weapon master') && SILAHLAR.find(w => w.id === sa.en).ozl.includes('heavy')) b = isaret(+b - s.pb).replace('−', '-'); // Büyük Silah Ustası yalnızca Saldırı eyleminde
-      s.saldirilar.push({ tip: 'melee', ad: `${sa.ad.replace(/^\+\d+ /, '')}: sap ucu (bonus)`, en: sa.en, atak: sa.atak, hasar: `1d4${+b ? b : ''} ezme`, not: 'Kargı Ustası · bonus eylem', guc: sa.guc }); }
+      s.saldirilar.push({ tip: 'melee', ad: `${sa.ad.replace(/^\+\d+ /, '')}: sap ucu (bonus)`, en: sa.en, dez: sa.dez, gwf: sa.gwf, atak: sa.atak, hasar: `1d4${+b ? b : ''} ezme`, not: 'Kargı Ustası · bonus eylem', guc: sa.guc }); }
   }
   if (altVar('rogue', 'soulknife')) {
     const y = s.mod.DEX > s.mod.STR ? 'DEX' : 'STR';

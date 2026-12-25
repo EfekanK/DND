@@ -41,7 +41,7 @@ function sayfaOlusturIc(ch, s) {
   const saldirilar = s.saldirilar.slice(0, 9).map(a => `<tr class="zarli"${zr(a.atak !== null && a.atak !== undefined ? a.atak : '', a.ad, ` data-r-hasar="${e(a.hasar)}"${a.kz ? ` data-r-kz="${e(a.kz)}"` : ''}${a.atak !== null && a.atak !== undefined ? ' data-r-tur="saldiri"' : ''}${a.tip ? ` data-r-sald="${a.tip}"` : ''}${a.finesse ? ' data-r-finesse' : ''}${a.guc ? ` data-r-guc="${a.guc}"` : ''}${a.firlat && a.tip === 'melee' ? ` data-r-firlat="${e(a.firlat.hasar)}"` : ''}`)}><td class="s-sad">${e(a.ad)}${a.firlat && a.tip === 'melee' ? ` <button type="button" class="oyun-only s-sarf" data-firlat="${e(a.ad)}" title="Fırlat: menzil ${e(a.firlat.menzil)} ft">🤾 Fırlat</button>` : ''}</td><td class="s-orta">${a.atak !== null && a.atak !== undefined ? isaret(a.atak) : e(a.kz)}</td><td>${e(a.hasar)}</td><td class="s-not">${e(a.not)}</td></tr>`).join('');
   const bosSatir = Math.max(0, 6 - s.saldirilar.length);
   const ekipmanListe = [], kusanili = []; // kusanili[i]: listenin başındaki kuşanılmış eşyanın yeri
-  if (s.zirh.tur !== 'none') ekipmanListe.push(s.zirh.ad + (s.zirh.gizlilikDez ? ' (Gizlilikte dezavantaj)' : '')), kusanili.push('zirh');
+  if (s.zirh.tur !== 'none') ekipmanListe.push(s.zirh.ad + (s.gizliDez ? ' (Gizlilikte dezavantaj)' : '')), kusanili.push('zirh');
   if (ch.kalkan) ekipmanListe.push('Kalkan'), kusanili.push('kalkan');
   (ch.silahlar || []).forEach(id => { const w = SILAHLAR.find(x => x.id === id); if (w) ekipmanListe.push(w.ad), kusanili.push('silah:' + id); });
   (s.buyuluEsyalar || []).forEach(be => { if (be.tur === 'diger') ekipmanListe.push('✨ ' + be.ad + (be.bagGerek ? (be.bag ? ' (bağlı)' : ' (bağlı değil)') : '')); });

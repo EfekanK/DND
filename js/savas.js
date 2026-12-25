@@ -16,8 +16,8 @@ function svSaldirilar(sayfa) {
       const td = tr.querySelectorAll('td');
       const isabet = td[1] ? td[1].textContent.trim() : '', hasar = td[2] ? td[2].textContent.trim() : '';
       const ikon = tr.dataset.rSald === 'ranged' ? '🏹' : tr.dataset.rSald === 'melee' ? '⚔' : '✨';
-      return `<button type="button" class="sv-d"${svOzellikKopya(tr)} title="${esc(tr.dataset.rAd + ' · isabet ' + isabet + ' · ' + hasar + (td[3] ? ' · ' + td[3].textContent.trim() : ''))}"><span class="sv-ikon">${ikon}</span><span class="sv-ad">${esc(tr.dataset.rAd)}</span><small>${esc(isabet)} · ${esc(hasar)}</small></button>`
-        + (tr.dataset.rFirlat ? `<button type="button" class="sv-d" data-firlat="${esc(tr.dataset.rAd)}" title="${esc(tr.dataset.rAd + ' fırlat · ' + tr.dataset.rFirlat)}"><span class="sv-ikon">🤾</span><span class="sv-ad">${esc(tr.dataset.rAd)}</span><small>fırlat</small></button>` : '');
+      return `<button type="button" class="sv-d"${svOzellikKopya(tr)} title="${esc(tr.dataset.rAd + ' · isabet ' + isabet + ' · ' + hasar + (td[3] ? ' · ' + td[3].textContent.trim() : ''))}"><span class="sv-ikon">${ikon}</span><span class="sv-ad">${esc(tr.dataset.rAd.replace(" (iki elle)", " · 2 el"))}</span><small>${esc(isabet)} · ${esc(hasar)}</small></button>`
+        + (tr.dataset.rFirlat ? `<button type="button" class="sv-d" data-firlat="${esc(tr.dataset.rAd)}" title="${esc(tr.dataset.rAd + ' fırlat · ' + tr.dataset.rFirlat)}"><span class="sv-ikon">🤾</span><span class="sv-ad">${esc(tr.dataset.rAd.replace(" (iki elle)", " · 2 el"))}</span><small>fırlat</small></button>` : '');
     });
 }
 function svBuyuler(sayfa) {
@@ -68,7 +68,7 @@ function svEylemTik(id) {
   const g = { ad: `${E[1]} ${E[2]}`, toplam: E[1], detay: esc(E[3].split(': ').slice(1).join(': ')) };
   if (id === 'saklan') {
     const s = hesapla(c.ch); const b = (s.beceri && s.beceri.stealth && s.beceri.stealth.bonus) || 0;
-    const d = ozD20(b, OZ.mod, 'kontrol'); g.toplam = d.toplam; g.detay = esc(d.detay) + ' · Gizlilik (DM, görenlerin Pasif Algısıyla karşılaştırır)';
+    const zm = kontrolModu(c, 'stealth'), d = ozD20(b, zm.mod, 'kontrol'); g.toplam = d.toplam; g.detay = esc(d.detay + zm.not) + ' · Gizlilik (DM, görenlerin Pasif Algısıyla karşılaştırır)';
     g.sinif = d.nat === 20 ? 'nat20' : d.nat === 1 ? 'nat1' : '';
   }
   if (id === 'kacin') { const o = c.ch.oyun = c.ch.oyun || {}; o.durumlar = [...new Set([...(Array.isArray(o.durumlar) ? o.durumlar : []), 'Kaçınıyor'])]; g.detay += esc(' · sıradaki turuna kadar sana saldırılar otomatik dezavantajlı'); c.kaydet(); }

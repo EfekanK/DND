@@ -238,7 +238,7 @@ function ozIfade(ifade, kritik) {
   if (!m) { const n = parseInt(ifade); return isNaN(n) ? null : { toplam: Math.max(0, n), detay: String(n) }; }
   const adet = (parseInt(m[1]) || 1) * (kritik ? 2 : 1), yuz = +m[2];
   const bonus = m[3] ? parseInt(m[3].replace(/\s/g, '').replace('−', '-')) : 0;
-  const zarlar = Array.from({ length: Math.min(adet, 60) }, () => ozZar(yuz));
+  const zarlar = Array.from({ length: Math.min(adet, 60) }, () => { const z = ozZar(yuz); return OZ._gwf && z < 3 ? (OZ._gwf === '24' ? 3 : ozZar(yuz)) : z; }); // Büyük Silah Dövüşü
   const toplam = Math.max(0, zarlar.reduce((a, b) => a + b, 0) + bonus);
   return { toplam, detay: `${adet}d${yuz}[${zarlar.join(',')}]${bonus ? (bonus > 0 ? ' +' : ' ') + bonus : ''}` };
 }
@@ -283,7 +283,9 @@ function ozHasarHesapla(c, ifade, sald, finesse, kritik, gid) {
     const toplam = P.reduce((a, p) => a + p.r.toplam, 0);
     return { toplam, detay: `Hasar${kritik ? ' (kritik)' : ''}: <b>${toplam}</b> <small>${P.map(p => `${esc(p.r.detay)} ${esc(p.tur)}`).join(' + ')}</small>`, parca: P.map(p => [p.r.toplam, p.tur]) };
   }
-  const h = ozIfade(ifade, kritik); if (typeof elementUsta === 'function') elementUsta(c, ifade, h);
+  { const a = sald === 'melee' && OZ._hasarAd ? (hesapla(c.ch).saldirilar || []).find(x => x.gwf && String(OZ._hasarAd).endsWith(x.ad)) : null; OZ._gwf = a ? (K24(c.ch) ? '24' : '14') : ''; }
+  let h; try { h = ozIfade(ifade, kritik); if (OZ._gwf && h) h.detay += ' (1-2 ' + (OZ._gwf === '24' ? '→ 3)' : 'yeniden)'); } finally { OZ._gwf = ''; }
+  if (typeof elementUsta === 'function') elementUsta(c, ifade, h);
   const tur = String(ifade).replace(/^\s*(\d+\s*×\s*)?\d*d?\d+(\s*[+\-−]\s*\d+)?\s*/, '').trim();
   const sec = sald ? ozEkSecenek(c.ch) : null;
   const surekli = sec ? ozSurekliEkler(sec, sald).map(x => { const r = x.sabit ? { toplam: x.sabit, detay: '+' + x.sabit } : ozIfade(x.zar, kritik); return { ad: x.ad, tur: x.tur, toplam: r.toplam, detay: r.detay }; }) : [];

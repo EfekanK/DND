@@ -96,6 +96,7 @@ function etkiKendim(c, ad, n) { etkiKur(c.ch, { id: tpId(), etki: true, ad, n: n
   s.hiz *= kat; L.forEach(e => { const T = etkiT(e); if (T.ucma) s.ucma = Math.max(s.ucma, T.ucma(s, e)); });
   if (L.some(e => e.ad === 'Doğuştan Efsun')) { const ana = s.buyuDC; (s.tumBuyu || []).forEach(b => { if (/Efsuncu/i.test(b.sinifAd || '')) { const eski = b.dc; b.dc += 1; if (ana === eski) s.buyuDC = ana + 1; } }); }
   s.hp += hp;
+  if (s.asiriYuk) { s.hiz = Math.min(s.hiz, 5); s.ucma = Math.min(s.ucma, 5); }
   if (typeof o.hp === 'number' && (+o.etkiHp || 0) > hp) o.hp = Math.min(o.hp, s.hp); // artış kalktı
   if (hp) o.etkiHp = hp; else delete o.etkiHp;
   return s;
@@ -109,6 +110,27 @@ if (typeof hareketHizi === 'function') { const _hh = hareketHizi; hareketHizi = 
   if (tur === 'kurtarma' && yet === 'WIS' && !dz.k24 && L.includes("Heroes' Feast")) r.av.push("Heroes' Feast");
   return r;
 }; }
+/* yeterliliksiz zırh, gürültülü zırh, ağır silah ve ağır yük dezavantajları (engine.js: zirhCeza, gizliDez, dez, agirYuk) */
+function zirhDezAl(ch) { const s = ch && hesapla(ch); return s ? { ceza: s.zirhCeza ? s.zirhCeza + ': yeterlilik yok' : '', giz: s.gizliDez ? s.gizliDez + ' (ses çıkarır)' : '', yuk: s.agirYuk ? 'Ağır yük' : '', sald: s.saldirilar } : null; }
+function zirhDezListe(Z, tur, yet, ad, sald) {
+  const L = []; if (!Z) return L; let y = yet, giz = yet === 'stealth';
+  if (tur === 'saldiri') {
+    if (sald !== 'melee' && sald !== 'ranged') return L; const a = (Z.sald || []).find(x => ad.endsWith(x.ad)); if (a && a.dez) L.push(a.dez); y = 'STR';
+  } else if (BECERILER[yet]) y = BECERILER[yet].y;
+  else if (tur === 'kontrol' && !YETENEK_AD[yet]) {
+    const b = Object.keys(BECERILER).filter(k => ad.endsWith(BECERILER[k].ad)).sort((p, q) => BECERILER[q].ad.length - BECERILER[p].ad.length)[0];
+    if (b) { y = BECERILER[b].y; giz = b === 'stealth'; } else y = ad.endsWith('İnisiyatif') ? 'DEX' : Object.keys(YETENEK_AD).find(k => ad.endsWith(YETENEK_AD[k] + ' kontrolü')) || '';
+  }
+  if (Z.ceza && (y === 'STR' || y === 'DEX')) L.push(Z.ceza); if (Z.yuk && ['STR', 'DEX', 'CON'].includes(y)) L.push(Z.yuk); if (Z.giz && giz) L.push(Z.giz); return L;
+}
+{ const _od = ozDurumlar; ozDurumlar = function (ch) { const r = _od.apply(this, arguments); if (!ch || (typeof YJ !== 'undefined' && YJ.atis)) return r; let Z; return Object.defineProperty(Object.assign({}, r), 'zirhDez', { get: () => (Z === undefined ? (Z = zirhDezAl(ch)) : Z) }); }; }
+{ const _de = durumEtkisi; durumEtkisi = function (dz, tur, yet) {
+  const r = _de.apply(this, arguments), A = OZ._zirhAt && OZ._zirhAt.tur === tur ? OZ._zirhAt : null; if (!dz || (!yet && !A)) return r;
+  zirhDezListe(dz.zirhDez, tur, yet || '', A ? A.ad : '', A ? A.sald : '').forEach(n => r.dez.push(n)); return r;
+}; }
+/* düğmeyle atılan beceri kontrolleri (Saklan, Kalkanla itme) */
+function kontrolModu(c, beceri) { const e = durumEtkisi(ozDurumlar(c.ch), 'kontrol', beceri), mod = zarModuBirlestir(OZ.mod, e); return { mod, not: e.av.length || e.dez.length ? ` (${[...e.av.map(x => x + ': avantaj'), ...e.dez.map(x => x + ': dezavantaj')].join(', ')})` : '' }; }
+
 /* Blur yapmış olana saldırı: DM kaydından, oyuncu savaş listesindeki etiketten bilir */
 { const _sd = saldiriDurumModu; saldiriDurumModu = function (a, b, yakin, ie, hedefAd) {
   const r = _sd.apply(this, arguments), h = hedefAd && typeof dm !== 'undefined' ? hedefAdla(hedefAd) : null; if ((b || []).includes(BLUR_ETIKET) || (h && etkiO(etkiSahip(h), 'Blur'))) r.dez.push('Blur'); return r;
@@ -145,6 +167,10 @@ if (typeof dm === 'undefined') {
   { const _iz = ekoIzin; ekoIzin = function (c, tur, ne) { return ekoZorunlu() && c && etkiVar(c.ch, HASTE_SON) && (tur !== 't' || K24(c.ch)) ? ekoUyar('💤 Haste bitti: sonraki turunun sonuna kadar hareket edemez, eylem yapamazsın.') : _iz.apply(this, arguments); }; }
   /* Doğuştan Efsun: büyü saldırıları; İri Biçim: GÜÇ ve Atletizm kontrolleri avantajlı */
   const _at = ozAt; ozAt = function (el) {
+    const d = (el && el.dataset) || {}, c = tpBaglam(); let ad = ''; const once = OZ._zirhAt; OZ._zirhAt = d.rTur ? { tur: d.rTur, ad: d.rAd || '', sald: d.rSald || '' } : null;
+    try { return zirhliAt.apply(this, arguments); } finally { OZ._zirhAt = once; }
+  };
+  const zirhliAt = function (el) {
     const d = (el && el.dataset) || {}, c = tpBaglam(); let ad = '';
     if (c && d.rTur === 'saldiri' && d.rSald !== 'buyu' && !ksIkiEl(c, d.rAd)) return;
     if (c && d.rTur === 'saldiri' && d.rSald === 'buyu' && etkiVar(c.ch, 'Doğuştan Efsun')) ad = 'Doğuştan Efsun';
@@ -171,6 +197,8 @@ if (typeof dm === 'undefined') {
     ykBitir(c, { ad: '🪞 Mirror Image', toplam: tut ? 'kopya' : 'sen', detay: esc(`${s.k24 ? z.length + 'd6' : 'd20'}[${z.join(', ')}] · ${tut ? 'saldırı kopyaya gitti, sana isabet etmez' + (yok ? `; kopya yok oldu, kalan ${e.n}` : '; kopya duruyor') : 'saldırı sana geldi'}`) });
   }, true);
   /* 2014 False Life (5.5'i oyun24.js yapar) */
+  { const _ba = ozBuyuAc; ozBuyuAc = function () { return ksBuyuIzin(tpBaglam()) ? _ba.apply(this, arguments) : undefined; }; }
+  { const _bz = ozBuyuYap; ozBuyuYap = function () { return ksBuyuIzin(tpBaglam()) ? _bz.apply(this, arguments) : undefined; }; }
   const _by = ozBuyuYap; ozBuyuYap = function (ad, yol, sv) {
     const g0 = OZ.gecmis[0], r = _by.apply(this, arguments), c = tpBaglam(); if (ad !== 'False Life' || !c || K24(c.ch) || OZ.gecmis[0] === g0) return r;
     const o = c.ch.oyun, z = ozIfade(`1d4+${4 + 5 * Math.max(0, (+sv || 1) - 1)}`); o.gecici = Math.max(parseInt(o.gecici) || 0, z.toplam);
