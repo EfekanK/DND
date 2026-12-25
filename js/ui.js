@@ -424,7 +424,7 @@ function buyuDetayGoster(ad) {
   const bb = BUYU_BUL[ad];
   const d = BUYU_DETAY[ad];
   if (!bb) return;
-  const sinifAd = { B: 'Ozan', C: 'Ruhban', D: 'Druid', P: 'Paladin', R: 'Korucu', S: 'Efsuncu', K: 'Cadı', W: 'Büyücü' };
+  const sinifAd = { B: 'Ozan', C: 'Ruhban', D: 'Druid', P: 'Paladin', R: 'Korucu', S: 'Efsuncu', K: 'Warlock', W: 'Büyücü' };
   document.getElementById('modal-icerik').innerHTML = `<h3>${esc(ad)}</h3>
     <p class="modal-alt">${bb.seviye === 0 ? 'Cantrip' : bb.seviye + '. seviye'} · ${OKUL_AD[bb.okul]}${bb.ritual ? ' · ritüel' : ''}${bb.kons ? ' · konsantrasyon' : ''}</p>
     ${d ? `<dl class="modal-dl"><dt>Yapılış</dt><dd>${esc(d[0])}</dd><dt>Menzil</dt><dd>${esc(d[1])}</dd><dt>Bileşenler</dt><dd>${esc(d[2])}</dd><dt>Süre</dt><dd>${esc(d[3])}</dd></dl>
@@ -910,7 +910,7 @@ function uzunDinlenme() {
 }
 function kisaDinlenme() {
   const o = ch.oyun = ch.oyun || {};
-  o.pakt = 0; // cadı pakt yuvaları kısa dinlenmede yenilenir
+  o.pakt = 0; // warlock pakt yuvaları kısa dinlenmede yenilenir
   const s = hesapla(ch);
   kaynakYenile(ch, s, 'kisa');
   const yenilenen = s.kaynaklar.filter(r => r.yenilenme === 'kisa' || r.kisa1).map(r => r.ad + (r.kisa1 ? ' (1 hak)' : ''));

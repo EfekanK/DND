@@ -430,7 +430,7 @@ const SEC_ESKI = sv => (blok, ch) => Object.entries(ch.buyuler || {}).filter(([a
   ipucu: 'Uzun dinlenmede bir kez yuva harcamadan yapılır (sayfadaki Arkanum kutusu). Bilinen büyü sayısına dahil değildir.' }));
 SECIMLER.push(
   { id: 'kitapCantrip', tur: 'buyu', ad: 'Gölgelerin Kitabı cantrip\'leri', etiket: 'Kitap', sayi: (s, ch) => (((ch || {}).secimler || {}).pakt || []).includes('kitap') && SEC_SV(s, 'warlock') >= 3 ? 3 : 0,
-    blok: b => b.tur === 'pact', aday: () => SEC_BUYU_LISTE('', 0), ipucu: 'Kitap Paktı: herhangi bir sınıfın listesinden 3 cantrip. Cantrip sayınıza dahil değildir; cadı büyüsü sayılır.' },
+    blok: b => b.tur === 'pact', aday: () => SEC_BUYU_LISTE('', 0), ipucu: 'Kitap Paktı: herhangi bir sınıfın listesinden 3 cantrip. Cantrip sayınıza dahil değildir; warlock büyüsü sayılır.' },
   { id: 'ustalik1', tur: 'buyu', ad: 'Büyü Ustalığı (1. seviye)', etiket: 'Ustalık', sayi: s => SEC_SV(s, 'wizard') >= 18 ? 1 : 0,
     blok: b => b.hazirlik === 'spellbook', aday: b => SEC_KITAPTAN(b, 1), ipucu: 'Hazırken en düşük seviyesinde yuva harcamadan, istediğin kadar yapabilirsin.' },
   { id: 'ustalik2', tur: 'buyu', ad: 'Büyü Ustalığı (2. seviye)', etiket: 'Ustalık', sayi: s => SEC_SV(s, 'wizard') >= 18 ? 1 : 0,
@@ -446,7 +446,7 @@ SECIMLER.push(
 const CAGRI_BUYU = { armor: 'Mage Armor', ascendant: 'Levitate', beast: 'Speak with Animals', bewitching: 'Compulsion', chains: 'Hold Monster', dreadful: 'Confusion', eldritchsight: 'Detect Magic', fiendish: 'False Life', mask: 'Disguise Self', master: 'Alter Self', minions: 'Conjure Elemental', mire: 'Slow', misty: 'Silent Image', otherworldly: 'Jump', sculptor: 'Polymorph', sign: 'Bestow Curse', thief: 'Bane', visions: 'Arcane Eye', whispers: 'Speak with Dead' };
 
 /* ---- hüner seçenekleri: ch.hunerSecim[anahtar] */
-const HUNER_SINIF_LISTE = [['B', 'Ozan', 'CHA'], ['C', 'Rahip', 'WIS'], ['D', 'Druid', 'WIS'], ['S', 'Büyücü (Sorcerer)', 'CHA'], ['K', 'Cadı (Warlock)', 'CHA'], ['W', 'Büyücü (Wizard)', 'INT']];
+const HUNER_SINIF_LISTE = [['B', 'Ozan', 'CHA'], ['C', 'Ruhban', 'WIS'], ['D', 'Druid', 'WIS'], ['S', 'Efsuncu (Sorcerer)', 'CHA'], ['K', 'Warlock', 'CHA'], ['W', 'Büyücü (Wizard)', 'INT']];
 const ELEMENT_TURLERI = ['asit', 'soğuk', 'ateş', 'yıldırım', 'gök gürültüsü'];
 const HUNER_SECIMLI = ['skilled', 'weapon master', 'elemental adept', 'magic initiate', 'ritual caster'];
 

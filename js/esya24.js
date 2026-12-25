@@ -33,10 +33,10 @@ const ESYA24_DEGISEN = {
 /* 5.5 listesinde olmayanlar: eski karakterlerde tanınır ama dükkânda görünmez */
 const ESYA24_YOK = ['Kenevir ip (50 ft)', 'İpek ip (50 ft)', 'Çekiç', 'Çivi (piton)', 'Kazma (madenci)', 'Yemek takımı', 'Mühür yüzüğü', 'Günlük kıyafet', 'Bileme taşı', 'Kum saati', 'Olta takımı', 'Arkana odağı', 'Druid odağı'];
 const ESYA24_YENI = [
-  ['Arkana odağı (kristal)', 'arkana odağı (kristal),kristal', '10 ap', 1, 'Efsuncu, cadı ve büyücüler büyü odağı olarak kullanır.'],
-  ['Arkana odağı (küre)', 'arkana odağı (küre),küre', '20 ap', 3, 'Efsuncu, cadı ve büyücüler büyü odağı olarak kullanır.'],
-  ['Arkana odağı (çubuk)', 'arkana odağı (çubuk)', '10 ap', 2, 'Efsuncu, cadı ve büyücüler büyü odağı olarak kullanır.'],
-  ['Arkana odağı (değnek)', 'arkana odağı (değnek),değnek', '10 ap', 1, 'Efsuncu, cadı ve büyücüler büyü odağı olarak kullanır.'],
+  ['Arkana odağı (kristal)', 'arkana odağı (kristal),kristal', '10 ap', 1, 'Efsuncu, warlock ve büyücüler büyü odağı olarak kullanır.'],
+  ['Arkana odağı (küre)', 'arkana odağı (küre),küre', '20 ap', 3, 'Efsuncu, warlock ve büyücüler büyü odağı olarak kullanır.'],
+  ['Arkana odağı (çubuk)', 'arkana odağı (çubuk)', '10 ap', 2, 'Efsuncu, warlock ve büyücüler büyü odağı olarak kullanır.'],
+  ['Arkana odağı (değnek)', 'arkana odağı (değnek),değnek', '10 ap', 1, 'Efsuncu, warlock ve büyücüler büyü odağı olarak kullanır.'],
   ['Odak asası', 'odak asası', '5 ap', 0, 'Hem büyü odağı hem de Asa (Quarterstaff) silahıdır; envantere konunca Asa silah listene de eklenir ve ağırlığı (4 lb) orada sayılır.'],
   ['Ökseotu dalı (druid odağı)', 'ökseotu dalı (druid odağı),ökseotu', '1 ap', 0, 'Druid ve korucular büyü odağı olarak kullanır.'],
   ['Porsuk değneği (druid odağı)', 'porsuk değneği', '10 ap', 1, 'Druid ve korucular büyü odağı olarak kullanır.'],

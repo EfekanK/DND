@@ -689,7 +689,7 @@ const SINIFLAR = {
     },
   },
   warlock: {
-    ad: 'Cadı', en: 'Warlock', zar: 8, kurtarma: ['WIS', 'CHA'],
+    ad: 'Warlock', en: 'Warlock', zar: 8, kurtarma: ['WIS', 'CHA'],
     zirhlar: ['light'], silahlar: ['simple'], araclar: [],
     beceriSayisi: 2, beceriListesi: ['arcana', 'deception', 'history', 'intimidation', 'investigation', 'nature', 'religion'],
     altSinifSeviye: 1, altSinifAd: 'Öteki Dünya Hamisi', asi: [4, 8, 12, 16, 19],

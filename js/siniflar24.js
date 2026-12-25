@@ -87,7 +87,7 @@ const SINIFLAR24 = {
       [2, 'Uzmanlık', 'İki beceride çift uzmanlık bonusu; 9. seviyede iki tane daha.'],
       [5, 'İlham Pınarı', 'İlham hakların kısa dinlenmede de yenilenir; bir büyü yuvası harcayarak bir hak geri alabilirsin.'],
       [7, 'Karşı Tılsım', 'Tepki: 30 ft içinde sen ya da biri Büyülenme/Korkma kurtarmasını başaramayınca avantajla yeniden atar.'],
-      [10, 'Büyülü Sırlar', 'Yeni hazırladığın büyüleri Ozan, Rahip, Druid ve Büyücü (Wizard) listelerinden seçebilirsin; hepsi ozan büyüsü sayılır.'],
+      [10, 'Büyülü Sırlar', 'Yeni hazırladığın büyüleri Ozan, Ruhban, Druid ve Büyücü (Wizard) listelerinden seçebilirsin; hepsi ozan büyüsü sayılır.'],
       [18, 'Üstün İlham', 'İnisiyatif atınca ilham hakların 2\'den azsa 2\'ye tamamlanır.'],
       NIMET, [20, 'Yaratılış Sözleri', 'Power Word Heal ve Power Word Kill her zaman hazır; 10 ft yakındaki ikinci bir hedefi de etkiler.'],
     ],
@@ -500,7 +500,7 @@ const SINIFLAR24 = {
   }),
 
   warlock: S24('warlock', {
-    altSinifAd: 'Cadı Hamisi',
+    altSinifAd: 'Warlock Hamisi',
     buyu: { tur: 'pact', yetenek: 'CHA', liste: 'K', hazirlik: 'known', cantrip: [2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4], bilinen: [2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15], odak: 'Arkana odağı' },
     ozellikler: [
       [1, 'Gizemli Çağrılar', 'Bir çağrı ile başlarsın (pakt armağanları da artık çağrıdır); seviyeyle 10\'a çıkar.'],
@@ -532,7 +532,7 @@ const SINIFLAR24 = {
       ] },
       greatoldone: { ad: 'Kadim Varlık Hamisi', en: 'Great Old One Patron', buyuler24: { 3: ['Detect Thoughts', 'Dissonant Whispers', 'Phantasmal Force', "Tasha's Hideous Laughter"], 5: ['Clairvoyance', 'Hunger of Hadar'], 7: ['Confusion', 'Summon Aberration'], 9: ['Modify Memory', 'Telekinesis'], 10: ['Hex'] }, ozellikler: [
         [3, 'Uyanmış Zihin', s => `Bonus eylem: 30 ft içindeki biriyle ${s.seviye} dk, ${s24Art(s.mod.CHA)} mil içinde telepati.`],
-        [3, 'Psişik Büyüler', 'Cadı büyülerinin hasarını psişik yapabilirsin; büyüleme ve illüzyon büyülerini sözsüz ve hareketsiz yaparsın.'],
+        [3, 'Psişik Büyüler', 'Warlock büyülerinin hasarını psişik yapabilirsin; büyüleme ve illüzyon büyülerini sözsüz ve hareketsiz yaparsın.'],
         [6, 'Durugörür Savaşçı', s => `Telepati kurduğun yaratık KZ ${s24KZ(s, 'CHA')} BİL kurtarması; başarısızsa bağ boyunca sana dezavantajlı, sen ona avantajlı saldırırsın. Kısa dinlenmede ya da bir pakt yuvasıyla yenilenir.`],
         [10, 'Gizemli Lanet', 'Hex her zaman hazır; seçtiğin yeteneğin kurtarmaları da dezavantajlı olur.'],
         [10, 'Düşünce Kalkanı', 'Düşüncelerin okunamaz; psişik direnç; sana psişik hasar veren aynısını alır.'],
@@ -730,7 +730,7 @@ function secGrup(id, k24) { const g = SECIMLER.find(x => x.id === id); return g 
     pactChain: { ad: 'Zincir Paktı (Pact of the Chain)', aciklama: 'Find Familiar\'ı eylemle yuvasız yaparsın; familiar özel biçimler alabilir ve saldırılarından biri yerine tepkisiyle saldırabilir.' },
     pactTome: { ad: 'Kitap Paktı (Pact of the Tome)', aciklama: 'Gölgelerin Kitabı: herhangi listeden 3 cantrip ve 2 adet 1. seviye ritüel büyüsü; kitap odak olarak da kullanılır.' },
     agonizing: C('agonizing', { sv: 2, eb: 1 }, 'Seçtiğin hasar cantripinin (burada Eldritch Blast) hasarına KAR eklersin.'),
-    armor: C('armor'), devilsight: C('devilsight', { sv: 2 }, 'Büyülü olanlar dahil karanlıkta 120 ft görürsün.'), spear: C('spear', { sv: 2, eb: 1 }, 'Seçtiğin hasar cantripinin menzili cadı seviyen × 30 ft artar.'),
+    armor: C('armor'), devilsight: C('devilsight', { sv: 2 }, 'Büyülü olanlar dahil karanlıkta 120 ft görürsün.'), spear: C('spear', { sv: 2, eb: 1 }, 'Seçtiğin hasar cantripinin menzili warlock seviyen × 30 ft artar.'),
     fiendish: C('fiendish', { sv: 2 }, 'Kendine istediğin zaman yuvasız False Life yaparsın; geçici CP zarı en yüksek sayılır.'), mask: C('mask', { sv: 2 }), misty: C('misty', { sv: 2 }), otherworldly: C('otherworldly', { sv: 2 }), repelling: C('repelling', { sv: 2, eb: 1 }, 'Cantripinle vurduğun Büyük ya da küçük yaratığı 10 ft itebilirsin.'),
     eldritchmind: { ad: 'Gizemli Zihin (Eldritch Mind)', aciklama: 'Konsantrasyon için DAY kurtarmalarında avantaj.', on: {} },
     lessons: { ad: 'İlk Varlıkların Dersleri (Lessons of the First Ones)', aciklama: 'Bir köken hüneri kazanırsın (Hünerler alanına ekleyin; bu hüner yetenek artışı hakkından düşülmez).', on: { sv: 2 } },

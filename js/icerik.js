@@ -10,7 +10,7 @@ const IC = { kendi: { b: [], e: [] }, dmden: { b: [], e: [] }, b: new Map(), e: 
 const IC_YET = [['STR', 'Güç', 'GÜÇ'], ['DEX', 'Çeviklik', 'ÇEV'], ['CON', 'Dayanıklılık', 'DAY'], ['INT', 'Zekâ', 'ZEK'], ['WIS', 'Bilgelik', 'BİL'], ['CHA', 'Karizma', 'KAR']];
 const IC_HASAR = ['ateş', 'soğuk', 'yıldırım', 'gök gürültüsü', 'asit', 'zehir', 'nekrotik', 'ışıma', 'psişik', 'güç', 'kesme', 'delme', 'ezme'];
 const IC_DURUM = [['', '— yok —'], ['felç olur', 'Felçli'], ['korkar', 'Korkmuş'], ['büyülenir', 'Büyülenmiş'], ['yere düşer', 'Yerde'], ['kör olur', 'Kör'], ['sağır olur', 'Sağır'], ['sersemler', 'Sersemlemiş'], ['bilinçsiz kalır', 'Bilinçsiz'], ['zehirlenir', 'Zehirlenmiş'], ['kısıtlanır', 'Kısıtlanmış']];
-const IC_SINIF = [['B', 'Ozan'], ['C', 'Ruhban'], ['D', 'Druid'], ['P', 'Paladin'], ['R', 'Korucu'], ['S', 'Efsuncu'], ['K', 'Cadı'], ['W', 'Büyücü']];
+const IC_SINIF = [['B', 'Ozan'], ['C', 'Ruhban'], ['D', 'Druid'], ['P', 'Paladin'], ['R', 'Korucu'], ['S', 'Efsuncu'], ['K', 'Warlock'], ['W', 'Büyücü']];
 const IC_OZL = Object.keys(OZELLIK_AD).filter(k => k !== 'versatile');
 const icAdS = a => String(a || '').trim().toLocaleLowerCase('tr-TR');
 /* hazır adlar: üstlerine yazılamaz */

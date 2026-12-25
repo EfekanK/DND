@@ -1,5 +1,5 @@
 /* Büyü listesi (PHB/SRD büyü adları, seviye, okul ve sınıf listeleri).
-   Sınıf kodları: B=Ozan, C=Ruhban, D=Druid, P=Paladin, R=Korucu, S=Efsuncu, K=Cadı, W=Büyücü */
+   Sınıf kodları: B=Ozan, C=Ruhban, D=Druid, P=Paladin, R=Korucu, S=Efsuncu, K=Warlock, W=Büyücü */
 'use strict';
 
 const BUYU_HAM = [

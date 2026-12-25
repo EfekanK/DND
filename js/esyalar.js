@@ -37,7 +37,7 @@ const ESYA_HAM = [
   ['Hırsız çantası', 'hırsız çantası,burglar', '16 ap', 44.5, 'Sırt çantası, 1000 bilye, 10 ft ip, çan, 5 mum, levye, çekiç, 10 çivi, kapaklı fener, 2 şişe yağ, 5 günlük erzak, çakmak kutusu, matara ve 50 ft ip.'],
   // Büyü odakları
   ['Bileşen kesesi', 'bileşen kesesi,component pouch', '25 ap', 2, 'Malzeme bileşeni gereken, fiyatı belirtilmemiş büyüler için gerekli malzemeleri içeren su geçirmez kese.'],
-  ['Arkana odağı', 'arkana odağı,arcane focus,kristal,küre,değnek', '10–20 ap', 1, 'Kristal, küre, çubuk, asa veya değnek. Büyücü, efsuncu ve cadılar fiyatı belirtilmemiş malzeme bileşenleri yerine kullanabilir.'],
+  ['Arkana odağı', 'arkana odağı,arcane focus,kristal,küre,değnek', '10–20 ap', 1, 'Kristal, küre, çubuk, asa veya değnek. Büyücü, efsuncu ve warlock sınıfları fiyatı belirtilmemiş malzeme bileşenleri yerine kullanabilir.'],
   ['Kutsal sembol', 'kutsal sembol,holy symbol', '5 ap', 1, 'Muska, amblem veya kutsal emanet. Ruhban ve paladinler büyü odağı olarak kullanır; elde tutulmalı, görünür takılmalı veya kalkana işlenmiş olmalı.'],
   ['Druid odağı', 'druid odağı,druidic focus,ökseotu', '1–10 ap', 1, 'Ökseotu dalı, porsuk asası, tahta asa veya totem. Druidler büyü odağı olarak kullanır.'],
   ['Büyü kitabı', 'büyü kitabı,spellbook', '50 ap', 3, '100 sayfalık deri ciltli kitap. Büyücünün öğrendiği büyüleri içerir; yeni büyü kopyalamak seviye başına 2 saat ve 50 ap sürer.'],
