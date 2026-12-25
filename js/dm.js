@@ -325,13 +325,13 @@ function siradakiPanel() {
 /* ---- süreli hasar (zehir, yanma, Searing Smite...): sahibinin turunun başında ya da sonunda otomatik */
 const DOT_HAZIR = {
   zehir: ['Zehir', '1d6', 'zehir', 'bas', 0, 'CON'],
-  yanma: ['Yanma', '1d6', 'ateş', 'bas', 0, ''],
+  yanma: ['Yanma', '1d4', 'ateş', 'bas', 0, ''],
   kanama: ['Kanama', '1d4', 'kesme', 'bas', 0, 'CON'],
   searing: ['Searing Smite', '1d6', 'ateş', 'bas', 0, 'CON'],
   asit: ["Melf's Acid Arrow", '2d4', 'asit', 'son', 1, ''],
 };
 function dotPanelHTML(hSecim, x) {
-  const L = (dm.ini.dotlar || []).map((d, i) => `<span class="sp-sure">${esc(d.hedefAd)}: <b>${esc(d.ad)} ${esc(d.zar)} ${esc(d.tur)}</b> <small>(${d.zaman === 'bas' ? 'tur başında' : 'tur sonunda'}${d.kalan > 0 ? ', ' + d.kalan + ' kez daha' : ''}${d.yet ? `, KZ ${d.kz} ${YETENEK_KISA[d.yet]} ${d.mod === 'yari' ? 'kurtarırsa yarı hasar' : 'kurtarırsa biter'}` : ''}${d.kons ? ', konsantrasyon sürdükçe; alandan çıkarsa ✕' : ''})</small> <button class="sp-sil" data-eylem="dotSil" data-i="${i}" title="Kaldır">✕</button></span>`).join('');
+  const L = (dm.ini.dotlar || []).map((d, i) => `<span class="sp-sure">${esc(d.hedefAd)}: <b>${esc(d.ad)} ${esc(d.zar)} ${esc(d.tur)}</b> <small>(${d.zaman === 'bas' ? 'tur başında' : 'tur sonunda'}${d.kalan > 0 ? ', ' + d.kalan + ' kez daha' : ''}${d.yet ? `, KZ ${d.kz} ${YETENEK_KISA[d.yet]} ${d.mod === 'yari' ? 'kurtarırsa yarı hasar' : 'kurtarırsa biter'}` : ''}${d.kons ? ', konsantrasyon sürdükçe; alandan çıkarsa ✕' : ''}${d.bitir ? ', ' + esc(d.bitir) + ' → ✕' : ''})</small> <button class="sp-sil" data-eylem="dotSil" data-i="${i}" title="Kaldır">✕</button></span>`).join('');
   return `<div class="sp-durum"><b>Süreli hasar:</b> ${hSecim('dot-hedef', '')}
       <select id="dot-hazir"><option value="">— hazır —</option>${Object.entries(DOT_HAZIR).map(([k, v]) => `<option value="${k}">${esc(v[0])}</option>`).join('')}</select>
       <input id="dot-ad" type="text" placeholder="ad" value="Zehir" style="width:7em">
@@ -356,7 +356,7 @@ function dotTetikle(zaman, ie) {
   dm.ini.dotlar = dm.ini.dotlar.filter(d => {
     if (d.kons) { const kk = dm.karakterler.find(k => k.ch && k.ch.esId === d.kons.esId); if (kk && ((kk.ch.oyun || {}).kons || '') !== d.kons.buyu) { kayitEkle({ kim: d.hedefAd, ne: `${d.ad} sona erdi`, detay: `${kk.ch.ad} konsantrasyonu bitti`, toplam: '⏱', oyuncu: true }); return false; } }
     if (d.zaman !== zaman) return true;
-    const h = hedefCoz(d.hedef); if (!h) return false;
+    const h = hedefCoz(d.hedef); if (!h || (h.x && h.x.maxhp && h.x.hp === 0)) return false;
     if (h.ad !== ie.ad) return true;
     let yari = false;
     if (d.yet && d.kz) {
@@ -986,9 +986,11 @@ document.addEventListener('click', e => {
       const hm = a[3] && /^(\d*d\d+(?:[+-]\d+)?|\d+)/.exec(a[3]);
       const tip = yTip(a[3]);
       if (a[2] !== null && a[2] !== undefined) {
-        const yakin = /yakın/i.test(a[1] || '') || !/menzilli/i.test(a[1] || '');
+        const karma = /yakın/i.test(a[1] || '') && /menzilli|fırlatma \d/i.test(a[1] || ''), uz = karma && h && typeof dmUzaklik === 'function' ? dmUzaklik(x.ad, h.ad) : null;
+        const yakin = karma ? !(uz > (+(/(\d+)\s*ft/.exec(a[1]) || [])[1] || 5)) : !/menzilli/i.test(a[1] || ''); // fırlatılabilen silah: hedef erimin dışındaysa fırlatılır
         const hDz = h ? (h.k ? kDurum(h.k).durumlar : (h.x.durumlar || [])) : [];
         const de = saldiriDurumModu(x.durumlar || [], hDz, yakin, x, h ? h.ad : '');
+        if (!yakin && typeof dmTehdit === 'function') { const t5 = dmTehdit(x); if (t5) de.dez.push(t5); }
         const zm = zarModuBirlestir(dm.zarModu, de);
         const top0 = d20At(a[2], x.ad, a[0] + (h ? ' → ' + h.ad : '') + (de.av.length || de.dez.length ? ` [${[...de.av.map(z => z + ': avantaj'), ...de.dez.map(z => z + ': dezavantaj')].join(', ')}]` : ''), zm); let nat = dm.kayit[0].nat; const sRow = dm.kayit[0];
         const top = top0 + (typeof tpSatirEk === 'function' ? tpSatirEk(x, sRow, 'saldiri') : 0);

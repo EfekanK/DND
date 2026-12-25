@@ -77,7 +77,7 @@ const iyilesmeIksiri = ad => /iksir|potion/i.test(trKucuk(ad)) && /iyileşme|şi
 const ESYA_FIRLAT = [
   [/asit|acid/, { h14: '2d6 asit', h24: '2d6 asit', not14: 'doğaçlama menzilli saldırı (ÇEV)', not24: 'kurtaramayan 2d6 asit alır' }],
   [/kutsal su|holy water/, { h14: '2d6 ışıma', h24: '2d8 ışıma', not14: 'yalnızca iblis ya da ölümsüz hasar alır; başkasıysa hasar atma', not24: 'yalnızca iblis ya da ölümsüz hasar alır; başkasıysa hasar atma' }],
-  [/simya ateşi|alchemist/, { h14: '1d4 ateş', h24: '1d4 ateş', not14: 'hedef her turunun başında 1d4 ateş alır; eylemle KZ 10 ÇEV kontrolü söndürür', not24: 'kurtaramayan 1d4 ateş alır ve yanar: her turunun başında 1d4 ateş' }],
+  [/simya ateşi|alchemist/, { h24: '1d4 ateş', dot: { ad: 'Simya ateşi', zar: '1d4', tur: 'ateş', bitir14: 'eylemle KZ 10 ÇEV kontrolü söndürür', bitir24: 'eylemle yere yatıp yuvarlanan söndürür' }, not14: 'isabette hedef tutuşur: her turunun başında 1d4 ateş alır; eylemle KZ 10 ÇEV kontrolü söndürür', not24: 'kurtaramayan 1d4 ateş alır ve yanar: her turunun başında 1d4 ateş; eylemle yere yatıp yuvarlanan söndürür' }],
   [/(^|şişe )yağ( şişesi)?$|^oil\b/, { not14: 'isabette hedef yağlanır: 1 dakika içinde ateş hasarı alırsa 5 ateş daha', not24: 'kurtaramayan 1 dakika yağlı kalır: ateş hasarı alırsa 5 ateş daha', sor: 'Yağ şişesini hedefe fırlatıyor musun?\n\nTamam: fırlat. İptal: yakıt olarak kullan (yalnızca adedi düşer).' }],
   [/^(ağ|net)$/, { menzil: 15, kisa: 5, savas: true, durum: ['Kısıtlanmış'], not14: 'isabette Büyük ya da daha küçük hedef Kısıtlanmış olur (DM işaretler); KZ 10 GÜÇ kontrolü ya da 5 kesme hasarı kurtarır', not24: 'kurtaramayan Kısıtlanmış olur; KZ 10 GÜÇ (Atletizm) kurtarır' }],
 ];
@@ -395,7 +395,7 @@ function ozSerbest(ifade) {
 function ozAt(el) {
   const c = OZ.baglam && OZ.baglam(); if (!c) return;
   const ad = el.dataset.rAd || 'Atış';
-  const sonuc = { ad, gid: 'g' + (++OZ.sayac) };
+  const sonuc = { ad, gid: 'g' + (++OZ.sayac) }; if (OZ._dot) sonuc.dot = OZ._dot;
   const rTur = el.dataset.rTur || '';
   let etki = rTur ? durumEtkisi(ozDurumlar(c.ch), rTur, el.dataset.rYet || '') : { av: [], dez: [], oto: '' };
   // hedefin durumları (oturumda inisiyatiften seçilen tek hedef): Kör / Yerde / Felçli... hedefe avantaj vb.
@@ -404,6 +404,7 @@ function ozAt(el) {
     if (hb && (hb.durumlar || []).length) { const de = saldiriDurumModu([], hb.durumlar, el.dataset.rSald === 'melee'); etki = Object.assign({}, etki, { av: [...etki.av, ...de.av], dez: [...etki.dez, ...de.dez] }); }
   }
   { const o = c.ch.oyun || {}; if (rTur === 'saldiri' && K24(c.ch) && o.yakalayan && (o.durumlar || []).includes('Yakalanmış') && OZ.hedefler.length && !OZ.hedefler.includes(o.yakalayan)) etki = Object.assign({}, etki, { dez: [...etki.dez, 'Yakalanmış'] }); }
+  if (rTur === 'saldiri' && typeof yakinTehdit === 'function') { const y = yakinTehdit(c, el); if (y) etki = Object.assign({}, etki, { dez: [...etki.dez, y] }); }
   if (ad === 'İnisiyatif') { const e = iniEtki24(c.ch); etki = Object.assign({}, etki, { av: [...etki.av, ...e.av], dez: [...etki.dez, ...e.dez] }); }
   const zmod = zarModuBirlestir(OZ.mod, etki);
   let kritik = false, iskaKesin = false;

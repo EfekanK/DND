@@ -259,8 +259,11 @@ OYUN SAYFASI (OYUN SIRASINDA)
       dövüş 5 ft, uzun erimli silah 10 ft, dokunma büyüleri 5 ft). Menzilli silahta uzun
       menzile dezavantaj kendiliğinden eklenir; fırlatılabilir silahla (hançer, cirit) uzaktaki
       hedefe saldırınca "fırlatıyor musun?" diye sorulur ya da doğrudan 🤾 Fırlat düğmesine basın.
+      5 ft içinizde düşman varken menzilli saldırı (yay, fırlatma, menzilli büyü saldırısı)
+      kendiliğinden dezavantajlıdır; Arbalet Uzmanı gibi hünerler muaf tutar.
       Fırlatılanlar zar panelinde "Yerde" sayılır, alınca "Topla" deyin. Asit, kutsal su, simya
       ateşi, yağ ve ağ da ekipmandaki 🤾 Fırlat ile atılır (adet kendiliğinden düşer).
+      Simya ateşinin yanması her tur başında kendiliğinden işler; sönünce DM ✕ ile kaldırır.
       ALAN BÜYÜLERİ: Fireball, Burning Hands, Lightning Bolt, Thunderwave gibi alanlı bir büyüyü
       yaparken "Alanı haritada yerleştireyim mi?" sorulur. Tamam derseniz harita açılır, şekil
       (daire / küp / koni / çizgi) imleci izler; içinde kalan jetonlar turuncu yanar. Tıklayınca

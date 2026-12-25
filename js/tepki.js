@@ -1403,6 +1403,42 @@ function mzMesafe(a, b) {
 }
 /* hedeflere uzaklıklar: [{ad, ft}] (haritada jetonu olanlar) */
 function mzUzaklik(c, adlar) { const ben = mzBen(c); if (!ben) return []; return adlar.map(ad => { const j = mzJeton(ad); return j ? { ad, ft: mzMesafe(ben, j) } : null; }).filter(Boolean); }
+/* ---- 5 ft içinde düşman varken menzilli saldırı dezavantajlı (düşman görebilmeli ve etkisiz olmamalı) */
+const YT_ETKISIZ = /Etkisiz|Felçli|Taşlaşmış|Sersemlemiş|Bilinçsiz|Kör/;
+const ytTehdit = d => !(d || []).some(x => YT_ETKISIZ.test(x));
+const ytYaz = L => `5 ft içinde düşman (${L[0]}${L.length > 1 ? ' +' + (L.length - 1) : ''})`;
+/* oyuncu: dezavantaj nedeni ya da '' */
+function yakinTehdit(c, el) {
+  const ds = el.dataset, sald = ds.rSald || '', ad = ds.rAd || ''; if (sald === 'melee' || OZ._mzDez || !mzAktif()) return ''; // uzun menzil dezavantajı zaten var: ikisi üst üste binmez
+  const yol = typeof YJ !== 'undefined' && YJ.atis ? YJ.atis : '', J = ES.harita.jetonlar, ben = yol ? J.find(j => j.yoldas && j.ad === yol) : mzBen(c); if (!ben || (ben.durumlar || []).includes('Görünmez')) return '';
+  if (!yol) {
+    if (((c.ch.oyun || {}).durumlar || []).includes('Görünmez')) return '';
+    const s = hesapla(c.ch), silah = sald === 'ranged', buyu = silah ? '' : BUYU_BUL[ad] ? ad : tpBuyuAdBul(ad);
+    if (buyu && /yakın (dövüş )?büyü saldırısı/i.test(String((BUYU_DETAY[buyu] || [])[4] || ''))) return '';
+    const arb = tpHunerVar(s, 'crossbow expert'), a = (s.saldirilar || []).find(x => x.ad === ad);
+    if (s.k24 ? (silah ? tpHunerVar(s, 'sharpshooter') || (arb && /crossbow/i.test((a || {}).en || '')) : buyu && tpHunerVar(s, 'spell sniper')) : arb) return '';
+  }
+  const L = ((ES.ini || {}).liste || []).filter(x => { if (x.oyuncu || x.saglik === 'düştü' || !ytTehdit(x.durumlar)) return false; const j = mzJeton(x.ad); return j && !j.oyuncu && !j.yoldas && !j.dustu && mzMesafe(ben, j) <= 5 && !(ben.da || []).includes(j.ad); }).map(x => x.ad);
+  return L.length ? ytYaz(L) : '';
+}
+/* DM: yan yana iki jetonun arasında duvar ya da kapalı kapı var mı */
+function ytDuvar(H, a, b) {
+  const y = (p, q, n) => Math.max(p, Math.min(p + n - 1, q)), ab = a.boy || 1, bb = b.boy || 1;
+  const ax = y(a.x, b.x, ab), ay = y(a.y, b.y, ab), bx = y(b.x, ax, bb), by = y(b.y, ay, bb);
+  return (H.duvarlar || []).some(d => !(d.k && d.a) && !['gorunmez', 'pencere', 'agac'].includes(d.t) && hsKesisir(ax + 0.5, ay + 0.5, bx + 0.5, by + 0.5, d.x1, d.y1, d.x2, d.y2));
+}
+const dmHaritali = () => { const H = typeof hrDm === 'function' && hrDm(); return !!H && dm.turKurali !== false && H.paylas !== false && !!(H.resimId || H.zindan || (H.duvarlar || []).length || (H.isaretler || []).length); };
+function dmUzaklik(a, b) { if (!dmHaritali()) return null; const J = hrDmJetonlar(), p = J.find(j => j.ad === a), q = J.find(j => j.ad === b); return p && q ? mzMesafe(p, q) : null; }
+/* DM: x'in 5 ft yakınındaki, onu görebilen karşı taraf */
+function dmTehdit(x) {
+  if (!x || !dmHaritali()) return ''; const H = hrDm(), J = hrDmJetonlar(), ben = J.find(j => j.ad === x.ad); if (!ben || ben.gizli || (ben.durumlar || []).includes('Görünmez')) return '';
+  const L = J.filter(j => { if (j === ben || j.npc || j.bekle || j.dustu || !!(j.oyuncu || j.yoldas) === !!x.kid || !ytTehdit(j.durumlar) || mzMesafe(ben, j) > 5) return false; if (j.oyuncu) { const h = hedefAdla(j.ad); if (h && h.k && String((h.k.ch.oyun || {}).hp) === '0') return false; } return !ytDuvar(H, ben, j); }).map(j => j.ad);
+  return L.length ? ytYaz(L) : '';
+}
+/* oyuncuya giden haritada: jetonun hemen yanında ama duvarın arkasında kalanlar */
+if (typeof haritaGorunum === 'function' && typeof ES !== 'undefined' && ES.dmMi) { const _hgY = haritaGorunum; haritaGorunum = function () {
+  const d = _hgY.apply(this, arguments); if (d && d.jetonlar) { const H = hrDm(); if ((H.duvarlar || []).length) d.jetonlar.forEach(a => { if (!a.oyuncu && !a.yoldas) return; const L = d.jetonlar.filter(b => !b.oyuncu && !b.yoldas && mzMesafe(a, b) <= 5 && ytDuvar(H, a, b)).map(b => b.ad); if (L.length) a.da = L; }); } return d;
+}; }
 /* silah saldırısı: true | 'dez' (uzun menzil) | false (menzil dışı) */
 function mzSaldiri(c, el) {
   if (!mzAktif() || !OZ.hedefler.length) return true;
@@ -2804,10 +2840,10 @@ function tpDmDotVer(b, m) {
     const h = hedefAdla(String(a)); if (!h) return;
     const hedef = h.k ? 'k:' + h.k.id : 'm:' + h.ad;
     dm.ini.dotlar = dm.ini.dotlar.filter(d => !(d.ad === ad && d.hedef === hedef));
-    dm.ini.dotlar.push({ hedef, hedefAd: h.ad, ad, zar, tur: String(m.tur || '').slice(0, 20), zaman: m.zaman === 'son' ? 'son' : 'bas', kalan: Math.max(0, Math.min(100, parseInt(m.kalan) || 0)), yet, kz: yet ? Math.max(1, Math.min(40, parseInt(m.kz) || 10)) : 0, mod: m.mod === 'yari' ? 'yari' : '', kons: m.kons ? { esId: b.esId, buyu: String(m.kons).slice(0, 40) } : null });
+    dm.ini.dotlar.push({ hedef, hedefAd: h.ad, ad, zar, tur: String(m.tur || '').slice(0, 20), zaman: m.zaman === 'son' ? 'son' : 'bas', kalan: Math.max(0, Math.min(100, parseInt(m.kalan) || 0)), yet, kz: yet ? Math.max(1, Math.min(40, parseInt(m.kz) || 10)) : 0, mod: m.mod === 'yari' ? 'yari' : '', kons: m.kons ? { esId: b.esId, buyu: String(m.kons).slice(0, 40) } : null, bitir: String(m.bitir || '').slice(0, 80) });
     eklenen.push(h.ad);
   });
-  if (eklenen.length) kayitEkle({ kim: kaynak.ch.ad || 'Oyuncu', ne: `⏱ ${ad} → ${eklenen.join(', ')}: ${zar} ${m.tur || ''}`, detay: `${m.zaman === 'son' ? 'tur sonunda' : 'tur başında'}${yet ? ` · KZ ${m.kz} ${YETENEK_KISA[yet]} ${m.mod === 'yari' ? 'kurtarırsa yarı' : 'kurtarırsa biter'}` : ''}${m.kons ? ' · konsantrasyon sürdükçe' : ''}`, toplam: '⏱', oyuncu: true });
+  if (eklenen.length) kayitEkle({ kim: kaynak.ch.ad || 'Oyuncu', ne: `⏱ ${ad} → ${eklenen.join(', ')}: ${zar} ${m.tur || ''}`, detay: `${m.zaman === 'son' ? 'tur sonunda' : 'tur başında'}${yet ? ` · KZ ${m.kz} ${YETENEK_KISA[yet]} ${m.mod === 'yari' ? 'kurtarırsa yarı' : 'kurtarırsa biter'}` : ''}${m.kons ? ' · konsantrasyon sürdükçe' : ''}${m.bitir ? ' · ' + String(m.bitir).slice(0, 80) : ''}`, toplam: '⏱', oyuncu: true });
 }
 
 /* ======================= Ağır Zırh Ustası (DM tarafında otomatik) ======================= */

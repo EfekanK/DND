@@ -103,8 +103,10 @@ function yjTazele() { const k = e8Harita(); const p = k && k.querySelector('.hx-
 function yjKaydet() { if (E8_DM) { dmKaydet(); hrDmYenile(); } else { kaydet(); if (typeof esOyuncuTik === 'function') esOyuncuTik(); ciz(true); } yjPanelAc(e8Harita()); }
 function yjAt(h, a) {
   /* zar paneliyle aynı akış: hedef, isabet, hasar düğmesi. Oyuncunun eylemi, menzili ve durumları karışmaz */
-  const el = document.createElement('button'); Object.assign(el.dataset, { r: a.atak, rAd: `🐾 ${h.ad}: ${a.ad}`, rTur: 'saldiri', rSald: /menzilli/i.test(a.metin || '') ? 'ranged' : 'melee' }); if (a.hasar) el.dataset.rHasar = a.hasar;
-  YJ.atis = true; OZ._ekoSus = true; try { ozAt(el); } finally { OZ._ekoSus = false; YJ.atis = false; }
+  const mt = a.metin || '', J = OZ.hedefler.map(x => mzJeton(x)), bn = mzJeton(h.ad), uz = bn && J.length && J.every(Boolean) ? Math.max(...J.map(j => mzMesafe(bn, j))) : 0;
+  const karma = /yakın/i.test(mt) && /menzilli|fırlatma \d/i.test(mt), uzak = karma ? uz > (+(/(\d+)\s*ft/.exec(mt) || [])[1] || 5) : /menzilli/i.test(mt); // fırlatılabilen: hedef erimin dışındaysa fırlatılır
+  const el = document.createElement('button'); Object.assign(el.dataset, { r: a.atak, rAd: `🐾 ${h.ad}: ${a.ad}`, rTur: 'saldiri', rSald: uzak ? 'ranged' : 'melee' }); if (a.hasar) el.dataset.rHasar = a.hasar;
+  YJ.atis = h.ad; OZ._ekoSus = true; try { ozAt(el); } finally { OZ._ekoSus = false; YJ.atis = false; }
 }
 if (typeof ozDurumlar === 'function') { const _od8 = ozDurumlar; ozDurumlar = function (c) { const r = _od8.apply(this, arguments); return YJ.atis ? Object.assign({}, r, { durumlar: [], yorgunluk: 0 }) : r; }; }
 document.addEventListener('click', e => {

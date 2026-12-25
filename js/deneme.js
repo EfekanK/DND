@@ -252,7 +252,7 @@ const dnKalan = x => { const B = yurBilgi(); return B && B.ad === x.ad ? Math.ma
 /* kahramanın saldırısı (yaratıklarınki paneldeki düğmeden geçer) */
 function dnVur(x, i, v) {
   const k = kBul(x.kid), a = k && hesaplaK(k).saldirilar[i], h = hedefCoz(v); if (!a) return; if (!h) { alert('Önce hedef seçin: haritada jetona ya da listede ada tıklayın.'); return; }
-  const top = d20At(a.atak, x.ad, `${a.ad} → ${h.ad}`, 'normal'), nat = dm.kayit[0].nat, zs = parseInt(h.zs) || 10, isabet = nat === 20 || (nat !== 1 && top >= zs); DN.vurdu = dnSira();
+  const top = d20At(a.atak, x.ad, `${a.ad} → ${h.ad}`, a.tip !== 'melee' && dmTehdit(x) ? 'dezavantaj' : 'normal'), nat = dm.kayit[0].nat, zs = parseInt(h.zs) || 10, isabet = nat === 20 || (nat !== 1 && top >= zs); DN.vurdu = dnSira();
   if (!isabet) kayitEkle({ kim: x.ad, ne: `${a.ad} ıskaladı → ${h.ad}`, detay: `${top} < ZS ${zs}`, toplam: '✗' });
   else { const r = yHasarAt(a.hasar, nat === 20), dv = hasarVer(h, Math.max(0, r ? r.toplam : 0), { parca: r ? r.parca : null }); kayitEkle({ kim: x.ad, ne: `${nat === 20 ? 'KRİTİK! ' : ''}${a.ad} → ${h.ad}: ${dv.mk} hasar`, detay: `${r ? r.detay : ''}${dv.not || ''} · kalan CP ${dv.kalan ?? '?'}`, toplam: dv.mk }); }
   dmKaydet(); ciz();

@@ -40,9 +40,9 @@ function ozFirlat(ad) {
   OZ.mzNot = ''; const mz = mzSaldiri(c, el); if (!mz) return;
   if (/^firlat/.test(mz)) el = frEl(el);
   const a = el.dataset.rSald === 'ranged' ? frSilah(c, el.dataset.rAd) : null; if (a && !frVar(c, a)) return;
-  const dez = /dez$/i.test(mz), eski = OZ.mod, g0 = OZ.gecmis[0]; if (dez) OZ.mod = eski === 'avantaj' ? 'normal' : 'dezavantaj';
+  const dez = /dez$/i.test(mz), eski = OZ.mod, g0 = OZ.gecmis[0]; if (dez) OZ.mod = eski === 'avantaj' ? 'normal' : 'dezavantaj'; OZ._mzDez = dez;
   try { return _oaF.call(this, el); } finally {
-    const g = OZ.gecmis[0], atildi = g !== g0; if (dez) OZ.mod = atildi ? 'normal' : eski;
+    OZ._mzDez = false; const g = OZ.gecmis[0], atildi = g !== g0; if (dez) OZ.mod = atildi ? 'normal' : eski;
     if (atildi && g && OZ.mzNot) g.detay = (g.detay || '') + `<br><small>📏 ${esc(OZ.mzNot)}</small>`;
     if (dez || (atildi && OZ.mzNot)) ozPanel(); OZ.mzNot = '';
   }
@@ -54,17 +54,17 @@ function frEsyaAt(c, i, F, ad) {
   const U = mzAktif() && hdf.length ? mzUzaklik(c, hdf) : [], uzak = U.length ? Math.max(...U.map(x => x.ft)) : 0;
   if (uzak > menzil) { ekoUyar(`📏 Menzil dışı: ${U.find(x => x.ft === uzak).ad} ${uzak} ft uzakta, ${ad} en fazla ${menzil} ft'e atılır.`); return; }
   const iz = ekoIzin(c, k24 ? 'saldiri' : 'e', ad); if (!iz) return;
-  const g0 = OZ.gecmis[0], not = k24 ? F.not24 : F.not14, hasar = k24 ? F.h24 : F.h14, once = ozEkipmanSatirlari(c.ch)[i];
+  const g0 = OZ.gecmis[0], not = k24 ? F.not24 : F.not14, hasar = k24 ? F.h24 : F.h14, dot = F.dot ? { ad: F.dot.ad, zar: F.dot.zar, tur: F.dot.tur, bitir: k24 ? F.dot.bitir24 : F.dot.bitir14 } : null, once = ozEkipmanSatirlari(c.ch)[i];
   if (k24) { // 5.5: hedef ÇEV kurtarması yapar
     const kz = 8 + s.mod.DEX + s.pb, gid = 'g' + (++OZ.sayac); let detay = `Hedef <b>ÇEV kurtarması</b> yapar (KZ ${kz})${hdf.length ? ' — DM atıyor…' : ''}<br><small>${esc(not)}</small>`;
     if (hasar) { OZ.bekleyen[gid] = { ad, hasar, sald: '', finesse: false, kritik: false, hedef: hdf }; detay += `<br><span class="zp-hasar-bekle"><button type="button" class="zp-at ana" data-oz-hasar="${gid}">🎲 Hasar at</button> <small>kurtaramadıysa</small></span><!--hs-->`; }
-    const g = { ad: '🤾 ' + ad + (hdf.length ? ' → ' + hdf.join(', ') : ''), gid, detay, hedef: hdf, kurtarma: hdf.length ? { yet: 'DEX', kz, yari: false, buyu: ad, durumlar: F.durum || [] } : null };
+    const g = { ad: '🤾 ' + ad + (hdf.length ? ' → ' + hdf.join(', ') : ''), gid, detay, hedef: hdf, dot, kurtarma: hdf.length ? { yet: 'DEX', kz, yari: false, buyu: ad, durumlar: F.durum || [] } : null };
     ozEkle(g); if (c.kayit) c.kayit(g.ad, g);
   } else { // 2014: doğaçlama menzilli saldırı (ÇEV)
     const hn = tpHunerVar(s, 'tavern brawler'), uz = F.savas ? s.silahP && s.silahP.has('martial') : hn;
     const el = document.createElement('span'); Object.assign(el.dataset, { r: String(s.mod.DEX + (uz ? s.pb : 0)), rAd: '🤾 ' + ad, rTur: 'saldiri', rSald: 'buyu' }); if (hasar) el.dataset.rHasar = hasar; // 'buyu': silah ekleri karışmaz
     const m0 = OZ.mod, dez = F.kisa && uzak > F.kisa; if (dez) OZ.mod = m0 === 'avantaj' ? 'normal' : 'dezavantaj';
-    OZ._ekoSus = true; try { ozAt(el); } finally { OZ._ekoSus = false; if (dez) OZ.mod = 'normal'; }
+    OZ._ekoSus = true; OZ._dot = dot; OZ._mzDez = !!dez; try { ozAt(el); } finally { OZ._ekoSus = false; OZ._dot = null; OZ._mzDez = false; if (dez) OZ.mod = 'normal'; }
     if (OZ.gecmis[0] !== g0) OZ.gecmis[0].detay = (OZ.gecmis[0].detay || '') + `<br><small>${esc((dez ? 'uzun menzil: dezavantaj · ' : '') + not)}</small>`;
   }
   if (OZ.gecmis[0] === g0) return;

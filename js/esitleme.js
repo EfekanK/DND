@@ -221,6 +221,8 @@ function esDmMesaj(conn, m) {
     kayitEkle(x);
     const satir = dm.kayit[0]; ES.gorulen.add(satir);
     ES.baglantilar.forEach(o => { if (o.conn !== conn) esGonder(o.conn, { t: 'zar', x: esKayitSatir(satir) }); });
+    // tutuşturan eşya (simya ateşi): isabet alan / kurtaramayan hedef her tur başında yanar
+    if (hedef.length && m.dot && typeof tpDmDotVer === 'function') { const v = ES.isabetler[b.esId + ':' + String(m.gid || '')] || [], L = hedef.filter(ad => v.some(s => s.ad === ad && s.vurdu)); if (L.length) { tpDmDotVer(b, { ad: m.dot.ad, zar: m.dot.zar, tur: m.dot.tur, bitir: m.dot.bitir, zaman: 'bas', hedef: L }); ES.cizBekle = true; } }
     kayitCiz(); dmKaydet();
   }
   esArayuz();
@@ -654,7 +656,7 @@ if (!ES.dmMi && typeof ozEkle === 'function') {
     if (ES.durum === 'acik' && ES.conn) {
       const nat = g.sinif === 'nat20' ? 20 : g.sinif === 'nat1' ? 1 : null;
       const satir = { kim: ch.ad || 'Ben', ne: String(g.ad || 'Atış'), detay: esMetin(g.detay), toplam: g.toplam ?? '', nat };
-      esGonder(ES.conn, { t: 'zar', ad: satir.ne, detay: satir.detay, toplam: satir.toplam, nat, renk: (typeof ZG !== 'undefined' && ZG.ayar.renk) || '', gid: g.gid || '', hedef: g.hedef || [], saldiri: g.saldiri || null, hasar: typeof g.hasar === 'number' ? g.hasar : null, kaynak: g.kaynak || '', parca: g.parca || null, silah: g.silah || null, yoksay: g.yoksay || '', kurtarma: (typeof tpKurtarmaSon === 'function' ? tpKurtarmaSon(g) : g.kurtarma) || null, durumVer: g.durumVer || null });
+      esGonder(ES.conn, { t: 'zar', ad: satir.ne, detay: satir.detay, toplam: satir.toplam, nat, renk: (typeof ZG !== 'undefined' && ZG.ayar.renk) || '', gid: g.gid || '', hedef: g.hedef || [], saldiri: g.saldiri || null, hasar: typeof g.hasar === 'number' ? g.hasar : null, kaynak: g.kaynak || '', parca: g.parca || null, silah: g.silah || null, yoksay: g.yoksay || '', kurtarma: (typeof tpKurtarmaSon === 'function' ? tpKurtarmaSon(g) : g.kurtarma) || null, durumVer: g.durumVer || null, dot: g.dot || null });
       ES.masa.unshift(satir); ES.masa = ES.masa.slice(0, 40); esOyuncuSerit();
     }
   };
