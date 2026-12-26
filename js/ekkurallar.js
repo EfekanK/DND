@@ -11,9 +11,9 @@ const HUNERLER = {
   'athlete': { ad: 'Atlet', artis: ['STR', 'DEX'], aciklama: '+1 GÜÇ veya ÇEV. Yerden kalkmak 5 ft hareket harcar; tırmanma hız kaybettirmez; 5 ft koşuyla uzun/yüksek atlama.' },
   'charger': { ad: 'Hücumcu', aciklama: 'Atılma eyleminden sonra bonus eylemle bir yakın saldırı ya da itme. Hemen öncesinde en az 10 ft düz koştuysan saldırıya +5 hasar ya da itişe 10 ft mesafe eklenir.' },
   'crossbow expert': { ad: 'Arbalet Uzmanı', aciklama: 'Arbaletlerde doldurma özelliği yok sayılır; 5 ft içinde menzilli saldırı dezavantajsız; tek elli saldırıdan sonra bonus eylemle el arbaleti.' },
-  'defensive duelist': { ad: 'Savunmacı Düellocu', aciklama: 'Çevik silah tutarken tepkiyle bir yakın saldırıya karşı ZS\'ye uzmanlık bonusunu ekle.' },
+  'defensive duelist': { ad: 'Savunmacı Düellocu', aciklama: 'Çevik silah tutarken tepkiyle bir yakın saldırıya karşı ZS\'ye yeterlilik bonusunu ekle.' },
   'dual wielder': { ad: 'Çift Silahlı', aciklama: 'Her elinde silah varken ZS +1; hafif olmayan tek elli silahlarla da iki silahla dövüşebilir, iki silahı birden çekip kaldırabilirsin.' },
-  'dungeon delver': { ad: 'Zindan Kaşifi', aciklama: 'Gizli kapı bulmaya yönelik Algı ve Araştırma kontrollerinde avantaj; tuzaklara karşı kurtarmada avantaj ve tuzak hasarına direnç; normal tempoda yürürken tuzak arayabilirsin.' },
+  'dungeon delver': { ad: 'Zindan Kâşifi', aciklama: 'Gizli kapı bulmaya yönelik Algı ve Araştırma kontrollerinde avantaj; tuzaklara karşı kurtarmada avantaj ve tuzak hasarına direnç; normal tempoda yürürken tuzak arayabilirsin.' },
   'durable': { ad: 'Dayanıklı', artis: ['CON'], aciklama: '+1 DAY. Can zarı harcarken en az 2 × DAY değiştiricisi kadar iyileşirsin.' },
   'elemental adept': { ad: 'Element Ustası', aciklama: 'Seçtiğin hasar türünde direnç yok sayılır; o türün hasar zarlarında 1\'ler 2 sayılır.' },
   'grappler': { ad: 'Güreşçi', aciklama: 'Yakaladığın yaratığa saldırıda avantaj; onu kısıtlamaya çalışabilirsin.' },
@@ -34,7 +34,7 @@ const HUNERLER = {
   'moderately armored': { ad: 'Orta Zırhlı', artis: ['STR', 'DEX'], zirh: ['medium', 'shield'], aciklama: '+1 GÜÇ veya ÇEV. Orta zırh ve kalkan yeterliliği.' },
   'mounted combatant': { ad: 'Atlı Savaşçı', aciklama: 'Bineğinden küçük yaratıklara avantaj; bineğine yapılan saldırıyı üstüne çekebilirsin; bineğin yarı hasarlı ÇEV kurtarmalarında başarıda hiç, başarısızlıkta yarı hasar alır.' },
   'observant': { ad: 'Gözlemci', artis: ['INT', 'WIS'], aciklama: '+1 ZEK veya BİL. Dudak okursun; pasif Algı ve pasif Araştırma +5.' },
-  'polearm master': { ad: 'Kargı Ustası', aciklama: 'Glaive/halberd/quarterstaff/mızrakla bonus eylemle sap ucu saldırısı (1d4 ezme); bu silahlarla ya da pike ile erimine giren yaratığa fırsat saldırısı.' },
+  'polearm master': { ad: 'Uzun Saplı Silah Ustası', aciklama: 'Glaive, teber, asa ya da mızrakla bonus eylemle sap ucu saldırısı (1d4 ezme); bu silahlarla ya da uzun mızrakla erimine giren yaratığa fırsat saldırısı.' },
   'resilient': { ad: 'Dirençli', artis: ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'], kurtarmaSecim: true, aciklama: 'Seçtiğin yetenekte +1 ve o yeteneğin kurtarma zarında yeterlilik.' },
   'ritual caster': { ad: 'Ritüel Büyücüsü', aciklama: 'Ritüel kitabı: seçtiğin sınıfın 1. seviye ritüellerini ritüel olarak yapabilirsin.' },
   'savage attacker': { ad: 'Vahşi Saldırgan', aciklama: 'Turda bir kez yakın silah (2024: herhangi bir silah) hasar zarlarını yeniden atıp yüksek olanı alabilirsin.' },
@@ -42,11 +42,11 @@ const HUNERLER = {
   'sharpshooter': { ad: 'Keskin Nişancı', aciklama: 'Uzun menzil dezavantajı ve yarım/üç çeyrek siper yok sayılır. Menzilli silahla −5 isabet / +10 hasar seçebilirsin.' },
   'shield master': { ad: 'Kalkan Ustası', aciklama: 'Saldırı eyleminde bonus eylemle kalkanla itme; tek hedefli büyülere ÇEV kurtarmasına kalkanın ZS\'sini ekle; yarı hasarlı ÇEV kurtarmasında başarılı olunca tepkiyle hiç hasar alma.' },
   'skilled': { ad: 'Yetenekli', aciklama: 'Üç beceri ya da araçta yeterlilik.' },
-  'skulker': { ad: 'Sinsi', aciklama: 'Hafif gölgede saklanabilirsin; ıskalayan menzilli saldırın yerini belli etmez; loş ışık Algıya dezavantaj vermez.' },
+  'skulker': { ad: 'Sinsi', aciklama: 'Görüş kısmen kapalıyken saklanabilirsin; ıskalayan menzilli saldırın yerini belli etmez; loş ışık Algıya dezavantaj vermez.' },
   'spell sniper': { ad: 'Büyü Keskin Nişancısı', aciklama: 'Saldırı büyülerinin menzili iki katı; yarım/üç çeyrek siper yok sayılır; bir saldırı cantrip\'i öğrenirsin.' },
   'tavern brawler': { ad: 'Meyhane Kavgacısı', artis: ['STR', 'CON'], aciklama: '+1 GÜÇ veya DAY. Silahsız vuruş 1d4; doğaçlama silahlarda yeterlilik; vurduktan sonra bonus eylemle yakalama.' },
   'tough': { ad: 'Sağlam', aciklama: 'Azami CP her seviye için +2.' },
-  'war caster': { ad: 'Savaş Büyücüsü', aciklama: 'Konsantrasyon kurtarmalarında avantaj; eller doluyken somatik bileşen; fırsat saldırısı yerine büyü yapabilirsin.' },
+  'war caster': { ad: 'Savaş Büyücüsü', aciklama: 'Konsantrasyon kurtarmalarında avantaj; ellerin doluyken de hareketli bileşen; fırsat saldırısı yerine büyü yapabilirsin.' },
   'weapon master': { ad: 'Silah Ustası', artis: ['STR', 'DEX'], aciklama: '+1 GÜÇ veya ÇEV. Seçtiğin dört silahta yeterlilik.' },
 };
 /* 2014 hüner ön koşulları: metne eklenir, tutmuyorsa engine uyarır (5.5'te buyuler24.js kendi metnini ve denetimini kullanır) */
@@ -73,7 +73,7 @@ function hunerCoz(satir) {
   const m = String(satir).trim().match(/^(.*?)\s*(?:\(([^)]*)\))?\s*$/);
   const ad = (m ? m[1] : satir).trim();
   const ic = m && m[2] ? m[2].trim().toLocaleUpperCase('tr') : '';
-  const anahtar = ad.toLowerCase();
+  const anahtar = { 'kargı ustası': 'polearm master', 'zindan kaşifi': 'dungeon delver' }[ad.toLocaleLowerCase('tr')] || ad.toLowerCase(); // eski kayıt adları
   const h = HUNERLER[anahtar] || Object.entries(HUNERLER).find(([, v]) => v.ad.toLocaleLowerCase('tr') === ad.toLocaleLowerCase('tr'))?.[1] || null;
   const gercekAnahtar = HUNERLER[anahtar] ? anahtar : h ? Object.keys(HUNERLER).find(k => HUNERLER[k] === h) : null;
   let yet = YET_ESLE[ic] || null;
@@ -100,17 +100,17 @@ const BUYULU_KATALOG = [
   { id: 'savas-buyucu2', ad: 'Savaş Büyücüsü Değneği +2', tur: 'diger', bag: true, buyuAtak: 2, aciklama: 'Bağlı büyücü için büyü saldırılarına +2.' },
   { id: 'ogre-eldiven', ad: 'Ogre Gücü Eldivenleri (Gauntlets of Ogre Power)', tur: 'diger', bag: true, yetenek: { STR: 19 }, aciklama: 'Bağlıyken GÜÇ puanın 19 olur (zaten yüksekse etkisiz).' },
   { id: 'saglik-muska', ad: 'Sağlık Muskası (Amulet of Health)', tur: 'diger', bag: true, yetenek: { CON: 19 }, aciklama: 'Bağlıyken DAY puanın 19 olur.' },
-  { id: 'zeka-tac', ad: 'Zekâ Bandı (Headband of Intellect)', tur: 'diger', bag: true, yetenek: { INT: 19 }, aciklama: 'Bağlıyken ZEK puanın 19 olur.' },
-  { id: 'fuze-degnek', ad: 'Sihirli Füze Değneği (Wand of Magic Missiles)', tur: 'diger', sarj: 7, yenile: '1d6+1 şafakta', aciklama: '7 şarj. 1 şarjla 1. seviye Magic Missile; her ek şarj büyü seviyesini 1 artırır. Son şarj harcanınca 1d20\'de 1 gelirse yok olur.' },
+  { id: 'zeka-tac', ad: 'Zekâ Tacı (Headband of Intellect)', tur: 'diger', bag: true, yetenek: { INT: 19 }, aciklama: 'Bağlıyken ZEK puanın 19 olur.' },
+  { id: 'fuze-degnek', ad: 'Sihirli Mermi Değneği (Wand of Magic Missiles)', tur: 'diger', sarj: 7, yenile: '1d6+1 şafakta', aciklama: '7 şarj. 1 şarjla 1. seviye Magic Missile; her ek şarj büyü seviyesini 1 artırır. Son şarj harcanınca 1d20\'de 1 gelirse yok olur.' },
   { id: 'atestopu-degnek', ad: 'Ateş Topu Değneği (Wand of Fireballs)', tur: 'diger', bag: true, sarj: 7, yenile: '1d6+1 şafakta', aciklama: 'Bağlıyken 7 şarj. 1 şarjla Fireball (KZ 15); her ek şarj seviyeyi 1 artırır.' },
   { id: 'iyilesme-asa', ad: 'İyileştirme Asası (Staff of Healing)', tur: 'diger', bag: true, sarj: 10, yenile: '1d6+4 şafakta', aciklama: 'Ozan/rahip/druid bağlanır. Cure Wounds (seviye başına 1 şarj), Lesser Restoration (2), Mass Cure Wounds (5).' },
-  { id: 'hiz-cizme', ad: 'Hız Çizmeleri (Boots of Speed)', tur: 'diger', bag: true, aciklama: 'Bonus eylemle topuk vurunca 10 dakika hız iki katı, fırsat saldırılarına dezavantaj (uzun dinlenmede yenilenir).' },
+  { id: 'hiz-cizme', ad: 'Hız Çizmeleri (Boots of Speed)', tur: 'diger', bag: true, aciklama: 'Bonus eylemle topuklarını birbirine vurunca 10 dakika hız iki katı, fırsat saldırılarına dezavantaj (uzun dinlenmede yenilenir).' },
   { id: 'elf-cizme', ad: 'Elf Çizmeleri (Boots of Elvenkind)', tur: 'diger', aciklama: 'Adımların ses çıkarmaz; sessiz hareket için Gizlilik kontrollerinde avantaj.' },
   { id: 'elf-pelerin', ad: 'Elf Pelerini (Cloak of Elvenkind)', tur: 'diger', bag: true, aciklama: 'Başlık takılıyken Algı ile görülmen zorlaşır (dezavantaj), Gizlilikte avantaj.' },
   { id: 'tutma-torba', ad: 'Taşıma Torbası (Bag of Holding)', tur: 'diger', agirlik: 15, aciklama: '500 lb / 64 fit küp taşır, kendisi hep 15 lb gelir. İçindekiler yüke sayılmaz.' },
   { id: 'gece-gozluk', ad: 'Gece Gözlüğü (Goggles of Night)', tur: 'diger', aciklama: '60 ft karanlık görüş verir (varsa 60 ft uzatır).' },
   { id: 'su-yuzuk', ad: 'Suda Yürüme Yüzüğü', tur: 'diger', aciklama: 'Su ve sıvı yüzeylerde katı zemindeymiş gibi yürürsün.' },
-  { id: 'tuy-yuzuk', ad: 'Tüy Düşüşü Yüzüğü (Ring of Feather Falling)', tur: 'diger', bag: true, aciklama: 'Düşerken saniyede 60 ft yavaşça iner, düşme hasarı almazsın.' },
+  { id: 'tuy-yuzuk', ad: 'Tüy Düşüşü Yüzüğü (Ring of Feather Falling)', tur: 'diger', bag: true, aciklama: 'Düşerken turda 60 ft hızla yavaşça iner, düşme hasarı almazsın.' },
   { id: 'ozel', ad: 'Özel büyülü eşya', tur: 'diger', aciklama: '' },
 ];
 const BUYULU_BUL = Object.fromEntries(BUYULU_KATALOG.map(x => [x.id, x]));
@@ -170,7 +170,7 @@ function mcBuyucuKatki(sinifId, alt, sv, ch) {
 }
 
 /* ---------------------------------------------------------------- YÜK */
-/* Eşya satırından adet ve tekil ağırlık: "20 arbalet cıvatası", "Meşale x5", "3× İksir" */
+/* Eşya satırından adet ve tekil ağırlık: "20 arbalet oku", "Meşale x5", "3× İksir" */
 function satirAdet(metin) {
   const t = String(metin).trim();
   let m = t.match(/^(\d+)\s*[x×]?\s+(.+)$/i);
@@ -218,7 +218,7 @@ const YOLDAS_TUR = { familiar: 'Familiar (Find Familiar)', yoldas: 'Hayvan yolda
 const FAMILIAR_ADLAR = ['Yarasa', 'Kedi', 'Kurbağa', 'Şahin', 'Baykuş', 'Zehirli Yılan', 'Sıçan', 'Kuzgun', 'Örümcek', 'Yengeç', 'Kertenkele', 'Ahtapot', 'Gelincik', 'Denizatı'];
 const FAMILIAR_PAKT = ['İmp', 'Yalancı Ejder', 'Kuazit', 'Peri (Sprite)'];
 const kdSayi = kd => (String(kd).includes('/') ? 1 / +String(kd).split('/')[1] : +kd || 0);
-const yaratikHayvan = y => /canavar$/.test(y.tur || '');
+const yaratikHayvan = y => /(canavar|hayvan)$/.test(y.tur || '');
 /* Wild Shape sınırı (2014): seviye 2: KD 1/4, uçma/yüzme yok; 4: KD 1/2, uçma yok; 8: KD 1. Ay Çemberi: 2'de KD 1, 6'dan sonra seviye/3. */
 function bicimSiniri(s) {
   const lv = s.sinifSv ? s.sinifSv('druid') : 0;
@@ -269,19 +269,19 @@ function yoldasHesapla(ch, s, kayit) {
 /* ---- Savaş Ustası manevraları (PHB 2014). tur: kurtarma = hasara zar + hedef kurtarır; hasar = hasara zar; atak = saldırı zarına; tepki; ozel */
 const MANEVRALAR = {
   commander: { ad: 'Komutanın Vuruşu (Commander\'s Strike)', kisa: 'Komutanın Vuruşu', tur: 'ozel', eko: null, aciklama: 'Saldırı eyleminde saldırılarından birinden vazgeç ve bonus eylem harca: seni görebilen/duyabilen bir müttefik tepkisiyle hemen bir silah saldırısı yapar ve hasarına üstünlük zarını ekler.' },
-  disarming: { ad: 'Silahsızlandırma (Disarming Attack)', kisa: 'Silahsızlandırma', tur: 'kurtarma', yet: 'STR', etki: 'başarısızsa tuttuğu bir eşyayı (silahını) ayağının dibine düşürür', aciklama: 'Vurduğunda hasara üstünlük zarını ekle; hedef GÜÇ kurtarması yapar, başarısızsa tuttuğun seçtiğin bir eşyayı yere düşürür.' },
+  disarming: { ad: 'Silahsızlandırma (Disarming Attack)', kisa: 'Silahsızlandırma', tur: 'kurtarma', yet: 'STR', etki: 'başarısızsa tuttuğu bir eşyayı (silahını) ayağının dibine düşürür', aciklama: 'Vurduğunda hasara üstünlük zarını ekle; hedef GÜÇ kurtarması yapar, başarısızsa elindeki, senin seçtiğin bir eşyayı yere düşürür.' },
   distracting: { ad: 'Dikkat Dağıtan Vuruş (Distracting Strike)', kisa: 'Dikkat Dağıtma', tur: 'hasar', etki: 'senin bir sonraki turunun başına kadar senden başka birinin bu hedefe yapacağı ilk saldırı avantajlı', aciklama: 'Vurduğunda hasara üstünlük zarını ekle; bir sonraki turunun başına kadar senden başka birinin hedefe yapacağı ilk saldırı avantajlıdır.' },
-  evasive: { ad: 'Kaçamak Adımlar (Evasive Footwork)', kisa: 'Kaçamak Adımlar', tur: 'ozel', eko: null, aciklama: 'Hareket ederken üstünlük zarını at ve hareketin bitene kadar ZS\'ne ekle.' },
+  evasive: { ad: 'Sıyrılma Adımları (Evasive Footwork)', kisa: 'Sıyrılma Adımları', tur: 'ozel', eko: null, aciklama: 'Hareket ederken üstünlük zarını at ve hareketin bitene kadar ZS\'ne ekle.' },
   feinting: { ad: 'Aldatmaca (Feinting Attack)', kisa: 'Aldatmaca', tur: 'hasar', eko: 'b', etki: 'bu tur bu hedefe yapacağın bir sonraki saldırı avantajlı (zar panelinden Avantaj seçin); isabet ederse bu zar hasara eklendi', aciklama: 'Bonus eylemle 5 ft içindeki bir yaratığa çalım at: bu tur ona yapacağın bir sonraki saldırı avantajlı olur; isabet ederse hasara üstünlük zarını ekle.' },
   goading: { ad: 'Kışkırtma (Goading Attack)', kisa: 'Kışkırtma', tur: 'kurtarma', yet: 'WIS', etki: 'başarısızsa bir sonraki turunun sonuna kadar senden başkasına yaptığı saldırılar dezavantajlı', aciklama: 'Vurduğunda hasara üstünlük zarını ekle; hedef BİL kurtarması yapar, başarısızsa bir sonraki turunun sonuna kadar senden başka hedeflere saldırılarında dezavantaj alır.' },
   lunging: { ad: 'Uzanan Saldırı (Lunging Attack)', kisa: 'Uzanan Saldırı', tur: 'hasar', etki: 'bu yakın dövüş saldırısında erim +5 ft', aciklama: 'Yakın dövüş saldırısı yaparken erimini 5 ft artır; isabet ederse hasara üstünlük zarını ekle.' },
   maneuvering: { ad: 'Yönlendiren Saldırı (Maneuvering Attack)', kisa: 'Yönlendirme', tur: 'hasar', etki: 'seni görebilen/duyabilen bir müttefik tepkisiyle hızının yarısı kadar, hedeften fırsat saldırısı almadan hareket edebilir', aciklama: 'Vurduğunda hasara üstünlük zarını ekle; bir müttefik tepkisiyle hızının yarısı kadar hareket eder ve bu hareket hedeften fırsat saldırısı tetiklemez.' },
   menacing: { ad: 'Korkutan Saldırı (Menacing Attack)', kisa: 'Korkutma', tur: 'kurtarma', yet: 'WIS', durum: 'Korkmuş', etki: 'başarısızsa bir sonraki turunun sonuna kadar senden korkar', aciklama: 'Vurduğunda hasara üstünlük zarını ekle; hedef BİL kurtarması yapar, başarısızsa bir sonraki turunun sonuna kadar senden Korkmuş olur.' },
-  parry: { ad: 'Savuşturma (Parry)', kisa: 'Parry', tur: 'tepki', aciklama: 'Bir yaratık yakın dövüş saldırısıyla sana hasar verince tepkinle hasarı üstünlük zarı + ÇEV kadar azalt.' },
+  parry: { ad: 'Savuşturma (Parry)', kisa: 'Savuşturma', tur: 'tepki', aciklama: 'Bir yaratık yakın dövüş saldırısıyla sana hasar verince tepkinle hasarı üstünlük zarı + ÇEV kadar azalt.' },
   precision: { ad: 'Hassas Saldırı (Precision Attack)', kisa: 'Hassas Saldırı', tur: 'atak', aciklama: 'Silah saldırısı yaptığında saldırı zarına üstünlük zarını ekle (zarı attıktan sonra, sonuç açıklanmadan önce de olabilir).' },
   pushing: { ad: 'İten Saldırı (Pushing Attack)', kisa: 'İtme', tur: 'kurtarma', yet: 'STR', etki: 'Büyük ya da daha küçükse ve başarısız olursa 15 ft geriye itilir', aciklama: 'Vurduğunda hasara üstünlük zarını ekle; hedef Büyük ya da daha küçükse GÜÇ kurtarması yapar, başarısızsa senden 15 ft uzağa itilir.' },
   rally: { ad: 'Toparla (Rally)', kisa: 'Toparla', tur: 'ozel', eko: 'b', aciklama: 'Bonus eylemle seni görebilen/duyabilen bir müttefike üstünlük zarı + KAR değiştiricin kadar geçici CP ver.' },
-  riposte: { ad: 'Karşı Saldırı (Riposte)', kisa: 'Riposte', tur: 'tepki', aciklama: 'Bir yaratık yakın dövüş saldırısıyla seni ıskalayınca tepkinle ona bir yakın dövüş saldırısı yap; isabet ederse hasara üstünlük zarını ekle.' },
+  riposte: { ad: 'Karşı Saldırı (Riposte)', kisa: 'Karşı Saldırı', tur: 'tepki', aciklama: 'Bir yaratık yakın dövüş saldırısıyla seni ıskalayınca tepkinle ona bir yakın dövüş saldırısı yap; isabet ederse hasara üstünlük zarını ekle.' },
   sweeping: { ad: 'Süpüren Saldırı (Sweeping Attack)', kisa: 'Süpürme', tur: 'supur', etki: 'ilk hedefin 5 ft yakınında ve senin eriminde olan ikinci bir yaratığa, saldırı zarın onun ZS\'sini geçiyorsa üstünlük zarı kadar hasar (silahın hasar türüyle)', aciklama: 'Yakın dövüşte vurduğunda, hedefin 5 ft yakınındaki ve eriminde olan başka bir yaratığa (saldırı zarın onun ZS\'sini geçiyorsa) üstünlük zarı kadar hasar ver.' },
   trip: { ad: 'Ayak Çelme (Trip Attack)', kisa: 'Ayak Çelme', tur: 'kurtarma', yet: 'STR', durum: 'Yerde', etki: 'Büyük ya da daha küçükse ve başarısız olursa yere düşer', aciklama: 'Vurduğunda hasara üstünlük zarını ekle; hedef Büyük ya da daha küçükse GÜÇ kurtarması yapar, başarısızsa Yerde (prone) kalır.' },
 };
@@ -320,7 +320,7 @@ const SECIMLER = [
   { id: 'avciAv', ad: 'Avcının Avı (3. sv)', sayi: s => SEC_ALT(s, 'ranger', 'hunter') && SEC_SV(s, 'ranger') >= 3 ? 1 : 0, secenekler: {
     kolos: { ad: 'Kolos Avcısı (Colossus Slayer)', aciklama: 'CP\'si maksimumun altındaki bir yaratığa silahla vurduğunda turda bir kez +1d8 hasar.' },
     dev: { ad: 'Dev Katili (Giant Killer)', aciklama: '5 ft içindeki Büyük ya da daha büyük bir yaratık sana saldırınca (vursa da ıskalasa da) tepkiyle hemen ona saldırabilirsin.' },
-    ordu: { ad: 'Ordu Yıkıcı (Horde Breaker)', aciklama: 'Turda bir kez silah saldırısı yaptığında, ilk hedefin 5 ft yakınındaki başka bir yaratığa aynı silahla bir saldırı daha yaparsın.' } } },
+    ordu: { ad: 'Sürü Kıran (Horde Breaker)', aciklama: 'Turda bir kez silah saldırısı yaptığında, ilk hedefin 5 ft yakınındaki başka bir yaratığa aynı silahla bir saldırı daha yaparsın.' } } },
   { id: 'avciSavunma', ad: 'Savunma Taktikleri (7. sv)', sayi: s => SEC_ALT(s, 'ranger', 'hunter') && SEC_SV(s, 'ranger') >= 7 ? 1 : 0, secenekler: {
     kacis: { ad: 'Sürüden Kaçış (Escape the Horde)', aciklama: 'Sana yapılan fırsat saldırıları dezavantajlı.' },
     coklu: { ad: 'Çoklu Saldırı Savunması (Multiattack Defense)', aciklama: 'Bir yaratık sana vurunca, o turda sana yapacağı sonraki saldırılara karşı ZS\'n +4.' },
@@ -330,17 +330,17 @@ const SECIMLER = [
     kasirga: { ad: 'Kasırga Saldırısı (Whirlwind Attack)', aciklama: 'Eyleminle 5 ft içindeki her yaratığa ayrı ayrı yakın dövüş saldırısı yaparsın.' } } },
   { id: 'avciUstun', ad: 'Üstün Avcı Savunması (15. sv)', sayi: s => SEC_ALT(s, 'ranger', 'hunter') && SEC_SV(s, 'ranger') >= 15 ? 1 : 0, secenekler: {
     kacinma: { ad: 'Kaçınma (Evasion)', aciklama: 'Yarı hasar veren ÇEV kurtarmasında başarılıysan hiç hasar almazsın, başarısızsan yarısını alırsın.' },
-    akinti: { ad: 'Akıntıya Direnme (Stand Against the Tide)', aciklama: 'Bir düşman yakın saldırıda seni ıskalayınca tepkiyle o saldırıyı başka bir yaratığa yönlendirirsin.' },
-    tekinsiz: { ad: 'Tekinsiz Kaçış (Uncanny Dodge)', aciklama: 'Gördüğün bir saldırgan sana vurunca tepkiyle hasarı yarıya indirirsin.' } } },
-  { id: 'gozdeDusman', ad: 'Gözde Düşman', sayi: s => SEC_KADEME(SEC_SV(s, 'ranger'), [[1, 1], [6, 2], [14, 3]]), secenekler: Object.fromEntries([
-    ['abartma', 'Aberasyonlar'], ['canavar', 'Hayvanlar'], ['goksel', 'Gökseller'], ['yapi', 'Yapılar'], ['ejder', 'Ejderhalar'], ['element', 'Elementaller'], ['peri', 'Periler'], ['iblis', 'İblisler'],
+    akinti: { ad: 'Akına Karşı Durma (Stand Against the Tide)', aciklama: 'Bir düşman yakın saldırıda seni ıskalayınca tepkiyle o saldırıyı başka bir yaratığa yönlendirirsin.' },
+    tekinsiz: { ad: 'Olağanüstü Kaçınma (Uncanny Dodge)', aciklama: 'Gördüğün bir saldırgan sana vurunca tepkiyle hasarı yarıya indirirsin.' } } },
+  { id: 'gozdeDusman', ad: 'Ezeli Düşman', sayi: s => SEC_KADEME(SEC_SV(s, 'ranger'), [[1, 1], [6, 2], [14, 3]]), secenekler: Object.fromEntries([
+    ['abartma', 'Sapkınlar'], ['canavar', 'Hayvanlar'], ['goksel', 'Gökseller'], ['yapi', 'Yapılar'], ['ejder', 'Ejderhalar'], ['element', 'Elementaller'], ['peri', 'Periler'], ['iblis', 'İblisler'],
     ['dev', 'Devler'], ['ucube', 'Ucubeler (monstrosity)'], ['balcik', 'Balçıklar'], ['bitki', 'Bitkiler'], ['olumsuz', 'Ölümsüzler'], ['insansi', 'İki insansı ırk (ör. ork ve goblin)']
   ].map(([k, ad]) => [k, { ad, aciklama: `${ad}: onları izlerken Hayatta Kalma (BİL) ve onlar hakkında bilgi hatırlarken ZEK kontrollerinde avantaj; bunlardan birinin konuştuğu bir dili öğrenirsin.` }])) },
-  { id: 'gozdeArazi', ad: 'Doğal Kâşif (gözde arazi)', sayi: s => SEC_KADEME(SEC_SV(s, 'ranger'), [[1, 1], [6, 2], [10, 3]]), secenekler: Object.fromEntries([
+  { id: 'gozdeArazi', ad: 'Doğal Kâşif (bildik arazi)', sayi: s => SEC_KADEME(SEC_SV(s, 'ranger'), [[1, 1], [6, 2], [10, 3]]), secenekler: Object.fromEntries([
     ['kutup', 'Kutup'], ['kiyi', 'Kıyı'], ['col', 'Çöl'], ['orman', 'Orman'], ['ova', 'Çayır / ova'], ['dag', 'Dağ'], ['bataklik', 'Bataklık'], ['altkaranlik', 'Altkaranlık (Underdark)']
-  ].map(([k, ad]) => [k, { ad, aciklama: `${ad}: bu araziyle ilgili ZEK ve BİL kontrollerinde (yeterliysen) uzmanlık bonusu iki katı; burada yolculukta zorlu arazi grubu yavaşlatmaz, kaybolmazsın, gizlice ilerlerken de tetikte kalırsın, iz sürerken ve yiyecek ararken avantajlar kazanırsın.` }])) },
+  ].map(([k, ad]) => [k, { ad, aciklama: `${ad}: bu araziyle ilgili ZEK ve BİL kontrollerinde (yeterliysen) yeterlilik bonusu iki katı; burada yolculukta zorlu arazi grubu yavaşlatmaz, kaybolmazsın, gizlice ilerlerken de tetikte kalırsın, iz sürerken ve yiyecek ararken avantajlar kazanırsın.` }])) },
   { id: 'metabuyu', ad: 'Metabüyü', sayi: s => SEC_KADEME(SEC_SV(s, 'sorcerer'), [[3, 2], [10, 3], [17, 4]]), secenekler: {
-    dikkatli: { ad: 'Dikkatli Büyü (Careful Spell)', aciklama: '1 büyücülük puanı: kurtarma isteyen büyüde KAR değiştiricin kadar yaratık o kurtarmayı otomatik başarır.' },
+    dikkatli: { ad: 'Dikkatli Büyü (Careful Spell)', aciklama: '1 efsun puanı: kurtarma isteyen büyüde KAR değiştiricin kadar yaratık o kurtarmayı otomatik başarır.' },
     uzak: { ad: 'Uzak Büyü (Distant Spell)', aciklama: '1 puan: 5 ft+ menzilli büyünün menzili iki katı; dokunma büyüsünün menzili 30 ft.' },
     guclu: { ad: 'Güçlendirilmiş Büyü (Empowered Spell)', aciklama: '1 puan: hasar zarlarından KAR değiştiricin kadarını yeniden at (başka metabüyüyle birlikte kullanılabilir).' },
     uzatilmis: { ad: 'Uzatılmış Büyü (Extended Spell)', aciklama: '1 puan: 1 dakika ya da daha uzun süren büyünün süresi iki katı (en fazla 24 saat).' },
@@ -357,7 +357,7 @@ const SECIMLER = [
 ];
 /* Gizemli Çağrılar: [anahtar, ad, açıklama, {sv, pakt, eb}] */
 [
-  ['agonizing', 'Işkence Patlaması (Agonizing Blast)', 'Eldritch Blast hasarına KAR değiştiricini eklersin (her ışın).', { eb: 1 }],
+  ['agonizing', 'İşkence Patlaması (Agonizing Blast)', 'Eldritch Blast hasarına KAR değiştiricini eklersin (her ışın).', { eb: 1 }],
   ['armor', 'Gölge Zırhı (Armor of Shadows)', 'Kendine istediğin zaman, yuva harcamadan Mage Armor yaparsın.'],
   ['ascendant', 'Yükselen Adım (Ascendant Step)', 'Kendine istediğin zaman yuvasız Levitate yaparsın.', { sv: 9 }],
   ['beast', 'Hayvan Dili (Beast Speech)', 'İstediğin zaman yuvasız Speak with Animals yaparsın.'],
@@ -381,10 +381,10 @@ const SECIMLER = [
   ['oneshadows', 'Gölgelerle Bir (One with Shadows)', 'Loş ışıkta ya da karanlıkta eylemle görünmez olursun; hareket edene ya da eylem/tepki kullanana kadar sürer.', { sv: 5 }],
   ['otherworldly', 'Öte Dünya Sıçrayışı (Otherworldly Leap)', 'Kendine istediğin zaman yuvasız Jump yaparsın.', { sv: 9 }],
   ['repelling', 'İten Patlama (Repelling Blast)', 'Eldritch Blast ışınının vurduğu yaratık senden 10 ft uzağa itilir.', { eb: 1 }],
-  ['sculptor', 'Et Heykeltıraşı (Sculptor of Flesh)', 'Uzun dinlenmede bir kez pakt yuvasıyla Polymorph yaparsın.', { sv: 7 }],
+  ['sculptor', 'Beden Yoğuran (Sculptor of Flesh)', 'Uzun dinlenmede bir kez pakt yuvasıyla Polymorph yaparsın.', { sv: 7 }],
   ['sign', 'Uğursuzluk İşareti (Sign of Ill Omen)', 'Uzun dinlenmede bir kez pakt yuvasıyla Bestow Curse yaparsın.', { sv: 5 }],
   ['thief', 'Beş Kaderin Hırsızı (Thief of Five Fates)', 'Uzun dinlenmede bir kez pakt yuvasıyla Bane yaparsın.'],
-  ['thirsting', 'Susamış Bıçak (Thirsting Blade)', 'Saldırı eyleminde pakt silahınla bir yerine iki kez saldırırsın.', { sv: 5, pakt: 'bicak' }],
+  ['thirsting', 'Kana Susamış Bıçak (Thirsting Blade)', 'Saldırı eyleminde pakt silahınla bir yerine iki kez saldırırsın.', { sv: 5, pakt: 'bicak' }],
   ['visions', 'Uzak Diyarların Görüntüleri (Visions of Distant Realms)', 'İstediğin zaman yuvasız Arcane Eye yaparsın.', { sv: 15 }],
   ['voice', 'Zincir Efendisinin Sesi (Voice of the Chain Master)', 'Familiar\'ınla her mesafede telepatik konuşur, onun duyularını kullanır ve onun ağzından konuşabilirsin.', { pakt: 'zincir' }],
   ['whispers', 'Mezar Fısıltıları (Whispers of the Grave)', 'İstediğin zaman yuvasız Speak with Dead yaparsın.', { sv: 9 }],
@@ -397,7 +397,7 @@ const SECIMLER = [
   ['dortgok', 'Dört Gök Gürültüsü Yumruğu (Fist of Four Thunders)', '2 ki: Thunderwave yaparsın.', 3],
   ['kirilmazhava', 'Kırılmaz Hava Yumruğu (Fist of Unbroken Air)', '2 ki: 30 ft içindeki yaratık GÜÇ kurtarması yapar; başarısızsa 3d10 ezme (+1d10/ek ki), 20 ft itilir ve yere düşer; başarılıysa yarı hasar.', 3],
   ['firtinaruh', 'Fırtına Ruhlarının Hücumu (Rush of the Gale Spirits)', '2 ki: Gust of Wind yaparsın.', 3],
-  ['nehir', 'Akan Nehri Biçimlendir (Shape the Flowing River)', '1 ki: 120 ft içindeki 30 ft küp su/buzu şekillendirir, dondurur ya da eritirsin.', 3],
+  ['nehir', 'Akan Nehri Biçimlendir (Shape the Flowing River)', '1 ki: 120 ft içindeki 30 ft küplük suyu ya da buzu şekillendirir, dondurur ya da eritirsin.', 3],
   ['kul', 'Süpüren Kor Vuruşu (Sweeping Cinder Strike)', '2 ki: Burning Hands yaparsın.', 3],
   ['kirbac', 'Su Kırbacı (Water Whip)', '2 ki: 30 ft içindeki yaratık ÇEV kurtarması yapar; başarısızsa 3d10 ezme (+1d10/ek ki) ve yere düşer ya da 25 ft sana çekilir; başarılıysa yarı hasar.', 3],
   ['kuzeyruzgar', 'Kuzey Rüzgârının Kıskacı (Clench of the North Wind)', '3 ki: Hold Person yaparsın.', 6],
@@ -408,7 +408,7 @@ const SECIMLER = [
   ['ruzgarbin', 'Rüzgâra Bin (Ride the Wind)', '4 ki: kendine Fly yaparsın.', 11],
   ['kis', 'Kışın Nefesi (Breath of Winter)', '6 ki: Cone of Cold yaparsın.', 17],
   ['acalev', 'Aç Alev Nehri (River of Hungry Flame)', '5 ki: Wall of Fire yaparsın.', 17],
-  ['toprakdalga', 'Yuvarlanan Toprak Dalgası (Wave of Rolling Earth)', '6 ki: Wall of Stone yaparsın.', 17],
+  ['toprakdalga', 'Kabaran Toprak Dalgası (Wave of Rolling Earth)', '6 ki: Wall of Stone yaparsın.', 17],
 ].forEach(([k, ad, aciklama, sv]) => { SECIMLER.find(g => g.id === 'disiplin').secenekler[k] = { ad, aciklama, on: { sv, sinif: 'monk' } }; });
 /* ön koşul kontrolü: '' (uygun) ya da neden */
 function secimOnKosul(on, s, ch) {
@@ -435,7 +435,7 @@ SECIMLER.push(
     blok: b => b.hazirlik === 'spellbook', aday: b => SEC_KITAPTAN(b, 1), ipucu: 'Hazırken en düşük seviyesinde yuva harcamadan, istediğin kadar yapabilirsin.' },
   { id: 'ustalik2', tur: 'buyu', ad: 'Büyü Ustalığı (2. seviye)', etiket: 'Ustalık', sayi: s => SEC_SV(s, 'wizard') >= 18 ? 1 : 0,
     blok: b => b.hazirlik === 'spellbook', aday: b => SEC_KITAPTAN(b, 2), ipucu: 'Hazırken en düşük seviyesinde yuva harcamadan, istediğin kadar yapabilirsin.' },
-  { id: 'imza', tur: 'buyu', ad: 'İmza Büyüleri (3. seviye)', etiket: 'İmza', sayi: s => SEC_SV(s, 'wizard') >= 20 ? 2 : 0,
+  { id: 'imza', tur: 'buyu', ad: 'Gözde Büyüler (3. seviye)', etiket: 'Gözde', sayi: s => SEC_SV(s, 'wizard') >= 20 ? 2 : 0,
     blok: b => b.hazirlik === 'spellbook', aday: b => SEC_KITAPTAN(b, 3), ipucu: 'Her zaman hazır, hazırlık sayısına girmez; her biri kısa/uzun dinlenmede bir kez yuvasız 3. seviyede yapılır.' },
   { id: 'sirlar', tur: 'buyu', ad: 'Büyülü Sırlar', etiket: 'Sırlar', sayilir: true, sayi: s => SEC_KADEME(SEC_SV(s, 'bard'), [[10, 2], [14, 4], [18, 6]]),
     blok: b => b.liste === 'B', aday: b => BUYULER.filter(x => x.seviye <= (b.maxSeviye || 0)).map(x => x.ad), ipucu: 'Herhangi bir sınıfın listesinden (cantrip dahil); ozan büyüsü sayılır ve Bilinen büyü sayınıza dahildir.' },
@@ -450,11 +450,11 @@ const HUNER_SINIF_LISTE = [['B', 'Ozan', 'CHA'], ['C', 'Ruhban', 'WIS'], ['D', '
 const ELEMENT_TURLERI = ['asit', 'soğuk', 'ateş', 'yıldırım', 'gök gürültüsü'];
 const HUNER_SECIMLI = ['skilled', 'weapon master', 'elemental adept', 'magic initiate', 'ritual caster'];
 
-/* ---- Vahşi Şekil: uygun hayvanlar (PHB: KD sınırı, yüzme 4., uçma 8. seviyeden önce yok) */
+/* ---- Vahşi Biçim: uygun hayvanlar (PHB: KD sınırı, yüzme 4., uçma 8. seviyeden önce yok) */
 function vahsiSinir(s) { const b = bicimSiniri(s); if (!b || b.lv < 2) return null; return Object.assign({ L: b.lv, saat: Math.floor(b.lv / 2), eko: b.ay || b.k24 ? 'b' : 'e' }, b); }
 function vahsiUygun(s) {
   const S = vahsiSinir(s); if (!S || typeof YARATIKLAR === 'undefined') return [];
-  return YARATIKLAR.filter(y => / canavar$/.test(y.tur) && kdSayi(y.kd) <= S.kd && (S.ucma || !/uçma/.test(y.hiz)) && (S.yuzme || !/yüzme/.test(y.hiz)))
+  return YARATIKLAR.filter(y => / (canavar|hayvan)$/.test(y.tur) && kdSayi(y.kd) <= S.kd && (S.ucma || !/uçma/.test(y.hiz)) && (S.yuzme || !/yüzme/.test(y.hiz)))
     .sort((a, b) => kdSayi(b.kd) - kdSayi(a.kd) || a.ad.localeCompare(b.ad, 'tr'));
 }
 /* gelen hasar önce Arkana Kalkanı'na, sonra hayvan biçimine gider; kalan normal CP'den düşer */

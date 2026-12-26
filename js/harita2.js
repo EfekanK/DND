@@ -10,10 +10,10 @@ const HV_HAVA = {
   acik: { ad: 'Açık', ikon: '☀', not: 'Normal görüş.' },
   bulut: { ad: 'Bulutlu', ikon: '☁', not: 'Kapalı gökyüzü; kurallara etkisi yok.' },
   yagmur: { ad: 'Yağmur', ikon: '🌧', not: 'Hafif yağmur: açık alevler zorlanır, kokuyla iz sürmek güçleşir.' },
-  firtina: { ad: 'Sağanak / fırtına', ikon: '⛈', not: 'Ağır yağış: alan hafif gölgeli sayılır, görmeye dayalı Algı dezavantajlı; açık alevler söner.' },
+  firtina: { ad: 'Sağanak / fırtına', ikon: '⛈', not: 'Yoğun yağış: görüş kısmen kapalı sayılır, görmeye dayalı Algı dezavantajlı; açık alevler söner.' },
   kar: { ad: 'Kar', ikon: '🌨', not: 'Yağan kar; biriken kar zorlu arazi olabilir.' },
-  tipi: { ad: 'Tipi', ikon: '❄', not: 'Ağır kar: hafif gölgeli, görmeye dayalı Algı dezavantajlı, zemin zorlu arazi; dondurucu soğuk.' },
-  sis: { ad: 'Sis', ikon: '🌫', not: 'Hafif gölgeli (yoğun sis ağır gölgeli): görmeye dayalı Algı dezavantajlı.' },
+  tipi: { ad: 'Tipi', ikon: '❄', not: 'Yoğun kar: görüş kısmen kapalı, görmeye dayalı Algı dezavantajlı, zemin zorlu arazi; dondurucu soğuk.' },
+  sis: { ad: 'Sis', ikon: '🌫', not: 'Görüş kısmen kapalı (yoğun siste tümüyle): görmeye dayalı Algı dezavantajlı.' },
   ruzgar: { ad: 'Kuvvetli rüzgâr', ikon: '💨', not: 'Menzilli silah saldırıları ve işitmeye dayalı Algı dezavantajlı; açık alevler söner, sis dağılır.' },
 };
 const HV_RENKLER = ['#e91e8c', '#e53935', '#ef7d17', '#f5d90a', '#2db84b', '#1e88e5', '#7b3fe4', '#b9a67a', '#ffffff', '#9e9e9e', '#4a4a4a', '#000000'];

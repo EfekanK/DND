@@ -10,7 +10,7 @@ const krBuyuMu = ad => !!(ad && (BUYU_BUL[ad] || BUYU_BUL[tpBuyuAdBul(ad)]));
 const krAcikTepki = s => `Hedef ${s.k24 ? 'sıradaki turunun başına' : 'senin bir sonraki turunun sonuna'} kadar tepki kullanamaz`;
 const krEtkiN = (ad, sv) => ad === 'Aid' ? 5 * Math.max(1, (parseInt(sv) || 2) - 1) : ad === 'Heroism' ? (() => { const c = tpBaglam(); if (!c) return '…'; const s = hesapla(c.ch), b = (s.tumBuyu || []).find(x => (x.seviyeli || []).some(z => z.ad === ad)) || s.buyu || {}; return Math.max(1, s.mod[b.yetenek] || 0); })() : ad === "Heroes' Feast" ? '2d10' : '';
 function krGucluCantrip(c, ad) { const b = BUYU_BUL[tpBuyuAdBul(ad)]; return !!b && b.seviye === 0 && !!c && tpOzellik(hesapla(c.ch), 'Güçlü Cantrip'); }
-const krKacinma = (ch, s) => (tpOzellik(s, 'Kaçınma') || (s.k24 && (tpOzellik(s, 'Önder Kaçınış') || etkiVar(ch, 'Önder Kaçınış')))) && !(K24(ch) && krEtkisiz(ozDurumlar(ch).durumlar));
+const krKacinma = (ch, s) => (tpOzellik(s, 'Kaçınma') || (s.k24 && (tpOzellik(s, 'Birlikte Kaçınma') || etkiVar(ch, 'Birlikte Kaçınma')))) && !(K24(ch) && krEtkisiz(ozDurumlar(ch).durumlar));
 
 /* ======================= d20: hangi beceri / yetenek ======================= */
 function krBec(tur, yet, ad) {
@@ -165,7 +165,7 @@ if (!KR_DM) {
     }
     const im = /^kullan:imza(\d)$/.exec(v);
     if (im && r) {
-      const ad = (s.imzaBuyu || [])[+im[1]]; if (!ad) { alert('İmza büyüsü seçilmemiş: karakter oluşturucuda Büyüler bölümünden seç.'); return; }
+      const ad = (s.imzaBuyu || [])[+im[1]]; if (!ad) { alert('Gözde büyü seçilmemiş: karakter oluşturucuda Büyüler bölümünden seç.'); return; }
       if (ykKalan(c, r) < 1) return _yk.apply(this, arguments);
       return buyuHakla(ad, 3, () => { ykHarca(c, r, 1); c.kaydet(); c.yenile(); ozPanel(); });
     }
@@ -304,7 +304,7 @@ function krBuyuSon(c, ad, sv, hdf) {
     case 'Symbol': {
       const L = k ? [['Ölüm', 'CON', 0], ['Uyumsuzluk', 'WIS', ''], ['Korku', 'WIS', 'Korkmuş'], ['Acı', 'CON', 'Etkisiz'], ['Uyku', 'WIS', 'Bilinçsiz'], ['Sersemletme', 'WIS', 'Sersemlemiş']]
         : [['Ölüm', 'CON', 0], ['Uyumsuzluk', 'CON', ''], ['Korku', 'WIS', 'Korkmuş'], ['Umutsuzluk', 'CHA', ''], ['Delilik', 'INT', ''], ['Acı', 'CON', 'Etkisiz'], ['Uyku', 'WIS', 'Bilinçsiz'], ['Sersemletme', 'WIS', 'Sersemlemiş']];
-      krHazir(c, '⚡ Symbol çizildi', 'Tetiklenince 60 ft içindekileri hedef seç ve çizdiğin glife bas.', L.map(([a, yet, d]) => ({ yazi: a, hedef: true, is: c2 => { krGiris(c2, { ad: `⚡ Symbol: ${a}`, yet, buyu: ad, zar: d === 0 ? '10d10 nekrotik' : '', yari: d === 0, durumlar: d ? [d] : [], not: d === '' ? 'Etkiyi DM işler (büyü açıklamasına bakın).' : '' }); } }))); return true;
+      krHazir(c, '⚡ Symbol çizildi', 'Tetiklenince 60 ft içindekileri hedef seç ve çizdiğin sembolün türüne bas.', L.map(([a, yet, d]) => ({ yazi: a, hedef: true, is: c2 => { krGiris(c2, { ad: `⚡ Symbol: ${a}`, yet, buyu: ad, zar: d === 0 ? '10d10 nekrotik' : '', yari: d === 0, durumlar: d ? [d] : [], not: d === '' ? 'Etkiyi DM işler (büyü açıklamasına bakın).' : '' }); } }))); return true;
     }
     case 'Earthquake': krHazir(c, '⚡ Earthquake: çöken yapı', 'Yapı çökerse yanındakileri hedef seç.', [{ yazi: `🏚 Çöküş ${k ? 12 : 5}d6`, hedef: true, is: c2 => { krGiris(c2, { ad: '🏚 Çöken yapı', yet: 'DEX', zar: `${k ? 12 : 5}d6 ezme`, yari: true, buyu: ad }); } }]); return true;
     case 'Contact Other Plane': {
@@ -337,7 +337,7 @@ function krIstemsiz(ad, L, n, kons) {
 function krZihin(L, buyu) { const e = (Array.isArray(L) ? L : []).find(z => z && z.etki && (z.ad === 'Feeblemind' || (buyu && z.ad === 'Befuddlement'))); return e ? e.ad : ''; }
 
 /* ======================= DM masası ======================= */
-const KR_BITIS = [[/^Sersemletici Darbe/, k => (k ? 'bas' : 'son')], [/^(Korkutma|Korkutan)/, () => 'son'], [/^(Ray of Sickness|Color Spray|Peri Varlığı|Korkutucu Varlık)/, () => 'son'], [/^(Telekinesis|Staggering Smite)/, k => (k ? 'son' : '')], [/^Körlet/, () => 'hson']];
+const KR_BITIS = [[/^Sersemletici Darbe/, k => (k ? 'bas' : 'son')], [/^(Korkutma|Korkutan)/, () => 'son'], [/^(Ray of Sickness|Color Spray|Peri Heybeti|Göz Korkutan Duruş)/, () => 'son'], [/^(Telekinesis|Staggering Smite)/, k => (k ? 'son' : '')], [/^Körlet/, () => 'hson']];
 const krBitisTur = ad => { const b = KR_BITIS.find(x => x[0].test(String(ad || ''))); return b ? b[1](SURUM24.k24) : ''; };
 /* başaramayana durum dışında etki ya da süreli hasar bırakan büyüler */
 const KR_TEKRAR = {

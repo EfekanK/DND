@@ -61,7 +61,7 @@ function direncHesapla(h, mk, b) {
   const oran = mk / top; const not = []; let yeni = 0;
   P.forEach(([n, t]) => {
     const T = hasarTurleri(t), tur = T.length === 1 ? T[0] : ''; let m = +n * oran;
-    // "nekrotik/ışıltı" ya da türü yazılmamış: tahmin edilmez, DM uyarılır
+    // "nekrotik/ışıma" ya da türü yazılmamış: tahmin edilmez, DM uyarılır
     if (y && !tur && (!T.length || T.some(z => direncKapsar(y.bagisik, z, b) || direncKapsar(y.direnc, z, b) || direncKapsar(y.zayif, z, b)))) not.push('hasar türü belirsiz, direnci elle ayarlayın');
     if (y && tur && direncKapsar(y.bagisik, tur, b)) { m = 0; not.push(`${tur}: bağışık`); }
     else {

@@ -142,7 +142,7 @@ if (!KR_DM) {
       case 'Magic Jar': krHazir(c, '💎 Magic Jar', 'Ruhun kapta: bedenin tepkisiz yatar. Eylemle 100 ft içindeki bir insansıyı ele geçirmeyi dene; beden değişimini DM işler.', [{ yazi: '👤 Ele geçir: KAR', hedef: true, is: c2 => { krGiris(c2, { ad: '⚡ Magic Jar: ele geçir', yet: 'CHA', kz: b2KZ(c2, ad), buyu: ad, not: 'Başaramayanın ruhu kaba girer, bedenini sen yönetirsin; kurtulan 24 saat denenemez.' }); } }]); return true;
       case 'Teleport': krHazir(c, '🌀 Teleport', 'Varacağın yeri ne kadar tanıyorsun? Kaza olursa hasar alacakları önce hedef seç.', B3_AY.map(([a], i) => ({ yazi: a, is: c2 => isinla(c2, i) })), true); return true;
       case 'Time Stop': { const z = ozIfade('1d4+1'); o.b3Zaman = z.toplam; ozEkle({ ad: '⏳ Time Stop', toplam: z.toplam, sinif: 'buyu', detay: esc(`${z.detay}: arka arkaya ${z.toplam} tur oynarsın (panelde "Ek tur"). Başkasını etkileyince ya da 1000 ft uzaklaşınca biter.`) }); c.kaydet(); return true; }
-      case 'Summon Fiend': { const r = _bs.apply(this, arguments); krHazir(c, '💥 İblis patlaması', 'Yalnız İblis (Demon) biçimi: 0 CP\'ye düşünce ya da büyü bitince 10 ft içindekiler.', [{ yazi: `💥 2d10+${sv} ateş`, hedef: true, is: c2 => { krGiris(c2, { ad: '⚡ Summon Fiend: patlama', yet: 'DEX', kz: b2KZ(c2, ad), zar: `2d10+${sv} ateş`, yari: true, buyu: ad }); } }], true); return r; }
+      case 'Summon Fiend': { const r = _bs.apply(this, arguments); krHazir(c, '💥 Zebani patlaması', 'Yalnız Zebani (Demon) biçimi: 0 CP\'ye düşünce ya da büyü bitince 10 ft içindekiler.', [{ yazi: `💥 2d10+${sv} ateş`, hedef: true, is: c2 => { krGiris(c2, { ad: '⚡ Summon Fiend: patlama', yet: 'DEX', kz: b2KZ(c2, ad), zar: `2d10+${sv} ateş`, yari: true, buyu: ad }); } }], true); return r; }
     }
     return _bs.apply(this, arguments);
   }; }
@@ -208,9 +208,9 @@ ALAN_HASAR['Conjure Celestial'] = { zaman: 'son', yet: 'DEX', mod: 'yari', secic
 /* ======================= kalıcı etkiler ======================= */
 Object.assign(BUYU_ETKI, {
   /* 7. seviye yalnız kendin; 8. seviyeden sonra seviye başına üç kişi */
-  [B3_ETER]: { get kendi() { return b3EterSv() < 8; }, get hedef() { return b3EterSv() < 8 ? 1 : 3 * (b3EterSv() - 7); }, yazi: () => 'Ethereal düzlemde: maddi düzlemdekileri etkileyemez, onlardan etkilenmez; uçar gibi hareket eder' },
+  [B3_ETER]: { get kendi() { return b3EterSv() < 8; }, get hedef() { return b3EterSv() < 8 ? 1 : 3 * (b3EterSv() - 7); }, yazi: () => 'Eterik Düzlem\'de: maddi düzlemdekileri etkileyemez, onlardan etkilenmez; uçar gibi hareket eder' },
   'Glibness': { kendi: true, hedef: 1, yazi: () => 'KAR kontrollerinde zar 15\'ten azsa 15 sayılır; yalanı büyüyle anlaşılmaz' },
-  [B3_RUZGAR]: { hedef: 11, ucma: () => 300, yazi: () => `bulut biçimi: 300 ft uçar, ${SURUM24.k24 ? '' : 'büyüsüz '}ezici, delici, kesici hasara dirençli; yalnız Atılma ya da dönme eylemi`, is: 'dön', isNot: 'Eylemle dönmeye başlar: 1 dakika sürer, bu sırada hiçbir şey yapamazsın' },
+  [B3_RUZGAR]: { hedef: 11, ucma: () => 300, yazi: () => `bulut biçimi: 300 ft uçar, ${SURUM24.k24 ? '' : 'büyüsüz '}ezme, delme ve kesme hasarına dirençli; yalnız Atılma ya da dönme eylemi`, is: 'dön', isNot: 'Eylemle dönmeye başlar: 1 dakika sürer, bu sırada hiçbir şey yapamazsın' },
 });
 function b3EterSv() { return KR_DM ? (B3_YAP && B3_YAP.ad === B3_ETER ? B3_YAP.sv : 9) : OZ._yanSv && OZ._yanSv.ad === B3_ETER ? +OZ._yanSv.sv || 7 : 7; }
 DS_IS[B3_RUZGAR] = (c, e) => {

@@ -104,7 +104,7 @@ if (KR_DM) {
     const y = yOf(x), r = /Düz çizgide en az (\d+) ft koşup vurursa \+(\d+d\d+) (\S+) ve/.exec(a[1] || ''); let K = null;
     if (r) K = { ft: +r[1], zar: `${r[2]} ${r[3]}`, kz: 0, it: 0, boy: yrCoz(a[1]).boy };
     else if (a[2] != null) {
-      const o = ozel(y, /^(Hücum|Ezici Hücum|Atılma)$/), m = o && o[1]; if (!m || !trKucuk(m).includes(trKucuk(a[0]).slice(0, 4))) return null; const e = /\+(\d+d\d+)\s*(delici|kesici|ezici)?/.exec(m), k = Y_KZ.exec(m);
+      const o = ozel(y, /^(Hücum|Ezici Hücum|Üstüne Atlama)$/), m = o && o[1]; if (!m || !trKucuk(m).includes(trKucuk(a[0]).slice(0, 4))) return null; const e = /\+(\d+d\d+)\s*(delici|kesici|ezici)?/.exec(m), k = Y_KZ.exec(m);
       K = { ft: +(/(\d+) ft/.exec(m) || [])[1] || 20, zar: e ? `${e[1]} ${e[2] || yTip(a[3])}` : '', kz: k ? +k[1] : 0, it: +((/(\d+) ft itilir/.exec(m) || [])[1] || 0), boy: -1, not: (/ve (\S+ bonus eylemle [^.]*)\./.exec(m) || [])[1] || '', ad: o[0] };
     }
     if (!K) return null; const B = yurBilgi(); K.acik = x.yrKos != null ? !!x.yrKos : !!(B && B.ad === x.ad && B.ft >= K.ft); K.ad = K.ad || 'Hücum'; return K;
@@ -178,7 +178,7 @@ if (KR_DM) {
   /* kurtarma çözüldükten sonra. v: { basari, fark, mk, parca, vurMk, vurParca, verilen (kart yazdıysa), D } ; notları döndürür, geri alma işlevlerini G'ye ekler */
   function sonra(x, h, a, Y, v, G) {
     const N = [], itil = ft => { const g = yanIt(h, x.ad, ft); N.push(`${ft} ft itildi${g == null ? ' (jetonu elle oynatın)' : ''}`); };
-    if (v.basari) { if (Y.itS) itil(Y.itS); if (Y.bag || /^Korkunç Varlık/.test(a[0])) (dm.ini.yrBag = dm.ini.yrBag || {})[`${x.ad}|${kisaAd(a)}|${h.ad}`] = 1; return N; }
+    if (v.basari) { if (Y.itS) itil(Y.itS); if (Y.bag || /^Ürkütücü Heybet/.test(a[0])) (dm.ini.yrBag = dm.ini.yrBag || {})[`${x.ad}|${kisaAd(a)}|${h.ad}`] = 1; return N; }
     const D = durumYaz(x, h, a, Y, v.D || [], G, !!v.kart); N.push(...D);
     if (v.fark >= 5 && Y.besMetin) { const E = Y.bes.filter(d => !D.includes(d)); if (E.length) { if (E.includes('Taşlaşmış')) { hedefDurum(h, 'Kısıtlanmış', false); if (h.x) h.x.buyuDurum = (h.x.buyuDurum || []).filter(z => !z.yrAsama); else if (satirOf(h)) satirOf(h).oyTekrar = (satirOf(h).oyTekrar || []).filter(z => !z.yrAsama); } N.push(...durumYaz(x, h, { 0: kisaAd(a) + ' 5+' }, E.includes('Taşlaşmış') || E.includes('Bilinçsiz') ? { yet: Y.yet, kz: Y.kz } : Y, E, G).map(d => `${d} (5+ farkla)`)); } else if (!Y.bes.length) N.push(`5+ farkla: ${Y.besMetin}`); }
     if (Y.sifir.length && (h.k ? mevcutHP(h.k, hesaplaK(h.k)) : h.x.hp) === 0) { if (h.k) { const o = h.k.ch.oyun; o.olumB = 3; o.olumF = 0; } N.push('0 CP: dengede, 1 saat ' + durumYaz(x, h, a, {}, Y.sifir, G).join(', ')); }
@@ -222,7 +222,7 @@ if (KR_DM) {
     else {
       if (Y.azami) N.push(azamiYaz(x, h, nekPay(v.mk || 0, P), Y, G)); if (Y.curu) N.push(curut(x, h, G)); if (Y.dot) N.push(dotYaz(x, h, a, Y.dot, G));
       const yan = (ad, bit, w) => { const hh = w || h; if (yanKur(hh, ad, { kim: x.ad, bit })) { N.push(`${ad}${w ? '' : ''}: ${YAN[ad].yazi({ ad, kimden: x.ad, n: 0 })}`); G.push(() => { const e = yanL(yanO(hh)).find(z => z.ad === ad && z.kimden === x.ad); if (e) yanSil(hh, e); }); } };
-      if (/sonraki saldırısı dezavantajlı/.test(T)) yan('Sersemletme', 'hson'); if (/hedefe yapılan bir sonraki saldırı avantajlı/.test(T)) yan('Açık hedef'); if (/bu turdaki bir sonraki saldırısı avantajlı/.test(T)) yan('Fırsat kolluyor', '', { x, ad: x.ad }); if (/hızı[^.]*? 10 ft azalır/.test(T)) yan('Yavaşlatma', 'hson');
+      if (/sonraki saldırısı dezavantajlı/.test(T)) yan('Zayıflatma', 'hson'); if (/hedefe yapılan bir sonraki saldırı avantajlı/.test(T)) yan('Açık hedef'); if (/bu turdaki bir sonraki saldırısı avantajlı/.test(T)) yan('Fırsat kolluyor', '', { x, ad: x.ad }); if (/hızı[^.]*? 10 ft azalır/.test(T)) yan('Yavaşlatma', 'hson');
       if ((r = /(\d+) ft'e kadar itilir/.exec(T)) && kucuk) { const g = yanIt(h, x.ad, +r[1]); N.push(`${r[1]} ft itildi${g == null ? ' (jetonu elle oynatın)' : ''}`); }
       if ((r = /GÜÇ puanı (\d+d\d+) azalır/.exec(T))) {
         const e = yanL(yanO(h)).find(z => z.ad === 'Güç Emme'), n = at(r[1]).toplam, t = (e ? +e.n || 0 : 0) + n, puan = h.k ? (hesaplaK(h.k).puan || {}).STR : ((yOf(h.x) || {}).puan || [])[0]; if (!h.k && !puan) return;

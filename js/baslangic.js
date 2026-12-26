@@ -6,19 +6,19 @@
 
 const BASLANGIC = {
   barbarian: [[['Büyük balta'], ['@savasYakin']], [['2 El baltası'], ['@basit']], [['Kâşif çantası', '4 Cirit']]],
-  bard: [[['Meç'], ['Uzun kılıç'], ['@basit']], [['Diplomat çantası'], ['Eğlence çantası']], [['Lavta'], ['@muzik']], [['Deri zırh', 'Hançer']]],
-  cleric: [[['Gürz'], ['Savaş çekici']], [['Pullu zırh'], ['Deri zırh'], ['Zincir zırh']], [['Hafif arbalet', '20 arbalet cıvatası'], ['@basit']],
+  bard: [[['Meç'], ['Uzun kılıç'], ['@basit']], [['Diplomat çantası'], ['Sanatçı çantası']], [['Lavta'], ['@muzik']], [['Deri zırh', 'Hançer']]],
+  cleric: [[['Gürz'], ['Savaş çekici']], [['Pullu zırh'], ['Deri zırh'], ['Zincir zırh']], [['Hafif arbalet', '20 arbalet oku'], ['@basit']],
     [['Rahip çantası'], ['Kâşif çantası']], [['Kalkan', 'Kutsal sembol']]],
   druid: [[['Tahta kalkan'], ['@basit']], [['Pala'], ['@basitYakin']], [['Deri zırh', 'Kâşif çantası', 'Druid odağı']]],
   fighter: [[['Zincir zırh'], ['Deri zırh', 'Uzun yay', '20 ok']], [['@savas', 'Kalkan'], ['@savas', '@savas']],
-    [['Hafif arbalet', '20 arbalet cıvatası'], ['2 El baltası']], [['Zindan çantası'], ['Kâşif çantası']]],
+    [['Hafif arbalet', '20 arbalet oku'], ['2 El baltası']], [['Zindan çantası'], ['Kâşif çantası']]],
   monk: [[['Kısa kılıç'], ['@basit']], [['Zindan çantası'], ['Kâşif çantası']], [['10 Dart']]],
   paladin: [[['@savas', 'Kalkan'], ['@savas', '@savas']], [['5 Cirit'], ['@basitYakin']], [['Rahip çantası'], ['Kâşif çantası']], [['Zincir zırh', 'Kutsal sembol']]],
   ranger: [[['Pullu zırh'], ['Deri zırh']], [['2 Kısa kılıç'], ['@basitYakin', '@basitYakin']], [['Zindan çantası'], ['Kâşif çantası']], [['Uzun yay', 'Sadak', '20 ok']]],
   rogue: [[['Meç'], ['Kısa kılıç']], [['Kısa yay', 'Sadak', '20 ok'], ['Kısa kılıç']], [['Hırsız çantası'], ['Zindan çantası'], ['Kâşif çantası']],
     [['Deri zırh', '2 Hançer', 'Hırsız aletleri']]],
-  sorcerer: [[['Hafif arbalet', '20 arbalet cıvatası'], ['@basit']], [['Bileşen kesesi'], ['Arkana odağı']], [['Zindan çantası'], ['Kâşif çantası']], [['2 Hançer']]],
-  warlock: [[['Hafif arbalet', '20 arbalet cıvatası'], ['@basit']], [['Bileşen kesesi'], ['Arkana odağı']], [['Akademisyen çantası'], ['Zindan çantası']],
+  sorcerer: [[['Hafif arbalet', '20 arbalet oku'], ['@basit']], [['Bileşen kesesi'], ['Arkana odağı']], [['Zindan çantası'], ['Kâşif çantası']], [['2 Hançer']]],
+  warlock: [[['Hafif arbalet', '20 arbalet oku'], ['@basit']], [['Bileşen kesesi'], ['Arkana odağı']], [['Akademisyen çantası'], ['Zindan çantası']],
     [['Deri zırh', '@basit', '2 Hançer']]],
   wizard: [[['Asa'], ['Hançer']], [['Bileşen kesesi'], ['Arkana odağı']], [['Akademisyen çantası'], ['Kâşif çantası']], [['Büyü kitabı']]],
 };
@@ -29,9 +29,9 @@ const BASLANGIC_ALTIN = { barbarian: [2, 10], bard: [5, 10], cleric: [5, 10], dr
 
 const BS_SECIM = {
   '@savas': ['Bir savaş silahı', () => SILAHLAR.filter(w => w.kat === 'martial' && !w.k24)],
-  '@savasYakin': ['Bir savaş yakın dövüş silahı', () => SILAHLAR.filter(w => w.kat === 'martial' && w.tur === 'melee')],
+  '@savasYakin': ['Bir savaş silahı (yakın dövüş)', () => SILAHLAR.filter(w => w.kat === 'martial' && w.tur === 'melee')],
   '@basit': ['Bir basit silah', () => SILAHLAR.filter(w => w.kat === 'simple')],
-  '@basitYakin': ['Bir basit yakın dövüş silahı', () => SILAHLAR.filter(w => w.kat === 'simple' && w.tur === 'melee')],
+  '@basitYakin': ['Bir basit silah (yakın dövüş)', () => SILAHLAR.filter(w => w.kat === 'simple' && w.tur === 'melee')],
   '@muzik': ['Bir müzik aleti', () => ['Flüt', 'Davul', 'Lir', 'Lavta'].map(a => ({ id: a, ad: a }))],
 };
 

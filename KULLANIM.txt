@@ -65,7 +65,7 @@ HÜNERLER (FEAT) ZAR PANELİNDE
   Şanslı (ek d20), Savaş Ustası hüneri manevraları, Büyük Silah Ustası / Keskin Nişancı
   (−5 isabet / +10 hasar aç-kapa), Vahşi Saldırgan (turdaki ilk yakın hasar iki kez atılır,
   yüksek olan alınır), Hücumcu (+5), Savaş Büyücüsü (konsantrasyon kurtarması avantajlı),
-  İlham Veren Lider (geçici CP), Şifacı (şifacı çantası). Kargı Ustası'nın sap ucu
+  İlham Veren Lider (geçici CP), Şifacı (şifacı çantası). Uzun Saplı Silah Ustası'nın sap ucu
   saldırısı saldırılar listesine eklenir ve atınca bonus eylemi harcar. Büyük Silah
   Ustası'nın "bonus saldırısı" düğmesi kritik ya da öldürmeden sonra bir saldırı ekler.
   Çift Silahlı'nın +1 ZS'si düğmeyle açılıp kapanır. Ağır Zırh Ustası'nın −3'ü DM
@@ -73,7 +73,7 @@ HÜNERLER (FEAT) ZAR PANELİNDE
   Akışı'nın avantajı sıradaki d20'den sonra kendiliğinden Normal'e döner. Keskin
   Nişancı uzun menzil dezavantajını yok sayar.
   Haritada fırsat saldırısı: Nöbetçi (yanındaki canavar başkasına saldırınca, isabette
-  hedefin hızı 0), Büyücü Avcısı (yanındaki canavar büyü yapınca) ve Kargı Ustası
+  hedefin hızı 0), Büyücü Avcısı (yanındaki canavar büyü yapınca) ve Uzun Saplı Silah Ustası
   (canavar erişimine girince) oyuncuya fırsat kartı olarak sorulur.
 
 SÜRELİ HASAR
@@ -146,23 +146,23 @@ OYUN SAYFASI (OYUN SIRASINDA)
       Silahı...) sayfa 2'nin başında daire ya da "Kalan" kutusu olarak görünür; harcadıkça işaretleyin.
     * SINIF SEÇİMLERİ: Sınıf bölümünde seviyeye göre ek seçimler çıkar: Totem Savaşçısı
       (Ayı/Kartal/Kurt/Geyik/Kaplan; 3., 6., 14. seviye ayrı ayrı), Avcı korucu seçimleri,
-      Gözde Düşman ve Gözde Arazi, Metabüyü, Pakt Armağanı, Gizemli Çağrılar (seviye/pakt/
+      Ezeli Düşman ve Gözde Arazi, Metabüyü, Pakt Armağanı, Gizemli Çağrılar (seviye/pakt/
       Eldritch Blast ön koşulu olmayanlar kilitli), Dört Element disiplinleri. Seçilenler sayfada
       ve PDF'te yazılır. Büyü seçimleri açılır listeyle yapılır: Gizemli Arkanum (6.-9. sv,
-      bilinen sayısına girmez), Kitap Paktı'nın 3 cantrip'i, Büyü Ustalığı ve İmza Büyüleri
+      bilinen sayısına girmez), Kitap Paktı'nın 3 cantrip'i, Büyü Ustalığı ve Gözde Büyüler
       (büyücü 18/20), Büyülü Sırlar (ozan; Bilgi Okulu'nun ek 2'si). Çağrıyla gelen büyüler
       (Mage Armor, Disguise Self...) büyü listesine "Çağrı" etiketiyle eklenir.
     * SEÇİMLER SAVAŞTA: Zar panelindeki "Sınıf yetenekleri" kısmında "🎯 Seçimler" düğmeleri
       çıkar: Kartal Atılma, Kurt yere düşürme, Geyik ezip geçme (GÜÇ kurtarması), Kaplan ek
-      saldırı (öfkeliyken), Ordu Yıkıcı, Yaylım Ateşi / Kasırga Saldırısı (hedefleri seçin),
-      metabüyüler (büyücülük puanı harcar; Hızlı Büyü sıradaki büyüyü bonus eylem yapar, Uzak
+      saldırı (öfkeliyken), Sürü Kıran, Yaylım Ateşi / Kasırga Saldırısı (hedefleri seçin),
+      metabüyüler (efsun puanı harcar; Hızlı Büyü sıradaki büyüyü bonus eylem yapar, Uzak
       Büyü menzili iki katına çıkarır), element disiplinleri (ki harcar; büyü olanlar yuvasız
       yapılır, Su Kırbacı / Kırılmaz Hava kurtarmalı hasar gönderir). Saldırı kartında tepki
-      olarak: Dev Katili, Akıntıya Direnme, Tekinsiz Kaçış, Çoklu Saldırı Savunması. Ayrıca:
+      olarak: Dev Katili, Akına Karşı Durma, Olağanüstü Kaçınma, Çoklu Saldırı Savunması. Ayrıca:
       Ayı totemi direnci, Agonizing Blast (+KAR), Kolos Avcısı (+1d8) ve Can İçici (+KAR
-      nekrotik) hasar satırında, Susamış Bıçak saldırı eyleminde 2 saldırı, Kaçınma (Evasion)
-      ÇEV kurtarmasında otomatik. Büyü Ustalığı / İmza büyüsünü yaparken pencerede yuvasız
-      seçeneği çıkar (İmza kısa dinlenmede yenilenir).
+      nekrotik) hasar satırında, Kana Susamış Bıçak saldırı eyleminde 2 saldırı, Kaçınma (Evasion)
+      ÇEV kurtarmasında otomatik. Büyü Ustalığı / Gözde Büyü yaparken pencerede yuvasız
+      seçeneği çıkar (Gözde Büyü kısa dinlenmede yenilenir).
     * SINIF ÖZELLİKLERİ: Sınıf bölümündeki "Sınıf özellikleri" listesinde her özelliğin
       adına (ve seçimlerin adına) tıklayınca kısa açıklaması açılır.
     * HÜNER SEÇENEKLERİ: Hünerler listesinde Skilled (3 beceri), Weapon Master (4 silah),
@@ -222,7 +222,7 @@ OYUN SAYFASI (OYUN SIRASINDA)
       gösterir (ör. "2 ek dil seçmedin", "Yetenek Puanı Artışı: 2 puan dağıtmadın", eksik beceri, uzmanlık,
       cantrip/büyü, savaş stili, manevra, sınıf ve hüner seçimleri). Hepsi tamamlanınca yeşil onay çıkar.
     * YÜKSEK SEVİYE: Titreyen Avuç (Açık El 17: yerleştir 3 ki, eylemle tetikle; DM kurtarmayı atar),
-      Boş Beden (keşiş 18: görünmez + saldırı kartında direnç), Cehenneme Fırlat (Fiend 14, uzun dinlenmede
+      Hiçlik Bedeni (keşiş 18: görünmez + saldırı kartında direnç), Cehenneme Fırlat (İblis hamisi 14, uzun dinlenmede
       yenilenir), Hayatta Kalan (Şampiyon 18: tur başında CP yarının altındaysa 5+DAY iyileşir),
       Düşman Katili (korucu 20: turda bir kez saldırıya +BİL).
     * SAVAŞ MANEVRALARI: Savaş Ustası (Battle Master) ya da Martial Adept hüneri olan karakter
@@ -272,7 +272,7 @@ OYUN SAYFASI (OYUN SIRASINDA)
       yaparken "Alanı haritada yerleştireyim mi?" sorulur. Tamam derseniz harita açılır, şekil
       (daire / küp / koni / çizgi) imleci izler; içinde kalan jetonlar turuncu yanar. Tıklayınca
       içindekiler hedef olur ve büyü yapılır (Esc: iptal). Kendiniz alandaysanız uyarılırsınız.
-      CEPHANE TOPLAMA: savaşta harcanan oklar/cıvatalar panelde sayılır; savaş bitince
+      CEPHANE TOPLAMA: savaşta harcanan oklar panelde sayılır; savaş bitince
       "Yarısını topla" harcananın yarısını envantere geri ekler.
     * AÇIKLAMA: zar geçmişinde (ve DM'in zar kaydında) altı noktalı çizgili adlar tıklanır:
       büyü, sınıf/ırk özelliği, hüner, yaratık eylemi ya da kural (Fırsat saldırısı, Konsantrasyon,
@@ -304,8 +304,8 @@ OYUN SAYFASI (OYUN SIRASINDA)
       gereken KZ'yi söyler ve tek tıkla DAY kurtarması atılır (başarısızsa konsantrasyon biter).
       Saldırı zarlı büyülerde (Guiding Bolt, Scorching Ray...) isabet zarı kendiliğinden atılır,
       isabet ederse "🎲 Hasar at"a basın; Scorching Ray her ışın için ayrı zar atar. Magic Missile
-      yapınca dart sayısını hedeflere dağıttığınız bir pencere açılır (ör. 2 dart Goblin 1,
-      1 dart Goblin 2); her hedefin hasarı DM'e ayrı gider.
+      yapınca mermileri hedeflere dağıttığınız bir pencere açılır (ör. 2 mermi Goblin 1,
+      1 mermi Goblin 2); her hedefin hasarı DM'e ayrı gider.
       İyileştirme büyüleri (Cure Wounds, Healing Word, Prayer of Healing, Mass ..., Heal) kime
       yapılacağını sorar; kendinizse CP'nize eklenir, başka oyuncuysa DM üzerinden onun CP'sine
       gider. Divine Favor, Branding Smite, Cloud of Daggers gibi sonradan hasar veren büyülerde
@@ -324,7 +324,7 @@ OYUN SAYFASI (OYUN SIRASINDA)
       (Enter). Kurallarda olmayan durumlar, büyü hasarları (ör. Fireball 8d6) vb. için.
     * SARF MALZEMESİ: ekipman satırlarındaki "−1" adedi bir azaltır (ör. "Meşale (10)");
       iyileşme iksirlerinde "🧪 İç" iksirin zarını atar, CP'nize ekler ve adedi düşer.
-      Menzilli silahla saldırınca uygun cephane (ok, cıvata, mermi, iğne) kendiliğinden azalır.
+      Menzilli silahla saldırınca uygun cephane (ok, arbalet oku, mermi, iğne) kendiliğinden azalır.
   Her değişiklik otomatik kaydedilir. Yazdırırken düğmeler gizlenir, değerler yazı olarak çıkar.
 
 SEVİYE ATLAMA
@@ -332,7 +332,7 @@ SEVİYE ATLAMA
     * CP: ortalama ya da zarla (d-zarı atılır, DAY eklenir; DAY artarsa geriye dönük eklenir).
     * Alt sınıf seviyesindeyseniz alt sınıf seçimi.
     * Yetenek Puanı Artışı seviyesinde: bir yeteneğe +2, iki yeteneğe +1 ya da hüner.
-    * Yeni özellikler, uzmanlık bonusu, kaynak ve büyü yuvası değişiklikleri listelenir.
+    * Yeni özellikler, yeterlilik bonusu, kaynak ve büyü yuvası değişiklikleri listelenir.
   Yeni büyüler ve uzmanlık (expertise) seçimleri sonra formdan yapılır; eksikler sağ panelde
   "Kontrol edin" kutusunda görünür. TP eşikleri: 300, 900, 2700, 6500, 14000...
 
@@ -340,7 +340,7 @@ SEVİYE ATLAMA
   Sınıf bölümündeki "Çok sınıf (multiclass)" kutusundan ikinci (üçüncü...) sınıf eklenir; her sınıfın
   seviyesi ve alt sınıfı ayrı seçilir. Ön koşul (ör. Savaşçı için GÜÇ ya da ÇEV 13) sağlanmazsa
   uyarı çıkar; çoklu sınıfın verdiği sınırlı yeterlilikler otomatik eklenir.
-  * Toplam seviye uzmanlık bonusunu, CP'yi (her sınıfın kendi zarıyla) ve can zarlarını belirler.
+  * Toplam seviye yeterlilik bonusunu, CP'yi (her sınıfın kendi zarıyla) ve can zarlarını belirler.
   * Birden çok büyü yapan sınıfta yuvalar ortak havuzdan hesaplanır (tam + yarım/2 + üçte bir/3);
     büyüsü olan her sınıfın ayrı büyü bölümü ve PDF'te ayrı büyü sayfası vardır.
   * "⬆ Seviye atla" sihirbazında hangi sınıfta seviye atlanacağı (ya da yeni sınıf) seçilir.
@@ -427,8 +427,8 @@ TELEFONDA KULLANIM
       sonucu (İSABET / ISKA), ardından hasar ve kalan CP'niz. İsabette uygun tepkiler düğme
       olarak çıkar: 🛡 Shield (ZS +5 yetiyorsa, yuva harcar, hasar geri alınır; +5 bir sonraki
       sıranıza kadar sonraki saldırılarda da geçerlidir), 🔥 Hellish
-      Rebuke (saldıran canavara, kurtarmasını DM paneli atar), 🤸 Tekinsiz Kaçınma (hasar
-      yarıya iner), 🤺 Savunmacı Düellocu (ZS + uzmanlık bonusu), 🛡 Parry (Savaş Ustası:
+      Rebuke (saldıran canavara, kurtarmasını DM paneli atar), 🤸 Olağanüstü Kaçınma (hasar
+      yarıya iner), 🤺 Savunmacı Düellocu (ZS + yeterlilik bonusu), 🛡 Parry (Savaş Ustası:
       üstünlük zarı + ÇEV kadar hasar azalır), 🎵 Savaş İlhamı (Valor ozanından aldığınız
       ilham zarı ZS'ye eklenir; yeterse saldırı ıskalar). Iskalayan yakın saldırıda Savaş
       Ustası "⚔ Riposte" ile karşı saldırı yapabilir (üstünlük zarı hasara eklenir).
@@ -440,11 +440,11 @@ TELEFONDA KULLANIM
       kendiliğinden uygulanır.
     * KONSANTRASYON: konsantre olduğunuz bir büyü varken hasar alırsanız kart "KZ x DAY
       kurtarması" ister (KZ = 10 ya da hasarın yarısı, hangisi büyükse; Savaş Büyücüsü hünerinde
-      avantaj). Başarısızsanız konsantrasyon biter ve büyünün verdiği durumlar / bufflar kalkar.
+      avantaj). Başarısızsanız konsantrasyon biter ve büyünün verdiği durumlar / güçlendirmeler kalkar.
       CP 0'a düşerse konsantrasyon kendiliğinden biter.
     * FIRSAT SALDIRISI: haritada bir canavar yanınızdaki kareden uzaklaşırsa "⚡ Fırsat
       saldırısı" kartı çıkar; yakın dövüş silahınızı seçince normal iki adımlı saldırı yapılır.
-    * BUFFLAR: Bless'i yapınca "kimlere?" penceresi açılır (grubunuz listelenir, kendiniz
+    * GÜÇLENDİRMELER: Bless'i yapınca "kimlere?" penceresi açılır (grubunuz listelenir, kendiniz
       dahil; en çok 3 hedef, üst seviye yuvada fazlası). Seçilenlerin saldırı ve kurtarma
       zarlarına +1d4 kendiliğinden eklenir; büyücünün konsantrasyonu bitince kalkar. Ozan,
       "⚡ Sınıf yetenekleri"ndeki "🎵 Ozan İlhamı ver…" ile kime vereceğini seçer (kaynaktan
@@ -574,14 +574,14 @@ DM PANELİ
     zorluk (Kolay / Orta / Zor / Ölümcül) altta yazar. "Savaşa sok" ile savaş başlar. Bitince "Savaşı
     bitir" özeti, TP'yi ve ganimeti gösterir. Görev ödülü için 2 · Savaş > Diğer > "Elle TP ver".
     🎲 Benim için seç: zorluk ve tür (karışık, goblinoidler, haydutlar, ölümsüzler,
-    vahşi hayvanlar, ork-gnoll, canavarlar, devler, ejderhalar, iblis/element/yapılar, kendi
+    vahşi hayvanlar, ork-gnoll, canavarlar, devler, ejderhalar, iblis/elemental/yapılar, kendi
     yaratıklarınız) seçip düğmeye basın; grubun TP
     bütçesine uyan bir canavar grubu kurulur ("Başkasını seç" yenisini dener).
     "Grup yorgunsa kolaylaştır" açıksa oyuncuların kalan CP'si, büyü yuvaları ve sınıf
     kaynaklarına bakılır; grup yıpranmışsa zorluk bir-iki kademe düşürülür ve nedeni yazılır.
     Hazır yaratıklar zorluk 15'e kadar gider, 1.–20. seviye gruplar için kullanılabilir.
   * Yaratıklar sekmesi: 100 hazır istatistik bloğu — Oyuncu El Kitabı Ek D'deki yaratıklar
-    (familiar, binek, Wild Shape, Animate Dead: kurt, ayı, at, baykuş, imp, iskelet, zombi...)
+    (familiar, binek, Vahşi Biçim, Animate Dead: kurt, ayı, at, baykuş, imp, iskelet, zombi...)
     ve temel canavarlar: goblin, ork, haydut, ogre'den trol, dev, hayalet, vampir, medusa,
     hidra, golem, genç ve yetişkin ejderhalara kadar (zorluk 0–15). Efsanevi yaratıklarda
     efsanevi direnç ve eylemler özellikler arasında yazılıdır.

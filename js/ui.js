@@ -321,7 +321,7 @@ function cokSinifBolumu(s) {
   const mcBec = s.mcBeceriSayisi ? beceriSecimleri('beceri.mc', s.mcBeceriSayisi, s.mcBeceriListe, [...s.sabitBeceriler, ...['sinif', 'irk', 'yedek', 'ekAlt', 'bilgi'].flatMap(k => (ch.beceri[k] || []).filter(Boolean))], `Çok sınıf becerisi (${s.mcBeceriSayisi})`) : '';
   const kazanc = (s.ekSiniflar || []).map(e => { const m = mcYeterlilik(ch, e.id); const p = [...(m.zirh || []).map(z => ZIRH_TUR_AD[z] || z), ...(m.silah || []).map(w => w === 'simple' ? 'basit silahlar' : w === 'martial' ? 'savaş silahları' : w)]; if (m.beceri) p.push(m.beceri + ' beceri'); if (m.arac) p.push(m.arac); return `${e.sinif.ad}: ${p.join(', ') || 'yeterlilik yok'}`; }).join(' · ');
   return `<details class="mc"${L.length ? ' open' : ''}><summary>Çok sınıf (multiclass)${L.length ? ` — ${s.siniflar.map(c => `${c.sinif.ad} ${c.sv}`).join(' / ')}` : ''}</summary>
-    <p class="bilgi">Başka bir sınıftan seviye almak için sınıf ekleyin. Ana sınıfın ve eklenen sınıfın ön koşul yeteneği en az 13 olmalı. Uzmanlık bonusu, CP, büyü yuvaları ve Yetenek Puanı Artışları toplam seviyeye göre hesaplanır; kurtarma zarı yeterlilikleri yalnızca ana sınıftan gelir.</p>
+    <p class="bilgi">Başka bir sınıftan seviye almak için sınıf ekleyin. Ana sınıfın ve eklenen sınıfın ön koşul yeteneği en az 13 olmalı. Yeterlilik bonusu, CP, büyü yuvaları ve Yetenek Puanı Artışları toplam seviyeye göre hesaplanır; kurtarma zarı yeterlilikleri yalnızca ana sınıftan gelir.</p>
     ${satirlar}
     ${L.length < 3 ? '<button type="button" class="dugme kucuk" data-eylem="mcEkle">+ Sınıf ekle</button>' : ''}
     ${kazanc ? `<p class="bilgi">Çok sınıfla kazanılan yeterlilikler: ${esc(kazanc)}</p>` : ''}
@@ -492,7 +492,7 @@ function ozetOlustur(s) {
     <div class="ozet-kutular">
       <div><small>ZS</small><b>${s.zs}</b></div><div><small>CP</small><b>${ch.oyun && ch.oyun.hp !== undefined && ch.oyun.hp !== '' ? ch.oyun.hp + '/' : ''}${s.hp}</b></div>
       <div><small>İnisiyatif</small><b>${isaret(s.inisiyatif)}</b></div><div><small>Hız</small><b>${s.hiz}</b></div>
-      <div><small>Uzmanlık</small><b>${isaret(s.pb)}</b></div><div><small>Pasif Algı</small><b>${s.pasifAlgi}</b></div>
+      <div><small>Yeterlilik</small><b>${isaret(s.pb)}</b></div><div><small>Pasif Algı</small><b>${s.pasifAlgi}</b></div>
     </div>
     <div class="ozet-yetenek">${YETENEKLER.map(y => `<div><small>${YETENEK_KISA[y]}</small><b>${s.puan[y]}</b><span>${isaret(s.mod[y])}</span></div>`).join('')}</div>
     ${s.seviyeAtlayabilir ? `<div class="seviye-uyari"><span>🎉 TP yetti: ${s.toplamSeviye + 1}. seviyeye atlayabilirsin!</span><button type="button" class="dugme kucuk ana" data-eylem="seviyeAtla">⬆ Seviye atla</button></div>` : ''}
@@ -604,7 +604,7 @@ function seviyeAtlaCiz() {
 
     <h4>Yeni özellikler (${esc(sinif.ad)} ${yeniSv})</h4>
     ${yeniOz.length ? `<ul class="sa-liste">${yeniOz.map(o => `<li><b>${esc(o.ad)}</b> <small>${esc(o.grup)}</small><br>${esc(o.aciklama)}</li>`).join('')}</ul>` : '<p class="bilgi">Bu seviyede yeni sınıf özelliği yok.</p>'}
-    ${sY.pb > s.pb ? `<p class="sa-not">Uzmanlık bonusu ${isaret(s.pb)} → <b>${isaret(sY.pb)}</b> (saldırı, kurtarma, beceri ve büyü KZ'leri artar).</p>` : ''}
+    ${sY.pb > s.pb ? `<p class="sa-not">Yeterlilik bonusu ${isaret(s.pb)} → <b>${isaret(sY.pb)}</b> (saldırı, kurtarma, beceri ve büyü KZ'leri artar).</p>` : ''}
     ${yeniKaynak.length ? `<p class="sa-not">Kaynaklar: ${yeniKaynak.map(r => `${esc(r.ad)} ${r.max}`).join(', ')}</p>` : ''}
     ${sY.uzmanlikSayisi > s.uzmanlikSayisi ? `<p class="sa-not">+${sY.uzmanlikSayisi - s.uzmanlikSayisi} uzmanlık (expertise) seçimi — formdaki Beceriler bölümünde.</p>` : ''}
     ${buyuSatir.length ? `<h4>Büyüler</h4><ul class="sa-liste">${buyuSatir.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="bilgi">Seçimleri yükselttikten sonra formdaki Büyüler bölümünden yap.</p>` : ''}
@@ -631,7 +631,7 @@ function seviyeAtlaUygula() {
   ciz(true);
   const sY = hesapla(ch);
   document.getElementById('modal-icerik').innerHTML = `<div class="sa"><h3>🎉 ${esc(ch.ad || 'Karakter')} artık ${sY.toplamSeviye}. seviye!</h3>
-    <p>${sY.siniflar.map(c => `${esc(c.sinif.ad)} ${c.sv}`).join(' / ')} · Maksimum CP <b>${sY.hp}</b> · Uzmanlık ${isaret(sY.pb)}${sY.buyu ? ` · Büyü KZ ${sY.buyu.dc}` : ''}</p>
+    <p>${sY.siniflar.map(c => `${esc(c.sinif.ad)} ${c.sv}`).join(' / ')} · Maksimum CP <b>${sY.hp}</b> · Yeterlilik ${isaret(sY.pb)}${sY.buyu ? ` · Büyü KZ ${sY.buyu.dc}` : ''}</p>
     ${sY.uyarilar.length ? `<p><b>Formda tamamlanacaklar:</b></p><ul class="sa-liste">${sY.uyarilar.map(u => `<li>${esc(u)}</li>`).join('')}</ul>` : '<p class="tamam">✔ Her şey tamam görünüyor.</p>'}
     <p class="bilgi">Çevrimiçi oturumdaysan DM yeni hâlini kendiliğinden görür; değilsen "📁 Dosya → Dosyaya kaydet" ile verebilirsin.</p>
     <div class="sa-dugmeler"><button type="button" class="dugme ana" data-eylem="kapat">Tamam</button></div></div>`;

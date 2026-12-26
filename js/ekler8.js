@@ -83,7 +83,7 @@ function yjSatir(c, i, h, dmMi) {
     <div class="hx-p-sat"><input type="number" min="1" max="999" value="${YJ.n || 1}" data-yj-n aria-label="Miktar"><button type="button" class="dugme kucuk" data-yj="hasar">− Hasar</button><button type="button" class="dugme kucuk" data-yj="iyi">＋ İyileştir</button>
       ${dmMi ? `<button type="button" class="dugme kucuk" data-eylem="yGoster" data-yad="${esc(h.y.ad)}" data-kim="${esc(h.ad)}">📖 Kartı aç</button>` : ''}</div>
     ${!dmMi && (y.tur !== 'familiar' || zincir) && h.saldirilar.some(a => a.atak !== null) ? `<div class="hx-p-sat">${h.saldirilar.map((a, n) => (a.atak === null ? '' : `<button type="button" class="dugme kucuk" data-yj="at" data-n="${n}" title="${esc(a.metin)}">🎲 ${esc(a.ad)} <small>${isaret(a.atak)}${a.hasar ? ' · ' + esc(a.hasar) : ''}</small></button>`)).join('')}</div>` : ''}
-    ${y.tur === 'familiar' ? `<p class="hx-p-not">Familiar ${zincir ? 'yalnızca Pact of the Chain ile saldırabilir' : 'saldıramaz'}; Yardım eylemi yapabilir, dokunuşlu büyüleri iletebilir. 0 CP'de kaybolur.</p>` : ''}
+    ${y.tur === 'familiar' ? `<p class="hx-p-not">Familiar ${zincir ? 'yalnızca Pact of the Chain ile saldırabilir' : 'saldıramaz'}; Yardım eylemi yapabilir, dokunma büyülerini onun üzerinden yapabilirsin. 0 CP'de kaybolur.</p>` : ''}
     <div class="hx-p-sat"><button type="button" class="dugme kucuk${y.harita ? '' : ' ana'}" data-yj="${dmMi ? 'dmKaldir' : 'harita'}"${dmMi ? ` data-kim="${esc(YJ.kim)}" data-yi="${i}"` : ''}>${y.harita ? '✕ Haritadan kaldır' : '🗺 Haritaya koy'}</button></div></div>`;
 }
 function yjPanel() {

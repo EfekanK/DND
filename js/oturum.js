@@ -8,7 +8,7 @@ const GN = { para: {}, esyalar: [], pay: null, kaynak: '' };
 const GN_PARA = ['pp', 'gp', 'ep', 'sp', 'cp'];
 function gnMetindenAyir(metin) {
   const para = {}; let kalan = String(metin || '');
-  kalan = kalan.replace(/(\d[\d.]*)\s*(pp|gp|ep|sp|cp|po|ap|gm)\b/gi, (m, n, b) => { const k = { po: 'gp', ap: 'sp', gm: 'cp' }[b.toLowerCase()] || b.toLowerCase(); para[k] = (para[k] || 0) + (parseInt(String(n).replace(/\./g, '')) || 0); return ''; });
+  kalan = kalan.replace(/(\d[\d.]*)\s*(pp|gp|ep|sp|cp|po|ap|bp|gm)\b/gi, (m, n, b) => { const k = { po: 'gp', ap: 'gp', bp: 'cp', gm: 'cp' }[b.toLowerCase()] || b.toLowerCase(); para[k] = (para[k] || 0) + (parseInt(String(n).replace(/\./g, '')) || 0); return ''; });
   kalan = kalan.replace(/\([^)]*\)/g, '').replace(/^\s*(hazine|zindanın sahibi)[^:]*:/i, '');
   const esyalar = kalan.split(/,|;|\bve\b|\n/).map(x => x.replace(/^[\s:.-]+|[\s:.-]+$/g, '')).filter(x => x.length > 2 && !/^hazine$/i.test(x)).map(ad => ({ ad, kime: '' }));
   return { para, esyalar };
@@ -123,7 +123,7 @@ if (typeof zoPanel === 'function') {
     let h = _zp.apply(this, arguments);
     const Z = hrDm().zindan; const L = (Z && Z.icerik) || [];
     L.forEach((x, i) => {
-      if (!x.hazine && !/hazine|\d+\s*(gp|sp|cp|pp|ep)\b/i.test(x.metin || '')) return;
+      if (!x.hazine && !/hazine|\d+\s*(ap|bp|gp|sp|cp|pp|ep)\b/i.test(x.metin || '')) return;
       const d = `<button type="button" class="dugme kucuk${x.dagitildi ? '' : ' ana'}" data-zo-gn="${i}" title="Bu odanın hazinesini oyunculara dağıt">💰${x.dagitildi ? ' ✓' : ''}</button>`;
       h = h.replace(`data-zo-not="${i}"`, `data-zo-not="${i}" data-zo-gnyer="${i}"`);
       const isaret = `data-zo-gnyer="${i}"`; const a = h.indexOf(isaret); if (a < 0) return;

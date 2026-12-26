@@ -15,9 +15,9 @@ function yanTanim(ad, T) { YAN[ad] = T; YETENEK_ETKI[ad] = Object.assign(YETENEK
 const yanL = o => ((o && o.etkiler) || []).filter(e => e && e.etki && !e.bitti && YAN[e.ad]);
 const yanO = h => (h ? etkiSahip(h) : null);
 
-yanTanim('Sersemletme', { bit: 'bas', atDez: 'ilk', yazi: () => 'sıradaki saldırısı dezavantajlı' });
+yanTanim('Zayıflatma', { bit: 'bas', atDez: 'ilk', yazi: () => 'sıradaki saldırısı dezavantajlı' });
 yanTanim('Yavaşlatma', { bit: 'bas', hiz: -10, yazi: () => 'hızı −10 ft' });
-yanTanim('Kışkırtılmış', { bit: 'son', hedefAv: { ilk: true, kim: 'yapan' }, yazi: e => `${e.kimden || 'vuran'} ona yapacağı sıradaki saldırıda avantajlı` });
+yanTanim('Bunalmış', { bit: 'son', hedefAv: { ilk: true, kim: 'yapan' }, yazi: e => `${e.kimden || 'vuran'} ona yapacağı sıradaki saldırıda avantajlı` });
 yanTanim('Yardım', { bit: 'bas', atAv: 'ilk', konAv: 'ilk', yazi: () => 'sıradaki saldırısı ya da kontrolü avantajlı' });
 
 /* ======================= DM: etkiyi yaz ======================= */
@@ -163,9 +163,9 @@ const yanModu = (s, a) => { if (!a) return Math.max(s.mod.STR, s.mod.DEX); if (a
 function yanUstalikYap(c, s, R, u) {
   const a = R.a, m = yanModu(s, a), dc = 8 + s.pb + m, D = [];
   if (R.vur.length) {
-    if (u === 'sap') { yanVer(c, R.vur, 'Sersemletme'); R.g.detay += '<br><small>✨ Sersemletme: sıradaki saldırısı dezavantajlı</small>'; }
+    if (u === 'sap') { yanVer(c, R.vur, 'Zayıflatma'); R.g.detay += '<br><small>✨ Zayıflatma: sıradaki saldırısı dezavantajlı</small>'; }
     if (u === 'slow') { yanVer(c, R.vur, 'Yavaşlatma'); R.g.detay += '<br><small>✨ Yavaşlatma: hızı −10 ft</small>'; }
-    if (u === 'vex') { yanVer(c, R.vur, 'Kışkırtılmış'); R.g.detay += '<br><small>✨ Kışkırtma: ona yapacağın sıradaki saldırı avantajlı</small>'; }
+    if (u === 'vex') { yanVer(c, R.vur, 'Bunalmış'); R.g.detay += '<br><small>✨ Bunaltma: ona yapacağın sıradaki saldırı avantajlı</small>'; }
     if (u === 'push') D.push({ yazi: '💨 İtme: 10 ft it', not: 'Büyük ya da daha küçük hedef', is: c2 => { yanItGonder(R.vur, 10, 'İtme ustalığı'); ozEkle({ ad: `💨 İtme → ${R.vur.join(', ')}`, toplam: '10 ft', detay: 'Büyük ya da daha küçükse 10 ft uzağa itilir.' }); } });
     if (u === 'topple') D.push({ yazi: `🦵 Devirme (KZ ${dc} DAY)`, is: c2 => { krGiris(c2, { ad: '🦵 Devirme', hdf: R.vur, yet: 'CON', kz: dc, durumlar: ['Yerde'], buyu: 'Devirme' }); } });
     if (u === 'cleave' && yanTurVar(c, 'yarma')) D.push({ yazi: '🪓 Yarma: yanındakine de saldır', not: '5 ft yakınındaki ikinci hedefi seç, sonra bas. Turda bir kez', is: c2 => {
@@ -213,7 +213,7 @@ if (!KR_DM) {
 if (typeof SV_EYLEM !== 'undefined') SV_EYLEM.push(
   ['yakala', '🤼', 'Yakala', 'Yakala (Grapple): Saldırı eyleminin bir saldırısı yerine; tutarsan hedefin hızı 0 olur'],
   ['it', '💨', 'İt / devir', 'İt (Shove): Saldırı eyleminin bir saldırısı yerine; hedefi 5 ft it ya da yere düşür'],
-  ['hazirla', '⏳', 'Hazırlan', 'Hazırlan (Ready): eylemini bir tetiğe sakla; tetik olunca sıra sende değilken tepkinle yaparsın']);
+  ['hazirla', '⏳', 'Hazırlan', 'Hazırlan (Ready): eylemini bir koşula bağla; koşul gerçekleşince sıra sende değilken tepkinle yaparsın']);
 const yanGures = s => Math.max(((s.beceri || {}).athletics || {}).bonus || 0, 0);
 function yanTutKZ(s) { const monk = TP_SV(s, 'monk') > 0; return 8 + s.pb + (monk ? Math.max(s.mod.STR, s.mod.DEX) : s.mod.STR); }
 if (!KR_DM && typeof svEylemTik === 'function') {

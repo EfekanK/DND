@@ -33,14 +33,14 @@ const ESYA_HAM = [
   ['Rahip çantası', 'rahip çantası,priest', '19 ap', 24, 'Sırt çantası, battaniye, 10 mum, çakmak kutusu, sadaka kutusu, 2 kalıp tütsü, buhurdan, cüppe, 2 günlük erzak ve matara.'],
   ['Akademisyen çantası', 'akademisyen çantası,scholar', '40 ap', 10, 'Sırt çantası, bilgi kitabı, mürekkep şişesi, tüy kalem, 10 sayfa parşömen, küçük kum torbası ve küçük bıçak.'],
   ['Diplomat çantası', 'diplomat çantası,diplomat', '39 ap', 36, 'Sandık, 2 harita kılıfı, şık kıyafet, mürekkep ve kalem, kandil, 2 şişe yağ, 5 kâğıt, parfüm, mühür mumu ve sabun.'],
-  ['Eğlence çantası', 'eğlence çantası,entertainer', '40 ap', 38, 'Sırt çantası, uyku tulumu, 2 kostüm, 5 mum, 5 günlük erzak, matara ve kılık değiştirme kiti.'],
+  ['Sanatçı çantası', 'sanatçı çantası,eğlence çantası,entertainer', '40 ap', 38, 'Sırt çantası, uyku tulumu, 2 kostüm, 5 mum, 5 günlük erzak, matara ve kılık değiştirme kiti.'],
   ['Hırsız çantası', 'hırsız çantası,burglar', '16 ap', 44.5, 'Sırt çantası, 1000 bilye, 10 ft ip, çan, 5 mum, levye, çekiç, 10 çivi, kapaklı fener, 2 şişe yağ, 5 günlük erzak, çakmak kutusu, matara ve 50 ft ip.'],
   // Büyü odakları
   ['Bileşen kesesi', 'bileşen kesesi,component pouch', '25 ap', 2, 'Malzeme bileşeni gereken, fiyatı belirtilmemiş büyüler için gerekli malzemeleri içeren su geçirmez kese.'],
   ['Arkana odağı', 'arkana odağı,arcane focus,kristal,küre,değnek', '10–20 ap', 1, 'Kristal, küre, çubuk, asa veya değnek. Büyücü, efsuncu ve warlock sınıfları fiyatı belirtilmemiş malzeme bileşenleri yerine kullanabilir.'],
   ['Kutsal sembol', 'kutsal sembol,holy symbol', '5 ap', 1, 'Muska, amblem veya kutsal emanet. Ruhban ve paladinler büyü odağı olarak kullanır; elde tutulmalı, görünür takılmalı veya kalkana işlenmiş olmalı.'],
   ['Druid odağı', 'druid odağı,druidic focus,ökseotu', '1–10 ap', 1, 'Ökseotu dalı, porsuk asası, tahta asa veya totem. Druidler büyü odağı olarak kullanır.'],
-  ['Büyü kitabı', 'büyü kitabı,spellbook', '50 ap', 3, '100 sayfalık deri ciltli kitap. Büyücünün öğrendiği büyüleri içerir; yeni büyü kopyalamak seviye başına 2 saat ve 50 ap sürer.'],
+  ['Büyü kitabı', 'büyü kitabı,spellbook', '50 ap', 3, '100 sayfalık deri ciltli kitap. Büyücünün öğrendiği büyüleri içerir; yeni büyü kopyalamak seviye başına 2 saat sürer, 50 ap tutar.'],
   // Işık
   ['Meşale', 'meşale,torch', '1 bp', 1, '1 saat yanar; 20 ft parlak, 20 ft daha loş ışık verir. Doğaçlama silah olarak vurursa 1 ateş hasarı verir.'],
   ['Mum', 'mum,candle', '1 bp', 0, '1 saat boyunca 5 ft parlak, 5 ft daha loş ışık verir.'],
@@ -86,10 +86,10 @@ const ESYA_HAM = [
   ['Demir tencere', 'tencere,iron pot', '2 ap', 10, 'Yaklaşık 4 litrelik pişirme kabı.'],
   ['Sadak', 'sadak,quiver', '1 ap', 1, '20 ok alır.'],
   ['Ok (20)', 'ok,arrow', '1 ap', 1, 'Yay mermisi. Savaştan sonra 1 dakika arayarak atılanların yarısı toplanabilir.'],
-  ['Arbalet cıvatası (20)', 'cıvata,bolt', '1 ap', 1.5, 'Arbalet mermisi. Savaştan sonra atılanların yarısı toplanabilir.'],
+  ['Arbalet oku (20)', 'arbalet oku,arbalet okları,cıvata,bolt', '1 ap', 1.5, 'Arbalet mermisi. Savaştan sonra atılanların yarısı toplanabilir.'],
   ['Sapan taşı (20)', 'sapan taşı,sling bullet', '4 bp', 1.5, 'Sapan mermisi.'],
   ['Üfleme iğnesi (50)', 'iğne,blowgun needle', '1 ap', 1, 'Üfleme borusu mermisi.'],
-  ['Ağ', 'ağ,net', '1 ap', 3, 'Fırlatılır (5/15 ft). İsabet eden Büyük veya daha küçük yaratık kıstırılır; KZ 10 GÜÇ kontrolüyle ya da 5 kesme hasarıyla (ZS 10) kurtulur.'],
+  ['Ağ', 'ağ,net', '1 ap', 3, 'Fırlatılır (5/15 ft). İsabet eden Büyük veya daha küçük yaratık Kısıtlanmış olur; KZ 10 GÜÇ kontrolüyle ya da 5 kesme hasarıyla (ZS 10) kurtulur.'],
   ['Mürekkep şişesi', 'mürekkep,ink', '10 ap', 0, '30 ml mürekkep.'],
   ['Tüy kalem', 'tüy kalem,ink pen', '2 bp', 0, 'Yazı yazmak için.'],
   ['Parşömen', 'parşömen,parchment', '1 gp', 0, 'Bir yaprak parşömen.'],
@@ -107,8 +107,8 @@ const ESYA_HAM = [
   ['Kum saati', 'kum saati,hourglass', '25 ap', 1, 'Zamanı ölçmek için.'],
   ['Olta takımı', 'olta,fishing', '1 ap', 4, 'Olta, ip, yem ve kancalar.'],
   // Aletler
-  ['Hırsız aletleri', 'hırsız aletleri,thieves\' tools', '25 ap', 1, 'Maymuncuk, eğe, ayna ve küçük aletler. Yeterlilikle kilit açma ve tuzak etkisizleştirme kontrollerine uzmanlık bonusu eklenir.'],
-  ['Şifacı kiti (bitki)', 'herbalism,şifacı kiti,bitki kiti,bitki bilimi kiti', '5 ap', 3, 'Bitkileri tanımak, panzehir ve iyileşme iksiri yapmak için kullanılır.'],
+  ['Hırsız aletleri', 'hırsız aletleri,thieves\' tools', '25 ap', 1, 'Maymuncuk, eğe, ayna ve küçük aletler. Yeterlilikle kilit açma ve tuzak etkisizleştirme kontrollerine yeterlilik bonusu eklenir.'],
+  ['Şifalı ot kiti', 'herbalism,şifalı ot kiti,şifacı kiti,bitki kiti,bitki bilimi kiti', '5 ap', 3, 'Bitkileri tanımak, panzehir ve iyileşme iksiri yapmak için kullanılır.'],
   ['Kılık değiştirme kiti', 'kılık değiştirme,disguise', '25 ap', 3, 'Makyaj, saç boyası ve küçük aksesuarlar; görünüşünü değiştirmeye yarar.'],
   ['Sahtecilik kiti', 'sahtecilik,forgery', '15 ap', 5, 'Kâğıt, mürekkep, mühür mumu ve araçlar; belge taklidi için.'],
   ['Zehirci kiti', 'zehirci,poisoner', '50 ap', 2, 'Zehir hazırlamak ve uygulamak için cam kaplar ve araçlar.'],
@@ -136,7 +136,7 @@ function esyaBul(metin) {
     .sort((a, b) => b.ad.length - a.ad.length)[0];
   let enIyi = null, uzunluk = 0;
   ESYA_KATALOG.forEach(e => e.anahtarlar.forEach(a => { if (a && m.includes(a) && a.length > uzunluk) { enIyi = e; uzunluk = a.length; } }));
-  // en uzun eşleşme kazanır (ör. "arbalet cıvatası" silahtan önce)
+  // en uzun eşleşme kazanır (ör. "arbalet oku" silahtan önce)
   const adaylar = [];
   if (silah) adaylar.push({ tur: 'silah', v: silah, u: Math.max(silah.ad.length, 0) });
   if (zirh) adaylar.push({ tur: 'zirh', v: zirh, u: zirh.ad.length });

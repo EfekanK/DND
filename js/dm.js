@@ -524,7 +524,7 @@ function yaratikHTML() {
   return `<div class="y-duzen">
     <section class="y-sol">
       <input id="y-ara" type="search" placeholder="Ara (ör. kurt, goblin, wolf)" value="${esc(dm.yaratikAra || '')}">
-      <select id="y-kaynak"><option value="">Tümü (${tumYaratiklar().length})</option><option value="PHB"${dm.yaratikKaynak === 'PHB' ? ' selected' : ''}>PHB Ek D (familiar, binek, Wild Shape)</option><option value="SRD"${dm.yaratikKaynak === 'SRD' ? ' selected' : ''}>Temel canavarlar</option><option value="Özel"${dm.yaratikKaynak === 'Özel' ? ' selected' : ''}>Kendi yaratıklarım</option></select>
+      <select id="y-kaynak"><option value="">Tümü (${tumYaratiklar().length})</option><option value="PHB"${dm.yaratikKaynak === 'PHB' ? ' selected' : ''}>PHB Ek D (familiar, binek, Vahşi Biçim)</option><option value="SRD"${dm.yaratikKaynak === 'SRD' ? ' selected' : ''}>Temel canavarlar</option><option value="Özel"${dm.yaratikKaynak === 'Özel' ? ' selected' : ''}>Kendi yaratıklarım</option></select>
       <div id="y-liste" class="y-liste">${yaratikListeHTML()}</div>
     </section>
     <section class="y-sag">
@@ -543,7 +543,7 @@ function yaratikHTML() {
           <label>CP<input id="o-hp" type="number" value="${oz ? y.hp : ''}"></label>
           <label>CP zarı<input id="o-hpzar" placeholder="3d8+3" value="${oz ? esc(y.hpZar) : ''}"></label>
           <label>Hız<input id="o-hiz" placeholder="30 ft" value="${oz ? esc(y.hiz) : ''}"></label>
-          <label>Zorluk (KZ)<input id="o-kd" placeholder="1/2" value="${oz ? esc(y.kd) : ''}"></label>
+          <label>Zorluk (KD)<input id="o-kd" placeholder="1/2" value="${oz ? esc(y.kd) : ''}"></label>
           ${YETENEKLER.map((k, i) => `<label>${YETENEK_KISA[k]}<input id="o-${k}" type="number" value="${oz ? y.puan[i] : 10}"></label>`).join('')}
           <label class="genis">Beceriler<input id="o-beceri" placeholder="Algı +3, Gizlilik +4" value="${oz ? esc(y.beceri) : ''}"></label>
           <label class="genis">Duyular<input id="o-duyu" placeholder="karanlık görüş 60 ft, pasif Algı 12" value="${oz ? esc(y.duyu) : ''}"></label>
@@ -553,7 +553,7 @@ function yaratikHTML() {
         </div>
         <button class="dugme ana" data-eylem="yOzelKaydet">Kaydet</button>
       </details>
-      <p class="bilgi">Ek D yaratıkları familiar (Find Familiar), binek (Find Steed), Druid Wild Shape, Beast Master yoldaşı ve Animate Dead için kullanılır. Değerler SRD ${dm24() ? '5.2' : '5.1'} (CC BY 4.0) ile uyumludur; metinler kısa özettir.</p>
+      <p class="bilgi">Ek D yaratıkları familiar (Find Familiar), binek (Find Steed), druidin Vahşi Biçimi, Hayvan Terbiyecisi yoldaşı ve Animate Dead için kullanılır. Değerler SRD ${dm24() ? '5.2' : '5.1'} (CC BY 4.0) ile uyumludur; metinler kısa özettir.</p>
     </section></div>`;
 }
 
@@ -612,7 +612,7 @@ const OTO_TURLER = {
   canavar: ['Canavarlar', ['Harpi', 'Worg', 'Baykuşayı', 'Minotor', 'Mantikor', 'Bulette', 'Medusa', 'Kimera', 'Hidra', 'Behir', 'Gargoyl']],
   dev: ['Devler ve troller', ['Ogre', 'Çok Başlı Dev (Ettin)', 'Trol', 'Tepe Devi', 'Oni', 'Taş Devi', 'Buz Devi', 'Ateş Devi', 'Fırtına Devi']],
   ejder: ['Ejderhalar', ['Yalancı Ejder', 'Wyvern', 'Genç Kara Ejderha', 'Genç Yeşil Ejderha', 'Genç Mavi Ejderha', 'Genç Kızıl Ejderha', 'Yetişkin Beyaz Ejderha', 'Yetişkin Kara Ejderha', 'Yetişkin Yeşil Ejderha', 'Kobold']],
-  buyulu: ['İblis, element ve yapılar', ['İmp', 'Kuazit', 'Cehennem Tazısı', 'Gargoyl', 'Toprak Elementali', 'Ateş Elementali', 'Taş Golem', 'Ağaç Adam (Treant)']],
+  buyulu: ['İblis, elemental ve yapılar', ['İmp', 'Kuazit', 'Cehennem Tazısı', 'Gargoyl', 'Toprak Elementali', 'Ateş Elementali', 'Taş Golem', 'Ağaç Adam (Treant)']],
   ozel: ['Kendi yaratıklarım', 'ozel'],
 };
 const ZORLUK_AD14 = ['Kolay', 'Orta', 'Zor', 'Ölümcül'];

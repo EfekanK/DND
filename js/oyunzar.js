@@ -19,7 +19,7 @@ const DURUM_ACIKLAMA = {
   'Zehirlenmiş': 'Saldırı ve yetenek kontrollerinde dezavantaj.',
   'Yerde': 'Sürünerek hareket eder; saldırıları dezavantajlı. 5 ft içinden saldırılar avantajlı, uzaktan dezavantajlı.',
   'Kısıtlanmış': 'Hızı 0; saldırıları ve ÇEV kurtarmaları dezavantajlı, ona yapılan saldırılar avantajlı.',
-  'Sersemlemiş': 'Etkisiz, hareket edemez, kekeler. GÜÇ/ÇEV kurtarmaları başarısız; ona saldırılar avantajlı.',
+  'Sersemlemiş': 'Etkisiz, hareket edemez, güçlükle konuşur. GÜÇ/ÇEV kurtarmaları başarısız; ona saldırılar avantajlı.',
   'Bilinçsiz': 'Etkisiz, yere düşer, çevresinden habersiz. GÜÇ/ÇEV kurtarmaları başarısız; ona saldırılar avantajlı, 5 ft içinden vuruşlar kritik.',
   'Kaçınıyor': 'Kaçınma (Dodge) eylemi: sıradaki turuna kadar ona yapılan saldırılar dezavantajlı, ÇEV kurtarmaları avantajlı (etkisiz kalırsa geçersiz).',
 };
@@ -69,7 +69,7 @@ function saldiriDurumModu(saldiran, hedef, yakin) {
 }
 
 /* ---------- sarf malzemeleri: iksir, cephane, parşömen, erzak... */
-const SARF_RE = /iksir|potion|parşömen|scroll|\bok\b|oklar|cıvata|iğne|mermi|kurşun|erzak|meşale|\bmum\b|yağ|ration|torch|arrow|bolt|bullet|needle|dart|cirit|javelin|panzehir|antitoxin|asit|acid|kutsal su|holy water|ateş şişesi|alchemist/i;
+const SARF_RE = /iksir|potion|parşömen|scroll|\bok\b|oklar|arbalet oku|cıvata|iğne|mermi|kurşun|erzak|meşale|\bmum\b|yağ|ration|torch|arrow|bolt|bullet|needle|dart|cirit|javelin|panzehir|antitoxin|asit|acid|kutsal su|holy water|ateş şişesi|alchemist/i;
 const trKucuk = t => String(t).toLocaleLowerCase('tr-TR');
 const IKSIR_ZAR = ad => (ad = trKucuk(ad), /destansı|supreme/i.test(ad) ? '10d4+20' : /üstün|superior/i.test(ad) ? '8d4+8' : /büyük|greater/i.test(ad) ? '4d4+4' : '2d4+2');
 const iyilesmeIksiri = ad => /iksir|potion/i.test(trKucuk(ad)) && /iyileşme|şifa|healing/i.test(trKucuk(ad));
@@ -120,7 +120,7 @@ function ozSarfKullan(i) {
   c.kaydet(); c.yenile();
 }
 /* menzilli silahla saldırınca uygun cephaneyi bir azaltır */
-const CEPHANE = [[/tüfek|tabanca|musket|pistol/i, /kurşun/i, 'kurşun'], [/yay|bow/i, /\bok\b|oklar|arrow/i, 'ok'], [/arbalet|crossbow/i, /cıvata|bolt/i, 'cıvata'], [/sapan|sling/i, /mermi|bullet/i, 'mermi'], [/üfleme|blowgun/i, /iğne|needle/i, 'iğne']];
+const CEPHANE = [[/tüfek|tabanca|musket|pistol/i, /kurşun/i, 'kurşun'], [/arbalet|crossbow/i, /^(?!.*kılıf).*(arbalet ok|cıvata|bolt)/i, 'arbalet oku'], [/yay|bow/i, /^(?!.*(arbalet|kılıf)).*(\bok\b|oklar|arrow)/i, 'ok'], [/sapan|sling/i, /mermi|bullet/i, 'mermi'], [/üfleme|blowgun/i, /iğne|needle/i, 'iğne']];
 function ozCephane(c, silahAd) {
   const t = CEPHANE.find(x => x[0].test(trKucuk(silahAd))); if (!t) return '';
   const L = ozEkipmanSatirlari(c.ch); const i = L.findIndex(x => t[1].test(trKucuk(x))); if (i < 0) return '';
@@ -148,7 +148,7 @@ function ozEkSecenek(ch) {
     kolos: !!(s.secim && s.secim('avciAv', 'kolos')),
     can: s.secim && s.secim('cagri', 'lifedrinker') ? Math.max(1, s.mod.CHA) : 0,
     k24: !!s.k24,
-    ilahi: s.k24 ? ilahi24(s) : (() => { const cl = sv('cleric'); if (cl < 8 || !s.altVar) return null; const T = { life: 'ışıltı', nature: 'soğuk/ateş/yıldırım', tempest: 'gök gürültüsü', trickery: 'zehir', war: '' }; const k = Object.keys(T).find(x => s.altVar('cleric', x)); return k ? { zar: (cl >= 14 ? 2 : 1) + 'd8', tur: T[k] } : null; })(),
+    ilahi: s.k24 ? ilahi24(s) : (() => { const cl = sv('cleric'); if (cl < 8 || !s.altVar) return null; const T = { life: 'ışıma', nature: 'soğuk/ateş/yıldırım', tempest: 'gök gürültüsü', trickery: 'zehir', war: '' }; const k = Object.keys(T).find(x => s.altVar('cleric', x)); return k ? { zar: (cl >= 14 ? 2 : 1) + 'd8', tur: T[k] } : null; })(),
   };
 }
 /* sürekli ekler (açık/kapalı): saldırı türüne uyanları döndürür */
@@ -156,7 +156,7 @@ function ozSurekliEkler(sec, sald) {
   const L = [];
   if (sec.hex && OZ.ek.hex && sald) L.push({ ad: 'Hex', zar: '1d6', tur: 'nekrotik' });
   if (sec.mark && OZ.ek.mark && sald && (sec.k24 || sald !== 'buyu')) L.push({ ad: "Hunter's Mark", zar: sec.k24 && sec.s.sinifSv('ranger') >= 20 ? '1d10' : '1d6', tur: sec.k24 ? 'güç' : '' });
-  if (sec.iyiSmite && (sald === 'melee' || OZ._firlat)) L.push({ ad: 'Gelişmiş İlahi Darbe', zar: '1d8', tur: 'ışıltı' });
+  if (sec.iyiSmite && (sald === 'melee' || OZ._firlat)) L.push({ ad: 'Gelişmiş İlahi Darbe', zar: '1d8', tur: 'ışıma' });
   if (sec.ofke && OZ.ek.ofke && (sald === 'melee' || (OZ._firlat && sec.k24))) L.push({ ad: 'Öfke', sabit: sec.ofke });
   return L;
 }
@@ -169,7 +169,7 @@ function ozEkAt(el) {
     const h = ozIfade(sec.sinsi + 'd6', kritik);
     g = { ad: 'Sinsi Saldırı' + (kritik ? ' (kritik)' : ''), toplam: h.toplam, detay: `${esc(h.detay)} · tur başına bir kez` };
   } else if (el.dataset.ozEk === 'can') {
-    if (sec.k24) { const h = ozIfade('1d6', kritik); g = { ad: 'Can İçici', toplam: h.toplam, detay: `${esc(h.detay)} nekrotik/psişik/ışıltı · tur başına bir kez, pakt silahıyla` }; }
+    if (sec.k24) { const h = ozIfade('1d6', kritik); g = { ad: 'Can İçici', toplam: h.toplam, detay: `${esc(h.detay)} nekrotik/psişik/ışıma · tur başına bir kez, pakt silahıyla` }; }
     else g = { ad: 'Can İçici', toplam: sec.can, detay: `+${sec.can} nekrotik (KAR) · pakt silahıyla isabet` };
   } else if (el.dataset.ozEk === 'ilahi' && sec.ilahi) {
     const h = ozIfade(sec.ilahi.zar, kritik);
@@ -190,7 +190,7 @@ function ozEkAt(el) {
     if (sec.k24) ekoHarca(c, 'b', 'İlahi Darbe');
     const n = (sec.k24 ? 1 + sv : Math.min(5, 1 + sv)) + (OZ.ek.smiteEk ? 1 : 0);
     const h = ozIfade(n + 'd8', kritik);
-    g = { ad: `İlahi Darbe (${sv}. sv)` + (kritik ? ' (kritik)' : ''), toplam: h.toplam, detay: `${esc(h.detay)} ışıltı${OZ.ek.smiteEk ? ' · ölümsüz/iblis +1d8' : ''} · ${esc(y.ad)} harcandı (kalan ${y.max - y.kul - 1}/${y.max})` };
+    g = { ad: `İlahi Darbe (${sv}. sv)` + (kritik ? ' (kritik)' : ''), toplam: h.toplam, detay: `${esc(h.detay)} ışıma${OZ.ek.smiteEk ? ' · ölümsüz/iblis +1d8' : ''} · ${esc(y.ad)} harcandı (kalan ${y.max - y.kul - 1}/${y.max})` };
   }
   if (!g) return;
   g.hasar = g.toplam; { const src = OZ.gecmis.find(x => x.gid === el.dataset.ozG); g.kaynak = (src && src.kaynak) || ''; }
@@ -468,7 +468,7 @@ function ozYuvalar(ch, s, seviye) {
   (s.tumBuyu || [s.buyu]).filter(b => b && !b.sadeceIrk).forEach(b => {
     (b.yuvalar || []).forEach((n, i) => { if (n && i + 1 >= seviye) L.push({ yol: 'oyun.yuva.' + (i + 1), seviye: i + 1, max: n, kul: yk[i + 1] || 0, ad: (i + 1) + '. seviye yuva' }); });
     if (b.pakt && b.pakt.seviye >= seviye) L.push({ yol: 'oyun.pakt', seviye: b.pakt.seviye, max: b.pakt.adet, kul: o.pakt || 0, ad: 'Pakt yuvası (' + b.pakt.seviye + '. sv)' });
-    if (b.arkanum && b.arkanum.includes(seviye)) L.push({ yol: 'oyun.yuva.ark' + seviye, seviye, max: 1, kul: yk['ark' + seviye] || 0, ad: 'Mistik Arkanum' });
+    if (b.arkanum && b.arkanum.includes(seviye)) L.push({ yol: 'oyun.yuva.ark' + seviye, seviye, max: 1, kul: yk['ark' + seviye] || 0, ad: 'Gizemli Arkanum' });
   });
   return L;
 }
@@ -584,12 +584,12 @@ function ozFuzeAc(c, sv, hdf) {
   const pay = {}; hdf.forEach((a, i) => { pay[a] = 0; }); for (let i = 0; i < dart && hdf.length; i++) pay[hdf[i % hdf.length]]++;
   if (!hdf.length && liste.length === 1) pay[liste[0]] = dart;
   const satir = a => `<label class="fz-satir"><span>${esc(a)}</span><input type="number" min="0" max="${dart}" value="${pay[a] || 0}" data-fz-ad="${esc(a)}"></label>`;
-  document.getElementById('modal-icerik').innerHTML = `<h3>⚡ Magic Missile — ${dart} dart</h3>
-    <p class="modal-alt">Her dart otomatik isabet eder ve 1d4 + 1 güç hasarı verir. Dartları hedeflere dağıt (hepsi tek hedefe de gidebilir).</p>
-    ${liste.length ? `<div class="fz-liste">${liste.map(satir).join('')}</div>` : '<p class="modal-not">Seçilebilecek hedef yok (oturum dışı). Dartlar hedefsiz atılır; hasarı DM\'e söyleyin.</p>'}
+  document.getElementById('modal-icerik').innerHTML = `<h3>⚡ Magic Missile — ${dart} mermi</h3>
+    <p class="modal-alt">Her mermi kendiliğinden isabet eder ve 1d4 + 1 güç hasarı verir. Mermileri hedeflere dağıt (hepsi tek hedefe de gidebilir).</p>
+    ${liste.length ? `<div class="fz-liste">${liste.map(satir).join('')}</div>` : '<p class="modal-not">Seçilebilecek hedef yok (oturum dışı). Mermiler hedefsiz atılır; hasarı DM\'e söyleyin.</p>'}
     <div class="fz-elle"><input type="text" data-fz-elle placeholder="Listede olmayan hedef (ad)"> <input type="number" min="0" max="${dart}" value="0" data-fz-elle-n style="width:60px"></div>
     <p class="fz-kalan" data-fz-kalan></p>
-    <div class="oz-secenek"><button type="button" class="dugme ana" data-fz-at="${dart}">🎲 Dartları at</button></div>`;
+    <div class="oz-secenek"><button type="button" class="dugme ana" data-fz-at="${dart}">🎲 Mermileri at</button></div>`;
   document.getElementById('modal').hidden = false;
   ozFuzeSay();
 }
@@ -598,7 +598,7 @@ function ozFuzeSay() {
   const dart = +b.dataset.fzAt;
   const top = [...document.querySelectorAll('[data-fz-ad], [data-fz-elle-n]')].reduce((t, i) => t + (parseInt(i.value) || 0), 0);
   const hedefYok = !document.querySelector('[data-fz-ad]') && !document.querySelector('[data-fz-elle]').value.trim();
-  k.textContent = hedefYok ? `${dart} dart hedefsiz atılacak.` : top === dart ? `${dart} dartın hepsi dağıtıldı.` : top < dart ? `${dart - top} dart dağıtılmadı (hedefsiz atılır).` : `Fazla: en çok ${dart} dart var.`;
+  k.textContent = hedefYok ? `${dart} mermi hedefsiz atılacak.` : top === dart ? `${dart} merminin hepsi dağıtıldı.` : top < dart ? `${dart - top} mermi dağıtılmadı (hedefsiz atılır).` : `Fazla: en çok ${dart} mermi var.`;
   k.className = 'fz-kalan' + (top > dart ? ' oz-uyari' : '');
   b.disabled = top > dart;
 }
@@ -614,7 +614,7 @@ function ozFuzeAt(dart) {
   pay.filter(p => p[1] > 0).forEach(([hedef, n]) => {
     const L = Array.from({ length: n }, () => ozIfade('1d4+1', false));
     const toplam = L.reduce((t, z) => t + z.toplam, 0);
-    const g = { ad: `⚡ Magic Missile${hedef ? ' → ' + hedef : ''} (${n} dart)`, gid: 'g' + (++OZ.sayac), toplam, detay: esc(`${n} dart: ${L.map(z => z.toplam).join(' + ')} = ${toplam} güç hasarı`) + (hedef ? '' : '<br><small>Hedef seçilmedi: DM hasarı elle uygular.</small>'), sinif: 'buyu' };
+    const g = { ad: `⚡ Magic Missile${hedef ? ' → ' + hedef : ''} (${n} mermi)`, gid: 'g' + (++OZ.sayac), toplam, detay: esc(`${n} mermi: ${L.map(z => z.toplam).join(' + ')} = ${toplam} güç hasarı`) + (hedef ? '' : '<br><small>Hedef seçilmedi: DM hasarı elle uygular.</small>'), sinif: 'buyu' };
     if (hedef) { g.hedef = [hedef]; g.hasar = toplam; }
     ozEkle(g); if (c.kayit) c.kayit(g.ad, g);
   });

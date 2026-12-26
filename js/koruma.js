@@ -35,7 +35,7 @@ Object.assign(BUYU_ETKI, {
   'Resistance': { hedef: 1, deger: () => (SURUM24.k24 ? KO_SECIM.Resistance || 1 : 0), yazi: e => (e.n ? `${(KO_TUR[e.n - 1] || [])[0]} hasarı turda bir kez −1d4` : 'sıradaki kurtarmasına +1d4, sonra biter') },
   'Death Ward': { hedef: 1, cok: false, yazi: () => '0 CP\'ye düşeceği ilk sefer 1 CP\'de kalır, sonra biter' },
   'Sanctuary': { hedef: 1, deger: s => koKZ(s), yazi: e => `ona saldıran önce KZ ${e.n} BİL kurtarması atar; kendisi saldırınca ya da zararlı büyü yapınca biter` },
-  [KO_KOTU]: { hedef: 1, yazi: () => 'sapkın, göksel, elemental, fey, iblis ve ölümsüzlerin ona saldırıları dezavantajlı; onu büyüleyemez, korkutamazlar' },
+  [KO_KOTU]: { hedef: 1, yazi: () => 'sapkın, göksel, elemental, peri, iblis ve ölümsüzlerin ona saldırıları dezavantajlı; onu büyüleyemez, korkutamazlar' },
   'Warding Bond': { hedef: 1, baska: true, zs: 1, yazi: () => 'ZS ve kurtarmalar +1, bütün hasara direnç; aldığı hasarı büyücü de alır (60 ft)' },
   'Beacon of Hope': { hedef: 30, yazi: () => 'BİL ve ölüm kurtarmaları avantajlı; iyileştirme en yüksek değeri verir' },
   'Holy Aura': { hedef: 30, deger: s => koKZ(s), yazi: () => 'kurtarmaları avantajlı, ona saldırılar dezavantajlı; yakından vuran iblis ya da ölümsüz kör olabilir' },

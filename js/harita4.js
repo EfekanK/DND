@@ -584,7 +584,7 @@ if (typeof hrGuncelle === 'function') {
 const DV_TUR = {
   pencere: ['🪟', 'Pencere', 'Ötesinde yalnızca 10 ft görünür; içinden geçilemez'],
   gorunmez: ['🫧', 'Görünmez duvar', 'Ötesi görünür ama içinden geçilemez (güç alanı, camdan duvar)'],
-  sahte: ['👻', 'Sahte duvar', 'Görüşü keser ama içinden yürünebilir (illüzyon)'],
+  sahte: ['👻', 'Sahte duvar', 'Görüşü keser ama içinden yürünebilir (yanılsama)'],
   agac: ['🌲', 'Ağaçlık', 'İlk çizginin arkası görünür, ikincisinin görünmez; içinden yürünebilir']
 };
 const DV_MOD = { dvPencere: 'pencere', dvGorunmez: 'gorunmez', dvSahte: 'sahte', dvAgac: 'agac' };

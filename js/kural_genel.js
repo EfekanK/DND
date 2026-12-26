@@ -79,7 +79,7 @@ function gnGunes(ch) { return !!(ch.oyun || {}).gnGunes && gnGunesli(hesapla(ch)
   const r = _ia.apply(this, arguments); if (r) return r; const D = [...(v.durumlar || []), ...(v.tekrarD || [])], zehirli = D.includes('Zehirlenmiş');
   if (etkiVar(ch, 'Panzehir') && (zehirli || (!K24(ch) && /zehir/i.test(v.tip || '')))) return 'Panzehir';
   if (K24(ch)) return '';
-  if (tpHunerVar(s, 'dungeon delver') && /tuza[kğ]/i.test(v.ne || '')) return 'Zindan Kaşifi';
+  if (tpHunerVar(s, 'dungeon delver') && /tuza[kğ]/i.test(v.ne || '')) return 'Zindan Kâşifi';
   if (v.buyu && tpHunerVar(s, 'mage slayer')) { const kim = v.kim || (KR_DM && (ES._kurBaglam || {}).kim) || ''; let u = null; if (KR_DM) u = kim ? dmUzaklik(ch.ad, kim) : null; else { const c = tpBaglam(), a = c && mzBen(c), b = mzJeton(kim); u = a && b ? mzMesafe(a, b) : null; } if (u != null && u <= 5) return 'Büyücü Avcısı'; }
   return '';
 }; }
@@ -240,7 +240,7 @@ if (!KR_DM) {
   function sifaci14(c, s) {
     if (!cantaVar(c) || !ekoIzin(c, 'e', 'Şifacı')) return; const benAd = c.ch.ad || 'Ben';
     tpKisiSec({ baslik: '🩹 Şifacı: kime?', aciklama: 'Eylem, bir çanta kullanımı: 1d6 + 4 + hedefin can zarı sayısı. Her yaratık dinlenene kadar bir kez.', benDahil: true }, sec => {
-      const ad = sec[0], o = gnO(c), K = o.gnSifaci = o.gnSifaci || {}; if (K[ad]) { alert(`${ad} bir dinlenmeden beri bu iyileştirmeyi zaten aldı.`); return; }
+      const ad = sec[0], o = gnO(c), K = o.gnSifaci = o.gnSifaci || {}; if (K[ad]) { alert(`${ad} son dinlenmeden beri bu iyileştirmeyi zaten aldı.`); return; }
       const ben = ad === benAd, sv = ben ? s.toplamSeviye : parseInt(prompt(`${ad} kaçıncı seviye? (can zarı sayısı)`, String(s.toplamSeviye))); if (!(sv > 0)) return;
       K[ad] = 1; const z = ozIfade(`1d6+${4 + sv}`), kal = cantaHarca(c), son = ben ? gnIyiles(c, s, z.toplam) : gnYolla({ tur: 'iyiles', miktar: z.toplam, hedef: [ad], ad: '🩹 Şifacı' }) ? 'CP\'sine eklendi' : 'elle ekleyin'; ekoHarca(c, 'e', 'Şifacı');
       ykBitir(c, { ad: `🩹 Şifacı → ${ad}`, toplam: '+' + z.toplam, detay: esc(`${z.detay} · ${son}${kal}`) });
@@ -311,7 +311,7 @@ if (!KR_DM) {
     let h = _hu.apply(this, arguments); const hv = k => tpHunerVar(s, k);
     if (!s.k24) {
       if (hv('healer')) h += d('sc:gnSifaci', '🩹 Şifacı', 'Eylem, bir çanta kullanımı: 1d6 + 4 + hedefin can zarı sayısı CP. Her yaratık dinlenene kadar bir kez.', false);
-      if (hv('dungeon delver')) h += d('sc:gnBilgi', '🕳 Zindan Kaşifi', 'Tuzak kurtarmaların avantajlı (adında "tuzak" geçen etkide otomatik) ve tuzak hasarına dirençlisin (DM yarıya indirir); gizli kapı aramada avantaj.', false, true);
+      if (hv('dungeon delver')) h += d('sc:gnBilgi', '🕳 Zindan Kâşifi', 'Tuzak kurtarmaların avantajlı (adında "tuzak" geçen etkide otomatik) ve tuzak hasarına dirençlisin (DM yarıya indirir); gizli kapı aramada avantaj.', false, true);
       if (hv('grappler')) h = h.replace('Yakaladığın (Yakalanmış) hedefe saldırılarda avantaj: hedef tekse otomatik', '$&. Eylemle yeni bir yakalama kontrolü daha: kazanırsan sen de o da Kısıtlanmış olursunuz (sabitleme)');
     }
     if (hv('mounted combatant')) h = h.replace('Hedefin boyutunu siz kontrol edin.', '$& Bineğine gelen saldırıyı üstüne alabilirsin; bineğin yarı hasarlı ÇEV kurtarmasında Kaçınma kazanır (DM uygular).');

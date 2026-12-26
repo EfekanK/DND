@@ -13,7 +13,7 @@ KO_SOR[GV_CEM] = () => ({ soru: 'Çember hangi tür yaratıklara karşı korusun
 Object.assign(BUYU_ETKI, {
   [GV_GI]: { kendi: true, yazi: () => 'görünmezleri görürsün: onlara saldırın dezavantajlı olmaz, sana saldırıları avantajlı olmaz' },
   [GV_GG]: { hedef: 1, yazi: () => '120 ft gerçek görüş: görünmezi ve yanılsamayı görür' },
-  [GV_BLINK]: { kendi: true, yazi: e => (e.n === 1 ? 'Ethereal düzlemde: sıradaki turunun başına dek hedef alınamaz' : `her turunun sonunda ${SURUM24.k24 ? '1d6: 4–6' : 'd20: 11 ve üstü'} gelirse Ethereal düzleme geçer`) },
+  [GV_BLINK]: { kendi: true, yazi: e => (e.n === 1 ? 'Eterik Düzlemde: sıradaki turunun başına dek hedef alınamaz' : `her turunun sonunda ${SURUM24.k24 ? '1d6: 4–6' : 'd20: 11 ve üstü'} gelirse Eterik Düzleme geçer`) },
   [GV_KURE]: { hedef: 30, deger: (s, sv) => Math.max(5, sv - 1), yazi: e => `dışarıdan yapılan ${e.n || 5}. seviye ve altındaki büyüler işlemez` },
   [GV_CEM]: { hedef: 30, deger: () => KO_SECIM[GV_CEM] || 6, yazi: e => `${e.n >= 1 && e.n <= 5 ? GV_TUR[e.n - 1][0].toLocaleLowerCase('tr-TR') : 'göksel, elemental, peri, iblis ve ölümsüz'} yaratıkların çemberdekilere saldırıları dezavantajlı; onları büyüleyemez, korkutamazlar` },
   [GV_MAZE]: { hedef: 1, baska: true, dusman: true, hiz0: true, yazi: () => 'labirentte: hedef alınamaz; eylemiyle KZ 20 ZEK kontrolünü tutturursa kaçar', is: 'kaçmayı dene', isNot: 'Eylem: KZ 20 ZEK kontrolü (5.5: Araştırma)' },
@@ -92,18 +92,18 @@ if (!KR_DM) { const _de = durumEtkisi; durumEtkisi = function (dz, tur) {
 /* ======================= çağrılan nesne ve böceklerin saldırıları ======================= */
 /* sal: [ad, hasar, tür, menzil, kurtarma?, { atak, kz, yari, durum, cok }] */
 const CAGRI14 = {
-  'Animate Objects': s => { const n = 10 + 2 * (s - 5); return { bas: `en çok ${n} nesne (Orta 2, Büyük 4, Çok Büyük 8 sayılır)`, not: 'Her nesne turda bir kez saldırır',
-    sal: [['Minik', 18, 20, 8, '1d4+4', 1], ['Küçük', 16, 25, 6, '1d8+2', 1], ['Orta', 13, 40, 5, '2d6+1', 2], ['Büyük', 10, 50, 6, '2d10+2', 4], ['Çok Büyük', 10, 80, 8, '2d12+4', 8]].map(([ad, zs, cp, atak, hasar, yer]) => [`${ad} (ZS ${zs}, CP ${cp})`, hasar, 'ezme', 'melee', '', { atak, cok: Math.floor(n / yer) }]) }; },
+  'Animate Objects': s => { const n = 10 + 2 * (s - 5); return { bas: `en çok ${n} nesne (Orta 2, Büyük 4, Devasa 8 sayılır)`, not: 'Her nesne turda bir kez saldırır',
+    sal: [['Minik', 18, 20, 8, '1d4+4', 1], ['Küçük', 16, 25, 6, '1d8+2', 1], ['Orta', 13, 40, 5, '2d6+1', 2], ['Büyük', 10, 50, 6, '2d10+2', 4], ['Devasa', 10, 80, 8, '2d12+4', 8]].map(([ad, zs, cp, atak, hasar, yer]) => [`${ad} (ZS ${zs}, CP ${cp})`, hasar, 'ezme', 'melee', '', { atak, cok: Math.floor(n / yer) }]) }; },
   'Giant Insect': () => ({ bas: '10 kırkayak, 3 örümcek, 5 yaban arısı ya da 1 akrep', not: 'Zehir: ısırık ya da iğne isabet edince', sal: [
     ['Kırkayak ısırığı (ZS 13, CP 4)', '1d4+2', 'delme', 'melee', '', { atak: 4, cok: 10 }], ['Kırkayak zehri', '3d6', 'zehir', '', 'CON', { kz: 11, yari: false }],
     ['Örümcek ısırığı (ZS 14, CP 26)', '1d8+3', 'delme', 'melee', '', { atak: 5, cok: 3 }], ['Örümcek zehri', '2d8', 'zehir', '', 'CON', { kz: 11, yari: true }],
     ['Yaban arısı iğnesi (ZS 12, CP 13)', '1d6+2', 'delme', 'melee', '', { atak: 4, cok: 5 }], ['Yaban arısı zehri', '3d6', 'zehir', '', 'CON', { kz: 11, yari: true }],
     ['Akrep kıskacı (ZS 15, CP 52)', '1d8+2', 'ezme', 'melee', '', { atak: 4, cok: 2 }], ['Akrep iğnesi', '1d10+2', 'delme', 'melee', '', { atak: 4 }], ['Akrep zehri', '4d10', 'zehir', '', 'CON', { kz: 12, yari: true }]] }),
 };
-CAGRI24['Animate Objects'] = (s, m) => { const f = s - 5, k = n => Math.max(1, Math.floor(m / n)); return { bas: `en çok ${Math.max(1, m)} nesne (Büyük 2, Çok Büyük 3 sayılır); ZS 15, 30 ft`, not: 'Her nesne turda bir kez saldırır',
-  sal: [['Orta ya da küçük (CP 10)', `${1 + f}d4+3`, 1], ['Büyük (CP 20)', `${2 + f}d6+${3 + m}`, 2], ['Çok Büyük (CP 40)', `${2 + f}d12+${3 + m}`, 3]].map(([ad, zar, yer]) => [ad, zar, 'güç', 'melee', '', { cok: k(yer) }]) }; };
+CAGRI24['Animate Objects'] = (s, m) => { const f = s - 5, k = n => Math.max(1, Math.floor(m / n)); return { bas: `en çok ${Math.max(1, m)} nesne (Büyük 2, Devasa 3 sayılır); ZS 15, 30 ft`, not: 'Her nesne turda bir kez saldırır',
+  sal: [['Orta ya da küçük (CP 10)', `${1 + f}d4+3`, 1], ['Büyük (CP 20)', `${2 + f}d6+${3 + m}`, 2], ['Devasa (CP 40)', `${2 + f}d12+${3 + m}`, 3]].map(([ad, zar, yer]) => [ad, zar, 'güç', 'melee', '', { cok: k(yer) }]) }; };
 CAGRI24['Giant Insect'] = s => ({ n: Math.max(1, Math.floor(s / 2)), zs: 11 + s, cp: 30 + 10 * (s - 4), hiz: '40 ft, tırmanma 40 ft; yaban arısı 40 ft uçar',
-  sal: [['Zehirli iğne (10 ft)', `1d6+${3 + s} delme & 1d4`, 'zehir', 'melee'], ['Ağ oku (yalnız örümcek, 60 ft; isabette hız 0)', `1d10+${3 + s}`, 'ezme', 'ranged'], ['Zehir püskürtme (yalnız kırkayak, bonus eylem, 10 ft)', '', '', '', 'CON', { durum: 'Zehirlenmiş' }]] });
+  sal: [['Zehirli iğne (10 ft)', `1d6+${3 + s} delme & 1d4`, 'zehir', 'melee'], ['Ağ fırlatma (yalnız örümcek, 60 ft; isabette hız 0)', `1d10+${3 + s}`, 'ezme', 'ranged'], ['Zehir püskürtme (yalnız kırkayak, bonus eylem, 10 ft)', '', '', '', 'CON', { durum: 'Zehirlenmiş' }]] });
 /* konsantrasyon sürdükçe görünen düğmeler (oyun24.js, eylem24) */
 function gvCagri(s, o) {
   const T = s.k24 ? CAGRI24 : CAGRI14, f = Object.prototype.hasOwnProperty.call(T, o.kons || '') ? T[o.kons] : null; if (!f) return [];
@@ -138,7 +138,7 @@ if (!KR_DM) {
   }; }
   { const _ts = gorunmezTurSonu; gorunmezTurSonu = function (c) {
     const r = _ts.apply(this, arguments), e = koE(koOyun(c.ch), GV_BLINK); if (!e || e.n === 1) return r; const z = gvBlinkZar(e); hesapla(c.ch);
-    ozEkle({ ad: `🌀 ${GV_BLINK}: ${z.git ? 'Ethereal düzleme geçtin' : 'yerinde kaldın'}`, toplam: z.git ? '🌀' : '—', detay: esc(z.detay + (z.git ? ' · sıradaki turunun başına dek hedef alınamazsın' : '')) }); c.kaydet(); c.yenile(); return r;
+    ozEkle({ ad: `🌀 ${GV_BLINK}: ${z.git ? 'Eterik Düzleme geçtin' : 'yerinde kaldın'}`, toplam: z.git ? '🌀' : '—', detay: esc(z.detay + (z.git ? ' · sıradaki turunun başına dek hedef alınamazsın' : '')) }); c.kaydet(); c.yenile(); return r;
   }; }
   { const _es = ekoSifirla; ekoSifirla = function (c, yeniTur) {
     const r = _es.apply(this, arguments), e = c && yeniTur && koE(koOyun(c.ch), GV_BLINK); if (!e || e.n !== 1) return r; e.n = 0; hesapla(c.ch);
@@ -247,7 +247,7 @@ if (KR_DM) {
     if (ol) { o.etkiler = o.etkiler.filter(q => q !== e); konsBit(e); isle(h); } yaz(h.ad, `🌀 ${GV_MAZE}: ${ol ? 'labirentten kaçtı, ayrıldığı yere döndü' : 'yolu bulamadı, eylemini harcadı'}`, oto ? 'minotorlar ve goristrolar kendiliğinden kaçar' : `d20[${z}] ${isaret(b)} = ${z + b} (KZ 20 ${k24 ? 'ZEK, Araştırma' : 'ZEK'})`, ol ? '✓' : '✗');
   };
   { const _il = iniIlerle; iniIlerle = function () {
-    try { const h = sahip(dm.ini.liste[dm.ini.sira]), e = h && koE(etkiSahip(h), GV_BLINK); if (e && e.n !== 1) { const z = gvBlinkZar(e); isle(h); yaz(h.ad, `🌀 ${GV_BLINK}: ${z.git ? 'Ethereal düzleme geçti' : 'yerinde kaldı'}`, z.detay + (z.git ? ' · sıradaki turunun başına dek hedef alınamaz' : ''), '🌀'); } } catch (e) { console.warn(e); }
+    try { const h = sahip(dm.ini.liste[dm.ini.sira]), e = h && koE(etkiSahip(h), GV_BLINK); if (e && e.n !== 1) { const z = gvBlinkZar(e); isle(h); yaz(h.ad, `🌀 ${GV_BLINK}: ${z.git ? 'Eterik Düzleme geçti' : 'yerinde kaldı'}`, z.detay + (z.git ? ' · sıradaki turunun başına dek hedef alınamaz' : ''), '🌀'); } } catch (e) { console.warn(e); }
     const r = _il.apply(this, arguments);
     try { const h = sahip(dm.ini.liste[dm.ini.sira]); if (h) { const e = koE(etkiSahip(h), GV_BLINK); if (e && e.n === 1) { e.n = 0; isle(h); yaz(h.ad, `🌀 ${GV_BLINK}: geri döndü`, 'ayrıldığı yerin 10 ft yakınında boş bir noktada belirir', '🌀'); } labirent(h); } } catch (e) { console.warn(e); } return r;
   }; }

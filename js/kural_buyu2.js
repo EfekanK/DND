@@ -293,7 +293,7 @@ Object.assign(YAN_SUREN, {
   "Bigby's Hand": { L: (c, s, sv, m) => {
     const B = "Bigby's Hand", f = b2Fark(B, sv), kz = b2KZ(c, B), ez = `${(s.k24 ? 4 : 2) + 2 * f}d6${m ? '+' + m : ''} ezme`, gures = (c2, ne) => { const z = ozZar(20); if (b2Acik()) esGonder(ES.conn, { t: 'etkiVer', tur: 'gures', ne, toplam: z + 8, hedef: OZ.hedefler.slice(0, 1) }); ozEkle({ ad: `✊ ${B}: ${ne === 'yakala' ? 'kavra' : 'it'}`, toplam: z + 8, sinif: 'buyu', detay: `d20[${z}] +8 (elin GÜÇ kontrolü) hedefin Atletizm ya da Akrobasisine karşı` }); };
     return [{ yazi: '✊ Yumruk', eko: 'b', hedef: true, not: b2Zar(B, sv), is: c2 => { yanBuyuSaldiri(c2, `✊ ${B}`, b2Zar(B, sv), { buyu: B }); return true; } },
-      { yazi: '🖐 Kavra', eko: 'b', hedef: true, not: 'Çok Büyük ve küçükler', is: c2 => (s.k24 ? void krGiris(c2, { ad: `🖐 ${B}: kavra`, yet: 'DEX', kz, durumlar: ['Yakalanmış'], buyu: B, sv, kons: true }) : gures(c2, 'yakala')) },
+      { yazi: '🖐 Kavra', eko: 'b', hedef: true, not: 'Devasa ve daha küçükler', is: c2 => (s.k24 ? void krGiris(c2, { ad: `🖐 ${B}: kavra`, yet: 'DEX', kz, durumlar: ['Yakalanmış'], buyu: B, sv, kons: true }) : gures(c2, 'yakala')) },
       { yazi: `🗜 Ez ${ez}`, eko: 'b', hedef: true, not: 'Kavradığı hedefe, zarsız', is: c2 => { b2Hasar(c2, `🗜 ${B}: ez`, ez, B); } },
       { yazi: '💨 İt', eko: 'b', hedef: true, not: `${5 + 5 * m} ft iter`, is: c2 => { if (s.k24) krGiris(c2, { ad: `💨 ${B}: it`, yet: 'STR', kz, buyu: B, not: `başaramayan ${5 + 5 * m} ft itilir` }); else gures(c2, 'it'); } },
       { yazi: '🛡 Araya gir', eko: 'b', hedef: true, not: 'Hedefe karşı yarım siper (ZS +2); hedef eli geçemez', is: c2 => { ozEkle({ ad: `🛡 ${B}: araya girdi → ${OZ.hedefler.join(', ')}`, toplam: '+2 ZS', sinif: 'buyu', detay: 'Hedefin sana saldırısına karşı ZS +2 (yarım siper). DM siper düğmesiyle işler.' }); } }]; } },
@@ -451,7 +451,7 @@ if (!KR_DM) {
     }
     if (ad === 'Steel Wind Strike' && hdf.length) { const e = OZ.hedefler, etk = ozBuyuEtki(ad, sv), b = yanBlok(s, ad); try { hdf.slice(0, 5).forEach(a => { OZ.hedefler = [a]; const el = document.createElement('button'); Object.assign(el.dataset, { r: String(b.atak || 0), rAd: `⚡ ${ad}`, rTur: 'saldiri', rSald: 'melee', rHasar: etk.zar || etk.zarKesin || '6d10 güç' }); ozAt(el); }); } finally { OZ.hedefler = e; } return true; }
     if (ad === 'Meld into Stone') { krHazir(c, '🪨 Meld into Stone', 'Taş parçalanırsa dışarı atılır ve ezilirsin.', [{ yazi: 'Taş hasar gördü: 6d6', is: c2 => { const z = ozIfade('6d6'); kayit('🪨 Taştan atıldın', z.toplam, esc(`${z.detay} ezme · ${krKendiHasar(c2, z.toplam)}`)); } }, { yazi: 'Taş yok oldu: 50', is: c2 => { kayit('🪨 Taş yok oldu', 50, esc(`50 ezme · ${krKendiHasar(c2, 50)}`)); } }]); return true; }
-    if (ad === 'Wind Wall') setTimeout(() => kayit('💨 Wind Wall', '💨', 'Sürdükçe duvardan geçen ok ve cıvatalar ıskalar; Küçük ve daha minik uçanlar, gaz biçimindekiler geçemez.'), 0);
+    if (ad === 'Wind Wall') setTimeout(() => kayit('💨 Wind Wall', '💨', 'Sürdükçe duvardan geçen yay ve arbalet okları ıskalar; Küçük ve daha minik uçanlar, gaz biçimindekiler geçemez.'), 0);
     if (ad === 'Plant Growth') setTimeout(() => kayit('🌿 Plant Growth', '🌿', 'Kalıcı: sık bitkide her 1 ft yol 4 ft hareket harcar.'), 0);
     return _bs.apply(this, arguments);
   }; }

@@ -204,7 +204,7 @@ if (E5_DM) {
       const S = SVS.L.filter(z => z.say); if (!S.length) { alert('Ganimet için en az bir yaratığı işaretleyin.'); return; } const bant = kd => kd >= 17 ? 3 : kd >= 11 ? 2 : kd >= 5 ? 1 : 0; const para = {}; let esyalar = [];
       const topla = g => { Object.entries(g.para).forEach(([p, v]) => { para[p] = (para[p] || 0) + v; }); esyalar = esyalar.concat(g.esyalar.map(x => ({ ad: x.ad, katalog: x.katalog }))); };
       if (SVS.tip === 'istif') topla(ganimetUret(bant(Math.max(...S.map(z => z.kd))), 'istif'));
-      else { const I = S.filter(z => !/(^|\s)canavar$/.test(z.tur.split('(')[0].trim())); if (!I.length) { alert('İşaretli yaratıklar vahşi hayvan; üstlerinden ganimet çıkmaz. İsterseniz "Hazine istifi" seçin.'); return; } I.slice(0, 40).forEach(z => topla(ganimetUret(bant(z.kd), 'bireysel'))); }
+      else { const I = S.filter(z => !/(^|\s)(canavar|hayvan)$/.test(z.tur.split('(')[0].trim())); if (!I.length) { alert('İşaretli yaratıklar vahşi hayvan; üstlerinden ganimet çıkmaz. İsterseniz "Hazine istifi" seçin.'); return; } I.slice(0, 40).forEach(z => topla(ganimetUret(bant(z.kd), 'bireysel'))); }
       gnAc({ para, esyalar, kaynak: 'savaş ganimeti' }); return;
     }
     if (a === 'kapat') { if (!SVS.verildi && svsToplam() && dm.karakterler.length && !confirm('TP henüz dağıtılmadı. Savaş yine de kapatılsın mı?')) return; dm.ini = { liste: [], sira: 0, tur: 1, sureler: [] }; dm.karsSekme = ''; document.getElementById('modal').hidden = true; dmKaydet(); ciz(); }

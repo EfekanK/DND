@@ -212,7 +212,7 @@ function b1DmPay(etk, L) {
   return h => {
     if (!h) return null; if (M.has(h.ad)) return M.get(h.ad); let r;
     if (etk.zarH) r = tpZarAt(etk.zarH(h, etk.K), false);
-    else { const i = N.indexOf(h.ad), n = Math.floor(etk.bol.n / N.length) + (i < etk.bol.n % N.length ? 1 : 0); if (!n) r = null; else { const Z = Array.from({ length: n }, () => ozIfade(etk.bol.zar, false)), t = Z.reduce((a, z) => a + z.toplam, 0), tur = (/ (.+)$/.exec(etk.bol.zar) || [])[1] || ''; r = { toplam: t, detay: `${n} dart: ${Z.map(z => z.toplam).join('+')} ${tur}`, tip: tur, parca: [[t, tur]] }; } }
+    else { const i = N.indexOf(h.ad), n = Math.floor(etk.bol.n / N.length) + (i < etk.bol.n % N.length ? 1 : 0); if (!n) r = null; else { const Z = Array.from({ length: n }, () => ozIfade(etk.bol.zar, false)), t = Z.reduce((a, z) => a + z.toplam, 0), tur = (/ (.+)$/.exec(etk.bol.zar) || [])[1] || ''; r = { toplam: t, detay: `${n} mermi: ${Z.map(z => z.toplam).join('+')} ${tur}`, tip: tur, parca: [[t, tur]] }; } }
     M.set(h.ad, r); return r;
   };
 }
@@ -481,7 +481,7 @@ Object.assign(YAN_SUREN, {
     { yazi: '🔥 Çarptır', eko: 'b', hedef: true, not: 'küreyi 30 ft yuvarla; çarptığı yaratık ÇEV kurtarması atar', is: c2 => { b1Kure(c2, sv); } },
     b1Acik() && ES.harita && mzBen(c) ? { yazi: '🗺 Küreyi taşı', eko: '', not: 'haritada yeni yerini seç (çarptırmayla aynı bonus eylem)', is: c2 => b1KureTasi(c2, sv) } : { yazi: '🔥 Yanında turunu bitirdi', eko: '', hedef: true, is: c2 => { b1Kure(c2, sv); } }] },
   "Dragon's Breath": { L: (c, s, sv) => { const z = `${1 + sv}d6 ${B1_TUR_NEFES[b1Sakli(c, "Dragon's Breath") - 1] || 'ateş'}`, is = c2 => { krGiris(c2, { ad: "🐉 Dragon's Breath", yet: 'DEX', zar: z, yari: true, buyu: "Dragon's Breath" }); }; return [{ yazi: `🐉 Üfle: ${z}`, eko: 'e', hedef: true, not: '15 ft koni', is }, { yazi: '🐉 Dostun üfledi', eko: '', hedef: true, not: 'nefesi alan eylemini harcar', is }]; } },
-  'Cordon of Arrows': { sure: 4800, L: (c, s, sv) => { const o = koOyun(c.ch), S = (o.suren || {})['Cordon of Arrows'] || {}, n = 4 + 2 * (sv - 2) - (S.k || 0); return n > 0 ? [{ yazi: `🏹 Mühimmat fırlasın (kalan ${n})`, eko: '', hedef: true, not: '30 ft içine giren ya da orada turunu bitiren', is: c2 => { krGiris(c2, { ad: '🏹 Cordon of Arrows', hdf: OZ.hedefler.slice(0, 1), yet: 'DEX', zar: '1d6 delme', buyu: 'Cordon of Arrows' }); S.k = (S.k || 0) + 1; if (n === 1 && o.suren) delete o.suren['Cordon of Arrows']; } }] : []; } },
+  'Cordon of Arrows': { sure: 4800, L: (c, s, sv) => { const o = koOyun(c.ch), S = (o.suren || {})['Cordon of Arrows'] || {}, n = 4 + 2 * (sv - 2) - (S.k || 0); return n > 0 ? [{ yazi: `🏹 Ok fırlasın (kalan ${n})`, eko: '', hedef: true, not: '30 ft içine giren ya da orada turunu bitiren', is: c2 => { krGiris(c2, { ad: '🏹 Cordon of Arrows', hdf: OZ.hedefler.slice(0, 1), yet: 'DEX', zar: '1d6 delme', buyu: 'Cordon of Arrows' }); S.k = (S.k || 0) + 1; if (n === 1 && o.suren) delete o.suren['Cordon of Arrows']; } }] : []; } },
 });
 /* küreyi haritada yeniden yerleştir */
 function b1KureTasi(c, sv) {

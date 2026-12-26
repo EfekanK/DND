@@ -33,11 +33,11 @@ const YETENEK_ETKI = {
   'Feeblemind': { yazi: () => 'ZEK ve KAR 1; büyü yapamaz, büyülü eşya kullanamaz, konuşamaz; 30 günde bir ZEK kurtarması' },
   'Befuddlement': { yazi: () => 'büyü yapamaz, Büyü eylemi kullanamaz; 30 günde bir ZEK kurtarması' },
   'Doğuştan Efsun': { sure: 10, yazi: () => 'efsuncu büyü KZ +1, büyü saldırıları avantajlı' },
-  'Göksel Açılış': { sure: 10, ucma: (s, e) => (e.n === 1 ? s.hiz : 0), yazi: e => ['kanatlar: uçma', 'ışıma: tur sonunda 10 ft içindekilere hasar', 'nekrotik kefen'][e.n - 1] + '; turda bir kez ek hasar' },
+  'Göksel Tecelli': { sure: 10, ucma: (s, e) => (e.n === 1 ? s.hiz : 0), yazi: e => ['kanatlar: uçma', 'ışıma: tur sonunda 10 ft içindekilere hasar', 'nekrotik kefen'][e.n - 1] + '; turda bir kez ek hasar' },
   'İri Biçim': { sure: 100, hiz: 10, yazi: () => 'hız +10 ft, GÜÇ kontrolleri avantajlı' },
   'Ejder Kanatları': { sure: 600, ucma: () => 60, yazi: () => 'uçma 60 ft' },
   'Ejder Uçuşu': { sure: 100, ucma: s => s.hiz, yazi: () => 'uçma (yürüme hızın kadar)' },
-  'Tanrıların Öfkesi': { sure: 10, ucma: s => s.hiz, yazi: () => 'uçma; nekrotik, psişik, ışıltı direnci' },
+  'Tanrıların Öfkesi': { sure: 10, ucma: s => s.hiz, yazi: () => 'uçma; nekrotik, psişik, ışıma direnci' },
   'Haste yorgunluğu': { yazi: () => 'sonraki turunun sonuna dek hareket ve eylem yok' },
   'Psi Sıçrayışı': { sure: 1, turSonu: true, ucma: s => 2 * s.hiz, yazi: () => 'tur sonuna dek iki kat hızla uçma' },
 };
@@ -219,10 +219,10 @@ if (typeof dm === 'undefined') {
     ykBitir(c, { ad: '🛡 False Life', toplam: z.toplam, detay: esc(`${z.detay} · geçici CP ${o.gecici}`) }); return r;
   };
 }
-/* Göksel Açılış: üç biçimden biri */
+/* Göksel Tecelli: üç biçimden biri */
 function gokselSec(cb) {
   const m = document.getElementById('modal'), ic = document.getElementById('modal-icerik');
-  ic.innerHTML = '<h3>Göksel Açılış</h3><p>Hangi biçim? Hepsi 1 dakika sürer ve turda bir kez hasarına yeterlilik bonusunu ekler.</p><div class="oz-secenek"><button type="button" class="dugme">🪽 Göksel Kanatlar: hızın kadar uçma</button><button type="button" class="dugme">☀ İçsel Işıma: tur sonunda 10 ft içindekilere ışıltı hasarı</button><button type="button" class="dugme">💀 Nekrotik Kefen: 10 ft içindekiler korkabilir</button></div>';
+  ic.innerHTML = '<h3>Göksel Tecelli</h3><p>Hangi biçim? Hepsi 1 dakika sürer ve turda bir kez hasarına yeterlilik bonusunu ekler.</p><div class="oz-secenek"><button type="button" class="dugme">🪽 Göksel Kanatlar: hızın kadar uçma</button><button type="button" class="dugme">☀ İçsel Işıma: tur sonunda 10 ft içindekilere ışıma hasarı</button><button type="button" class="dugme">💀 Nekrotik Kefen: 10 ft içindekiler korkabilir</button></div>';
   ic.querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => { m.hidden = true; cb(i + 1); })); m.hidden = false;
 }
 
@@ -333,13 +333,13 @@ if (typeof dm !== 'undefined') {
     const r = _ig.apply(this, arguments); if (r) dm.ini.liste.forEach((x, i) => { const k = x.kid && kBul(x.kid); if (r.liste[i] && etkiO((k ? k.ch.oyun : x) || {}, 'Blur')) r.liste[i].durumlar = [...r.liste[i].durumlar, BLUR_ETIKET]; }); return r;
   }; }
 
-  /* İçsel Işıma: turunun sonunda 10 ft içindeki herkese yeterlilik bonusu kadar ışıltı hasarı */
+  /* İçsel Işıma: turunun sonunda 10 ft içindeki herkese yeterlilik bonusu kadar ışıma hasarı */
   window.etkiIsima = function (k) {
     const pb = hesaplaK(k).pb, J = hrDmJetonlar(), ben = J.find(j => j.ad === k.ch.ad), H = hrDm();
     const L = ben && H.konum[ben.ad] ? J.filter(j => j !== ben && !j.bekle && !j.npc && H.konum[j.ad] && mzMesafe(ben, j) <= 10).map(j => hedefAdla(j.ad)).filter(h => h && (h.k ? mevcutHP(h.k, hesaplaK(h.k)) > 0 : !(h.x.hp != null && h.x.hp <= 0))) : null;
     const haritali = typeof dmHaritali === 'function' ? dmHaritali() : true;
     if (L && haritali && !L.length) return;
-    const satir = { kim: k.ch.ad, hid: tpHid(), hasar: pb, parca: [[pb, 'ışıyan']], uyg: {}, kalan: {}, oran: {}, toplam: pb, oyuncu: true, ne: '☀ İçsel Işıma: 10 ft içindekilere ' + pb + ' ışıltı hasarı', detay: 'tur sonu' };
+    const satir = { kim: k.ch.ad, hid: tpHid(), hasar: pb, parca: [[pb, 'ışıyan']], uyg: {}, kalan: {}, oran: {}, toplam: pb, oyuncu: true, ne: '☀ İçsel Işıma: 10 ft içindekilere ' + pb + ' ışıma hasarı', detay: 'tur sonu' };
     if (L && haritali) { satir.hedef = L.map(h => h.ad); L.forEach(h => { const dv = hasarVer(h, pb, { parca: [[pb, 'ışıyan']] }); satir.uyg[h.ad] = dv.mk; satir.kalan[h.ad] = dv.kalan; satir.oran[h.ad] = dv.mk / pb; if (dv.not) satir.detay += ` · ${h.ad}${dv.not.replace(' · ', ' ')}`; }); }
     else { satir.hedef = dm.ini.liste.filter(x => !x.kid && !(x.hp != null && x.hp <= 0)).map(x => x.ad); satir.detay = 'harita yok: 10 ft içindekilere aşağıdan uygula'; }
     kayitEkle(satir);
@@ -348,7 +348,7 @@ if (typeof dm !== 'undefined') {
     const bul = x => { const k = x && x.kid && kBul(x.kid); return !x ? [] : k ? [{ o: k.ch.oyun = k.ch.oyun || {}, k, ad: k.ch.ad }, ...(k.ch.yoldaslar || []).filter(y => y && y.etkiler).map(y => ({ o: y, ad: y.ad || y.yad }))] : [{ o: x, ad: x.ad, x }]; };
     const cikan = dm.ini.liste[dm.ini.sira];
     bul(cikan).forEach(({ o, k, ad }) => {
-      const g = k && etkiO(o, 'Göksel Açılış'); if (g && g.n === 2) try { etkiIsima(k); } catch (e) { console.warn('ışıma', e); }
+      const g = k && etkiO(o, 'Göksel Tecelli'); if (g && g.n === 2) try { etkiIsima(k); } catch (e) { console.warn('ışıma', e); }
       const y = etkiO(o, HASTE_SON); if (y && y.basladi) { o.etkiler = o.etkiler.filter(e => e !== y); if (k) hesaplaK(k); else if (o === cikan) etkiYaratikIsle(o); else etkiOrtak(o, SURUM24.k24); kayitEkle({ kim: ad, ne: `💤 ${HASTE_SON} geçti`, detay: '', toplam: '✔', oyuncu: true }); }
     });
     const r = _ii.apply(this, arguments);

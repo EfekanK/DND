@@ -32,7 +32,7 @@ function isimUret(irk, cins) {
 
 /* ------------------------------------------------------------ NPC */
 const NPC_TABLO = {
-  meslek: ['hancı', 'demirci', 'tüccar', 'muhafız', 'rahip', 'çiftçi', 'balıkçı', 'avcı', 'şifacı', 'katip', 'gezgin ozan', 'paralı asker', 'hırsız', 'dilenci', 'soylu', 'simyacı', 'kervan başı', 'madenci', 'marangoz', 'kâhin', 'yankesici', 'liman işçisi', 'büyücü çırağı', 'muhtar', 'kumarbaz', 'mezarcı'],
+  meslek: ['hancı', 'demirci', 'tüccar', 'muhafız', 'rahip', 'çiftçi', 'balıkçı', 'avcı', 'şifacı', 'kâtip', 'gezgin ozan', 'paralı asker', 'hırsız', 'dilenci', 'soylu', 'simyacı', 'kervan başı', 'madenci', 'marangoz', 'kâhin', 'yankesici', 'liman işçisi', 'büyücü çırağı', 'muhtar', 'kumarbaz', 'mezarcı'],
   yas: ['genç', 'yetişkin', 'orta yaşlı', 'yaşlı', 'çok yaşlı'],
   gorunus: ['yüzünde eski bir yara izi var', 'göze çarpan dövmeleri var', 'giysileri yamalı ama temiz', 'pahalı mücevherler takıyor', 'hep bir şeyler yiyor', 'gözlerinden biri bulanık', 'saçları alışılmadık bir renkte', 'çok uzun boylu', 'kısa ve tıknaz', 'parmakları mürekkep lekeli', 'ağır bir parfüm kokuyor', 'dişleri eksik', 'kıyafetleri fazla gösterişli', 'sürekli öksürüyor', 'ellerinde nasır var', 'zayıf ve solgun'],
   kisilik: ['güler yüzlü ve konuşkan', 'şüpheci ve ketum', 'kibirli', 'utangaç', 'aceleci ve sabırsız', 'sakin ve düşünceli', 'meraklı, çok soru sorar', 'kaba ama dürüst', 'dalkavuk', 'karamsar', 'neşeli ve şakacı', 'sinirli', 'dindar', 'pinti', 'cömert', 'unutkan'],
@@ -62,9 +62,9 @@ const MUCEVHER_ADLAR = ['akik', 'kehribar', 'ametist', 'yeşim', 'mercan', 'inci
 const SANAT_ADLAR = ['gümüş kadeh', 'işlemeli ipek pelerin', 'oymalı fildişi heykelcik', 'altın kemer tokası', 'mücevherli hançer kını', 'küçük yağlı boya portre', 'altın kaplı dua kitabı', 'gümüş ayna', 'mücevher kakmalı kolye', 'işlemeli duvar halısı'];
 // [ad, katalog id (karaktere verilince büyülü eşyaya dönüşür) veya null]
 const BUYULU_TABLO = [
-  [['İyileşme İksiri (2d4+2)', null], ['İyileşme İksiri (2d4+2)', null], ['Büyü Parşömeni (cantrip)', null], ['Büyü Parşömeni (1. sv)', null], ['Tırmanma İksiri', null], ['Ateş Nefesi İksiri', null], ['Büyük İyileşme İksiri (4d4+4)', null], ['+1 Silah', 'silah1'], ['Tutma Torbası', 'tutma-torba'], ['Gece Gözlüğü', 'gece-gozluk'], ['Elf Çizmeleri', 'elf-cizme'], ['Tüy Düşüşü Yüzüğü', 'tuy-yuzuk'], ['Sihirli Füze Değneği', 'fuze-degnek'], ['+1 Kalkan', 'kalkan1']],
+  [['İyileşme İksiri (2d4+2)', null], ['İyileşme İksiri (2d4+2)', null], ['Büyü Parşömeni (cantrip)', null], ['Büyü Parşömeni (1. sv)', null], ['Tırmanma İksiri', null], ['Ateş Nefesi İksiri', null], ['Büyük İyileşme İksiri (4d4+4)', null], ['+1 Silah', 'silah1'], ['Taşıma Torbası', 'tutma-torba'], ['Gece Gözlüğü', 'gece-gozluk'], ['Elf Çizmeleri', 'elf-cizme'], ['Tüy Düşüşü Yüzüğü', 'tuy-yuzuk'], ['Sihirli Mermi Değneği', 'fuze-degnek'], ['+1 Kalkan', 'kalkan1']],
   [['Büyük İyileşme İksiri (4d4+4)', null], ['Büyü Parşömeni (2. sv)', null], ['Büyü Parşömeni (3. sv)', null], ['Üstün İyileşme İksiri (8d4+8)', null], ['Ateş Direnci İksiri', null], ['+1 Silah', 'silah1'], ['+1 Zırh', 'zirh1'], ['Elf Pelerini', 'elf-pelerin'], ['Koruma Pelerini', 'koruma-pelerin'], ['Koruma Yüzüğü', 'koruma-yuzuk'], ['Savaş Büyücüsü Değneği +1', 'savas-buyucu'], ['Ogre Gücü Eldivenleri', 'ogre-eldiven'], ['Suda Yürüme Yüzüğü', 'su-yuzuk'], ['Savunma Bileklikleri', 'savunma-bilek']],
-  [['Üstün İyileşme İksiri (8d4+8)', null], ['Büyü Parşömeni (4. sv)', null], ['Büyü Parşömeni (5. sv)', null], ['+2 Silah', 'silah2'], ['+2 Zırh', 'zirh2'], ['+2 Kalkan', 'kalkan2'], ['Ateş Topu Değneği', 'atestopu-degnek'], ['Hız Çizmeleri', 'hiz-cizme'], ['Sağlık Muskası', 'saglik-muska'], ['Zekâ Bandı', 'zeka-tac'], ['İyileştirme Asası', 'iyilesme-asa'], ['Savaş Büyücüsü Değneği +2', 'savas-buyucu2']],
+  [['Üstün İyileşme İksiri (8d4+8)', null], ['Büyü Parşömeni (4. sv)', null], ['Büyü Parşömeni (5. sv)', null], ['+2 Silah', 'silah2'], ['+2 Zırh', 'zirh2'], ['+2 Kalkan', 'kalkan2'], ['Ateş Topu Değneği', 'atestopu-degnek'], ['Hız Çizmeleri', 'hiz-cizme'], ['Sağlık Muskası', 'saglik-muska'], ['Zekâ Tacı', 'zeka-tac'], ['İyileştirme Asası', 'iyilesme-asa'], ['Savaş Büyücüsü Değneği +2', 'savas-buyucu2']],
   [['Destansı İyileşme İksiri (10d4+20)', null], ['Büyü Parşömeni (6. sv)', null], ['Büyü Parşömeni (7. sv)', null], ['+3 Silah', 'silah3'], ['+3 Zırh', 'zirh3'], ['+2 Silah', 'silah2'], ['+2 Zırh', 'zirh2'], ['Ateş Topu Değneği', 'atestopu-degnek'], ['Hız Çizmeleri', 'hiz-cizme'], ['Sağlık Muskası', 'saglik-muska']],
 ];
 function ganimetUret(bantI, tip) {
@@ -80,7 +80,7 @@ function ganimetUret(bantI, tip) {
     const mAdet = rastAt('2d4') - 2;
     for (let i = 0; i < mAdet; i++) {
       const deger = rastSec(b.mucevher);
-      esyalar.push(Math.random() < 0.6 ? { ad: `${rastSec(MUCEVHER_ADLAR)} taşı (${deger} ao)`, deger } : { ad: `${rastSec(SANAT_ADLAR)} (${deger * 2} ao)`, deger: deger * 2 });
+      esyalar.push(Math.random() < 0.6 ? { ad: `${rastSec(MUCEVHER_ADLAR)} taşı (${deger} ap)`, deger } : { ad: `${rastSec(SANAT_ADLAR)} (${deger * 2} ap)`, deger: deger * 2 });
     }
     if (Math.random() < b.esyaSans) {
       const n = rastAt(b.esyaAdet);
@@ -96,7 +96,7 @@ function ganimetUret(bantI, tip) {
   }
   return { zaman: Date.now(), bant: b.ad, tip, para, esyalar };
 }
-const PARA_AD = { pp: 'pp', gp: 'ao', ep: 'eo', sp: 'go', cp: 'bo' };
+const PARA_AD = { pp: 'pp', gp: 'ap', ep: 'ep', sp: 'gp', cp: 'bp' };
 const paraYazi = p => ['pp', 'gp', 'ep', 'sp', 'cp'].filter(k => p[k]).map(k => `${p[k].toLocaleString('tr-TR')} ${PARA_AD[k]}`).join(', ') || 'para yok';
 const ganimetMetin = g => `${g.tip === 'istif' ? 'Hazine istifi' : 'Bireysel ganimet'} (${g.bant}): ${paraYazi(g.para)}${g.esyalar.length ? '; ' + g.esyalar.map(x => (x.buyulu ? '✨ ' : '') + x.ad).join(', ') : ''}.`;
 
@@ -130,7 +130,7 @@ function araclarHTML() {
       <h2>🎁 Ganimet üretici</h2>
       <div class="ar-satir">
         <select id="g-bant">${GANIMET_BANT.map((b, i) => `<option value="${i}"${a.bant === i ? ' selected' : ''}>${b.ad}</option>`).join('')}</select>
-        <select id="g-tip"><option value="bireysel"${a.tip === 'bireysel' ? ' selected' : ''}>Bireysel (tek yaratık)</option><option value="istif"${a.tip === 'istif' ? ' selected' : ''}>Hazine istifi (mağara, boss)</option></select>
+        <select id="g-tip"><option value="bireysel"${a.tip === 'bireysel' ? ' selected' : ''}>Bireysel (tek yaratık)</option><option value="istif"${a.tip === 'istif' ? ' selected' : ''}>Hazine istifi (in, baş düşman)</option></select>
         <button class="dugme ana" data-arac="ganimet">🎲 Üret</button>
       </div>
       ${ganimetH}

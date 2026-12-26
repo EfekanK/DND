@@ -157,29 +157,29 @@ function znUret(S, tohum) {
 
 /* ---------- oda içeriği (kendi kısa metinlerimiz) ---------- */
 const ZN_OZELLIK = [
-  ['Eski bir sunak; üzerinde kurumuş lekeler var. Bilgelik (Din) ZK 12: hangi tanrıya adandığı anlaşılır.', 'heykel'],
+  ['Eski bir sunak; üzerinde kurumuş lekeler var. Bilgelik (Din) KZ 12: hangi tanrıya adandığı anlaşılır.', 'heykel'],
   ['Taş bir çeşme; suyu berrak. İçen 1d4 can kazanır (günde bir kez).', 'cesme'],
-  ['Çürümüş kitaplıklar. Zekâ (Araştırma) ZK 12: zindanla ilgili işe yarar bir not.', 'kitap'],
-  ['Duvarda silik bir yazıt. Zekâ (Tarih) ZK 13: zindanın eski sahibi anlaşılır.', 'parsomen'],
+  ['Çürümüş kitaplıklar. Zekâ (Araştırma) KZ 12: zindanla ilgili işe yarar bir not.', 'kitap'],
+  ['Duvarda silik bir yazıt. Zekâ (Tarih) KZ 13: zindanın eski sahibi anlaşılır.', 'parsomen'],
   ['Kapağı aralık bir tabut; içinden soğuk bir esinti geliyor.', 'tabut'],
-  ['Kemik yığınları; burada bir şey beslenmiş. Bilgelik (Hayatta Kalma) ZK 12: ne olduğu anlaşılır.', 'kemik'],
+  ['Kemik yığınları; burada bir şey beslenmiş. Bilgelik (Hayatta Kalma) KZ 12: ne olduğu anlaşılır.', 'kemik'],
   ['Söndürülmüş bir kamp ateşi; külleri hâlâ ılık. Birileri yakın zamanda buradaydı.', 'ates'],
-  ['Büyük bir heykel; gözleri iki kırmızı taş (her biri 25 gp).', 'heykel'],
+  ['Büyük bir heykel; gözleri iki kırmızı taş (her biri 25 ap).', 'heykel'],
   ['Kırık fıçılar ve sandıklar; eski bir erzak deposu. Aranırsa 1d4 günlük erzak çıkar.', 'fici'],
   ['Derin bir çukur; dibinden su sesi geliyor (düşen 2d6 ezici hasar alır).', 'cukur'],
   ['Duvarlarda zincirler ve paslı kelepçeler; eski bir zindan hücresi.', 'kemik'],
   ['Mantar kaplı nemli bir oda; loş, mavimsi bir ışık yayıyorlar.', 'calı'],
 ];
 const ZN_TUZAK = [
-  (zk, h) => `Basınç plakası ve duvardan ok: Algı ZK ${zk} ile fark edilir; tetikleyene +${zk - 6} ile saldırı, ${h} delici.`,
-  (zk, h) => `Çöken zemin: Algı ZK ${zk}; üzerine basan ÇEV ZK ${zk} ya da 10 ft aşağı düşer (1d6 ezici).`,
-  (zk, h) => `Alev püskürtücü: Algı ZK ${zk}; 10 ft içindekiler ÇEV ZK ${zk}, başarısızsa ${h} ateş (başarılıysa yarısı).`,
-  (zk, h) => `Zehir gazı: Algı ZK ${zk}; odadakiler DAY ZK ${zk}, başarısızsa ${h} zehir ve 1 dakika zehirlenmiş.`,
-  (zk, h) => `Tavandan düşen taşlar: Algı ZK ${zk}; ÇEV ZK ${zk}, başarısızsa ${h} ezici (başarılıysa yarısı).`,
-  (zk, h) => `Gizli ağ / kapan: Algı ZK ${zk}; ÇEV ZK ${zk} ya da kısıtlanır (GÜÇ ZK ${zk} ile kurtulur).`,
-  (zk, h) => `Zehirli iğne (kapı kolunda): Araştırma ZK ${zk}; hırsız aletleriyle ZK ${zk} etkisiz kalır, yoksa DAY ZK ${zk - 2} ya da ${h} zehir.`,
+  (zk, h) => `Basınç plakası ve duvardan ok: Algı KZ ${zk} ile fark edilir; tetikleyene +${zk - 6} ile saldırı, ${h} delici.`,
+  (zk, h) => `Çöken zemin: Algı KZ ${zk}; üzerine basan ÇEV KZ ${zk} ya da 10 ft aşağı düşer (1d6 ezici).`,
+  (zk, h) => `Alev püskürtücü: Algı KZ ${zk}; 10 ft içindekiler ÇEV KZ ${zk}, başarısızsa ${h} ateş (başarılıysa yarısı).`,
+  (zk, h) => `Zehir gazı: Algı KZ ${zk}; odadakiler DAY KZ ${zk}, başarısızsa ${h} zehir ve 1 dakika zehirlenmiş.`,
+  (zk, h) => `Tavandan düşen taşlar: Algı KZ ${zk}; ÇEV KZ ${zk}, başarısızsa ${h} ezici (başarılıysa yarısı).`,
+  (zk, h) => `Gizli ağ / kapan: Algı KZ ${zk}; ÇEV KZ ${zk} ya da kısıtlanır (GÜÇ KZ ${zk} ile kurtulur).`,
+  (zk, h) => `Zehirli iğne (kapı kolunda): Araştırma KZ ${zk}; hırsız aletleriyle KZ ${zk} etkisiz kalır, yoksa DAY KZ ${zk - 2} ya da ${h} zehir.`,
 ];
-const ZN_HAZINE_EK = ['bir iyileşme iksiri', 'iki iyileşme iksiri', 'gümüş bir kolye (25 gp)', 'mücevherli bir hançer (75 gp)', '1. seviye bir büyü parşömeni', 'işlemeli bir kadeh (25 gp)', 'bir harita parçası', 'altın bir yüzük (50 gp)', 'küçük bir yakut (100 gp)', 'bir şişe kaliteli şarap (10 gp)'];
+const ZN_HAZINE_EK = ['bir iyileşme iksiri', 'iki iyileşme iksiri', 'gümüş bir kolye (25 altın)', 'mücevherli bir hançer (75 altın)', '1. seviye bir büyü parşömeni', 'işlemeli bir kadeh (25 altın)', 'bir harita parçası', 'altın bir yüzük (50 altın)', 'küçük bir yakut (100 altın)', 'bir şişe kaliteli şarap (10 altın)'];
 function znGrupSeviye() {
   const L = (dm.karakterler || []).map(k => { try { return hesaplaK(k).toplamSeviye; } catch (e) { return 0; } }).filter(n => n > 0);
   if (L.length) return L;
@@ -205,7 +205,7 @@ function znIcerik(Z, S) {
   const top = W.reduce((t, w) => t + w[1], 0);
   const cek = () => { let r = R() * top; for (const [k, w] of W) { r -= w; if (r < 0) return k; } return 'bos'; };
   const altin = () => { const z = n => Array.from({ length: n }, () => 1 + Math.floor(R() * 6)).reduce((a, b) => a + b, 0); return ort <= 4 ? z(2) * 10 : ort <= 10 ? z(4) * 10 : z(4) * 100; };
-  const hazine = () => `${altin()} gp${R() < 0.6 ? ' ve ' + ZN_HAZINE_EK[Math.floor(R() * ZN_HAZINE_EK.length)] : ''}`;
+  const hazine = () => `${altin()} ap${R() < 0.6 ? ' ve ' + ZN_HAZINE_EK[Math.floor(R() * ZN_HAZINE_EK.length)] : ''}`;
   const g0 = Z.odalar[0].merkez || Z.odalar[0].hucre[0];
   let uzak = 1, ud = -1; Z.odalar.forEach((o, i) => { if (!i) return; const c = o.hucre[0]; const d = Math.hypot(c[0] - g0[0], c[1] - g0[1]); if (d > ud) { ud = d; uzak = i; } });
   Z.odalar.forEach((o, i) => {
@@ -218,7 +218,7 @@ function znIcerik(Z, S) {
       if (t === 'ikisi' || t === 'son') { x.hazine = hazine(); x.metin += (x.metin ? '; ' : '') + 'hazine: ' + x.hazine; }
       if (t === 'son') x.metin = 'Zindanın sahibi: ' + x.metin;
     }
-    if (t === 'hazine') { x.hazine = hazine(); x.metin = 'Hazine: ' + x.hazine + (R() < 0.4 ? ' (kilitli sandık: hırsız aletleri ZK ' + zk + ')' : ''); }
+    if (t === 'hazine') { x.hazine = hazine(); x.metin = 'Hazine: ' + x.hazine + (R() < 0.4 ? ' (kilitli sandık: hırsız aletleri KZ ' + zk + ')' : ''); }
     if (t === 'tuzak') { x.tuzak = ZN_TUZAK[Math.floor(R() * ZN_TUZAK.length)](zk, hz); x.metin = 'Tuzaklı oda. ' + x.tuzak; }
     if (t === 'ozellik') { const f = ZN_OZELLIK[Math.floor(R() * ZN_OZELLIK.length)]; x.metin = f[0]; x.esya = f[1]; }
     if (x.tur === 'bos') x.metin = ['Boş; toz ve örümcek ağı.', 'Boş; yerde eski ayak izleri.', 'Boş; duvardan su sızıyor.', 'Boş; kırık mobilyalar.'][Math.floor(R() * 4)];
@@ -344,7 +344,7 @@ function znUygula() {
   H.odaEtiket = Z.odalar.map((o, i) => [o.etiket[0], o.etiket[1], i === 0 ? 'G' : String(i)]);
   const iid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const zk = Z.gizliZk || 13;
-  (Z.gizliKapi || []).forEach(([x, y]) => H.isaretler.push({ id: iid(), t: 'gkapi', x, y, w: 1, h: 1, gizli: true, not: `Bilgelik (Algı) ZK ${zk} ile fark edilir (aktif aramada otomatik).` }));
+  (Z.gizliKapi || []).forEach(([x, y]) => H.isaretler.push({ id: iid(), t: 'gkapi', x, y, w: 1, h: 1, gizli: true, not: `Bilgelik (Algı) KZ ${zk} ile fark edilir (aktif aramada otomatik).` }));
   (Z.tuzaklar || []).forEach(t => H.isaretler.push({ id: iid(), t: 'tuzak', x: t.x, y: t.y, w: 1, h: 1, gizli: true, not: t.metin || '' }));
   const R2 = znRastgele(Z.tohum ^ 0x77); const dolu = new Set();
   const esyaKoy = (t, c, ek) => { H.esyalar.push(Object.assign({ id: iid(), t, x: c[0], y: c[1], w: 1, h: 1, r: 0 }, ek)); dolu.add(c[0] + ',' + c[1]); };

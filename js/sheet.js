@@ -63,10 +63,10 @@ function sayfaOlusturIc(ch, s) {
       <div class="s-kolA">${yetenekler}</div>
       <div class="s-kolB">
         <div class="s-kucukkutu"><div class="s-yuvarlak tik" data-sayac="ilham" data-n="1" title="Tıkla: ilham ver / kullan">${oy.ilham ? '★' : '&nbsp;'}</div><span>İlham</span></div>
-        <div class="s-kucukkutu"><div class="s-yuvarlak">${isaret(s.pb)}</div><span>Uzmanlık Bonusu</span></div>
+        <div class="s-kucukkutu"><div class="s-yuvarlak">${isaret(s.pb)}</div><span>Yeterlilik Bonusu</span></div>
         <div class="s-kutu"><ul class="s-liste">${kurtarmalar}</ul><div class="s-kutu-ad">Kurtarma Zarları</div></div>
         <div class="s-kutu"><ul class="s-liste">${beceriler}</ul><div class="s-kutu-ad">Beceriler</div>
-          <div class="s-aciklama">● yeterlilik · ◉ uzmanlık (çift bonus)${s.sinifSv && s.sinifSv('bard') >= 2 ? ' · Her İşin Ustası dahil' : ''}</div></div>
+          <div class="s-aciklama">● yeterlilik · ◉ uzmanlık (çift bonus)${s.sinifSv && s.sinifSv('bard') >= 2 ? ' · Her İşten Anlar dahil' : ''}</div></div>
         <div class="s-kucukkutu"><div class="s-yuvarlak">${s.pasifAlgi}</div><span>Pasif Bilgelik (Algı)</span></div>
         <div class="s-kucukkutu"><div class="s-yuvarlak">${s.pasifSezgi}</div><span>Pasif Sezgi</span></div>
       </div>
@@ -150,7 +150,7 @@ function sayfaOlusturIc(ch, s) {
         <div class="s-bilgi uclu">
           ${kutuBilgi(YETENEK_AD[b.yetenek], 'Büyü Yeteneği')}${kutuBilgi(String(b.dc), 'Büyü Kurtarma KZ')}${kutuBilgi(isaret(b.atak), 'Büyü Saldırı Bonusu')}
         </div></header>
-      <p class="s-bnot">KZ = 8 + uzmanlık bonusu (${s.pb}) + ${YETENEK_AD[b.yetenek]} değiştiricisi (${isaret(b.mod)}). ${hazirBilgi}${b.odak ? ' · Odak: ' + e(b.odak) : ''}
+      <p class="s-bnot">KZ = 8 + yeterlilik bonusu (${s.pb}) + ${YETENEK_AD[b.yetenek]} değiştiricisi (${isaret(b.mod)}). ${hazirBilgi}${b.odak ? ' · Odak: ' + e(b.odak) : ''}
         ${b.hazirlik === 'spellbook' || b.hazirlik === 'prepared' ? ' · ● = hazırlanmış' : ''} · R = ritüel · K = konsantrasyon${b.not ? ' · ' + e(b.not) : ''}${b.ortakYuva ? ` · Çok sınıflı büyücü seviyesi ${b.ortakYuva}: yuvalar tüm sınıfların ortak havuzudur` : ''} ${hazirDegis}</p>
       ${b.cantripler.length || b.cantripSayisi ? `<div class="s-kutu s-cantrip"><div class="s-bbaslik"><b>Cantrip'ler (0. seviye)</b><span>${b.cantripSayisi ? `Bilinen: ${b.cantripSayisi}` : ''}</span></div><ul class="s-bliste iki">${cantrip || '<li class="bos">&nbsp;</li>'}</ul></div>` : ''}
       <div class="s-bizgara">${seviyeKutulari.join('')}</div>
@@ -195,7 +195,7 @@ function sayfaOlusturIc(ch, s) {
   const yoldasL = (ch.yoldaslar || []).map((k, i) => ({ h: typeof yoldasHesapla === 'function' ? yoldasHesapla(ch, s, k) : null, i })).filter(x => x.h);
   const ymod = p => Math.floor((p - 10) / 2);
   const sayfaY = yoldasL.length ? `<div class="sayfa akan"><header class="s-ust mini"><div class="s-adkutu"><div class="s-ad">${e(ch.ad) || '&nbsp;'}</div><div class="s-etiket">Karakter Adı</div></div>
-      <div class="s-bilgi uclu">${kutuBilgi(String(yoldasL.length), 'Yoldaş / Biçim')}${kutuBilgi(String(s.pb > 0 ? '+' + s.pb : s.pb), 'Uzmanlık Bonusu')}${kutuBilgi('Yoldaşlar', 'Sayfa')}</div></header>
+      <div class="s-bilgi uclu">${kutuBilgi(String(yoldasL.length), 'Yoldaş / Biçim')}${kutuBilgi(String(s.pb > 0 ? '+' + s.pb : s.pb), 'Yeterlilik Bonusu')}${kutuBilgi('Yoldaşlar', 'Sayfa')}</div></header>
     <div class="s-yizgara">${yoldasL.map(({ h, i }) => `<div class="s-kutu s-ykart">
       <div class="s-ybas"><b>${e(h.ad)}</b> <i>${h.ad !== h.y.ad ? e(h.y.ad) + ' · ' : ''}${e(h.y.tur)} · KD ${e(h.kd)}</i></div>
       <div class="s-ysatir"><span>ZS <b>${h.zs}</b></span><span>CP ${girdi(`yoldaslar.${i}.hp`, h.hp, 'kisa')} / ${h.hpMax}</span><span>Hız ${e(h.hiz)}</span></div>

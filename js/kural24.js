@@ -4,7 +4,7 @@
 'use strict';
 
 const K24 = ch => !!ch && ch.kural === '2024';
-const K24_PB = 'uzmanlık bonusu kadar kez/uzun dinlenme';
+const K24_PB = 'yeterlilik bonusu kadar kez/uzun dinlenme';
 
 /* ---------------------------------------------------------------- TÜRLER */
 const K24_DUZ = (ad, en, ek) => ({ standard: Object.assign({ ad, en, ozellikler: [] }, ek || {}) });
@@ -16,7 +16,7 @@ Object.assign(IRKLAR, {
       ['Göksel Direnç', 'Nekrotik ve ışıma hasarına direnç.'],
       ['Şifalı Dokunuş', s => `Büyü eylemi: dokunduğun yaratık ${s.pb}d4 CP kazanır (uzun dinlenmede 1 kez).`],
       ['Işık Taşıyıcı', 'Light cantrip\'ini bilir (Karizma ile).'],
-      ['Göksel Açılış', s => `3. seviyede, bonus eylemle 1 dakika dönüşüm (uzun dinlenmede 1 kez). Her seferinde biri seçilir: Göksel Kanatlar (hızın kadar uçuş), İç Işıltı (10 ft ışık; turunun sonunda 10 ft içindekilere ${s.pb} ışıma) ya da Nekrotik Örtü (10 ft içindeki düşmanlar KZ ${8 + s.pb + s.mod.CHA} KAR kurtarması atar, başaramazsa sıradaki turunun sonuna dek korkar). Dönüşümdeyken her turunda bir hedefe +${s.pb} ek hasar.`],
+      ['Göksel Tecelli', s => `3. seviyede, bonus eylemle 1 dakika dönüşüm (uzun dinlenmede 1 kez). Her seferinde biri seçilir: Göksel Kanatlar (hızın kadar uçuş), İç Işıltı (10 ft ışık; turunun sonunda 10 ft içindekilere ${s.pb} ışıma) ya da Nekrotik Örtü (10 ft içindeki düşmanlar KZ ${8 + s.pb + s.mod.CHA} KAR kurtarması atar, başaramazsa sıradaki turunun sonuna dek korkar). Dönüşümdeyken her turunda bir hedefe +${s.pb} ek hasar.`],
     ],
     altirklar: K24_DUZ('Aasimar', 'Aasimar'),
   },
@@ -66,7 +66,7 @@ Object.assign(IRKLAR, {
     ],
     altirklar: {
       forest: { ad: 'Orman Gnomu', en: 'Forest Gnome', irkBuyuleri: [[1, 'Minor Illusion', 'cantrip'], [1, 'Speak with Animals', K24_PB]], irkBuyuYetenek: 'INT',
-        ozellikler: [['Orman Gnomu Soyu', 'Minor Illusion bilir; Speak with Animals her zaman hazırdır ve uzmanlık bonusu kadar kez yuvasız yapılır.']] },
+        ozellikler: [['Orman Gnomu Soyu', 'Minor Illusion bilir; Speak with Animals her zaman hazırdır ve yeterlilik bonusu kadar kez yuvasız yapılır.']] },
       rock: { ad: 'Kaya Gnomu', en: 'Rock Gnome', irkBuyuleri: [[1, 'Mending', 'cantrip'], [1, 'Prestidigitation', 'cantrip']], irkBuyuYetenek: 'INT',
         ozellikler: [['Kaya Gnomu Soyu', 'Mending ve Prestidigitation bilir; Prestidigitation ile 10 dakikada küçük mekanik aygıt yapar (en çok 3, 8 saat dayanır).']] },
     },
@@ -79,9 +79,9 @@ Object.assign(IRKLAR, {
     ],
     altirklar: {
       cloud: { ad: 'Bulut Devi Soyu', en: 'Cloud Goliath', ozellikler: [['Bulut Sıçrayışı', s => `Bonus eylem: gördüğün boş bir yere 30 ft ışınlan. ${s.pb} kez/uzun dinlenme.`]] },
-      fire: { ad: 'Ateş Devi Soyu', en: 'Fire Goliath', ozellikler: [['Ateş Yakışı', s => `Saldırıyla vurup hasar verdiğinde +1d10 ateş hasarı. ${s.pb} kez/uzun dinlenme.`]] },
+      fire: { ad: 'Ateş Devi Soyu', en: 'Fire Goliath', ozellikler: [['Kavuran Ateş', s => `Saldırıyla vurup hasar verdiğinde +1d10 ateş hasarı. ${s.pb} kez/uzun dinlenme.`]] },
       frost: { ad: 'Buz Devi Soyu', en: 'Frost Goliath', ozellikler: [['Buz Ürpertisi', s => `Saldırıyla vurup hasar verdiğinde +1d6 soğuk hasarı; hedefin hızı sıradaki turunun başına dek 10 ft azalır. ${s.pb} kez/uzun dinlenme.`]] },
-      hill: { ad: 'Tepe Devi Soyu', en: 'Hill Goliath', ozellikler: [['Tepe Devirişi', s => `Büyük ya da daha küçük bir yaratığa vurup hasar verdiğinde onu yere serersin. ${s.pb} kez/uzun dinlenme.`]] },
+      hill: { ad: 'Tepe Devi Soyu', en: 'Hill Goliath', ozellikler: [['Yere Seren Darbe', s => `Büyük ya da daha küçük bir yaratığa vurup hasar verdiğinde onu yere serersin. ${s.pb} kez/uzun dinlenme.`]] },
       stone: { ad: 'Taş Devi Soyu', en: 'Stone Goliath', ozellikler: [['Taş Dayanıklılığı', s => `Hasar aldığında tepkiyle hasarı 1d12${s.mod.CON ? isaret(s.mod.CON) : ''} azalt. ${s.pb} kez/uzun dinlenme.`]] },
       storm: { ad: 'Fırtına Devi Soyu', en: 'Storm Goliath', ozellikler: [['Fırtına Gürlemesi', s => `60 ft içindeki bir yaratık sana hasar verince tepkiyle ona 1d8 gök gürültüsü hasarı. ${s.pb} kez/uzun dinlenme.`]] },
     },
@@ -118,7 +118,7 @@ Object.assign(IRKLAR, {
     ad: 'Tiefling', en: 'Tiefling', hiz: 30, boyut: 'Orta', boySecim: true, yetenekSecim: true,
     ozellikler: [
       ['Karanlık Görüş', '60 ft içinde karanlıkta görebilir.'],
-      ['Öte Dünyalı Varlık', 'Thaumaturgy cantrip\'ini bilir.'],
+      ['Öte Dünya Havası', 'Thaumaturgy cantrip\'ini bilir.'],
     ],
     altirklar: {
       abyssal: { ad: 'Abis Mirası', en: 'Abyssal', irkBuyuYetenek: 'CHA', irkBuyuleri: [[1, 'Thaumaturgy', 'cantrip'], [1, 'Poison Spray', 'cantrip'], [3, 'Ray of Sickness', '1/uzun dinlenme'], [5, 'Hold Person', '1/uzun dinlenme']],
@@ -135,11 +135,11 @@ Object.entries(IRKLAR).forEach(([k, v]) => { if (k.startsWith('y_')) { v.kural =
 
 /* ---------------------------------------------------------------- KÖKEN HÜNERLERİ (origin feats) */
 Object.assign(HUNERLER, {
-  'alert 2024': { ad: 'Tetikte 2024', kural: '2024', aciklama: 'İnisiyatife uzmanlık bonusunu ekler; inisiyatif atıldıktan sonra sıranı gönüllü bir müttefikinle değiştirebilirsin.' },
+  'alert 2024': { ad: 'Tetikte 2024', kural: '2024', aciklama: 'İnisiyatife yeterlilik bonusunu ekler; inisiyatif atıldıktan sonra sıranı gönüllü bir müttefikinle değiştirebilirsin.' },
   'crafter': { ad: 'Zanaatkâr', kural: '2024', aciklama: 'Üç zanaatkâr aletinde yeterlilik; büyüsüz eşyalarda %20 indirim; uzun dinlenmede ertesi güne kadar dayanan basit bir eşya yaparsın.' },
-  'healer 2024': { ad: 'Şifacı 2024', kural: '2024', aciklama: 'Şifacı çantasının bir kullanımıyla 5 ft içindeki yaratık bir Can Zarı harcar; zar + senin uzmanlık bonusun kadar CP kazanır. İyileştirme zarlarında 1\'leri yeniden atarsın.' },
-  'lucky 2024': { ad: 'Şanslı 2024', kural: '2024', aciklama: 'Uzmanlık bonusu kadar şans puanı (uzun dinlenmede yenilenir): kendi d20 testine avantaj ya da sana yapılan saldırıya dezavantaj verirsin.' },
-  'musician': { ad: 'Müzisyen', kural: '2024', aciklama: 'Üç müzik aletinde yeterlilik; kısa ya da uzun dinlenme sonunda uzmanlık bonusu kadar müttefike Kahramanca İlham verirsin.' },
+  'healer 2024': { ad: 'Şifacı 2024', kural: '2024', aciklama: 'Şifacı çantasının bir kullanımıyla 5 ft içindeki yaratık bir Can Zarı harcar; zar + senin yeterlilik bonusun kadar CP kazanır. İyileştirme zarlarında 1\'leri yeniden atarsın.' },
+  'lucky 2024': { ad: 'Şanslı 2024', kural: '2024', aciklama: 'Yeterlilik bonusu kadar şans puanı (uzun dinlenmede yenilenir): kendi d20 testine avantaj ya da sana yapılan saldırıya dezavantaj verirsin.' },
+  'musician': { ad: 'Müzisyen', kural: '2024', aciklama: 'Üç müzik aletinde yeterlilik; kısa ya da uzun dinlenme sonunda yeterlilik bonusu kadar müttefike Kahramanca İlham verirsin.' },
   'tavern brawler 2024': { ad: 'Meyhane Kavgacısı 2024', kural: '2024', aciklama: 'Silahsız vuruş 1d4 + GÜÇ, 1 gelen hasar zarı yeniden atılır; doğaçlama silahlarda yeterlilik; turda bir kez silahsız vuruşla vurunca hedefi 5 ft itersin.' },
 });
 const K24_KOKEN = ['alert 2024', 'crafter', 'healer 2024', 'lucky 2024', 'magic initiate', 'musician', 'savage attacker', 'skilled', 'tavern brawler 2024', 'tough'];
@@ -160,15 +160,15 @@ function hunerListesi(ch, koken) {
   ['criminal', 'Suçlu', 'Criminal', 'DEX CON INT', 'alert 2024', 'sleight stealth', 'Hırsız aletleri', '2 hançer, hırsız aletleri, levye, 2 kese, gezgin kıyafeti', 16, 'criminal'],
   ['entertainer', 'Sanatçı', 'Entertainer', 'STR DEX CHA', 'musician', 'acrobatics performance', 'Bir müzik aleti', 'Müzik aleti, 2 kostüm, ayna, parfüm, gezgin kıyafeti', 11, 'entertainer'],
   ['farmer', 'Çiftçi', 'Farmer', 'STR CON WIS', 'tough', 'animal nature', 'Marangoz aletleri', 'Orak, marangoz aletleri, şifacı çantası, demir tencere, kürek, gezgin kıyafeti', 30, 'folkhero'],
-  ['guard', 'Muhafız', 'Guard', 'STR INT WIS', 'alert 2024', 'athletics perception', 'Bir oyun takımı', 'Mızrak, hafif arbalet, 20 cıvata, oyun takımı, kapaklı fener, kelepçe, ok kılıfı, gezgin kıyafeti', 12, 'soldier'],
-  ['guide', 'Rehber', 'Guide', 'DEX CON WIS', 'magic initiate', 'stealth survival', 'Haritacı aletleri', 'Kısa yay, 20 ok, haritacı aletleri, uyku tulumu, ok kılıfı, çadır, gezgin kıyafeti', 3, 'outlander', 'D'],
-  ['hermit', 'Münzevi', 'Hermit', 'CON WIS CHA', 'healer 2024', 'medicine religion', 'Şifacı otları kiti (Herbalism kit)', 'Asa, şifalı ot kiti, uyku tulumu, felsefe kitabı, lamba, 3 şişe yağ, gezgin kıyafeti', 16, 'hermit'],
+  ['guard', 'Muhafız', 'Guard', 'STR INT WIS', 'alert 2024', 'athletics perception', 'Bir oyun takımı', 'Mızrak, hafif arbalet, 20 arbalet oku, oyun takımı, kapaklı fener, kelepçe, sadak, gezgin kıyafeti', 12, 'soldier'],
+  ['guide', 'Rehber', 'Guide', 'DEX CON WIS', 'magic initiate', 'stealth survival', 'Haritacı aletleri', 'Kısa yay, 20 ok, haritacı aletleri, uyku tulumu, sadak, çadır, gezgin kıyafeti', 3, 'outlander', 'D'],
+  ['hermit', 'Münzevi', 'Hermit', 'CON WIS CHA', 'healer 2024', 'medicine religion', 'Şifalı ot kiti (Herbalism kit)', 'Asa, şifalı ot kiti, uyku tulumu, felsefe kitabı, lamba, 3 şişe yağ, gezgin kıyafeti', 16, 'hermit'],
   ['merchant', 'Tüccar', 'Merchant', 'CON INT CHA', 'lucky 2024', 'animal persuasion', 'Seyrüsefer aletleri', 'Seyrüsefer aletleri, 2 kese, gezgin kıyafeti', 22, 'guildartisan'],
   ['noble', 'Soylu', 'Noble', 'STR INT CHA', 'skilled', 'history persuasion', 'Bir oyun takımı', 'Oyun takımı, şık kıyafetler, parfüm', 29, 'noble'],
   ['sage', 'Bilge', 'Sage', 'CON INT WIS', 'magic initiate', 'arcana history', 'Hattat malzemeleri', 'Asa, hattat malzemeleri, tarih kitabı, 8 yaprak parşömen, cüppe', 8, 'sage', 'W'],
   ['sailor', 'Denizci', 'Sailor', 'STR DEX WIS', 'tavern brawler 2024', 'acrobatics perception', 'Seyrüsefer aletleri', 'Hançer, seyrüsefer aletleri, halat, gezgin kıyafeti', 20, 'sailor'],
   ['scribe', 'Kâtip', 'Scribe', 'DEX INT WIS', 'skilled', 'investigation perception', 'Hattat malzemeleri', 'Hattat malzemeleri, şık kıyafetler, lamba, 3 şişe yağ, 12 yaprak parşömen', 23, 'sage'],
-  ['soldier', 'Asker', 'Soldier', 'STR DEX CON', 'savage attacker', 'athletics intimidation', 'Bir oyun takımı', 'Mızrak, kısa yay, 20 ok, oyun takımı, şifacı çantası, ok kılıfı, gezgin kıyafeti', 14, 'soldier'],
+  ['soldier', 'Asker', 'Soldier', 'STR DEX CON', 'savage attacker', 'athletics intimidation', 'Bir oyun takımı', 'Mızrak, kısa yay, 20 ok, oyun takımı, şifacı çantası, sadak, gezgin kıyafeti', 14, 'soldier'],
   ['wayfarer', 'Yolcu', 'Wayfarer', 'DEX WIS CHA', 'lucky 2024', 'insight stealth', 'Hırsız aletleri', '2 hançer, hırsız aletleri, oyun takımı, uyku tulumu, 2 kese, gezgin kıyafeti', 16, 'urchin'],
 ].forEach(([k, ad, en, yet, feat, bec, arac, ekipman, para, kisilik, liste]) => {
   ARKAPLANLAR['y_' + k] = { ad, en, kural: '2024', yetenekler: yet.split(' '), feat, featListe: liste || '', beceriler: bec.split(' '), araclar: [arac], ekDil: 0,
@@ -192,10 +192,10 @@ const USTALIK = {
   graze: { ad: 'Sıyırma', aciklama: (s, m) => `Iskalasan da hedef ${m === undefined ? 'yetenek değiştiricin kadar' : Math.max(0, m)} hasar alır (silahın hasar türü).` },
   nick: { ad: 'Çentik', aciklama: () => 'Hafif silahla yapılan ek saldırı, bonus eylem yerine Saldırı eyleminin içinde yapılır. Turda bir kez.' },
   push: { ad: 'İtme', aciklama: () => 'Vurunca, Büyük ya da daha küçük hedefi 10 ft uzağa itebilirsin.' },
-  sap: { ad: 'Sersemletme', aciklama: () => 'Vurunca, hedef sıradaki turunun başına dek yapacağı ilk saldırıda dezavantajlıdır.' },
+  sap: { ad: 'Zayıflatma', aciklama: () => 'Vurunca, hedef sıradaki turunun başına dek yapacağı ilk saldırıda dezavantajlıdır.' },
   slow: { ad: 'Yavaşlatma', aciklama: () => 'Vurup hasar verince hedefin hızı sıradaki turunun başına dek 10 ft azalır (birikmez).' },
   topple: { ad: 'Devirme', aciklama: (s, m) => `Vurunca hedef ${m === undefined ? '' : `KZ ${8 + s.pb + m} `}DAY kurtarması atar; başaramazsa yere serilir.` },
-  vex: { ad: 'Kışkırtma', aciklama: () => 'Vurup hasar verince, sıradaki turunun sonuna dek aynı hedefe yapacağın ilk saldırı avantajlıdır.' },
+  vex: { ad: 'Bunaltma', aciklama: () => 'Vurup hasar verince, sıradaki turunun sonuna dek aynı hedefe yapacağın ilk saldırı avantajlıdır.' },
 };
 const SILAH_USTALIK = {
   Club: 'slow', Dagger: 'nick', Greatclub: 'push', Handaxe: 'vex', Javelin: 'slow', 'Light hammer': 'nick', Mace: 'sap', Quarterstaff: 'topple', Sickle: 'nick', Spear: 'sap',

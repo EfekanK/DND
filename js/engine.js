@@ -58,8 +58,15 @@ function buyuKaynagi(ch, sv) {
   return null;
 }
 
+/* eski kayıtlardaki "cıvata" adı arbalet okuna çevrilir */
+function arbaletOkuAdi(ch) {
+  const c = t => t.replace(/arbalet cıvatası|cıvata(?![a-zçğıöşü])/gi, m => (/^[AC]/.test(m) ? 'Arbalet oku' : 'arbalet oku'));
+  if (/cıvata/i.test(ch.ekipman || '')) ch.ekipman = c(ch.ekipman);
+  if (/döven/i.test(ch.ekipman || '')) ch.ekipman = ch.ekipman.replace(/(^|[^a-zçğıöşü])döven(?![a-zçğıöşü])/gim, '$1Zincirli topuz');
+  const S = (ch.oyun || {}).cephaneSavas; if (S && S['cıvata']) { const v = S['cıvata'], y = S['arbalet oku']; S['arbalet oku'] = { n: v.n + (y ? y.n : 0), ad: c(v.ad || 'arbalet oku') }; delete S['cıvata']; }
+}
 function hesapla(ch) {
-  const s = { uyarilar: [], k24: K24(ch) };
+  arbaletOkuAdi(ch); const s = { uyarilar: [], k24: K24(ch) };
   const sv = sinirla(parseInt(ch.seviye) || 1, 1, 20);
   s.seviye = sv; // ana sınıfın seviyesi
   const irk = IRKLAR[ch.irk] || IRKLAR.human;
@@ -416,15 +423,15 @@ function hesapla(ch) {
   });
   // Arbalet Uzmanı: el arbaletiyle bonus saldırı
   if (huner('crossbow expert')) { const ea = s.saldirilar.find(a => a.en === 'Hand crossbow'); if (ea) s.saldirilar.push(Object.assign({}, ea, { ad: `${ea.ad.replace(/^\+\d+ /, '')} (bonus)`, not: s.k24 ? 'Arbalet Uzmanı · hafif silahla saldırdıysan bonus eylem' : 'Arbalet Uzmanı · bonus eylem', guc: ea.guc })); }
-  // Kargı Ustası: sap ucu (bonus eylem, 1d4 ezme)
+  // Uzun Saplı Silah Ustası: sap ucu (bonus eylem, 1d4 ezme)
   if (huner('polearm master')) {
     const sa = s.saldirilar.find(a => ['Glaive', 'Halberd', 'Quarterstaff', 'Spear', ...(s.k24 ? ['Pike', 'Lance'] : [])].includes(a.en));
     if (sa) { let b = (/[+\-]\d+/.exec(sa.hasar.split(' ')[0]) || ['+0'])[0]; if (s.k24 && huner('great weapon master') && SILAHLAR.find(w => w.id === sa.en).ozl.includes('heavy')) b = isaret(+b - s.pb).replace('−', '-'); // Büyük Silah Ustası yalnızca Saldırı eyleminde
-      s.saldirilar.push({ tip: 'melee', ad: `${sa.ad.replace(/^\+\d+ /, '')}: sap ucu (bonus)`, en: sa.en, dez: sa.dez, gwf: sa.gwf, atak: sa.atak, hasar: `1d4${+b ? b : ''} ezme`, not: 'Kargı Ustası · bonus eylem', guc: sa.guc }); }
+      s.saldirilar.push({ tip: 'melee', ad: `${sa.ad.replace(/^\+\d+ /, '')}: sap ucu (bonus)`, en: sa.en, dez: sa.dez, gwf: sa.gwf, atak: sa.atak, hasar: `1d4${+b ? b : ''} ezme`, not: 'Uzun Saplı Silah Ustası · bonus eylem', guc: sa.guc }); }
   }
   if (altVar('rogue', 'soulknife')) {
     const y = s.mod.DEX > s.mod.STR ? 'DEX' : 'STR';
-    [['Psişik Bıçak', 6, 'çevik, fırlatılır 60/120 ft · Ustalık: Rahatsız Et'], ['Psişik Bıçak (bonus)', 4, 'bonus eylemle ikinci bıçak']].forEach(([ad, z, not]) => s.saldirilar.push({ firlat: { menzil: s.k24 ? '60/120' : '60/60', hasar: `1d${z}${s.mod[y] ? isaret(s.mod[y]) : ''} psişik` }, tip: 'melee', finesse: true, ad, en: 'Psychic Blade', atak: s.mod[y] + s.pb, hasar: `1d${z}${s.mod[y] ? isaret(s.mod[y]) : ''} psişik`, not }));
+    [['Psişik Bıçak', 6, 'çevik, fırlatılır 60/120 ft · Ustalık: Bunaltma'], ['Psişik Bıçak (bonus)', 4, 'bonus eylemle ikinci bıçak']].forEach(([ad, z, not]) => s.saldirilar.push({ firlat: { menzil: s.k24 ? '60/120' : '60/60', hasar: `1d${z}${s.mod[y] ? isaret(s.mod[y]) : ''} psişik` }, tip: 'melee', finesse: true, ad, en: 'Psychic Blade', atak: s.mod[y] + s.pb, hasar: `1d${z}${s.mod[y] ? isaret(s.mod[y]) : ''} psişik`, not }));
   }
   // silahsız vuruş
   const dansSv = altVar('bard', 'dance') && zirh.tur === 'none' && !kalkan ? L('bard') : 0;
@@ -453,7 +460,7 @@ function hesapla(ch) {
   });
   if (s.buyu) s.buyu.sinifAd = s.buyu.sadeceIrk ? (s.buyu.irkBuyuleri.length || s.buyu.cantripler.some(c => c.etiket === 'Irk') ? 'Irk büyüleri' : `${sinif.ad} (${altS.ad})`) : (altS && altS.buyu ? `${sinif.ad} (${altS.ad})` : sinif.ad);
   s.tumBuyu = [s.buyu, ...s.ekBuyu].filter(Boolean);
-  /* ---- büyü seçimleri (Gizemli Arkanum, Kitap Paktı, Büyü Ustalığı, İmza Büyüleri, Büyülü Sırlar) */
+  /* ---- büyü seçimleri (Gizemli Arkanum, Kitap Paktı, Büyü Ustalığı, Gözde Büyüler, Büyülü Sırlar) */
   s.buyuSecim = {};
   if (typeof SECIMLER !== 'undefined') {
     const cs = ch.secimler || {};
@@ -526,7 +533,7 @@ function hesapla(ch) {
   if (s.ustalikSayi) s.ozellikler.push({ baslik: `Silah Ustalığı (${s.ustalik.length}/${s.ustalikSayi})`, liste: ustalikSatir.length ? ustalikSatir : [{ ad: s.ustalik.length ? 'Kuşanılan ustalık silahı yok' : 'Henüz seçilmedi', aciklama: 'Karakter oluşturucuda Ekipman bölümünden silah ustalıklarını seçin; etkisi, silahı kuşanınca görünür. Uzun dinlenmede değiştirilebilir.' }] });
   s.kaynaklar = typeof kaynaklarHesapla === 'function' ? kaynaklarHesapla(ch, s) : [];
   if (s.k24) hunerKaynak24(ch, s);
-  (s.imzaBuyu || []).forEach((ad, i) => s.kaynaklar.push({ id: 'imza' + i, ad: 'İmza Büyüsü: ' + ad, max: 1, yenilenme: 'kisa', not: ad, buyu: ad }));
+  (s.imzaBuyu || []).forEach((ad, i) => s.kaynaklar.push({ id: 'imza' + i, ad: 'Gözde Büyü: ' + ad, max: 1, yenilenme: 'kisa', not: ad, buyu: ad }));
   /* ---- Savaş Ustası manevraları */
   if (typeof MANEVRALAR !== 'undefined') {
     const bm = s.altVar && s.altVar('fighter', 'battlemaster') ? s.sinifSv('fighter') : 0;
@@ -711,7 +718,7 @@ function ornekKarakter() {
     yontem: 'standard', puanlar: { STR: 8, DEX: 14, CON: 13, INT: 15, WIS: 12, CHA: 10 },
     irkCantrip: 'Minor Illusion',
     zirh: 'none', kalkan: false, silahlar: ['Quarterstaff', 'Dagger', 'Light crossbow'],
-    ekipman: 'Büyü kitabı\nArkana odağı (kristal)\nAkademisyen çantası (kitap, mürekkep, tüy kalem, parşömen)\n20 arbalet cıvatası\nMürekkep şişesi, tüy kalem, küçük bıçak\nBir meslektaşın mektubu\nGünlük kıyafet',
+    ekipman: 'Büyü kitabı\nArkana odağı (kristal)\nAkademisyen çantası (kitap, mürekkep, tüy kalem, parşömen)\n20 arbalet oku\nMürekkep şişesi, tüy kalem, küçük bıçak\nBir meslektaşın mektubu\nGünlük kıyafet',
     para: { pp: 0, gp: 10, ep: 0, sp: 0, cp: 0 },
     diller: 'Ejder dili, Cüce dili, Gnom dili',
     buyuler: {
