@@ -200,7 +200,7 @@ if (KR_DM) {
     const r = _dh.apply(this, arguments); if (!h || !h.x || h.k || !(r.mk > 0) || dm.direncOto === false) return r; const D = dsDirencler(h); if (!D.length) return r;
     const P = ((b || {}).parca || []).filter(p => p && +p[0] > 0), top = P.reduce((t, p) => t + +p[0], 0); if (!top) return r; const not = []; let az = 0;
     P.forEach(([n, tr]) => {
-      const T = hasarTurleri(tr), d = T.length === 1 && (D.find(x => x.bagisik && x.t.includes(T[0])) || D.find(x => x.t.includes(T[0]) && !(x.silah && !b.silah))); if (!d) return;
+      const T = hasarTurleri(tr), d = T.length === 1 && (D.find(x => x.bagisik && x.t.includes(T[0])) || D.find(x => x.t.includes(T[0]) && !(x.silah && !b.silah) && !(x.buyusuz && (b.buyu || b.buyulu)))); if (!d) return;
       const m = +n * mk / top, t = _dh(h, m, Object.assign({}, b, { parca: [[m, tr]] })); if (!(t.mk > 0) || (!d.bagisik && /dirençli|yarı/.test(t.not))) return;
       az += d.bagisik ? t.mk : t.mk / 2; not.push(`${T[0]}: ${d.bagisik ? 'bağışık' : 'dirençli, yarı'} (${d.ad})`);
     });

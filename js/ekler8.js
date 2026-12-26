@@ -64,7 +64,7 @@ if (E8_DM) {
     const _fk8 = tpFirsatKontrol;
     tpFirsatKontrol = function (J, ad, eski) {
       const j = J.find(z => z.ad === ad); if (!j || !j.yoldas) return _fk8.call(this, J.filter(z => !z.yoldas), ad, eski);
-      if (!eski || !dm.ini.liste.length || j.dustu) return; const yr = yaratikBul(j.yad); if (yr && (yr.ozellikler || []).some(o => /fırsat saldırısı almaz/.test(o[1]))) return; const once = Object.assign({}, j, { x: eski[0], y: eski[1] });
+      if (!eski || !dm.ini.liste.length || j.dustu) return; const yr = yaratikBul(j.yad); if (yr && (yr.ozellikler || []).some(o => /fırsat saldırısı (almaz|tetiklemez)/.test(o[1]))) return; const once = Object.assign({}, j, { x: eski[0], y: eski[1] });
       J.filter(z => !z.oyuncu && !z.yoldas && !z.bekle && !z.npc && !z.dustu && dm.ini.liste.some(x => x.ad === z.ad) && tpYakin(once, z) && !tpYakin(j, z))
         .forEach(z => { kayitEkle({ kim: z.ad, ne: `⚡ Fırsat saldırısı fırsatı: ${ad} yanından ayrıldı`, detay: 'Geri Çekilme (Disengage) yaptıysa yok sayın', toplam: '⚡', firsat: { y: z.ad, h: ad } }); ES.cizBekle = true; });
       kayitCiz();

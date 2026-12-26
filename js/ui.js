@@ -146,7 +146,7 @@ function formOlustur(s) {
   sinifEk += alan(`${sinif.altSinifAd} <em>(${sinif.altSinifSeviye}. seviyede)</em>`, sec('altsinif', altSiniflar, '— seç —'),
     s.seviye < sinif.altSinifSeviye ? `${sinif.altSinifSeviye}. seviyeye kadar etkin olmaz.` : '');
   if (s.stilListe) sinifEk += alan('Savaş stili', sec('stil', s.stilListe.map(k => [k, SAVAS_STILLERI[k].ad]), '— seç —'));
-  if (s.stil2 !== undefined && s.altVar('fighter', 'champion') && s.sinifSv('fighter') >= (s.k24 ? 7 : 10)) sinifEk += alan('Ek savaş stili', sec('stil2', (s.k24 ? S24_STIL.map(k => [k, SAVAS_STILLERI[k]]) : Object.entries(SAVAS_STILLERI).filter(([, v]) => !v.kural)).filter(([k]) => k !== ch.stil).map(([k, v]) => [k, v.ad]), '— seç —'));
+  if (s.stil2Liste) sinifEk += alan('Ek savaş stili', sec('stil2', (s.k24 ? S24_STIL.map(k => [k, SAVAS_STILLERI[k]]) : Object.entries(SAVAS_STILLERI).filter(([, v]) => !v.kural)).filter(([k]) => k !== ch.stil && s.stil2Liste.includes(k)).map(([k, v]) => [k, v.ad]), '— seç —'));
   if (s.manevraSayi && typeof MANEVRALAR !== 'undefined') {
     const sec2 = ch.manevralar || []; const dolu = sec2.filter(id => MANEVRALAR[id]).length >= s.manevraSayi;
     sinifEk += `<div class="alan manevra-sec"><span class="etiket">Savaş manevraları <em>(${sec2.filter(id => MANEVRALAR[id]).length}/${s.manevraSayi} seçildi · KZ ${s.manevraKZ})</em></span><div class="manevra-liste">${manevraListe(ch).map(([id, M]) => { const v = sec2.includes(id); return `<label class="kutu${!v && dolu ? ' soluk' : ''}" title="${esc(M.aciklama)}"><input type="checkbox" data-manevra="${id}"${v ? ' checked' : ''}${!v && dolu ? ' disabled' : ''}> <span class="ka-link" data-manevra-bilgi="${id}" title="Açıklamayı göster">${esc(M.ad)}</span></label>`; }).join('')}</div><small class="ipucu">Savaş Ustası 3. seviyede 3, 7./10./15. seviyede 2'şer manevra daha öğrenir (Martial Adept hüneri +2). Seçtikleriniz zar panelinde düğme olarak çıkar.</small></div>`;
@@ -865,7 +865,7 @@ function olaylariBagla() {
         const emilen = Math.min(gec, mk); gec -= emilen;
         const onceHp = hp, olumOnce = ch.oyun.olumF || 0, oldu = olumHasar(ch.oyun, hp, mk - emilen, s.hp); hp = Math.max(0, hp - (mk - emilen));
         if (typeof ozEkle === 'function' && (oldu || (onceHp <= 0 && mk > emilen))) ozEkle({ ad: oldu || (ch.oyun.olumF >= 3 ? '☠ 0 CP\'deyken hasar aldın: üçüncü başarısızlık, karakter öldü' : `☠ 0 CP'deyken hasar aldın: ölüm kurtarması başarısızlığı (${ch.oyun.olumF}/3)`), toplam: '☠', detay: oldu || ch.oyun.olumF >= 3 || olumOnce >= 3 ? '' : 'Yakından kritik vuruşsa bir başarısızlık daha işaretle.' });
-        if (typeof amansiz === 'function') { const once = ch.oyun.hp === '' || ch.oyun.hp == null ? s.hp : ch.oyun.hp; ch.oyun.hp = hp; const n = amansiz(ch, +once); if (n) { hp = 1; if (typeof ozEkle === 'function') ozEkle({ ad: n, toplam: '💪', detay: '' }); } }
+        if (typeof amansiz === 'function') { const once = ch.oyun.hp === '' || ch.oyun.hp == null ? s.hp : ch.oyun.hp; ch.oyun.hp = hp; const n = amansiz(ch, +once); if (n) { hp = +ch.oyun.hp || 1; if (typeof ozEkle === 'function') ozEkle({ ad: n, toplam: '💪', detay: '' }); } }
       } else { hp = Math.min(s.hp, hp + miktar); if (hp > 0) { ch.oyun.olumB = 0; ch.oyun.olumF = 0; } }
       ch.oyun.hp = hp; ch.oyun.gecici = gec || '';
       if (oyun.dataset.oyun === 'hasar') ozKonsHasar(ch, s, miktar);

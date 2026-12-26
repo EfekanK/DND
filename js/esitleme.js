@@ -257,7 +257,7 @@ function esKurtarmaAt(hedefler, yet, kz, yari) {
       return sonuc;
     }
     if (!ie || ie.kid) return null;
-    const r = canavarKurtarma(ie, yet, kz, true, (ES._kurBaglam || {}).durumlar), halka = r.basari && yari && dsHalka({ x: ie, ad: ie.ad });
+    const kb = ES._kurBaglam || {}, r = canavarKurtarma(ie, yet, kz, !kb.buyu || krBuyuMu(kb.buyu), kb.durumlar), halka = r.basari && yari && dsHalka({ x: ie, ad: ie.ad });
     if (halka) r.detay += ` · ${DS_HALKA}: hasar yok`;
     return { ad, yet, toplam: r.toplam, basari: r.basari, yari: r.basari && yari && !halka, kurtarma: true, vurdu: !r.basari, detay: r.detay, oto: r.oto };
   }).filter(Boolean);

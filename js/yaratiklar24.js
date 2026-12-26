@@ -208,4 +208,20 @@ const yorgunAd = ch => [yorgun24(ch) ? 'yorgunluk' : '', dirilisCeza(ch) ? 'diri
   const d = _d20.apply(this, arguments); const c = OZ.baglam && OZ.baglam(); const y = c ? yorgunCeza(c.ch) : 0;
   if (y) { d.toplam += y; d.detay += ` ${y} (${yorgunAd(c.ch)})`; } return d;
 }; }
+/* yaratıkların bıraktığı etkiler: oyuncu sayfasında da tanımlı olmalı (kural_yan.js sonra yüklenir) */
+document.addEventListener('DOMContentLoaded', () => {
+  if (typeof yanTanim !== 'function') return; const CURU = 'Mumya çürümesi', T = (ad, v, yazi) => yanTanim(ad, Object.assign({ yalnizDm: true, yazi }, v));
+  T(CURU, { sifaYok: true }, () => 'iyileşemez; her uzun dinlenmede en yüksek CP 3d6 düşer; Remove Curse kaldırır');
+  T('Açık hedef', { bit: 'bas', hedefAv: { ilk: true } }, () => 'ona yapılan sıradaki saldırı avantajlı'); T('Fırsat kolluyor', { bit: 'buson', atAv: 'ilk' }, () => 'bu turdaki sıradaki saldırısı avantajlı');
+  T('Donakaldı', { bit: 'hson', hiz0: true }, () => 'hızı 0'); T('Zehirli Sis', { bit: 'hson', zs: -2 }, () => 'ZS −2'); T('Böcek Bulutu', { bit: 'hson' }, () => 'konsantrasyon kurtarmaları dezavantajlı');
+  T('Savaş Narası', { bit: 'hbas', atAv: true }, () => 'saldırıları avantajlı'); T('Donma', { bit: 'hson', hiz: -20 }, () => 'hızı −20 ft'); T('Shield (yaratık)', { bit: 'hbas', zs: 5 }, () => 'ZS +5');
+  T('Güneş altında', { atDez: true }, () => 'saldırıları ve görmeye dayalı Algı kontrolleri dezavantajlı'); T('Güç Emme', {}, e => `GÜÇ puanı −${e.n || 0}; dinlenince döner, 0'a inerse ölür`);
+  { const _de = durumEtkisi; durumEtkisi = function (dz, tur, yet) { const r = _de.apply(this, arguments); if (tur === 'kontrol' && yet === 'perception' && yanL(dz).some(e => e.ad === 'Güneş altında')) r.dez.push('Güneş altında'); return r; }; }
+  { const _ky = kaynakYenile; kaynakYenile = function (ch, s, tur) {
+    const o = ch.oyun || {}, L = o.etkiler || [], C = tur === 'uzun' && L.find(e => e.ad === CURU), hp = C ? Math.min(+o.hp || 0, typeof o.yanHp === 'number' ? o.yanHp : Infinity) : 0, r = _ky.apply(this, arguments);
+    if (C) { C.n = (+C.n || 0) + [0, 0, 0].reduce(t => t + 1 + Math.floor(Math.random() * 6), 0); o.etkiler = (o.etkiler || []).filter(e => e.ad !== CURU).concat([C]); o.azamiEksi = C.n; o.hp = hp; o.yanHp = hp; hesapla(ch); }
+    if (Array.isArray(o.etkiler)) o.etkiler = o.etkiler.filter(e => e.ad !== 'Güç Emme'); return r;
+  }; }
+  { const _ds = dsSecenek; dsSecenek = function (ad, o) { const L = _ds.apply(this, arguments); if (['Remove Curse', 'Greater Restoration'].includes(ad) && (o.etkiler || []).some(e => e.ad === CURU)) L.push({ t: 'e', v: CURU, y: `Lanet (${CURU})` }); return L; }; }
+});
 { const _hy = hesapla; hesapla = function (ch) { const s = _hy.apply(this, arguments); const y = yorgun24(ch); if (s && y) s.hiz = Math.max(0, s.hiz + y * 2.5); return s; }; }

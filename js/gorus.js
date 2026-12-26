@@ -29,7 +29,7 @@ KO_DOST.push(GV_GI, GV_GG, GV_BLINK, GV_KURE, GV_CEM, GV_MAZE, GV_OLU, GV_MEYVE)
   if (koE(o, GV_OLU) && (o.durumlar || []).includes('Zehirlenmiş')) o.gvZehir = 1; // yalnızca bastırılır, büyü bitince döner
   const r = _eo.apply(this, arguments), b = koE(o, GV_BLINK);
   if (b && b.n === 1 && (KR_DM || (typeof ES !== 'undefined' && ES.durum === 'acik')) && !etkiSavasta(o)) b.n = 0; // savaş bitti
-  const ist = []; if (koE(o, GV_MAZE) || (b && b.n === 1)) ist.push(GV_DUZLEM); if (koE(o, GV_OLU)) ist.push('Kör', 'Etkisiz');
+  const ist = []; if (koE(o, GV_MAZE) || (b && b.n === 1)) ist.push(GV_DUZLEM); if (koE(o, GV_OLU)) ist.push('Kör', 'Etkisiz'); if (koE(o, 'Banishment') || koE(o, 'Banishing Smite')) ist.push(GV_DUZLEM, 'Etkisiz');
   const olan = Array.isArray(o.gvD) ? o.gvD : [], D = Array.isArray(o.durumlar) ? o.durumlar : [], yeni = ist.filter(d => !olan.includes(d) && !D.includes(d)), giden = olan.filter(d => !ist.includes(d));
   if (yeni.length || giden.length) o.durumlar = D.filter(d => !giden.includes(d) || (o.buyuDurum || []).some(z => z.d === d)).concat(yeni);
   const kal = olan.filter(d => ist.includes(d)).concat(yeni); if (kal.length) o.gvD = kal; else delete o.gvD;

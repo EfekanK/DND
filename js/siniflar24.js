@@ -218,7 +218,7 @@ const SINIFLAR24 = {
       [5, 'Ek Saldırı', s => `Saldırı eyleminde ${s.seviye >= 20 ? 4 : s.seviye >= 11 ? 3 : 2} kez saldırırsın.`],
       [5, 'Taktik Kayma', 'İkinci Nefes kullanınca fırsat saldırısı almadan hızının yarısı kadar hareket edersin.'],
       [9, 'Yılmaz', s => `Başarısız kurtarmanı +${s.seviye} ekleyerek yeniden atarsın; ${S24_KADEME(s.seviye, [[1, 1], [13, 2], [17, 3]])} kez, uzun dinlenmede yenilenir.`],
-      [9, 'Taktik Ustalık', 'Ustalaştığın silahla saldırırken ustalığın yerine İtme, Bezdirme ya da Yavaşlatma kullanabilirsin.'],
+      [9, 'Taktik Ustalık', 'Ustalaştığın silahla saldırırken ustalığın yerine İtme, Sersemletme ya da Yavaşlatma kullanabilirsin.'],
       [13, 'Çalışılmış Saldırılar', 'Iskaladığın yaratığa sıradaki turunun sonuna dek yapacağın bir sonraki saldırı avantajlı.'],
       NIMET,
     ],

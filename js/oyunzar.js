@@ -155,7 +155,7 @@ function ozEkSecenek(ch) {
 function ozSurekliEkler(sec, sald) {
   const L = [];
   if (sec.hex && OZ.ek.hex && sald) L.push({ ad: 'Hex', zar: '1d6', tur: 'nekrotik' });
-  if (sec.mark && OZ.ek.mark && sald && sald !== 'buyu') L.push({ ad: "Hunter's Mark", zar: sec.k24 && sec.s.sinifSv('ranger') >= 20 ? '1d10' : '1d6', tur: sec.k24 ? 'güç' : '' });
+  if (sec.mark && OZ.ek.mark && sald && (sec.k24 || sald !== 'buyu')) L.push({ ad: "Hunter's Mark", zar: sec.k24 && sec.s.sinifSv('ranger') >= 20 ? '1d10' : '1d6', tur: sec.k24 ? 'güç' : '' });
   if (sec.iyiSmite && (sald === 'melee' || OZ._firlat)) L.push({ ad: 'Gelişmiş İlahi Darbe', zar: '1d8', tur: 'ışıltı' });
   if (sec.ofke && OZ.ek.ofke && (sald === 'melee' || (OZ._firlat && sec.k24))) L.push({ ad: 'Öfke', sabit: sec.ofke });
   return L;
@@ -197,9 +197,8 @@ function ozEkAt(el) {
   if (OZ.hedefler.length) { g.hedef = OZ.hedefler.slice(); g.ad += ' → ' + g.hedef.join(', '); }
   // aynı saldırının ek düğmelerini kaldır
   const id = el.dataset.ozG;
-  // 5.5: aynı isabete birden çok ek eklenebilir, yalnızca kullanılan düğme kalkar
-  if (sec.k24) OZ.gecmis.forEach(x => { if (x.gid === id && x.detay) x.detay = x.detay.replace(/<button type="button" class="zp-at" data-oz-ek="([a-z0-9]+)"(?: data-oz-sv="([a-z0-9]+)")?[^]*?<\/button>/g, (m, a, b) => (a === el.dataset.ozEk && (a !== 'ek24' || b === el.dataset.ozSv) ? '<small>✓ eklendi</small>' : m)); });
-  else OZ.gecmis.forEach(x => { if (x.gid === id && x.detay) x.detay = x.detay.replace(/<span class="zp-ekler"[^]*?<\/span><!--ek-->/, '<span class="zp-kullanildi">ek hasar eklendi ↓</span>'); });
+  // aynı isabete birden çok ek eklenebilir (iki kural), yalnızca kullanılan düğme kalkar
+  OZ.gecmis.forEach(x => { if (x.gid === id && x.detay) x.detay = x.detay.replace(/<button type="button" class="zp-at" data-oz-ek="([a-z0-9]+)"(?: data-oz-sv="([a-z0-9]+)")?[^]*?<\/button>/g, (m, a, b) => (a === el.dataset.ozEk && (a !== 'ek24' || b === el.dataset.ozSv) ? '<small>✓ eklendi</small>' : m)); });
   ozEkle(g);
   if (c.kayit) c.kayit(g.ad, g);
   c.kaydet(); c.yenile();
@@ -427,7 +426,7 @@ function ozAt(el) {
     }
     if (el.dataset.rOlum !== undefined) {
       const o = c.ch.oyun = c.ch.oyun || {};
-      if (d.nat === 20) { o.hp = 1; o.olumB = 0; o.olumF = 0; sonuc.detay += ' → 1 CP ile bilinci yerine geldi (hâlâ yerde)!'; }
+      if (s1Olum20(c.ch, d.nat) === 20) { o.hp = 1; o.olumB = 0; o.olumF = 0; sonuc.detay += ' → 1 CP ile bilinci yerine geldi (hâlâ yerde)!'; }
       else if (d.nat === 1) { o.olumF = Math.min(3, (o.olumF || 0) + 2); sonuc.detay += ' → iki başarısızlık'; }
       else if (d.nat + yorgunCeza(c.ch) >= 10) { o.olumB = Math.min(3, (o.olumB || 0) + 1); sonuc.detay += ' → başarı' + (o.olumB >= 3 ? ' (dengede, bilinçsiz)' : ''); }
       else { o.olumF = Math.min(3, (o.olumF || 0) + 1); sonuc.detay += ' → başarısızlık' + (o.olumF >= 3 ? ' (öldü)' : ''); }
@@ -438,11 +437,11 @@ function ozAt(el) {
   const saldiriZari = el.dataset.r !== undefined && el.dataset.r !== '';
   if (saldiriZari && el.dataset.rTur === 'saldiri' && OZ.hedefler.length) {
     sonuc.hedef = OZ.hedefler.slice(); sonuc.ad += ' → ' + sonuc.hedef.join(', ');
-    sonuc.saldiri = { toplam: sonuc.toplam, nat: sonuc.sinif === 'nat20' && !sonuc.kritikNat ? 20 : sonuc.sinif === 'nat1' ? 1 : 0, sald: el.dataset.rSald || '', kritik: !!sonuc.kritikNat, yariIska: K24(c.ch) && !!el.dataset.rHasar && krGucluCantrip(c, ad) };
+    sonuc.saldiri = { toplam: sonuc.toplam, nat: sonuc.sinif === 'nat20' && !sonuc.kritikNat ? 20 : sonuc.sinif === 'nat1' ? 1 : 0, sald: el.dataset.rSald || '', kritik: !!sonuc.kritikNat, yariIska: (K24(c.ch) && !!el.dataset.rHasar && krGucluCantrip(c, ad)) || b1YariIska(ad) };
     if (typeof yakin5 === 'function') sonuc.saldiri.yakin = sonuc.hedef.filter(h => yakin5(c, el, h)); // 5 ft içindekiler: felçli/bilinçsizse isabet kritik
   }
   if (el.dataset.rHasar) {
-    if (iskaKesin && !(K24(c.ch) && krGucluCantrip(c, ad))) sonuc.detay += '<br>Iska (doğal 1).';
+    if (iskaKesin && !b1YariIska(ad) && !(K24(c.ch) && krGucluCantrip(c, ad))) sonuc.detay += '<br>Iska (doğal 1).';
     else if (saldiriZari) {
       // iki adım: önce isabet, isabet ettiyse hasar zarı
       OZ.bekleyen[sonuc.gid] = { ad, hasar: el.dataset.rHasar, sald: el.dataset.rSald || '', finesse: el.dataset.rFinesse !== undefined, kritik, hedef: sonuc.hedef || [], firlat: !!el.dataset.rAtilan };
@@ -520,7 +519,8 @@ function ozBuyuYap(ad, yol, sv) {
   }
   document.getElementById('modal').hidden = true;
   const hdf = OZ.hedefler.slice();
-  const etk = ozBuyuEtki(ad, yol === 'ritual' || yol === 'serbest' ? (bb ? bb.seviye : 0) : +sv);
+  const esv = OZ._buyuEk && OZ._buyuEk.ad === ad && OZ._buyuEk.sv; // değnek: şarja göre yükselen seviye
+  const etk = b1YapEtk(ad, ozBuyuEtki(ad, esv || (yol === 'ritual' || yol === 'serbest' ? (bb ? bb.seviye : 0) : +sv)));
   const gid = 'g' + (++OZ.sayac);
   const kz = etk.yet ? hesapla(c.ch).buyuDC : null;
   let detay = esc(not);
@@ -533,7 +533,7 @@ function ozBuyuYap(ad, yol, sv) {
   if (c.kayit) c.kayit('⚡ ' + ad + (hdf.length ? ' → ' + hdf.join(', ') : ''), { detay: not });
   c.kaydet(); c.yenile();
   // kurtarmasız hasar büyüleri: saldırı zarlı (Guiding Bolt, Scorching Ray…) ya da otomatik isabet (Magic Missile)
-  const svE = yol === 'ritual' || yol === 'serbest' ? (bb ? bb.seviye : 0) : +sv;
+  const svE = esv || (yol === 'ritual' || yol === 'serbest' ? (bb ? bb.seviye : 0) : +sv);
   if (krBuyuSon(c, ad, svE, hdf, gid)) return;
   if (typeof tpBuyuIyiles === 'function' && typeof TP_SIFA !== 'undefined' && TP_SIFA[ad]) { tpBuyuIyiles(c, ad, svE); return; }
   if (!etk.yet || !etk.zar || etk.zarOnce || etk.ekSaldiri) ozBuyuHasar(c, ad, svE, etk, hdf);

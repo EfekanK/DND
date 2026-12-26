@@ -138,7 +138,7 @@ function koEnCok(ifade) { const t = String(ifade).replace(/\s/g, '').replace(/�
 /* Beacon of Hope altındaki kişinin kendine attığı iyileştirme zarı */
 function koSifa(ch, z, ifade) { if (!z || !koE(koOyun(ch), 'Beacon of Hope')) return z; const n = koEnCok(ifade); return n > z.toplam ? Object.assign({}, z, { toplam: n, detay: `${ifade} en yüksek (Beacon of Hope) = ${n}` }) : z; }
 /* ölüm kurtarmasında avantaj (DM kartındaki düğme) */
-const koOlumAv = ch => ['Beacon of Hope', 'Holy Aura', 'Foresight'].find(ad => koE(koOyun(ch), ad)) || '';
+const koOlumAv = ch => ['Beacon of Hope', 'Holy Aura', 'Foresight'].find(ad => koE(koOyun(ch), ad)) || (typeof s1OlumAv === 'function' ? s1OlumAv(ch) : '') || (K24(ch) && tpHunerVar(hesapla(ch), 'durable') ? 'Dayanıklı' : '');
 { const _se = ozSurekliEkler; ozSurekliEkler = function (sec, sald) {
   const L = _se.apply(this, arguments), c = (sald === 'melee' || sald === 'ranged') && OZ.baglam && OZ.baglam(), e = c && koE(koOyun(c.ch), KO_MANTO); if (!e) return L;
   if (typeof ES !== 'undefined' && ES.harita && !KR_DM && e.kimden !== (c.ch.ad || 'Ben')) { const a = mzBen(c), b = mzJeton(e.kimden); if (a && b && mzMesafe(a, b) > 30) return L; }

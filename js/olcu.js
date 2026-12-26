@@ -126,7 +126,7 @@ document.addEventListener('click', e => {
     let mk = tam, not = '';
     if (yet) {
       const K = h.k ? olcOyuncuKurtarma(h.k, yet, kz) : canavarKurtarma(h.x, yet, kz, false);
-      mk = K.basari ? (yari ? Math.floor(tam / 2) : 0) : tam;
+      mk = K.basari ? (yari ? Math.floor(tam / 2) : 0) : tam; if (yari && yet === 'DEX' && yrKacinma(h)) mk = K.basari ? 0 : Math.floor(tam / 2);
       not = `${YETENEK_KISA[yet]} kurtarması ${K.toplam} ${K.basari ? '✓ başarılı' : '✗ başarısız'} (${K.detay})`;
     }
     const dv = mk > 0 ? hasarVer(h, mk, { parca: [[mk, tur]], buyu: true }) : null; const kalan = dv ? dv.kalan : null; if (dv) { mk = dv.mk; if (dv.not) not += dv.not; }

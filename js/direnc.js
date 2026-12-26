@@ -65,7 +65,7 @@ function direncHesapla(h, mk, b) {
     if (y && !tur && (!T.length || T.some(z => direncKapsar(y.bagisik, z, b) || direncKapsar(y.direnc, z, b) || direncKapsar(y.zayif, z, b)))) not.push('hasar türü belirsiz, direnci elle ayarlayın');
     if (y && tur && direncKapsar(y.bagisik, tur, b)) { m = 0; not.push(`${tur}: bağışık`); }
     else {
-      if (tas || (y && tur && tur !== b.yoksay && direncKapsar(y.direnc, tur, b))) { m = oran === 1 ? Math.floor(m / 2) : m / 2; not.push(tas ? 'taşlaşmış: yarı' : `${tur}: dirençli, yarı`); }
+      if ((tas && !(tur && tur === b.yoksay)) || (y && tur && tur !== b.yoksay && direncKapsar(y.direnc, tur, b))) { m = oran === 1 ? Math.floor(m / 2) : m / 2; not.push(tas ? 'taşlaşmış: yarı' : `${tur}: dirençli, yarı`); }
       if (y && tur && direncKapsar(y.zayif, tur, b)) { m *= 2; not.push(`${tur}: zayıf, iki kat`); }
     }
     yeni += m;
@@ -98,7 +98,7 @@ function hedefGeri(h, miktar) {
 /* yaratık saldırısı: silah sayılır; "Büyülü Silah" özelliği varsa büyülü */
 function yaratikSilahi(ad, r, mk, tip) {
   const ie = (dm.ini.liste || []).find(z => z.ad === ad); const y = ie && yaratikBul(ie.yad);
-  return { parca: r && r.parca || [[mk, tip]], silah: true, buyulu: koL(ie).some(e => e.ad === DS_MW || e.ad === DS_EW) || !!(y && (y.ozellikler || []).some(o => /Büyülü Silah|Magic Weapon/i.test(o[0]))) };
+  return { kim: ad, parca: r && r.parca || [[mk, tip]], silah: true, buyulu: koL(ie).some(e => e.ad === DS_MW || e.ad === DS_EW) || !!(y && (y.ozellikler || []).some(o => /Büyülü Silah|Magic Weapon/i.test(o[0]))) };
 }
 /* oyuncudan gelen zar iletisi; Sinsi Saldırı gibi türü yazmayan ekler o isabetin silah türünü alır */
 const HT_SON = {};

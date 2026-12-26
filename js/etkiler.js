@@ -84,7 +84,7 @@ function etkiYaratikZs(zs, y, L) {
 }
 /* Freedom of Movement: büyü hızı düşüremez */
 const etkiHiz0 = (e, L) => !!(etkiT(e) || {}).hiz0 && !(e.ad === 'Power Word Stun' && L.some(z => z.ad === DS_OZGUR));
-const etkiHiz = (h, L) => L.some(e => e.ad === HASTE_SON || etkiHiz0(e, L)) ? 0 : (h + (L.some(e => e.ad === 'Longstrider') ? 10 : 0)) * (L.some(e => e.ad === 'Haste') ? 2 : 1) * (L.some(e => e.ad === 'Slow') && !L.some(e => e.ad === DS_OZGUR) ? 0.5 : 1);
+const etkiHiz = (h, L) => L.some(e => e.ad === HASTE_SON || etkiHiz0(e, L)) ? 0 : Math.max(0, h + L.reduce((t, e) => t + ((etkiT(e) || {}).hiz || 0), 0)) * (L.some(e => e.ad === 'Haste') ? 2 : 1) * (L.some(e => e.ad === 'Slow') && !L.some(e => e.ad === DS_OZGUR) ? 0.5 : 1);
 
 /* etkiyi karaktere yazar; aynı adlı eskisinin yerine geçer (CP artışı üst üste binmez) */
 function etkiKur(ch, E) {
@@ -361,6 +361,6 @@ if (typeof dm !== 'undefined') {
   { const _sp = siradakiPanel; siradakiPanel = function () { const x = dm.ini.liste[dm.ini.sira], k = x && x.kid && kBul(x.kid); return (x && etkiO((k ? k.ch.oyun : x) || {}, HASTE_SON) ? `<div class="sp-satir srp-uyari">💤 <b>${esc(x.ad)}: Haste bitti.</b> Bu tur hareket edemez, eylem yapamaz.</div>` : '') + _sp.apply(this, arguments); }; }
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-etki-kaldir]'); if (!b) return; e.stopPropagation(); const h = hedefAdla(b.dataset.kim), o = etkiSahip(h); if (!o) return;
-    o.etkiler = (o.etkiler || []).filter(z => !(z.etki && z.ad === b.dataset.etkiKaldir)); if (h.k) hesaplaK(h.k); else etkiYaratikIsle(h.x); dmKaydet(); ES.cizBekle = true; ciz();
+    o.etkiler = (o.etkiler || []).filter(z => z.ad !== b.dataset.etkiKaldir); if (h.k) hesaplaK(h.k); else etkiYaratikIsle(h.x); dmKaydet(); ES.cizBekle = true; ciz();
   }, true);
 }

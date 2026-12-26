@@ -10,7 +10,7 @@ const krBuyuMu = ad => !!(ad && (BUYU_BUL[ad] || BUYU_BUL[tpBuyuAdBul(ad)]));
 const krAcikTepki = s => `Hedef ${s.k24 ? 'sıradaki turunun başına' : 'senin bir sonraki turunun sonuna'} kadar tepki kullanamaz`;
 const krEtkiN = (ad, sv) => ad === 'Aid' ? 5 * Math.max(1, (parseInt(sv) || 2) - 1) : ad === 'Heroism' ? (() => { const c = tpBaglam(); if (!c) return '…'; const s = hesapla(c.ch), b = (s.tumBuyu || []).find(x => (x.seviyeli || []).some(z => z.ad === ad)) || s.buyu || {}; return Math.max(1, s.mod[b.yetenek] || 0); })() : ad === "Heroes' Feast" ? '2d10' : '';
 function krGucluCantrip(c, ad) { const b = BUYU_BUL[tpBuyuAdBul(ad)]; return !!b && b.seviye === 0 && !!c && tpOzellik(hesapla(c.ch), 'Güçlü Cantrip'); }
-const krKacinma = (ch, s) => tpOzellik(s, 'Kaçınma') && !(K24(ch) && krEtkisiz(ozDurumlar(ch).durumlar));
+const krKacinma = (ch, s) => (tpOzellik(s, 'Kaçınma') || (s.k24 && (tpOzellik(s, 'Önder Kaçınış') || etkiVar(ch, 'Önder Kaçınış')))) && !(K24(ch) && krEtkisiz(ozDurumlar(ch).durumlar));
 
 /* ======================= d20: hangi beceri / yetenek ======================= */
 function krBec(tur, yet, ad) {
@@ -282,13 +282,14 @@ function krIyilestir(c, ad, havuz, temizle, sec) {
 function krBuyuSon(c, ad, sv, hdf) {
   const s = hesapla(c.ch), k = s.k24, o = c.ch.oyun = c.ch.oyun || {}, fark = Math.max(0, sv - ((BUYU_BUL[ad] || {}).seviye || 0)), B = !k && KR_DARBE14[ad];
   if (B) {
-    krHazir(c, `⚡ ${ad} hazır`, `Sıradaki ${ad === 'Ensnaring Strike' ? '' : 'yakın dövüş '}silah isabetinde ${B.zar(fark) ? 'ek ' + B.zar(fark) + ' hasarı; ' : ''}${B.not || 'hedef tutuşur'}.`, [{ yazi: '🎯 Vuruş isabet etti', is: c2 => {
+    krHazir(c, `⚡ ${ad} hazır`, `Sıradaki ${ad === 'Ensnaring Strike' || B.menzilli ? '' : 'yakın dövüş '}silah isabetinde ${B.zar(fark) ? 'ek ' + B.zar(fark) + ' hasarı; ' : ''}${B.not || 'hedef tutuşur'}.`, [{ yazi: '🎯 Vuruş isabet etti', is: c2 => {
       const o2 = c2.ch.oyun || {}; if (o2.kons !== ad) { alert(`${ad} konsantrasyonu bitmiş.`); return; }
       const son = OZ.gecmis.find(x => x.saldiri), vur = son && son.isabetSonuc ? son.isabetSonuc.filter(z => z.vurdu).map(z => z.ad) : null; if (vur && !vur.length) { alert('Son saldırın ıskaladı; büyü bir sonraki isabeti bekliyor.'); return false; }
       const L = (vur || (son && son.hedef) || OZ.hedefler).slice(0, 1), krt = !!son && son.sinif === 'nat20', zar = B.zar(fark);
       if (zar) krGiris(c2, { ad: `⚡ ${ad} hasarı`, hdf: L, zar, kritik: krt, buyu: ad });
       if (B.yet) krGiris(c2, { ad: `⚡ ${ad}`, hdf: L, yet: B.yet, durumlar: B.d, tekrar: B.tekrar, kons: !B.biter, buyu: ad, not: B.not, sv });
       if (B.dot) { const n = tpDotGonder(L, { ad: '🔥 Searing Smite', zar: '1d6', tur: 'ateş', zaman: 'bas', kalan: 0, yet: 'CON', kz: krKZ(c2), mod: '', kons: 'Searing Smite' }); if (OZ.gecmis[0]) OZ.gecmis[0].detay += `<br><small>⏱ Hedefin tur başında 1d6 ateş (DAY kurtarırsa söner)${n ? '; DM\'in listesine eklendi' : ''}</small>`; }
+      if (B.yan) yanVer(c2, L, B.yan, { kons: true });
       if (B.biter) krKons(c2); c2.kaydet(); c2.yenile(); ozPanel();
     } }], true); return true;
   }
@@ -307,7 +308,7 @@ function krBuyuSon(c, ad, sv, hdf) {
     }
     case 'Earthquake': krHazir(c, '⚡ Earthquake: çöken yapı', 'Yapı çökerse yanındakileri hedef seç.', [{ yazi: `🏚 Çöküş ${k ? 12 : 5}d6`, hedef: true, is: c2 => { krGiris(c2, { ad: '🏚 Çöken yapı', yet: 'DEX', zar: `${k ? 12 : 5}d6 ezme`, yari: true, buyu: ad }); } }]); return true;
     case 'Contact Other Plane': {
-      const e = krKartEtki(c.ch, s, { yet: 'INT', buyu: ad }), zm = zarModuBirlestir('normal', e), d = ozD20(s.kurtarma.INT, zm, 'kurtarma'), tamam = !e.oto && d.toplam >= 15; let yz = `KZ 15 ZEK kurtarması: ${d.detay} = ${d.toplam} → `;
+      const e = krKartEtki(c.ch, s, { yet: 'INT', buyu: ad }), zm = zarModuBirlestir('normal', e), d = ozD20(s.kurtarma.INT, zm, 'kurtarma'), tamam = OZ._s2Hami || (!e.oto && d.toplam >= 15); let yz = `KZ 15 ZEK kurtarması: ${d.detay} = ${d.toplam} → `;
       if (tamam) yz += 'başardın: tek kelimeyle yanıtlanan beş soru sorabilirsin'; else { const z = ozIfade('6d6'); yz += `başaramadın: ${z.toplam} psişik (${z.detay}) · ${krKendiHasar(c, z.toplam)} · uzun dinlenmeye dek ${k ? 'Etkisiz' : 'delirirsin (eylem yapamaz, anlaşılır konuşamazsın)'}; Greater Restoration bitirir`; if (k && !(o.durumlar = o.durumlar || []).includes('Etkisiz')) { o.durumlar.push('Etkisiz'); o.copEtk = 1; } }
       ykBitir(c, { ad: '⚡ Contact Other Plane', toplam: d.toplam, sinif: 'buyu', detay: esc(yz) }); return true;
     }
@@ -383,6 +384,7 @@ function krBagsiz(h, ad, sv, etk, kz, kim, r) {
 function krTekrarEtki(h, ad, kz, esId, kim, sv) {
   const T = Object.prototype.hasOwnProperty.call(KR_TEKRAR, ad) ? KR_TEKRAR[ad] : null; if (!T || !h || (T.k24 != null && T.k24 !== SURUM24.k24)) return false;
   const B = ES._kurBaglam || {}; sv = +sv || (esId === 'dm' ? +((dm.ini.spB || {}).sv) : +B.sv) || 0; kz = Math.max(1, Math.min(40, +kz || 13));
+  if (T.yan) return yanKur(h, T.yan === true ? ad : T.yan, { kim, esId, kons: T.kons, n: +B.n || 0, bit: T.bit, ek: T.yet ? { krYet: T.yet, krKz: kz } : null });
   if (T.etki) return krEtkiVer(h, ad, esId, kim, { n: esId === 'dm' && KO_SOR[ad] ? KO_SECIM[ad] || 1 : +B.n || 0, krYet: T.yet || '', krKz: kz }, typeof T.kons === 'function' ? T.kons(sv) : T.kons !== false, T.bit);
   const v = T.dot(Math.max(0, sv - ((BUYU_BUL[ad] || {}).seviye || 0)), SURUM24.k24), hedef = h.k ? 'k:' + h.k.id : 'm:' + h.ad;
   if (v.durum && !((h.k ? kDurum(h.k).durumlar : h.x.durumlar) || []).includes(v.durum)) return false; // bağışık

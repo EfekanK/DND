@@ -162,7 +162,7 @@ function o24Uygula(c, s, x, harca) {
   if (x.gorunmez) gorunmezOl(c, ad0, x.gorunmez);
   if (x.durumVer && hedef.length) Object.assign(g, { hedef, durumVer: x.durumVer });
   if (!x.kur && x.hasarVer && z && hedef.length) Object.assign(g, { hedef, hasar: z.toplam, gid: 'k24' + Date.now().toString(36) });
-  if (x.kur && hedef.length) Object.assign(g, { hedef, gid: 'k24' + Date.now().toString(36), kurtarma: { yet: x.kur.yet, kz: x.kur.kz, yari: !!x.kur.yari, durumlar: x.kur.durum ? [].concat(x.kur.durum) : [], buyu: ad0 } }, z ? { hasar: z.toplam } : {});
+  if (x.kur && hedef.length) Object.assign(g, { hedef, gid: 'k24' + Date.now().toString(36), kurtarma: { yet: x.kur.yet, kz: x.kur.kz, yari: !!x.kur.yari, durumlar: x.kur.durum ? [].concat(x.kur.durum) : [], buyu: ad0, tekrar: !!x.kur.tekrar } }, z ? { hasar: z.toplam } : {});
   return ykBitir(c, g);
 }
 function o24Harca(c, r, n) { return () => { if (!ykHarca(c, r, n)) { alert(`${o24Sade(r.ad)}: yeterli hak yok (${n} gerekir).`); return false; } return ` · kalan ${ykKalan(c, r)}/${r.max}${r.id === 'ki' ? ' odak' : ''}`; }; }
@@ -177,7 +177,7 @@ function o24Harca(c, r, n) { return () => { if (!ykHarca(c, r, n)) { alert(`${o2
   if (id === 'kanal') {
     const K = kanal24(s).find(x => x.id === alt), r = o24Kay(s, 'kanal');
     if (alt === 'savasTanri24' && r) { if (ykKalan(c, r) < 1) { alert('İlahi Kanal hakkın kalmadı (dinlenince yenilenir).'); return; } return buyuSecModal('Savaş Tanrısının Lütfu', 'Yuva ve konsantrasyon istemez, 1 dk sürer.', ['Shield of Faith', 'Spiritual Weapon'], ad => buyuHakla(ad, BUYU_BUL[ad].seviye, () => { ykHarca(c, r); c.kaydet(); c.yenile(); ozPanel(); }, { tur: 'b', konsuz: true })); }
-    if (K && r && !['yasam', 'rehber', 'kutsal', 'yemin'].includes(alt)) return o24Uygula(c, s, Object.assign({}, K, { tur: K.kur ? 'ışıltı' : '', not: K.kur ? K.kur.not : K.not, kur: K.kur ? { yet: K.kur.yet, kz: K.kz, durum: K.kur.durum, yari: !!K.zar && K.yari !== false } : null }), o24Harca(c, r, 1));
+    if (K && r && !['yasam', 'rehber', 'kutsal', 'yemin'].includes(alt)) return o24Uygula(c, s, Object.assign({}, K, { tur: K.kur ? 'ışıltı' : '', not: K.kur ? K.kur.not : K.not, kur: K.kur ? { yet: K.kur.yet, kz: K.kz, durum: K.kur.durum, yari: !!K.zar && K.yari !== false, tekrar: K.kur.tekrar } : null }), o24Harca(c, r, 1));
     return _y24.apply(this, arguments);
   }
   if (id !== 'k24') return _y24.apply(this, arguments);
